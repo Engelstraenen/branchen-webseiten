@@ -353,7 +353,7 @@ function filmseq() {
     const qb = sec.querySelector('#qbar'); if (qb) qb.style.width = Math.min(100, p / .74 * 100) + '%';
   });
   const cl = document.querySelector('.clubs'), tr = document.getElementById('ctrack');
-  if (cl && tr && !mobile()) { const r = cl.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / Math.max(1, cl.offsetHeight - innerHeight))); tr.style.transform = `translateX(${-p * Math.max(0, tr.scrollWidth - innerWidth + 60)}px)`; }
+  if (cl && tr) { const r = cl.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / Math.max(1, cl.offsetHeight - innerHeight))); tr.style.transform = `translateX(${-p * Math.max(0, tr.scrollWidth - innerWidth + 60)}px)`; }
 }
 addEventListener('scroll', () => requestAnimationFrame(filmseq), { passive: true }); filmseq();
 onScroll();
