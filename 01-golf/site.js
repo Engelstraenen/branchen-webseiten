@@ -124,14 +124,14 @@ function weeks() {
 
 /* Flugkarte */
 const stations = $$('[data-station]');
-const labels = ['Rundflug', 'Loch 1', 'Erster Schwung', 'Kurzplatz', 'Startzeiten', 'Feierabend', 'Terrasse', 'Mitgliedschaft', 'App'];
-const alts = ['0 m', '30 m', 'Range', '6 Löcher', 'Tee 1', '9 Löcher', 'Clubhaus', 'Club', 'Immer dabei'];
+const labels = ['Rundflug', 'Loch 1', 'Erster Schwung', 'Platzreife & Familie', 'Startzeiten', 'Feierabend', 'Terrasse', 'Mitgliedschaft', 'App'];
+const alts = ['06:00', '07:00', '09:00', 'Woche 1–4 · 12:00', 'Ihre Zeit', '18:00', '19:30', 'Morgen wieder', 'Immer dabei'];
 function flight() {
   let cur = 0;
   stations.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .5) cur = i; });
   $$('.flight a[data-i]').forEach(a => a.classList.toggle('on', +a.dataset.i === cur));
   const l = $('.flight .lbl'), al = $('.flight .alt');
-  if (l) l.textContent = 'Station ' + (cur + 1) + ' · ' + labels[cur];
+  if (l) l.textContent = (mobile() ? alts[cur] + ' · ' : '') + labels[cur];
   if (al) al.textContent = alts[cur];
   const done = $('.flight .done');
   if (done) { const L = done.getTotalLength(); done.style.strokeDasharray = L; done.style.strokeDashoffset = L * (1 - cur / (stations.length - 1)); }
@@ -318,10 +318,43 @@ function scenes() {
     const figs = $$('.scene', sec), caps = $$('.sc-t', sec), n = caps.length;
     const i = Math.min(n - 1, Math.floor(p * n));
     caps.forEach((c, k) => c.classList.toggle('on', k === i));
-    figs.forEach((f, k) => f.classList.toggle('on', k === Math.min(i, figs.length - 1)));
+    let fi = Math.min(i, figs.length - 1); while (fi > 0 && figs[fi].dataset.hold) fi--; figs.forEach((f, k) => f.classList.toggle('on', k === fi));
     $$('.sdots i', sec).forEach((d, k) => d.classList.toggle('on', k <= i));
   });
 }
 addEventListener('scroll', () => requestAnimationFrame(scenes), { passive: true }); scenes();
+
+/* DAY: Überblenden beim Übergang + Tageszeit in der Flugkarte */
+function dissolves() {
+  $$('.dissolve').forEach(sec => {
+    const r = sec.getBoundingClientRect();
+    const k = Math.min(1, Math.max(0, (innerHeight - r.top) / innerHeight));
+    sec.style.setProperty('--fade', (k * k * (3 - 2 * k)).toFixed(3));
+  });
+}
+addEventListener('scroll', () => requestAnimationFrame(dissolves), { passive: true }); dissolves();
+
+/* FILMSEQ + CLUBS */
+$$('.qv').forEach(v => {
+  v.muted = true; v.setAttribute('playsinline', '');
+  const sec = v.closest('.filmseq');
+  new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !v.dataset.loaded) { v.dataset.loaded = 1; v.preload = 'auto'; v.src = vsrc(v); v.addEventListener('loadeddata', () => { const p = v.play(); if (p) p.then(() => v.pause()).catch(() => {}); }, { once: true }); } }), { rootMargin: '150% 0px' }).observe(sec);
+});
+function filmseq() {
+  $$('.filmseq').forEach(sec => {
+    const r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = Math.min(.999, Math.max(0, -r.top / Math.max(1, sec.offsetHeight - innerHeight)));
+    const vs = $$('.qv', sec), caps = $$('.q-t', sec), n = vs.length, seg = .74 / n;
+    const k = Math.min(n - 1, Math.floor(p / seg)), lp = Math.min(1, (p - k * seg) / seg);
+    vs.forEach((v, i) => v.classList.toggle('on', i === k));
+    const v = vs[k]; if (v.duration) { const t = lp * (v.duration - .05); if (Math.abs(v.currentTime - t) > .03) v.currentTime = t; }
+    const ci = p >= .74 ? n : k; caps.forEach((c, i) => c.classList.toggle('on', i === ci));
+    const wn = sec.querySelector('#qwn'); if (wn) wn.textContent = Math.min(4, k + 1);
+    const qb = sec.querySelector('#qbar'); if (qb) qb.style.width = Math.min(100, p / .74 * 100) + '%';
+  });
+  const cl = document.querySelector('.clubs'), tr = document.getElementById('ctrack');
+  if (cl && tr && !mobile()) { const r = cl.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / Math.max(1, cl.offsetHeight - innerHeight))); tr.style.transform = `translateX(${-p * Math.max(0, tr.scrollWidth - innerWidth + 60)}px)`; }
+}
+addEventListener('scroll', () => requestAnimationFrame(filmseq), { passive: true }); filmseq();
 onScroll();
 })();
