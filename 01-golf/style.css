@@ -418,8 +418,8 @@ p:has(> .btn){display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .scene.on img{transform:scale(1)}
 .sstage:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,28,20,.62),rgba(20,28,20,.12) 55%,transparent),linear-gradient(0deg,rgba(20,28,20,.45),transparent 45%);pointer-events:none}
 .scap{position:absolute;left:6vw;bottom:13vh;z-index:2;width:min(560px,80vw);color:#fff;min-height:14em}
-.sc-t{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.sc-t.on{opacity:1;transform:none;pointer-events:auto}
+.sc-t{position:absolute;left:0;bottom:0;opacity:0;visibility:hidden;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .7s;pointer-events:none}
+.sc-t.on{opacity:1;visibility:visible;transition-delay:0s;transform:none;pointer-events:auto}
 .sc-t .kicker{color:#e9dfc6}
 .sc-t h2{font-size:clamp(2.2rem,5.4vw,4.6rem)}
 .sc-t p{font-size:clamp(1rem,1.3vw,1.2rem);margin-top:.7em;opacity:.92;max-width:32em}
@@ -467,8 +467,8 @@ p:has(> .btn){display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .qv.on{opacity:1}
 .qshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,28,20,.66),rgba(20,28,20,.1) 58%,transparent),linear-gradient(0deg,rgba(20,28,20,.5),transparent 45%)}
 .qcap{position:absolute;left:6vw;bottom:14vh;width:min(560px,82vw);color:#fff;min-height:16em}
-.q-t{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.q-t.on{opacity:1;transform:none;pointer-events:auto}
+.q-t{position:absolute;left:0;bottom:0;opacity:0;visibility:hidden;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .7s;pointer-events:none}
+.q-t.on{opacity:1;visibility:visible;transition-delay:0s;transform:none;pointer-events:auto}
 .q-t .kicker{color:#e9dfc6}
 .q-t h2{font-size:clamp(2.2rem,5.2vw,4.4rem)}
 .q-t ul{list-style:none;margin:16px 0 0;display:grid;gap:8px}
