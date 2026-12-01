@@ -407,3 +407,4 @@ label.f,.form label,.badge,.ui h4,.card small,.ftr h5,.frev a,.frev span,.plan .
 .extras input,.form input[type=checkbox]{width:24px!important;height:24px!important;min-height:24px!important;flex:0 0 24px}
 .kitchen:not(.in) .kpanel img{transform:none}
 p:has(> .btn){display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tbl th{font-size:.875rem}

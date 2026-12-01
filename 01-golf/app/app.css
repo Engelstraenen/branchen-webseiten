@@ -30,3 +30,4 @@ nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width
 nav button[aria-current=page]{color:var(--or);font-weight:600}
 .note{font-size:.8rem;color:var(--ink2);margin-top:8px}
 .toast{position:fixed;left:16px;right:16px;bottom:96px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;text-align:center}.toast.on{opacity:1}
+header a,.note,nav button{font-size:.875rem}
