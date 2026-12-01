@@ -399,3 +399,11 @@ img.missing{display:none}
   .menu{font-size:1rem}
 }
 input,select,textarea{font-size:16px}
+/* MOBIL-FIX 2 */
+label.f,.form label,.badge,.ui h4,.card small,.ftr h5,.frev a,.frev span,.plan .note,.calc label{font-size:.875rem!important}
+.ftr h5{letter-spacing:.1em}
+.skip{left:8px;transform:translateY(-200%)}.skip:focus{transform:none}
+.sc input{width:44px}
+.extras input,.form input[type=checkbox]{width:24px!important;height:24px!important;min-height:24px!important;flex:0 0 24px}
+.kitchen:not(.in) .kpanel img{transform:none}
+p:has(> .btn){display:flex;flex-wrap:wrap;gap:12px;align-items:center}
