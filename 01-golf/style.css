@@ -376,3 +376,26 @@ img.missing{display:none}
 .spark path{stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)}
 .spark.in path{stroke-dashoffset:0}
 @media (prefers-reduced-motion:reduce){.stag>*{opacity:1;transform:none}.occ i{transform:none}.spark path{stroke-dashoffset:0}}
+
+/* MOBIL-FIX: Schrift >= 14 px, Felder >= 16 px, kein Querscroll */
+.hdr{overflow-x:clip;max-width:100vw}
+.sc input{font-size:16px}
+.chart .row{grid-template-columns:auto 1fr auto}
+.chart .v{min-width:5.5em}
+@media (max-width:900px){
+  .kicker{font-size:.875rem;letter-spacing:.12em}
+  .logo small{font-size:.875rem;letter-spacing:.14em;margin-top:2px}
+  .flight .lbl{font-size:.875rem;letter-spacing:.06em}
+  .flight .alt{display:none}
+  .note,.src,.sc,.portal span,.ex small,.ftr .demo,.days button,.occlbl,.extras label,.rent div,.hud i,.hud span{font-size:.875rem}
+  .hud span{letter-spacing:.06em}
+  .scrollhint{font-size:.875rem}
+  .phases span{font-size:.875rem;letter-spacing:.02em;display:none;border-top-width:3px}
+  .phases span.on:not(:has(+ .on)){display:block}
+  .occlbl{display:none}
+  .chart .row{grid-template-columns:70px 1fr auto;gap:10px}
+  .chart .v{font-size:1.1rem}
+  .wk ul,.wk p{font-size:1rem}
+  .menu{font-size:1rem}
+}
+input,select,textarea{font-size:16px}
