@@ -24,23 +24,30 @@ $$('.reveal,.chart,.kitchen').forEach(el => io.observe(el));
 const films = $$('.film video[data-src]');
 const portrait = () => matchMedia('(orientation: portrait) and (max-width: 900px)').matches;
 const vsrc = v => v.dataset.src + (portrait() ? '-m' : '-d') + '.mp4?v=' + (document.documentElement.dataset.v || 1);
+/* Quelle genau einmal setzen (streamt sofort, Safari-sicher), Decoder per play()/pause() wecken */
 films.forEach(v => {
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
   const load = () => {
     if (v.dataset.loaded) return; v.dataset.loaded = 1;
-    fetch(vsrc(v)).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { v.src = URL.createObjectURL(b); v.load(); }).catch(() => { v.removeAttribute('data-src'); });
+    v.preload = 'auto'; v.src = vsrc(v);
+    if (v.id !== 'f1') v.addEventListener('loadeddata', () => { const p = v.play(); if (p) p.then(() => v.pause()).catch(() => {}); }, { once: true });
   };
   const sec = v.closest('.film');
-  new IntersectionObserver(es => es.forEach(e => e.isIntersecting && load()), { rootMargin: '150% 0px' }).observe(sec);
+  if (v.id === 'f1') load();
+  else new IntersectionObserver(es => es.forEach(e => e.isIntersecting && load()), { rootMargin: '120% 0px' }).observe(sec);
 });
-/* Startfilm läuft beim Laden kurz an (Aktion ab Sekunde 1) */
+/* Startfilm läuft beim Laden von selbst an (Aktion ab Sekunde 1), danach spult der Scroll */
 const f1 = $('#f1');
 let introDone = false;
 if (f1 && !RM) {
-  f1.addEventListener('loadeddata', () => {
+  const startIntro = () => {
     if (scrollY > 40) { introDone = true; return; }
-    f1.playbackRate = 1; f1.play().catch(() => {});
-    setTimeout(() => { f1.pause(); introDone = true; }, 1600);
-  }, { once: true });
+    const p = f1.play();
+    const stop = () => { if (!introDone) { f1.pause(); introDone = true; onScroll(); } };
+    if (p) p.then(() => setTimeout(stop, 2200)).catch(() => { introDone = true; });
+    addEventListener('scroll', stop, { once: true, passive: true });
+  };
+  if (f1.readyState >= 2) startIntro(); else f1.addEventListener('loadeddata', startIntro, { once: true });
 } else introDone = true;
 
 function progress(sec) {
@@ -58,7 +65,7 @@ function onScroll() {
       if (r.bottom < -50 || r.top > innerHeight + 50) return;
       const p = progress(sec), v = $('video', sec);
       if (v && v.duration && (sec.id !== 'start' || introDone)) {
-        const minT = sec.id === 'start' ? 1.6 : 0;
+        const minT = sec.id === 'start' ? 2.2 : 0;
         const t = minT + p * (v.duration - .05 - minT);
         if (Math.abs(v.currentTime - t) > .03) v.currentTime = t;
       }
@@ -302,5 +309,19 @@ const mio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersectin
 $$('.stag,.occ,.spark').forEach(el => mio.observe(el));
 function countRent(box) { $$('b', box).forEach(b => { const n = parseInt(b.textContent); if (isNaN(n)) return; const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 900); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + ' €'; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
 hudUpdate();
+
+/* SCENES: aktive Szene aus dem Scrollfortschritt */
+function scenes() {
+  $$('.scenes').forEach(sec => {
+    const r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = Math.min(.999, Math.max(0, -r.top / Math.max(1, sec.offsetHeight - innerHeight)));
+    const figs = $$('.scene', sec), caps = $$('.sc-t', sec), n = caps.length;
+    const i = Math.min(n - 1, Math.floor(p * n));
+    caps.forEach((c, k) => c.classList.toggle('on', k === i));
+    figs.forEach((f, k) => f.classList.toggle('on', k === Math.min(i, figs.length - 1)));
+    $$('.sdots i', sec).forEach((d, k) => d.classList.toggle('on', k <= i));
+  });
+}
+addEventListener('scroll', () => requestAnimationFrame(scenes), { passive: true }); scenes();
 onScroll();
 })();

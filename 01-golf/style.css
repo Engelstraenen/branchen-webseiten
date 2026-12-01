@@ -408,3 +408,46 @@ label.f,.form label,.badge,.ui h4,.card small,.ftr h5,.frev a,.frev span,.plan .
 .kitchen:not(.in) .kpanel img{transform:none}
 p:has(> .btn){display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .tbl th{font-size:.875rem}
+
+/* SCENES: Vollbild-Fotoszenen, Scroll blendet über, langsamer Zoom */
+.scenes{position:relative;height:calc(var(--n,4) * 100vh);background:var(--ink)}
+.sstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.scene{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .9s ease}
+.scene.on{opacity:1}
+.scene img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 6s ease-out}
+.scene.on img{transform:scale(1)}
+.sstage:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,28,20,.62),rgba(20,28,20,.12) 55%,transparent),linear-gradient(0deg,rgba(20,28,20,.45),transparent 45%);pointer-events:none}
+.scap{position:absolute;left:6vw;bottom:13vh;z-index:2;width:min(560px,80vw);color:#fff;min-height:14em}
+.sc-t{position:absolute;left:0;bottom:0;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.sc-t.on{opacity:1;transform:none;pointer-events:auto}
+.sc-t .kicker{color:#e9dfc6}
+.sc-t h2{font-size:clamp(2.2rem,5.4vw,4.6rem)}
+.sc-t p{font-size:clamp(1rem,1.3vw,1.2rem);margin-top:.7em;opacity:.92;max-width:32em}
+.sdots{position:absolute;right:calc(160px + 4vw);bottom:8vh;z-index:2;display:flex;gap:8px}
+.sdots i{width:26px;height:3px;background:rgba(255,255,255,.35);border-radius:2px;transition:background .3s}
+.sdots i.on{background:#fff}
+.scenes.one .sdots{display:none}
+/* Handy hochkant: Querformat-Foto nie beschneiden – ganzes Bild oben, Text darunter */
+@media (max-width:900px) and (orientation:portrait){
+  .scenes{background:var(--paper)}
+  .sstage{display:flex;flex-direction:column;justify-content:flex-start;padding-top:calc(var(--hdr) + 8px);background:var(--paper)}
+  .sstage:after{display:none}
+  .scene{position:absolute;left:0;right:0;top:calc(var(--hdr) + 8px);bottom:auto;aspect-ratio:16/9}
+  .scene img{object-fit:cover;border-radius:0}
+  .scap{position:absolute;left:6vw;right:6vw;width:auto;top:calc(var(--hdr) + 8px + 56.25vw + 26px);bottom:auto;color:var(--ink)}
+  .sc-t{top:0;bottom:auto}
+  .sc-t .kicker{color:var(--or)}
+  .sc-t .btn.light{background:var(--or);color:var(--on-or)}
+  .sdots{right:auto;left:6vw;top:calc(var(--hdr) + 8px + 56.25vw - 18px);bottom:auto}
+}
+/* Fotos nie ins Hochformat beschneiden */
+.split img{aspect-ratio:16/9}
+@media (max-width:900px) and (orientation:portrait){
+  .subhero{height:auto;min-height:0;color:var(--ink);background:var(--paper);padding-top:var(--hdr)}
+  .subhero img{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+  .subhero .shade{display:none}
+  .subhero .in{position:relative;left:auto;right:auto;bottom:auto;margin:22px 6vw 10px}
+  .subhero .back,.subhero .kicker{color:var(--or)!important}
+  body.dark-top .hdr{background:rgba(246,242,234,.94);color:var(--ink)}
+}
+.scap{bottom:16vh}
