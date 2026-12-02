@@ -496,3 +496,14 @@ p:has(> .btn){display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 @media (max-width:900px){.cstage{gap:18px}.chead h2{font-size:clamp(1.7rem,7vw,2.4rem)}.ctrack{gap:16px;padding:0 6vw}.club{flex:0 0 84vw;border-radius:18px}.club > div{padding:16px 18px 18px}.club b{font-size:1.3rem}.club.end{flex-basis:84vw}}
 .dissolve > .qstage{opacity:var(--fade,0)}
 .qcap{bottom:18vh}
+/* v24: Tipp-Flächen + Überblendung ohne Doppeltext */
+.sc input{min-height:46px;height:46px}
+.extras input,.form input[type=checkbox]{-webkit-appearance:none;appearance:none;width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px;margin:-10px -10px -10px -10px!important;border:0;border-radius:0;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%23fff' stroke='%233f5b3a' stroke-width='2'/%3E%3C/svg%3E") center/24px 24px no-repeat}
+.extras input:checked,.form input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='5' fill='%233f5b3a' stroke='%233f5b3a' stroke-width='2'/%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.extras input:focus-visible,.form input[type=checkbox]:focus-visible{outline:2px solid var(--or);outline-offset:-8px}
+.form label a{display:inline-block;padding:11px 0;margin:-11px 0}
+details:not([open]) > :not(summary){display:none}
+.sc-t{transition:opacity .3s,transform .4s,visibility 0s .3s}
+.sc-t.on{transition:opacity .6s .3s,transform .8s cubic-bezier(.2,.8,.2,1) .3s,visibility 0s .3s}
+.extras input,.form input[type=checkbox]{margin:-10px -6px -10px 0!important;background-position:left center}
+.extras input,.form input[type=checkbox]{margin-right:-14px!important}
