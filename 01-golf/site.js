@@ -44,7 +44,7 @@ if (f1 && !RM) {
     if (scrollY > 40) { introDone = true; return; }
     const p = f1.play();
     const stop = () => { if (!introDone) { f1.pause(); introDone = true; onScroll(); } };
-    if (p) p.then(() => setTimeout(stop, 2200)).catch(() => { introDone = true; });
+    if (p) p.then(() => setTimeout(stop, 400)).catch(() => { introDone = true; });
     addEventListener('scroll', stop, { once: true, passive: true });
   };
   if (f1.readyState >= 2) startIntro(); else f1.addEventListener('loadeddata', startIntro, { once: true });
@@ -65,7 +65,7 @@ function onScroll() {
       if (r.bottom < -50 || r.top > innerHeight + 50) return;
       const p = progress(sec), v = $('video', sec);
       if (v && v.duration && (sec.id !== 'start' || introDone)) {
-        const minT = sec.id === 'start' ? 2.2 : 0;
+        const minT = sec.id === 'start' ? 0.4 : 0;
         const t = minT + p * (v.duration - .05 - minT);
         if (Math.abs(v.currentTime - t) > .03) v.currentTime = t;
       }
