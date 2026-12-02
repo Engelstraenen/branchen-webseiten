@@ -1,3 +1,4 @@
+const APP = 'https://engelstraenen.github.io/hohe-weide-app/';
 /* Golfclub Hohe Weide – Seitenlogik (ohne Fremd-Skripte) */
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -198,7 +199,10 @@ $$('[data-round]').forEach(a => a.addEventListener('click', () => { hour.value =
 const bb = $('#bookbtn');
 bb && bb.addEventListener('click', () => {
   const day = $('#days [aria-pressed=true]');
-  modal(`<h3>Startzeit reserviert (Demo)</h3><p style="margin:12px 0 20px">${day ? day.dataset.label : ''}, ${state.slot} Uhr · ${state.players} Spieler · ${$('#sum').textContent}</p><p class="note">Dies ist ein Demo-Betrieb. Im echten Betrieb folgen hier Name, E-Mail und Zahlung, die Bestätigung kommt sofort per E-Mail.</p><p style="margin-top:14px"><a class="btn ghost" href="restaurant.html#reservieren">Tisch nach der Runde reservieren</a></p>`);
+  const r = $('#round [aria-pressed=true]'), dt = new Date(); dt.setDate(dt.getDate() + state.day);
+  const bk = { id: 'W' + Date.now().toString(36).toUpperCase(), date: dt.toISOString().slice(0, 10), label: day ? day.dataset.label : '', time: state.slot, players: state.players, round: r ? r.textContent.split('·')[0].trim() : '18 Löcher', total: $('#sum').textContent, extras: $$('#extras input:checked').map(i => i.dataset.n), src: 'Webseite', ts: Date.now() };
+  try { const L = JSON.parse(localStorage.getItem('hw-bookings') || '[]'); L.push(bk); localStorage.setItem('hw-bookings', JSON.stringify(L)); } catch (e) {}
+  modal(`<h3>Startzeit reserviert (Demo)</h3><p style="margin:12px 0 20px">${day ? day.dataset.label : ''}, ${state.slot} Uhr · ${state.players} Spieler · ${$('#sum').textContent}</p><p class="note">Dies ist ein Demo-Betrieb. Im echten Betrieb folgen hier Name, E-Mail und Zahlung, die Bestätigung kommt sofort per E-Mail.</p><p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${APP}#buchungen">In der App ansehen</a><a class="btn ghost" href="restaurant.html#reservieren">Tisch nach der Runde reservieren</a></p>`);
 });
 
 /* Modal */

@@ -3,7 +3,7 @@
 :root{
   --bg:#ece4d4; --paper:#f6f2ea; --ink:#1f2a1f; --ink2:#4a5547; --line:#d6ccb8;
   --or:#3f5b3a; --or-rgb:63,91,58; --on-or:#f6f2ea; --or2:#2f4630; --sand:#d9c9a6;
-  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,sans-serif;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Inter",system-ui,-apple-system,sans-serif;
   --r:18px; --hdr:72px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -507,3 +507,10 @@ details:not([open]) > :not(summary){display:none}
 .sc-t.on{transition:opacity .6s .3s,transform .8s cubic-bezier(.2,.8,.2,1) .3s,visibility 0s .3s}
 .extras input,.form input[type=checkbox]{margin:-10px -6px -10px 0!important;background-position:left center}
 .extras input,.form input[type=checkbox]{margin-right:-14px!important}
+
+/* v25: Cormorant Garamond */
+h1,h2,h3{font-weight:500;letter-spacing:0}
+.logo{font-weight:600}
+h1{font-size:clamp(2.8rem,7.6vw,6.9rem)}
+h2{font-size:clamp(2.2rem,5vw,4.3rem)}
+*{font-variant-numeric:lining-nums}

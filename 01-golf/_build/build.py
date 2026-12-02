@@ -20,8 +20,8 @@ def head(title, desc, preload=None):
 <meta name="theme-color" content="#3f5b3a"><meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="preload" as="font" type="font/woff2" href="fonts/fraunces-latin.woff2" crossorigin>
-{pl}<link rel="stylesheet" href="style.css?v={V}"><link rel="icon" href="app/icon.svg" type="image/svg+xml"><link rel="manifest" href="app/manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="fonts/cormorant-latin.woff2" crossorigin>
+{pl}<link rel="stylesheet" href="style.css?v={V}"><link rel="icon" href="app/icon.svg" type="image/svg+xml">
 </head>'''
 
 def header(dark_top=True):
@@ -45,7 +45,7 @@ def footer():
  <div><a class="logo" href="index.html" style="color:#fff">{LOGO}<span>Hohe Weide<small>GOLFCLUB</small></span></a>
  <p style="margin-top:16px;max-width:22em;opacity:.8">18 Löcher, 6-Loch-Kurzplatz, Driving Range und eine Terrasse, die allen offensteht.</p></div>
  <div><h5>Kontakt</h5><ul><li>Am Heidesee 1<br>21224 Hohe Weide (fiktiv)</li><li><a href="tel:+490000000000">+49 0000 000000</a></li><li><a href="mailto:demo@example.com">demo@example.com</a></li><li>Rezeption 7–20 Uhr</li></ul></div>
- <div><h5>Club</h5><ul><li><a href="platz.html">Der Platz</a></li><li><a href="einsteigen.html">Golf lernen</a></li><li><a href="startzeiten.html">Startzeiten &amp; Preise</a></li><li><a href="restaurant.html">Restaurant &amp; Terrasse</a></li><li><a href="mitgliedschaft.html">Mitgliedschaft</a></li><li><a href="app/">Club-App</a></li></ul></div>
+ <div><h5>Club</h5><ul><li><a href="platz.html">Der Platz</a></li><li><a href="einsteigen.html">Golf lernen</a></li><li><a href="startzeiten.html">Startzeiten &amp; Preise</a></li><li><a href="restaurant.html">Restaurant &amp; Terrasse</a></li><li><a href="mitgliedschaft.html">Mitgliedschaft</a></li><li><a href="https://engelstraenen.github.io/hohe-weide-app/">Club-App</a></li></ul></div>
  <div><h5>Rechtliches</h5><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="barrierefreiheit.html">Barrierefreiheit</a></li><li><a href="#" data-consent-open>Cookie-Einstellungen</a></li></ul></div>
 </div>
 <div class="frev" aria-label="Bewertungsportale">
