@@ -21,14 +21,31 @@
 
   /* Bildfolgen: je Film eigener Ordner, Desktop/Handy getrennt, nur Nachbarn im Speicher */
   const seqs = {};
+  /* Laden: zuerst grob (jedes 16. Bild), dann feiner; Fenster um die aktuelle Stelle hat Vorrang.
+     Gezeigt wird immer das nächstliegende fertige Bild, nie eine leere Bühne. */
   function seqOf(id) {
     if (seqs[id]) return seqs[id];
-    const d = S.seqs[id]; const dir = (mob() ? d.m : d.d);
-    const imgs = new Array(d.n);
+    const d = S.seqs[id]; const dir = (mob() ? d.m : d.d); const n = d.n;
+    const imgs = new Array(n), st = new Uint8Array(n), order = [], seen = new Uint8Array(n);
+    for (const step of [24, 12, 6, 3, 1]) for (let k = 0; k < n; k += step) if (!seen[k]) { seen[k] = 1; order.push(k); }
+    let cur = 0, oi = 0, active = 0;
+    const pick = () => {
+      for (let r = 0; r <= 14; r++) { if (cur + r < n && !st[cur + r]) return cur + r; if (r && cur - r >= 0 && !st[cur - r]) return cur - r; }
+      while (oi < order.length) { const k = order[oi++]; if (!st[k]) return k; }
+      return -1;
+    };
+    const pump = () => {
+      while (active < 6) {
+        const k = pick(); if (k < 0) return; st[k] = 1; active++;
+        const im = new Image(); im.decoding = 'async';
+        im.onload = im.onerror = () => { active--; st[k] = 2; if (im.naturalWidth) { imgs[k] = im; last = -1; } pump(); };
+        im.src = dir + String(k + 1).padStart(4, '0') + '.webp?v=' + S.v;
+      }
+    };
     return (seqs[id] = { d, dir, imgs, get(i) {
-      i = clamp(Math.round(i), 0, d.n - 1);
-      for (let k = i - 6; k <= i + 18; k++) if (k >= 0 && k < d.n && !imgs[k]) { const im = new Image(); im.decoding = 'async'; im.src = dir + String(k + 1).padStart(4, '0') + '.webp?v=' + S.v; imgs[k] = im; }
-      for (let k = i; k >= 0; k--) if (imgs[k] && imgs[k].complete && imgs[k].naturalWidth) return imgs[k];
+      i = clamp(Math.round(i), 0, n - 1); cur = i; pump();
+      if (imgs[i]) return imgs[i];
+      for (let r = 1; r < n; r++) { if (i - r >= 0 && imgs[i - r]) return imgs[i - r]; if (i + r < n && imgs[i + r]) return imgs[i + r]; }
       return null;
     } });
   }
