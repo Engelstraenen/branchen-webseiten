@@ -1,5 +1,6 @@
 // PIZZA POINT Ratingen – Speisekarte (Quelle: bestellen-pizzapoint.de, Stand 02.12.2026)
 // "ANNAHME" = nicht von der Seite, mit dem Inhaber klären.
+const MIN_ORDER = 15;        // Mindestbestellwert laut bestellen-pizzapoint.de, Liefergebiet 40878 Ratingen (07.12.2026)
 const SIZE_EXTRA_41 = 5.0;   // ANNAHME: Aufpreis Ø 41 cm
 const EXTRA_PRICE = 1.5;     // ANNAHME: je Extra-Belag
 const X = (s) => { const o = {}; (s || '').split(/\s+/).filter(Boolean).forEach(t => { const m = t.match(/^([a-z]+)(\d*)$/); o[m[1]] = +(m[2] || 1); }); return o; };
@@ -10,7 +11,7 @@ const F = (nr, name, desc, price) => ({ nr, name, desc, price });
 const PAN = (base, bake) => ({ base, bake: bake ? 'ja' : 'nein' });
 
 const CATS = [
-  { id: 'pizza', name: 'Pizza', kind: 'pizza', note: 'Fruchtig-würzige Tomatensauce und echter Gouda-Mozzarella-Mix · Ø 28 cm oder Ø 41 cm', items: [
+  { id: 'pizza', name: 'Pizza', kind: 'pizza', note: 'Fruchtig-würzige Tomatensauce und echter Gouda-Mozzarella-Mix', items: [
     B('1', 'Margherita', 'Tomatensauce, Käse, Basilikum', 8.9, 'tomate', 'cheese basil'),
     B('2', 'Salami', 'mit Salami', 9.9, 'tomate', 'cheese salami3'),
     B('3', 'Schinken', 'mit Kochschinken', 9.9, 'tomate', 'cheese ham3'),

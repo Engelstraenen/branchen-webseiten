@@ -42,11 +42,13 @@
   function size() { dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
   addEventListener('resize', size); size();
 
-  let last = -1;
+  let last = -1, resized = false;
+  addEventListener('resize', () => { resized = true; });
   function frame() {
     const r = host.getBoundingClientRect(); const vh = stage.clientHeight || innerHeight;
     const y = clamp(-r.top / vh, 0, total - 1e-4);
-    if (Math.abs(y - last) < 1e-4) return requestAnimationFrame(frame);
+    if (Math.abs(y - last) < 1e-4 && !resized) return requestAnimationFrame(frame);
+    resized = false;
     last = y;
     let acc = 0, si = 0; while (si < steps.length - 1 && y >= acc + steps[si].len) acc += steps[si++].len;
     const s = steps[si], t = clamp((y - acc) / s.len, 0, 1);
@@ -64,13 +66,14 @@
     if (s.seq) {
       const q = seqOf(s.seq); const f = s.from + (s.to - s.from) * t; const im = q.get(f);
       for (const o of steps) if (o.seq && o !== s && Math.abs(steps.indexOf(o) - si) === 1) seqOf(o.seq).get(o.from);
+      if (!im) last = -1; // Bild noch nicht geladen: nächsten Frame erneut zeichnen
       if (im) {
         const box = mob() ? (s.boxM || q.d.boxM || [0.5, 0.42, 1.25]) : (s.boxD || q.d.boxD || [0.62, 0.5, 0.95]);
         if (s.full) { const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; cx.drawImage(im, (W - w) * box[0] * dpr, (H - h) * .5 * dpr, w * dpr, h * dpr); }
         else { const sc = Math.min(W * box[2] / im.naturalWidth, H * box[2] * 1.1 / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; cx.drawImage(im, (W * box[0] - w / 2) * dpr, (H * box[1] - h / 2) * dpr, w * dpr, h * dpr); }
       }
     }
-    tEls.forEach(e => { const on = +e.dataset.i === si && t > .08 && t < .94; e.classList.toggle('on', on); });
+    tEls.forEach(e => { const on = +e.dataset.i === si && (si === 0 || t > .08) && (si === steps.length - 1 || t < .94); e.classList.toggle('on', on); });
     num.textContent = s.n || ''; num.style.color = s.numC || '';
     requestAnimationFrame(frame);
   }

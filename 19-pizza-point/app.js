@@ -81,7 +81,9 @@ const Cart = {
   ch(i, d) { this.a[i].n += d; if (this.a[i].n < 1) this.a.splice(i, 1); this.save(); },
   draw() {
     q('#cartn').textContent = this.a.reduce((s, x) => s + x.n, 0);
-    q('#sum').textContent = eur(this.a.reduce((s, x) => s + x.n * x.price, 0));
+    const sum = this.a.reduce((s, x) => s + x.n * x.price, 0); q('#sum').textContent = eur(sum);
+    const rest = Math.max(0, MIN_ORDER - sum), mb = q('#minbar');
+    if (mb) { mb.querySelector('i').style.transform = 'scaleX(' + Math.min(1, sum / MIN_ORDER) + ')'; mb.querySelector('span').textContent = rest > 0 ? 'Noch ' + eur(rest) + ' bis zum Mindestbestellwert von ' + eur(MIN_ORDER) : 'Mindestbestellwert erreicht'; mb.classList.toggle('ok', rest === 0); q('#order').classList.toggle('off', rest > 0); }
     const box = q('#items'); box.innerHTML = this.a.length ? '' : '<p class="empty">Noch nichts drin. Such dir was Leckeres aus.</p>';
     this.a.forEach((x, i) => { const el = document.createElement('div'); el.className = 'it'; el.innerHTML = `${x.img ? `<img src="${x.img}" alt="">` : ''}<div class="nm">${x.name}<small>${x.sub || ''} · ${eur(x.price)}</small></div><div class="q"><button aria-label="weniger">−</button><span>${x.n}</span><button aria-label="mehr">+</button></div>`; const [m, p] = qa('button', el); m.onclick = () => this.ch(i, -1); p.onclick = () => this.ch(i, 1); box.appendChild(el); });
   },
@@ -106,8 +108,7 @@ function opts(step, list) { return list.map(o => `<button data-s="${step}" data-
 function drawSteps() {
   const { k, cfg, sel } = B; const ks = KINDS[B.kind].steps; let h = '';
   if (k === 'pizza') {
-    h += `<div class="step"><h4>Größe</h4><div class="opts">${opts('size', ks.find(s => s.k === 'size').opts)}</div></div>`;
-    h += `<div class="step"><h4>Sauce</h4><div class="opts">${opts('sauce', [{ id: 'tomate', name: 'Tomatensauce' }, { id: 'hollandaise', name: 'Hollandaise' }, { id: 'sahne', name: 'Crème fraîche' }])}</div></div>`;
+    h += `<div class="step"><h4>Sauce</h4><div class="opts">${opts('sauce', [{ id: 'tomate', name: 'Tomatensauce' }, { id: 'hollandaise', name: 'Hollandaise' }])}</div></div>`;
     h += `<div class="step"><h4>Belag · je ${eur(EXTRA_PRICE)} · nochmal tippen = doppelt</h4><div class="opts">${cfg.toppings.map(t => tbtn(t)).join('')}</div></div>`;
   } else {
     h += `<div class="step"><h4>Nudeln / Beilage</h4><div class="opts">${opts('base', ks.find(s => s.k === 'base').opts.filter(o => cfg.bases.includes(o.id)))}</div></div>`;
@@ -133,7 +134,7 @@ function bake() {
   const btn = q('#badd'), p = bprice(); btn.disabled = true; btn.textContent = B.k === 'pizza' ? 'Im Ofen …' : 'In der Pfanne …';
   bstage.classList.add('baking'); B.k === 'pizza' ? B.st.bake(true, 1300) : B.st.finish(1300);
   const desc = Object.keys(B.sel.extras).filter(x => x !== 'cheese').map(x => (T[x] ? T[x].n : x)).join(', ');
-  setTimeout(() => { Cart.add({ k: B.item.id + JSON.stringify(B.sel), name: B.item.name, sub: desc || 'nach Wahl', price: p, img: null }); fly(bstage, null); setBau(B.k); }, 1450);
+  setTimeout(() => { Cart.add({ k: B.item.id + JSON.stringify(B.sel), name: B.item.name, sub: desc || 'nach Wahl', price: p, img: null }); fly(bstage, null); openC(true); setBau(B.k); }, 1450);
 }
 qa('.bau .tabs button').forEach(b => b.onclick = () => setBau(b.dataset.k));
 setBau('pizza');

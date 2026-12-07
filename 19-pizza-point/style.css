@@ -193,3 +193,11 @@ footer .legal a{color:#a9b3a2;min-height:44px;display:inline-flex;align-items:ce
 a.src{display:inline-flex;align-items:center;min-height:44px}
 .bau .step h4{font-size:.875rem}
 footer h5{font-size:.875rem}
+.top .logo{width:auto;height:62px}
+@media (max-width:767px){.top .logo{height:54px}}
+/* Mindestbestellwert im Warenkorb */
+.minbar{padding:14px 20px 0;display:grid;gap:8px;font-size:.875rem;color:var(--mut)}
+.minbar b{display:block;height:8px;border-radius:99px;background:rgba(var(--gr-rgb),.14);overflow:hidden}
+.minbar i{display:block;height:100%;background:var(--gr);transform-origin:left;transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.minbar.ok span{color:var(--gr);font-weight:600}
+#order.off{opacity:.45;pointer-events:none}
