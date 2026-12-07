@@ -89,4 +89,5 @@
   document.querySelectorAll('[data-ph] img').forEach(im => { const hide = () => im.closest('[data-ph]').classList.add('noimg'); if (im.complete && !im.naturalWidth) hide(); im.addEventListener('error', hide); });
 })();
 </script>
+<script>(()=>{const t=document.getElementById('top');const f=()=>t.classList.toggle('solid',scrollY>40);addEventListener('scroll',f,{passive:true});f();})();</script>
 </body></html>
