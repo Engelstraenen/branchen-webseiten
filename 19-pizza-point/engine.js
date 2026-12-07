@@ -275,7 +275,7 @@ class Stage {
     } else if (k === 'pan' && this.pasta) {
       const nm = 'pasta_' + ({ tomatensauce: 'tomate', sahne: 'sahne', rosa: 'rosa', kaese: 'kaese', bolognese: 'bolognese', carbonara: 'carbonara', pesto: 'pesto', curry: 'curry', oel: 'oel' }[id]); const has = !!PHOTO.bases[nm];
       L.innerHTML = `<g clip-path="url(#clipPasta)"><g class="ph" style="mix-blend-mode:multiply">${has ? IMG(nm, 210, 'opacity=".85"') : ''}<circle r="92" fill="${col}" opacity="${has ? '.38' : '.7'}"/></g></g>`; const ph = $('.ph', L);
-      if (A) { this.an(ph, [{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 1900, fill: 'backwards' }); old.forEach(n => this.an(n, [{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 1900, fill: 'forwards' })); dur = 1900; this.mix(0, 2000, true); }
+      if (A) { this.an(ph, [{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 1900, fill: 'backwards' }); old.forEach(n => this.an(n, [{ opacity: 1 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 1900, fill: 'forwards' })); dur = 1900; this.toss(250, 2); }
     } else { // pan, schnitzel: Gießen
       const c = k === 'pan' ? [0, 0, 66] : [-14, 4, 56]; const [cx, cy, R] = c; let pts = ''; const N = 12; const P = []; for (let i = 0; i < N; i++) { const a = i / N * 6.283, rr = R * (.82 + r() * .3); P.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
       let d = `M${(P[0][0] + P[N - 1][0]) / 2} ${(P[0][1] + P[N - 1][1]) / 2}`; for (let i = 0; i < N; i++) { const a = P[i], b = P[(i + 1) % N]; d += ` Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; }
@@ -448,7 +448,7 @@ class Stage {
     if (this.photo || this.rol) { this.bake(true, dur); return; }
     if (this.sch) { this.cook(Math.min(dur, 3000), 'oil'); return; }
     if (this.pasta) { this.cook(Math.min(dur, 2800), 'sauce'); this.toss(300, 3); } else { this.animate = true; this.steam(); setTimeout(() => this.sizzle(), 500); setTimeout(() => this.steam(), 1300); }
-    if (this.pasta || this.salad) this.mix(0, Math.min(dur, 2000), true);
+    if (this.salad) this.mix(0, Math.min(dur, 2000), true);
     this.an(this.sg, [{ transform: 'scale(' + this.sc + ')' }, { transform: 'scale(' + (this.sc * 1.04) + ')' }, { transform: 'scale(' + this.sc + ')' }], { duration: 500, delay: dur - 600 });
   }
   bake(animate, dur = 4200) {
