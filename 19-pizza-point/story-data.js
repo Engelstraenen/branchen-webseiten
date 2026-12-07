@@ -22,11 +22,11 @@
       ...intro([['v2', 0, 60], ['v2', 60, 130], ['v2', 130, 200]]),
       { len: 2.0, bg: BG, seq: 'v2', from: 200, to: 359, n: '04', eb: 'Sechs Stücke, sechs Sorten', h: 'Nicht entscheiden<br>können?', p: 'Margherita, Salami, Hawaii, Hollandaise, Schinken mit Champignons, Thunfisch mit Zwiebeln. Jedes Stück eine andere Pizza von unserer Karte.' },
       { len: 1.2, bg: BG, seq: 'v2', from: 359, to: 359, n: '05', eb: 'Die ganze Karte', h: 'Probier dich<br>durch.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10. Mindestbestellwert 15 €.', cta: ['Zur Speisekarte', '#karte'] } ] },
-    3: { v: 6, mask: 'wide', seqs: { v3: sq('v3', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
-      ...intro([['v3', 0, 30], ['v3', 30, 60], ['v3', 60, 90]]),
-      { len: 1.2, bg: BG, seq: 'v3', from: 90, to: 130, n: '04', eb: 'Es fängt mit Teig an', h: 'Erst<br>der Boden.', p: 'Dünn in der Mitte, mit Rand, der im Ofen aufgeht.' },
-      { len: 1.8, bg: BG, seq: 'v3', from: 130, to: 240, n: '05', eb: 'Soße, Käse, Belag', h: 'Dann alles,<br>was du willst.', p: 'Tomatensoße oder Hollandaise, Mozzarella und fast dreißig Zutaten zum Dazubestellen, je 1,50 €.' },
-      { len: 1.8, bg: BG, seq: 'v3', from: 240, to: 359, n: '06', eb: 'Ab in den Ofen', h: 'Heiß in<br>die Box.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10.', cta: ['Selbst belegen', '#bauen'] } ] }
+    3: { v: 7, mask: 'wide', seqs: { v3: sq('v3', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
+      ...intro([['v3', 0, 20], ['v3', 20, 40], ['v3', 40, 60]]),
+      { len: 1.2, bg: BG, seq: 'v3', from: 60, to: 100, n: '04', eb: 'Es fängt mit Teig an', h: 'Erst<br>der Boden.', p: 'Dünn in der Mitte, mit Rand, der im Ofen aufgeht.' },
+      { len: 1.8, bg: BG, seq: 'v3', from: 100, to: 264, n: '05', eb: 'Soße, Käse, Belag', h: 'Dann alles,<br>was du willst.', p: 'Tomatensoße oder Hollandaise, Mozzarella und fast dreißig Zutaten zum Dazubestellen, je 1,50 €.' },
+      { len: 1.8, bg: BG, seq: 'v3', from: 264, to: 359, n: '06', eb: 'Ab in den Ofen', h: 'Heiß in<br>die Box.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10.', cta: ['Selbst belegen', '#bauen'] } ] }
   };
   const k = (new URLSearchParams(location.search).get('s') || '2');
   window.PP_STORY_KEY = S[k] ? k : '2';
