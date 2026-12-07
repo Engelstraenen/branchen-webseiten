@@ -1,0 +1,50 @@
+/* Unterseite Foodtruck & Catering */
+.ft-page .top{justify-content:space-between}
+.ft-nav{display:flex;gap:22px;align-items:center;font-weight:600}
+.ft-nav a{color:var(--ink);text-decoration:none}
+.ft-nav a.btn{color:var(--on-gr)}
+@media (max-width:767px){.ft-nav a:not(.btn){display:none}}
+.ft-hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;background:var(--cream)}
+.ft-hero-ph{position:absolute;inset:0}
+.ft-hero-ph img{width:100%;height:100%;object-fit:cover;object-position:62% 50%;animation:ftZoom 14s ease-out both}
+@keyframes ftZoom{from{transform:scale(1.08)}to{transform:none}}
+.ft-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(247,245,239,.96) 0%,rgba(247,245,239,.86) 34%,rgba(247,245,239,0) 62%)}
+.ft-hero-ph.noimg{display:none}
+.ft-hero-tx{position:relative;z-index:2;max-width:560px;padding:calc(120px + env(safe-area-inset-top)) var(--pad) clamp(48px,9vh,110px);animation:ftIn .7s .1s both}
+@keyframes ftIn{from{opacity:0;transform:translateY(18px)}}
+.ft-hero h1{font:800 clamp(3rem,8.4vw,6.6rem)/.92 var(--fd);letter-spacing:-.03em;margin:.12em 0 .3em}
+.ft-hero .lead{font-size:clamp(1.05rem,1.6vw,1.25rem);line-height:1.5;color:var(--ink);margin:0 0 1.6em;max-width:30em}
+.ft-hero .back{display:inline-block;margin-bottom:28px;color:var(--mut);text-decoration:none;font-weight:600;min-height:44px;line-height:44px}
+@media (max-width:767px){
+  .ft-hero{align-items:end}
+  .ft-hero-ph img{object-position:58% 40%}
+  .ft-hero::after{background:linear-gradient(180deg,rgba(247,245,239,0) 18%,rgba(247,245,239,.9) 52%,rgba(247,245,239,.98) 100%)}
+  .ft-hero-tx{padding-top:42svh}
+}
+.ft-anlass{padding:clamp(80px,12vw,150px) var(--pad) clamp(40px,6vw,80px)}
+.ft-anlass h2,.ft-ablauf h2,.ft-karte h2,.ft-cta h2{font:800 clamp(2.2rem,5.4vw,4.2rem)/.98 var(--fd);letter-spacing:-.025em;margin:0 0 .7em}
+.ft-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:clamp(18px,3vw,40px);align-items:start}
+.ft-list li{border-top:2px solid var(--ink);padding-top:18px}
+.ft-list li:nth-child(2){margin-top:56px}.ft-list li:nth-child(3){margin-top:112px}
+.ft-list span{font:700 .875rem var(--fb);color:var(--gr)}
+.ft-list h3{font:700 clamp(1.5rem,2.6vw,2rem)/1.05 var(--fd);margin:.3em 0 .4em}
+.ft-list p{margin:0;color:var(--mut);line-height:1.55}
+@media (max-width:900px){.ft-list{grid-template-columns:1fr}.ft-list li:nth-child(n){margin-top:0}}
+.ft-ablauf{background:var(--gr);color:var(--on-gr);padding:clamp(80px,11vw,140px) 0}
+.ft-ablauf .wrap,.ft-cta .wrap{padding:0 var(--pad);max-width:1240px;margin:0 auto}
+.ft-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,3vw,36px);counter-reset:s}
+.ft-steps>div{position:relative;padding:26px 0 0}
+.ft-steps b{font:800 clamp(4rem,9vw,7rem)/.8 var(--fd);color:rgba(255,255,255,.18);display:block;margin-bottom:-.18em}
+.ft-steps h3{font:700 1.45rem var(--fd);margin:0 0 .4em}
+.ft-steps p{margin:0;line-height:1.55;opacity:.9}
+@media (max-width:767px){.ft-steps{grid-template-columns:1fr}}
+.ft-karte{padding:clamp(80px,11vw,140px) var(--pad)}
+.ft-sub{color:var(--mut);margin:-.8em 0 1.8em;font-size:1.05rem}
+.ft-dish{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));border-top:1px solid var(--line)}
+.ft-dish li{display:grid;gap:4px;padding:18px 0;border-bottom:1px solid var(--line);padding-right:18px}
+.ft-dish .nr{font:600 .875rem var(--fb);color:var(--gr)}
+.ft-dish b{font:700 1.3rem var(--fd)}
+.ft-dish small{color:var(--mut);font-size:.95rem}
+.ft-cta{background:var(--cream);padding:clamp(80px,11vw,140px) 0;text-align:left}
+.ft-cta p{max-width:32em;font-size:1.1rem;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.ft-hero-ph img,.ft-hero-tx{animation:none}}

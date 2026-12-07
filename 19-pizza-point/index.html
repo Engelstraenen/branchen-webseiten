@@ -10,24 +10,25 @@
 <link rel="preload" as="image" href="assets/seq/c/m/0360.webp?v=3" media="(max-width:767px)" fetchpriority="high">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/logo-pp.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="top" id="top">
   <a href="#story" aria-label="Pizza Point Startseite"><img class="logo" src="assets/logo-pp.png?v=1" alt="Pizza Point Logo" width="301" height="316"></a>
   <nav aria-label="Hauptmenü">
-    <a href="#karte">Speisekarte</a><a href="#bauen" data-bau="pizza">Build your Pizza</a><a href="#bauen" data-bau="pasta">Build your Pasta</a><a href="#catering">Foodtruck &amp; Catering</a><a href="#bewertungen">Bewertungen</a><a href="#kontakt">Kontakt</a>
+    <a href="#karte">Speisekarte</a><a href="#bauen" data-bau="pizza">Build your Pizza</a><a href="#bauen" data-bau="pasta">Build your Pasta</a><a href="catering.html">Foodtruck &amp; Catering</a><a href="#bewertungen">Bewertungen</a><a href="#kontakt">Kontakt</a>
   </nav>
   <button class="burger" aria-label="Menü öffnen" id="burger"><i></i><i></i><i></i></button>
   <button class="cartbtn" id="cartbtn" aria-label="Warenkorb öffnen">Warenkorb <b id="cartn">0</b></button>
 </header>
 <div class="menu-full" id="menu" aria-hidden="true">
   <button class="x" id="menux" aria-label="Menü schließen">✕</button>
-  <a href="#karte">Speisekarte</a><a href="#bauen" data-bau="pizza">Build your Pizza</a><a href="#bauen" data-bau="pasta">Build your Pasta</a><a href="#catering">Foodtruck &amp; Catering</a><a href="#bewertungen">Bewertungen</a><a href="#kontakt">Kontakt</a>
+  <a href="#karte">Speisekarte</a><a href="#bauen" data-bau="pizza">Build your Pizza</a><a href="#bauen" data-bau="pasta">Build your Pasta</a><a href="catering.html">Foodtruck &amp; Catering</a><a href="#bewertungen">Bewertungen</a><a href="#kontakt">Kontakt</a>
 </div>
 
 <main>
   <section id="story"></section>
+  <nav class="sv-pick" aria-label="Story-Version zur Auswahl">Story-Version <a href="?s=1#story">1</a><a href="?s=2#story">2</a><a href="?s=3#story">3</a></nav>
 
   <section class="karte" id="karte">
     <div class="wrap">
@@ -57,7 +58,7 @@
       <p class="eyebrow">Foodtruck &amp; Catering</p>
       <h2>Pizza Point kommt zu dir.</h2>
       <p style="max-width:62ch;color:var(--mut)">Mit dem Pizza-Point-Foodtruck zu Geburtstagen, Hochzeiten und Firmenfeiern in Ratingen und Umgebung. Frisch gebacken vor Ort. Anfragen einfach telefonisch.</p>
-      <a class="btn" href="tel:+4921028678877">02102 8678877 anrufen</a>
+      <a class="btn" href="catering.html">Foodtruck ansehen</a> <a class="btn ghost" href="tel:+4921028678877">02102 8678877 anrufen</a>
     </div>
   </section>
 
@@ -136,8 +137,8 @@
 <script src="assets/web/manifest.js?v=1"></script>
 <script src="engine.js?v=1"></script>
 <script src="fotos.js?v=1"></script>
-<script src="app.js?v=2"></script>
-<script src="story-data.js?v=4"></script>
-<script src="story.js?v=4"></script>
+<script src="app.js?v=3"></script>
+<script src="story-data.js?v=5"></script>
+<script src="story.js?v=5"></script>
 </body>
 </html>

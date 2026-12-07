@@ -201,3 +201,44 @@ footer h5{font-size:.875rem}
 .minbar i{display:block;height:100%;background:var(--gr);transform-origin:left;transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .minbar.ok span{color:var(--gr);font-weight:600}
 #order.off{opacity:.45;pointer-events:none}
+
+#story[data-mask=wide] .st-cv{-webkit-mask-image:radial-gradient(ellipse 52% 58% at 62% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 52% 58% at 62% 50%,#000 70%,transparent 100%)}
+@media (max-width:767px){#story[data-mask=wide] .st-cv{-webkit-mask-image:radial-gradient(ellipse 80% 26% at 50% 33%,#000 66%,transparent 100%);mask-image:radial-gradient(ellipse 80% 26% at 50% 33%,#000 66%,transparent 100%)}}
+.sv-pick{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:6px;align-items:center;padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,40,28,.88);color:#fff;font:600 .875rem/1 var(--sans,system-ui);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.sv-pick a{display:grid;place-items:center;min-width:44px;height:44px;border-radius:999px;color:#fff;text-decoration:none}
+.sv-pick a[aria-current]{background:#fff;color:#1e5a32}
+/* Extras-Fenster je Gericht */
+.xs{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.xs[hidden]{display:none}
+.xs-shade{position:absolute;inset:0;background:rgba(18,24,20,.5);opacity:0;transition:opacity .25s}
+.xs.open .xs-shade{opacity:1}
+.xs-box{position:relative;width:min(760px,100%);max-height:min(88dvh,820px);display:flex;flex-direction:column;background:var(--paper);border-radius:var(--r) var(--r) 0 0;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+@media (min-width:900px){.xs{align-items:center}.xs-box{border-radius:var(--r);transform:translateY(30px) scale(.98);opacity:0;transition:transform .3s,opacity .3s}.xs.open .xs-box{opacity:1}}
+.xs.open .xs-box{transform:none}
+.xs-x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--cream);font-size:1.5rem;cursor:pointer;z-index:2}
+.xs-hd{display:flex;gap:18px;align-items:center;padding:22px 64px 14px 22px;border-bottom:1px solid var(--line)}
+.xs-ph img{width:96px;height:96px;object-fit:cover;border-radius:16px;display:block}
+.xs-hd h3{font:700 clamp(1.4rem,3vw,1.9rem)/1.05 var(--fd);margin:.15em 0}
+.xs-desc{margin:0;color:var(--mut);font-size:.95rem}
+.xs-body{overflow:auto;padding:6px 22px 18px;overscroll-behavior:contain}
+.xs-body h4{font:700 1rem var(--fd);margin:18px 0 10px}
+.xs-body h4 small{font:500 .875rem var(--fb);color:var(--mut);margin-left:6px}
+.xs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.xs-grid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 9px;min-height:44px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;font:600 .875rem var(--fb);color:var(--ink);transition:border-color .15s,transform .15s}
+.xs-grid button img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.xs-grid button i{width:54px;height:54px;border-radius:50%;background:var(--cream)}
+.xs-grid button:hover{border-color:rgba(var(--gr-rgb),.5)}
+.xs-grid button:active{transform:scale(.96)}
+.xs-grid button.on{border-color:var(--gr);background:rgba(var(--gr-rgb),.06)}
+.xs-grid em{position:absolute;right:6px;top:6px;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font:700 .75rem var(--fb);font-style:normal;color:var(--on-gr);background:var(--gr);opacity:0;transform:scale(.6);transition:.15s}
+.xs-grid button.on em{opacity:1;transform:none}
+.xs-opts{display:flex;flex-wrap:wrap;gap:8px}
+.xs-opts button{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font:600 .9rem var(--fb);color:var(--ink)}
+.xs-opts button span{color:var(--mut);font-weight:500}
+.xs-opts button.on{border-color:var(--gr);background:var(--gr);color:var(--on-gr)}
+.xs-opts button.on span{color:var(--on-gr)}
+.xs-ft{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 22px;border-top:1px solid var(--line)}
+.xs-sum{font:800 1.5rem var(--fd)}
+.xs-go{min-height:48px}
+:focus-visible{outline:3px solid var(--gr2);outline-offset:2px}
+body:has(.xs:not([hidden])) .sv-pick{display:none}

@@ -2,7 +2,7 @@
    Essen = freigestellte KI-Filme (Bildfolgen mit Alpha), Hintergrund/Blöcke/Typo = Code.
    Konfiguration kommt aus story-data.js (window.PP_STORY). Ohne Daten bleibt #story leer. */
 (function () {
-  const S = window.PP_STORY; const host = document.getElementById('story');
+  const S = window.PP_STORY; const host = document.getElementById('story'); if (S && host) host.dataset.mask = S.mask || 'c'; document.querySelectorAll('.sv-pick a').forEach(a => { if (a.textContent === window.PP_STORY_KEY) a.setAttribute('aria-current', 'true'); });
   if (!S || !host) return;
   const mob = () => innerWidth < 768;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

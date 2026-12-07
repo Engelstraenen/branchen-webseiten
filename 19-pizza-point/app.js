@@ -27,12 +27,12 @@ CATS.forEach(c => {
       const el = document.createElement('article'); el.className = 'card';
       el.innerHTML = `<div class="ph">${ph ? `<img src="${ph}" alt="${c.name} ${it.name}" loading="lazy" width="800" height="800">` : '<div class="stg"></div>'}${it.nr ? `<span class="nr">Nr. ${it.nr}</span>` : ''}</div><div class="bd"><h4>${it.name}</h4><p>${it.desc || ''}</p><div class="ft"><span class="pr">${eur(it.price)}</span><button class="add">In den Warenkorb</button></div></div>`;
       if (!ph && it.build) lazyStage(q('.stg', el), c, it);
-      q('.add', el).onclick = ev => addDish(c, it, ev.currentTarget);
+      q('.add', el).onclick = ev => openExtras(c, it, ev.currentTarget);
       box.appendChild(el);
     } else {
       const el = document.createElement('div'); el.className = 'row';
       el.innerHTML = `<div class="nm"><b>${it.nr ? it.nr + ' · ' : ''}${it.name}</b><span>${it.desc || ''}</span></div><span class="pr">${eur(it.price)}</span><button class="add" aria-label="${it.name} in den Warenkorb">+</button>`;
-      q('.add', el).onclick = ev => { Cart.add({ k: it.id, name: it.name, sub: it.desc, price: it.price, img: null }); fly(ev.currentTarget, null); };
+      q('.add', el).onclick = ev => EXTRAS_FOR(c) ? openExtras(c, it, ev.currentTarget) : (Cart.add({ k: it.id, name: it.name, sub: it.desc, price: it.price, img: null }), fly(ev.currentTarget, null));
       box.appendChild(el);
     }
   });
@@ -155,4 +155,64 @@ const rio = new IntersectionObserver(es => es.forEach(e => {
   qa('.stars').forEach(s => s.style.setProperty('--p', s.dataset.p + '%')); qa('#gbars b').forEach(b => b.style.width = b.dataset.w + '%');
 }), { threshold: .3 });
 rio.observe(q('#bewertungen'));
+
+/* ---------- Extras zu jedem Gericht ---------- */
+const XS = s => s.split(' ');
+const EXTRA_SETS = {
+  pizza: PIZZA_BUILD.toppings.filter(t => t !== 'cheese'),
+  pasta: PASTA_BUILD.extras, auflauf: PASTA_BUILD.extras, reis: PASTA_BUILD.extras,
+  salat: XS('chicken tuna feta mozz egg olive onion paprika shrimp ham mushroom tomato peperoni rucola parmesan'),
+  schnitzel: XS('mushroom broccoli onion paprika ham pineapple'),
+  panini: XS('ham salami sucuk tuna mozz feta onion peperoni olive mushroom paprika tomato rucola'),
+  broetchen: XS('ham salami sucuk tuna mozz feta spinach onion peperoni olive mushroom paprika')
+};
+/* echte Zusatzoptionen laut Speisekarte (alte Seite / Flyer) */
+const EXTRA_OPTS = {
+  pasta: [['ueberbacken', 'Mit Gouda überbacken', 1.5]],
+  auflauf: [['holl', 'Mit Sauce Hollandaise', 1.5]],
+  broetchen: [['aioli', 'Dip Aioli', 1.5], ['kraeuter', 'Dip Kräuterbutter', 1.5]],
+  snacks: [['aioli', 'Dip Aioli', 1.5], ['mayo', 'Dip Mayo', 1.5], ['ketchup', 'Dip Ketchup', 1.5], ['suesssauer', 'Dip Süß-Sauer', 1.5], ['bbq', 'Dip BBQ', 1.5]]
+};
+const EXTRAS_FOR = c => EXTRA_SETS[c.id] || EXTRA_OPTS[c.id];
+const xsheet = document.createElement('div'); xsheet.className = 'xs'; xsheet.setAttribute('role', 'dialog'); xsheet.setAttribute('aria-modal', 'true'); xsheet.setAttribute('aria-labelledby', 'xsh'); xsheet.hidden = true;
+xsheet.innerHTML = '<div class="xs-shade"></div><div class="xs-box"><button class="xs-x" aria-label="Schließen">×</button><div class="xs-hd"><div class="xs-ph"></div><div><p class="eyebrow xs-sub"></p><h3 id="xsh"></h3><p class="xs-desc"></p></div></div><div class="xs-body"></div><div class="xs-ft"><span class="xs-sum"></span><button class="btn xs-go">In den Warenkorb</button></div></div>';
+document.body.appendChild(xsheet);
+let XS_ST = null;
+function pieceSrc(id) { return (typeof PHOTO !== 'undefined' && PHOTO.pieces && PHOTO.pieces[id]) ? 'assets/web/' + id + '_0.webp' : null; }
+function openExtras(c, it, btn) {
+  const set = EXTRA_SETS[c.id] || [], opts = EXTRA_OPTS[c.id] || [];
+  if (!set.length && !opts.length) return addDish(c, it, btn);
+  XS_ST = { c, it, btn, sel: {}, opt: {} };
+  const ph = photoOf(c, it);
+  q('.xs-ph', xsheet).innerHTML = ph ? `<img src="${ph}" alt="">` : '';
+  q('.xs-sub', xsheet).textContent = c.name + (it.nr ? ' · Nr. ' + it.nr : '');
+  q('#xsh').textContent = it.name; q('.xs-desc', xsheet).textContent = it.desc || '';
+  let h = '';
+  if (opts.length) h += `<h4>Dazu</h4><div class="xs-opts">${opts.map(o => `<button data-o="${o[0]}"><b>${o[1]}</b><span>+ ${eur(o[2])}</span></button>`).join('')}</div>`;
+  if (set.length) h += `<h4>Extra-Zutaten <small>je ${eur(EXTRA_PRICE)} · nochmal tippen = doppelt</small></h4><div class="xs-grid">${set.map(t => { const src = pieceSrc(t); return `<button data-x="${t}">${src ? `<img src="${src}" alt="" loading="lazy">` : '<i></i>'}<span>${T[t] ? T[t].n : t}</span><em></em></button>`; }).join('')}</div>`;
+  q('.xs-body', xsheet).innerHTML = h;
+  qa('[data-x]', xsheet).forEach(b => b.onclick = () => { const id = b.dataset.x, n = XS_ST.sel[id] || 0; if (n >= 2) delete XS_ST.sel[id]; else XS_ST.sel[id] = n + 1; xsDraw(); });
+  qa('[data-o]', xsheet).forEach(b => b.onclick = () => { const id = b.dataset.o; XS_ST.opt[id] = !XS_ST.opt[id]; xsDraw(); });
+  xsDraw(); xsheet.hidden = false; requestAnimationFrame(() => xsheet.classList.add('open')); q('.xs-go', xsheet).focus({ preventScroll: true });
+}
+function xsPrice() { const s = XS_ST; let p = s.it.price; Object.values(s.sel).forEach(n => p += n * EXTRA_PRICE); (EXTRA_OPTS[s.c.id] || []).forEach(o => { if (s.opt[o[0]]) p += o[2]; }); return p; }
+function xsDraw() {
+  qa('[data-x]', xsheet).forEach(b => { const n = XS_ST.sel[b.dataset.x] || 0; b.classList.toggle('on', !!n); q('em', b).textContent = n > 1 ? '2×' : n ? '✓' : ''; });
+  qa('[data-o]', xsheet).forEach(b => b.classList.toggle('on', !!XS_ST.opt[b.dataset.o]));
+  q('.xs-sum', xsheet).textContent = eur(xsPrice());
+}
+function closeExtras() { xsheet.classList.remove('open'); setTimeout(() => { xsheet.hidden = true; }, 260); }
+q('.xs-x', xsheet).onclick = closeExtras; q('.xs-shade', xsheet).onclick = closeExtras;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !xsheet.hidden) closeExtras(); });
+q('.xs-go', xsheet).onclick = () => {
+  const { c, it, btn, sel, opt } = XS_ST; const keys = Object.keys(sel), ok = (EXTRA_OPTS[c.id] || []).filter(o => opt[o[0]]);
+  const names = keys.map(k => (sel[k] > 1 ? '2× ' : '') + (T[k] ? T[k].n : k)).concat(ok.map(o => o[1]));
+  const it2 = { ...it, id: it.id + (names.length ? '+' + keys.map(k => k + sel[k]).concat(ok.map(o => o[0])).join('.') : ''), price: xsPrice(), desc: names.length ? 'mit ' + names.join(', ') : it.desc };
+  if (it.build) it2.preset = { ...(it.preset || {}), extras: { ...((it.preset || {}).extras || {}) } }, keys.forEach(k => { it2.preset.extras[k] = Math.min(2, (it2.preset.extras[k] || 0) + sel[k]); });
+  closeExtras();
+  if (!it.build && !photoOf(c, it)) { Cart.add({ k: it2.id, name: it.name, sub: it2.desc, price: it2.price, img: null }); fly(btn, null); return; }
+  setTimeout(() => addDishX(c, it2, btn), 280);
+};
+function addDishX(c, it, btn) { const sub0 = c.name; const add0 = Cart.add.bind(Cart); Cart.add = o => { Cart.add = add0; add0({ ...o, sub: it.desc && it.desc.startsWith('mit ') ? it.desc : sub0 }); }; addDish(c, it, btn); }
+
 })();
