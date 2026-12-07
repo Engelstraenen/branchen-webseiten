@@ -1,0 +1,14 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baukasten-Test Pizza Point</title>
+<style>body{background:#f7f5ef;font-family:system-ui;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:16px}.c{background:#fff;border-radius:18px;padding:10px}.h{width:100%;aspect-ratio:1}.h svg{width:100%;height:100%}button{font:inherit;padding:10px 14px;border-radius:99px;border:0;background:#1f6b3a;color:#fff}</style>
+<body>
+<script src="menu.js"></script><script src="kinds.js"></script><script src="assets/web/manifest.js"></script><script src="engine.js"></script>
+<script>
+const show=(cid,nr)=>{const c=CATS.find(x=>x.id===cid),it=c.items.find(i=>i.nr===nr);it.id=cid+nr;
+ const d=document.createElement('div');d.className='c';d.innerHTML=`<b>${it.nr} ${it.name}</b> ${it.price.toFixed(2)} €<div class="h"></div><button>In den Warenkorb</button>`;document.body.appendChild(d);
+ const st=new Stage(d.querySelector('.h'),c.kind,it,{});const s=freshSel({...(c.kind==='pizza'?{size:'s28',oel:'ohne'}:{oel:'ohne',bake:'nein'}),...it.preset});
+ d.querySelector('button').onclick=()=>{const e={...s,extras:{}};st.apply({...s,extras:{}},false);let i=0;const ks=Object.entries(s.extras);
+  const step=()=>{if(i<ks.length){e.extras[ks[i][0]]=ks[i][1];st.apply(JSON.parse(JSON.stringify(e)),true);i++;setTimeout(step,260);}else{c.kind==='pizza'?st.bake(true,1300):st.finish(1300);}};step();};
+ st.apply(s,false);};
+[['pizza','10'],['pizza','17'],['pizza','26'],['pasta','42'],['pasta','49'],['pasta','34']].forEach(a=>show(...a));
+</script>
