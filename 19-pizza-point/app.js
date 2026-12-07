@@ -3,7 +3,8 @@
 const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)];
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const FOTOS = window.PP_FOTOS || {};             // Schlüssel (PZ10, PA42 …) → Datei in assets/gerichte/
-const keyOf = (c, it) => (c.id === 'pizza' ? 'PZ' : c.id === 'pasta' ? 'PA' : c.id.toUpperCase()) + it.nr;
+const slugK = n => n.toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/\+/g, 'UND').replace(/[^A-Z0-9]/g, '');
+const keyOf = (c, it) => (c.id === 'pizza' ? 'PZ' : c.id === 'pasta' ? 'PA' : c.id.toUpperCase()) + (it.nr || '_' + slugK(it.name));
 const photoOf = (c, it) => FOTOS[keyOf(c, it)] ? 'assets/gerichte/' + FOTOS[keyOf(c, it)] : null;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
