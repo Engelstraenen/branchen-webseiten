@@ -184,3 +184,12 @@ footer .legal a{color:#a9b3a2;min-height:44px;display:inline-flex;align-items:ce
 /* Film C: Ränder weich in den Seitenhintergrund ausblenden (Film hat eigenen Studio-Hintergrund) */
 .st-cv{-webkit-mask-image:radial-gradient(ellipse 38% 44% at 64% 56%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 38% 44% at 64% 56%,#000 62%,transparent 100%)}
 @media (max-width:767px){.st-cv{-webkit-mask-image:radial-gradient(ellipse 70% 22% at 50% 31%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 70% 22% at 50% 31%,#000 60%,transparent 100%)}}
+/* Handy-Prüfung: Mindestschrift 14 px, Warenkorb geschlossen unsichtbar, Profil-Links 44 px Tippfläche */
+.src{font-size:.875rem}
+.eyebrow{font-size:.875rem}
+.card .nr{font-size:.875rem}
+.drawer{visibility:hidden;transition:transform .4s cubic-bezier(.7,0,.2,1),visibility 0s .4s}
+.drawer.open{visibility:visible;transition:transform .4s cubic-bezier(.7,0,.2,1),visibility 0s}
+a.src{display:inline-flex;align-items:center;min-height:44px}
+.bau .step h4{font-size:.875rem}
+footer h5{font-size:.875rem}
