@@ -59,6 +59,24 @@
   function size() { dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; }
   addEventListener('resize', size); size();
 
+  /* Schnitt-Blitz im Code: genau so viele Lichtlinien wie Schnitte (f.a = Winkel in der Pizza-Ebene),
+     Ellipse der Pizza-Oberfläche in Bildanteilen (cx, cy, rx, ry), sichtbar zwischen f.at[0] und f.at[1] des Schritts. */
+  function flash(f, t, x0, y0, w, h) {
+    const k = (t - f.at[0]) / (f.at[1] - f.at[0]); if (k <= 0 || k >= 1) return;
+    const env = Math.sin(Math.PI * k), grow = Math.min(1, k * 2.4);
+    const cX = (x0 + f.cx * w) * dpr, cY = (y0 + f.cy * h) * dpr, rX = f.rx * w * dpr * 1.9 * grow, rY = f.ry * h * dpr * 1.9 * grow;
+    cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round';
+    for (const deg of f.a) {
+      const a = deg * Math.PI / 180, dx = Math.cos(a) * rX, dy = Math.sin(a) * rY;
+      const g = cx.createLinearGradient(cX - dx, cY - dy, cX + dx, cY + dy);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,250,235,' + env + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      cx.strokeStyle = g; cx.shadowColor = 'rgba(255,240,210,' + env + ')'; cx.shadowBlur = 14 * dpr;
+      cx.lineWidth = 2.2 * dpr; cx.beginPath(); cx.moveTo(cX - dx, cY - dy); cx.lineTo(cX + dx, cY + dy); cx.stroke();
+    }
+    const r = cx.createRadialGradient(cX, cY, 0, cX, cY, 26 * dpr); r.addColorStop(0, 'rgba(255,255,255,' + env + ')'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    cx.fillStyle = r; cx.beginPath(); cx.arc(cX, cY, 26 * dpr, 0, 7); cx.fill(); cx.restore();
+  }
+
   let last = -1, resized = false;
   addEventListener('resize', () => { resized = true; });
   function frame() {
@@ -87,7 +105,7 @@
       if (im) {
         const box = mob() ? (s.boxM || q.d.boxM || [0.5, 0.42, 1.25]) : (s.boxD || q.d.boxD || [0.62, 0.5, 0.95]);
         if (s.full) { const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; cx.drawImage(im, (W - w) * box[0] * dpr, (H - h) * .5 * dpr, w * dpr, h * dpr); }
-        else { const sc = Math.min(W * box[2] / im.naturalWidth, H * box[2] * 1.1 / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; cx.drawImage(im, (W * box[0] - w / 2) * dpr, (H * box[1] - h / 2) * dpr, w * dpr, h * dpr); }
+        else { const sc = Math.min(W * box[2] / im.naturalWidth, H * box[2] * 1.1 / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; const x0 = W * box[0] - w / 2, y0 = H * box[1] - h / 2; cx.drawImage(im, x0 * dpr, y0 * dpr, w * dpr, h * dpr); if (s.flash) flash(s.flash, t, x0, y0, w, h); }
       }
     }
     tEls.forEach(e => { const on = +e.dataset.i === si && (si === 0 || t > .08) && (si === steps.length - 1 || t < .94); e.classList.toggle('on', on); });

@@ -5,8 +5,8 @@
 (() => {
   const BG = '#d7cdc3';
   /* Der Film läuft ab dem ersten Scrollen: jeder Intro-Schritt spult ein eigenes Stück (r = [[seq, von, bis] x3]). */
-  const intro = r => [
-    { len: 1.0, bg: BG, seq: r[0][0], from: r[0][1], to: r[0][2], n: '01', eb: 'Pizza Point · Ratingen seit 2010', h: 'Seit 2010<br>aus Ratingen.', p: 'Gerhardstraße 90. Von hier aus geht seit über fünfzehn Jahren jeden Abend Pizza raus: in die Nachbarschaft, ins Büro, auf den Geburtstag.' },
+  const intro = (r, x1) => [
+    { len: 1.0, bg: BG, seq: r[0][0], from: r[0][1], to: r[0][2], ...(x1 || {}), n: '01', eb: 'Pizza Point · Ratingen seit 2010', h: 'Seit 2010<br>aus Ratingen.', p: 'Gerhardstraße 90. Von hier aus geht seit über fünfzehn Jahren jeden Abend Pizza raus: in die Nachbarschaft, ins Büro, auf den Geburtstag.' },
     { len: 1.0, bg: BG, seq: r[1][0], from: r[1][1], to: r[1][2], n: '02', eb: 'Aus der Gerhardstraße in die Stadt', h: 'Ofen, Auto,<br>Foodtruck.', p: 'Lieferservice, eigene App und ein Foodtruck für Hochzeiten, Geburtstage und Firmenfeiern. Und am Beckenrand beim TV Ratingen sind wir auch: als Sponsor der Schwimmer.' },
     { len: 1.0, bg: BG, seq: r[2][0], from: r[2][1], to: r[2][2], n: '03', eb: '528 Bewertungen auf Google', h: 'Ratingen<br>bestellt nach.', p: 'In den Rezensionen fallen immer wieder dieselben Wörter: Pizzabrötchen, Nudeln, Lieferung, das Team.' }
   ];
@@ -18,10 +18,10 @@
       { len: 1.3, bg: BG, seq: 'c', from: 40, to: 0, n: '04', eb: 'Pizza 10 · Diavolo', h: 'Eine Diavolo<br>geht auseinander.', lbl: ['Boden', 'Tomatensoße', 'Mozzarella', 'Pikante Salami', 'Peperoni', 'Rote Zwiebeln', 'Oregano'] },
       { len: 2.8, bg: BG, seq: 'v1', from: 0, to: 300, n: '05', eb: 'Pizza 7 · Hollandaise', h: 'Und kommt als<br>Hollandaise zurück.', p: 'Salami wird Schinken, Peperoni wird Broccoli, Tomate wird Sauce Hollandaise. Achtundzwanzig Pizzen stehen auf der Karte, und jede kannst du belegen, wie du willst.' },
       { len: 1.1, bg: BG, seq: 'v1', from: 300, to: 300, n: '06', eb: 'Pizza Hollandaise', h: '11,90 €', p: 'Schinken, Broccoli, Sauce Hollandaise. Lieferung in ca. 40 Minuten.', cta: ['Zur Speisekarte', '#karte'] } ] },
-    2: { v: 6, mask: 'wide', seqs: { v2: sq('v2', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
-      ...intro([['v2', 0, 60], ['v2', 60, 130], ['v2', 130, 200]]),
-      { len: 2.0, bg: BG, seq: 'v2', from: 200, to: 359, n: '04', eb: 'Sechs Stücke, sechs Sorten', h: 'Nicht entscheiden<br>können?', p: 'Margherita, Salami, Hawaii, Hollandaise, Schinken mit Champignons, Thunfisch mit Zwiebeln. Jedes Stück eine andere Pizza von unserer Karte.' },
-      { len: 1.2, bg: BG, seq: 'v2', from: 359, to: 359, n: '05', eb: 'Die ganze Karte', h: 'Probier dich<br>durch.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10. Mindestbestellwert 15 €.', cta: ['Zur Speisekarte', '#karte'] } ] },
+    2: { v: 7, mask: 'wide', seqs: { v2: sq('v2', { n: 336, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
+      ...intro([['v2', 0, 14], ['v2', 14, 90], ['v2', 90, 170]], { flash: { cx: .505, cy: .6, rx: .305, ry: .155, a: [90, 30, 150], at: [.12, .7] } }),
+      { len: 2.0, bg: BG, seq: 'v2', from: 170, to: 255, n: '04', eb: 'Sechs Stücke, sechs Sorten', h: 'Nicht entscheiden<br>können?', p: 'Margherita, Salami, Hawaii, Hollandaise, Schinken mit Champignons, Thunfisch mit Zwiebeln. Jedes Stück eine andere Pizza von unserer Karte.' },
+      { len: 1.2, bg: BG, seq: 'v2', from: 255, to: 255, n: '05', eb: 'Die ganze Karte', h: 'Probier dich<br>durch.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10. Mindestbestellwert 15 €.', cta: ['Zur Speisekarte', '#karte'] } ] },
     3: { v: 7, mask: 'wide', seqs: { v3: sq('v3', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
       ...intro([['v3', 0, 20], ['v3', 20, 40], ['v3', 40, 60]]),
       { len: 1.2, bg: BG, seq: 'v3', from: 60, to: 100, n: '04', eb: 'Es fängt mit Teig an', h: 'Erst<br>der Boden.', p: 'Dünn in der Mitte, mit Rand, der im Ofen aufgeht.' },
