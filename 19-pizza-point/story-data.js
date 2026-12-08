@@ -12,16 +12,16 @@
   ];
   const sq = (k, box) => ({ n: 360, d: 'assets/seq/' + k + '/d/', m: 'assets/seq/' + k + '/m/', ...box });
   const S = {
-    1: { v: 8, mask: 'narrow', filmBg: true, seqs: { v1: sq('v1', { n: 361, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
+    1: { v: 8, mask: 'none', cover: true, seqs: { v1: sq('v1', { n: 361, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
       ...intro([['v1', 0, 30], ['v1', 30, 62], ['v1', 62, 96]]),
       { len: 1.3, bg: BG, seq: 'v1', from: 96, to: 132, n: '04', eb: 'Pizza 10 · Diavolo', h: 'Eine Diavolo<br>geht auseinander.', lbl: ['Boden', 'Tomatensoße', 'Mozzarella', 'Pikante Salami', 'Peperoni', 'Rote Zwiebeln', 'Oregano'] },
       { len: 2.8, bg: BG, seq: 'v1', from: 132, to: 300, n: '05', eb: 'Pizza 7 · Hollandaise', h: 'Und kommt als<br>Hollandaise zurück.', p: 'Salami wird Schinken, Peperoni wird Broccoli, Tomate wird Sauce Hollandaise. Achtundzwanzig Pizzen stehen auf der Karte, und jede kannst du belegen, wie du willst.' },
       { len: 1.1, bg: BG, seq: 'v1', from: 300, to: 360, n: '06', eb: 'Pizza Hollandaise', h: '11,90 €', p: 'Schinken, Broccoli, Sauce Hollandaise. Lieferung in ca. 40 Minuten.', cta: ['Zur Speisekarte', '#karte'] } ] },
-    2: { v: 7, mask: 'narrow', filmBg: true, seqs: { v2: sq('v2', { n: 336, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
+    2: { v: 7, mask: 'none', cover: true, seqs: { v2: sq('v2', { n: 336, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
       ...intro([['v2', 0, 14], ['v2', 14, 90], ['v2', 90, 170]], { flash: { cx: .505, cy: .6, rx: .305, ry: .155, a: [90, 30, 150], at: [.12, .7] } }),
       { len: 2.0, bg: BG, seq: 'v2', from: 170, to: 255, n: '04', eb: 'Sechs Stücke, sechs Sorten', h: 'Nicht entscheiden<br>können?', p: 'Margherita, Salami, Hawaii, Hollandaise, Schinken mit Champignons, Thunfisch mit Zwiebeln. Jedes Stück eine andere Pizza von unserer Karte.' },
       { len: 1.2, bg: BG, seq: 'v2', from: 255, to: 255, n: '05', eb: 'Die ganze Karte', h: 'Probier dich<br>durch.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10. Mindestbestellwert 15 €.', cta: ['Zur Speisekarte', '#karte'] } ] },
-    3: { v: 7, mask: 'fullv', fullD: true, filmBg: true, seqs: { v3: sq('v3', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
+    3: { v: 7, mask: 'none', cover: true, seqs: { v3: sq('v3', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
       ...intro([['v3', 0, 20], ['v3', 20, 40], ['v3', 40, 60]]),
       { len: 1.2, bg: BG, seq: 'v3', from: 60, to: 100, n: '04', eb: 'Es fängt mit Teig an', h: 'Erst<br>der Boden.', p: 'Dünn in der Mitte, mit Rand, der im Ofen aufgeht.' },
       { len: 1.8, bg: BG, seq: 'v3', from: 100, to: 264, n: '05', eb: 'Soße, Käse, Belag', h: 'Dann alles,<br>was du willst.', p: 'Tomatensoße oder Hollandaise, Mozzarella und fast dreißig Zutaten zum Dazubestellen, je 1,50 €.' },

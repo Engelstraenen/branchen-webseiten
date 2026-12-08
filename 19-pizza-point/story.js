@@ -111,8 +111,7 @@
       if (im) {
         if (S.filmBg) stage.style.setProperty('--bg', bgOf(im));
         const box = mob() ? (s.boxM || q.d.boxM || [0.5, 0.42, 1.25]) : (s.boxD || q.d.boxD || [0.62, 0.5, 0.95]);
-        if (s.full || (S.fullD && !mob())) { const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; cx.drawImage(im, (W - w) * box[0] * dpr, (H - h) * .5 * dpr, w * dpr, h * dpr);
-          if (S.fullD && !s.full) { const c = bgOf(im).replace('rgb(', 'rgba(').replace(')', ','), g = cx.createLinearGradient(0, 0, W * .6 * dpr, 0); g.addColorStop(0, c + '.92)'); g.addColorStop(.55, c + '.6)'); g.addColorStop(1, c + '0)'); cx.fillStyle = g; cx.fillRect(0, 0, W * .6 * dpr, H * dpr); } }
+        if (s.full || S.cover) { const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; const x0 = (W - w) * box[0], y0 = (H - h) * .5; cx.drawImage(im, x0 * dpr, y0 * dpr, w * dpr, h * dpr); if (s.flash) flash(s.flash, t, x0, y0, w, h); }
         else { const sc = Math.min(W * box[2] / im.naturalWidth, H * box[2] * 1.1 / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; const x0 = W * box[0] - w / 2, y0 = H * box[1] - h / 2; cx.drawImage(im, x0 * dpr, y0 * dpr, w * dpr, h * dpr); if (s.flash) flash(s.flash, t, x0, y0, w, h); }
       }
     }

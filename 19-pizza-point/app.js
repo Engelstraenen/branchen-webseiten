@@ -9,7 +9,7 @@ const photoOf = (c, it) => FOTOS[keyOf(c, it)] ? (window.PP_BASE||'') + 'assets/
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Kopfzeile + Menü ---------- */
-const top = q('#top'); const onScroll = () => top.classList.toggle('solid', scrollY > 30); addEventListener('scroll', onScroll, { passive: true }); onScroll();
+const top = q('#top'); top.classList.add('solid'); // Kopfzeile immer gleich: fester heller Balken, kein Umschalten beim Scrollen
 const menu = q('#menu'), openM = o => { menu.classList.toggle('open', o); menu.setAttribute('aria-hidden', !o); };
 q('#burger').onclick = () => openM(true); q('#menux').onclick = () => openM(false); qa('a', menu).forEach(a => a.addEventListener('click', () => openM(false)));
 qa('[data-bau]').forEach(a => a.addEventListener('click', () => setBau(a.dataset.bau)));
