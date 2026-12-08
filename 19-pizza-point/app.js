@@ -5,7 +5,7 @@ const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const FOTOS = window.PP_FOTOS || {};             // Schlüssel (PZ10, PA42 …) → Datei in assets/gerichte/
 const slugK = n => n.toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/\+/g, 'UND').replace(/[^A-Z0-9]/g, '');
 const keyOf = (c, it) => (c.id === 'pizza' ? 'PZ' : c.id === 'pasta' ? 'PA' : c.id.toUpperCase()) + (it.nr || '_' + slugK(it.name));
-const photoOf = (c, it) => FOTOS[keyOf(c, it)] ? 'assets/gerichte/' + FOTOS[keyOf(c, it)] : null;
+const photoOf = (c, it) => FOTOS[keyOf(c, it)] ? (window.PP_BASE||'') + 'assets/gerichte/' + FOTOS[keyOf(c, it)] : null;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Kopfzeile + Menü ---------- */
@@ -53,7 +53,7 @@ function lazyStage(host, c, it) {
 const oven = q('#oven'); let busy = false;
 function addDish(c, it, btn) {
   const img = photoOf(c, it);
-  if (!it.build || reduce || busy) { Cart.add({ k: it.id, name: it.name, sub: c.name, price: it.price, img }); fly(btn, img); return; }
+  if (!it.build || reduce || busy || window.PP_MIN) { Cart.add({ k: it.id, name: it.name, sub: c.name, price: it.price, img }); fly(btn, img); return; }
   busy = true; const host = q('.stg', oven), pic = q('img', oven), lbl = q('.lbl', oven);
   pic.style.opacity = 0; pic.removeAttribute('src'); if (img) pic.src = img;
   const st = new Stage(host, c.kind, it, {}); const full = presetSel(c, it); const cur = { ...full, extras: {} };
@@ -179,7 +179,7 @@ const xsheet = document.createElement('div'); xsheet.className = 'xs'; xsheet.se
 xsheet.innerHTML = '<div class="xs-shade"></div><div class="xs-box"><button class="xs-x" aria-label="Schließen">×</button><div class="xs-hd"><div class="xs-ph"></div><div><p class="eyebrow xs-sub"></p><h3 id="xsh"></h3><p class="xs-desc"></p></div></div><div class="xs-body"></div><div class="xs-ft"><span class="xs-sum"></span><button class="btn xs-go">In den Warenkorb</button></div></div>';
 document.body.appendChild(xsheet);
 let XS_ST = null;
-function pieceSrc(id) { return (typeof PHOTO !== 'undefined' && PHOTO.pieces && PHOTO.pieces[id]) ? 'assets/web/' + id + '_0.webp' : null; }
+function pieceSrc(id) { return (typeof PHOTO !== 'undefined' && PHOTO.pieces && PHOTO.pieces[id]) ? (window.PP_BASE||'') + 'assets/web/' + id + '_0.webp' : null; }
 function openExtras(c, it, btn) {
   const set = EXTRA_SETS[c.id] || [], opts = EXTRA_OPTS[c.id] || [];
   if (!set.length && !opts.length) return addDish(c, it, btn);

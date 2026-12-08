@@ -175,7 +175,7 @@ const capShape = (w, y, col, r) => { let s = `<rect x="${-w}" y="${y}" width="${
 // ---------- Bühne ----------
 const PHOTO_ON = () => typeof PHOTO !== 'undefined' && PHOTO.bases && PHOTO.bases.boden_roh;
 const RAWF = 'saturate(.3) brightness(1.25) sepia(.08)';
-const IMG = (n, w, extra = '') => `<image href="assets/web/${n}.webp" x="${-w / 2}" y="${-w * ((PHOTO.bases[n] || { ar: 1 }).ar) / 2}" width="${w}" height="${w * ((PHOTO.bases[n] || { ar: 1 }).ar)}" ${extra}/>`;
+const IMG = (n, w, extra = '') => `<image href="${window.PP_BASE||''}assets/web/${n}.webp" x="${-w / 2}" y="${-w * ((PHOTO.bases[n] || { ar: 1 }).ar) / 2}" width="${w}" height="${w * ((PHOTO.bases[n] || { ar: 1 }).ar)}" ${extra}/>`;
 const SAUCE_FILTER = { tomate: 'none', hollandaise: 'hue-rotate(48deg) saturate(1.25) brightness(1.55)', sahne: 'saturate(.08) brightness(2.3)', bbq: 'hue-rotate(-14deg) saturate(.8) brightness(.5)' };
 const PZB = (sauce, cheese) => 'base_' + ({ tomate: 'tomate', hollandaise: 'holl', sahne: 'creme', bbq: 'bbq' }[sauce] || 'tomate') + (cheese ? '_kaese' : '_ohne');
 const TUNE = { korb: 296, dessert: 250, glass: 210, board: 300, snackZone: [112, 62], dessZone: [0, -4, 52], glassTop: -42, glassW: 30 };
@@ -333,7 +333,7 @@ class Stage {
       const gg = document.createElementNS(NS, 'g'); gg.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${s2})`);
       if (sh) gg.innerHTML = `<ellipse cx="1.6" cy="3" rx="11" ry="8" fill="#000" opacity="0" class="shd"/>`;
       const inner = document.createElementNS(NS, 'g'); const ph = this.ph && PHOTO.pieces[id];
-      if (ph) { const ix = (r() * ph.n) | 0, W = ph.cm * ((this.pasta || this.sch || this.salad) ? 7.2 : 9.3), H = W * ph.ar[ix]; inner.innerHTML = `<image href="assets/web/${id}_${ix}.webp" x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}"/>`; } else inner.innerHTML = def.d(v);
+      if (ph) { const ix = (r() * ph.n) | 0, W = ph.cm * ((this.pasta || this.sch || this.salad) ? 7.2 : 9.3), H = W * ph.ar[ix]; inner.innerHTML = `<image href="${window.PP_BASE||''}assets/web/${id}_${ix}.webp" x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}"/>`; } else inner.innerHTML = def.d(v);
       gg.appendChild(inner); this.dropL.appendChild(gg); batch.push(gg);
       const delay = i * (n > 20 ? 16 : n > 6 ? 38 : 85) + Math.random() * 40; this.fall(inner, delay);
       const shd = $('.shd', gg); if (shd) { if (this.animate) this.an(shd, [{ opacity: 0 }, { opacity: 0, offset: .62 }, { opacity: .3 }], { duration: 700, delay, fill: 'forwards' }); else shd.setAttribute('opacity', '.3'); }

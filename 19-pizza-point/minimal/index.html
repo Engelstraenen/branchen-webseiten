@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pizza Point Ratingen – Speisekarte &amp; Bestellen (ruhige Fassung)</title>
+<meta name="description" content="Pizza Point Ratingen, Gerhardstraße 90: Pizza, Pasta, Salate, Schnitzel und Pizzabrötchen. Lieferung und Abholung, Pizza und Pasta selbst zusammenstellen.">
+<meta name="theme-color" content="#f7f5ef">
+<link rel="preload" as="image" href="hero.webp?v=1" media="(min-width:768px)" fetchpriority="high">
+<link rel="preload" as="image" href="hero-m.webp?v=1" media="(max-width:767px)" fetchpriority="high">
+<link rel="preload" href="../assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="../assets/logo-pp.png">
+<link rel="stylesheet" href="../style.css?v=8">
+<link rel="stylesheet" href="minimal.css?v=1">
+<script>window.PP_MIN=1;window.PP_BASE='../'</script>
+</head>
+<body>
+<header class="top" id="top">
+  <a href="#start" aria-label="Pizza Point Startseite"><img class="logo" src="../assets/logo-pp.png?v=1" alt="Pizza Point Logo" width="301" height="316"></a>
+  <nav aria-label="Hauptmenü">
+    <a href="#karte">Speisekarte</a><a href="#bauen" data-bau="pizza">Build your Pizza</a><a href="#bauen" data-bau="pasta">Build your Pasta</a><a href="../catering.html">Foodtruck &amp; Catering</a><a href="#bewertungen">Bewertungen</a><a href="#kontakt">Kontakt</a>
+  </nav>
+  <button class="burger" aria-label="Menü öffnen" id="burger"><i></i><i></i><i></i></button>
+  <button class="cartbtn" id="cartbtn" aria-label="Warenkorb öffnen">Warenkorb <b id="cartn">0</b></button>
+</header>
+<div class="menu-full" id="menu" aria-hidden="true">
+  <button class="x" id="menux" aria-label="Menü schließen">✕</button>
+  <a href="#karte">Speisekarte</a><a href="#bauen" data-bau="pizza">Build your Pizza</a><a href="#bauen" data-bau="pasta">Build your Pasta</a><a href="../catering.html">Foodtruck &amp; Catering</a><a href="#bewertungen">Bewertungen</a><a href="#kontakt">Kontakt</a>
+</div>
+
+<main>
+  <section class="mhero" id="start">
+    <div class="mh-txt">
+      <p class="eyebrow">Pizza Point · Ratingen seit 2010</p>
+      <h1>Pizza, Pasta,<br>Gerhardstraße 90.</h1>
+      <p class="lead">Seit über fünfzehn Jahren geht von hier jeden Abend Pizza raus: Lieferung in ca. 40 Minuten, Abholung nach 10. Achtundzwanzig Pizzen, Pasta aus der Pfanne, Salate, Schnitzel und Pizzabrötchen.</p>
+      <div class="mh-cta"><a class="btn" href="#karte">Zur Speisekarte</a><a class="btn ghost" href="tel:+4921028678877">02102 8678877</a></div>
+      <dl class="mh-facts"><div><dt>Google</dt><dd>★ 4,8 · 528</dd></div><div><dt>Lieferung</dt><dd>ca. 40 min</dd></div><div><dt>Mindestwert</dt><dd>15 €</dd></div></dl>
+    </div>
+    <picture class="mh-img"><source media="(max-width:767px)" srcset="hero-m.webp?v=1"><img src="hero.webp?v=1" alt="Pizza von Pizza Point in sechs Stücke geschnitten" width="1280" height="720" fetchpriority="high"></picture>
+  </section>
+
+  <section class="karte" id="karte">
+    <div class="wrap">
+      <div class="karte-head">
+        <div><p class="eyebrow">Speisekarte · Lieferung &amp; Abholung</p><h2>Alles von Pizza Point.</h2></div>
+        <p style="max-width:40ch;color:var(--mut);margin:0">Jede Pizza und jede Pasta wird beim Bestellen vor deinen Augen belegt und kurz aufgebacken. Lieferzeit ca. 40 Minuten.</p>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="cats"></div>
+    </div>
+  </section>
+
+  <section class="bau" id="bauen">
+    <div class="wrap">
+      <p class="eyebrow" style="color:#bfe3c8">Selbst zusammenstellen</p>
+      <h2 id="bauh">Build your Pizza</h2>
+      <div class="tabs"><button data-k="pizza" class="on">Pizza</button><button data-k="pasta">Pasta</button></div>
+      <div class="lay">
+        <div class="stage" id="bstage"></div>
+        <div id="bsteps"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="info" id="catering">
+    <div class="wrap">
+      <p class="eyebrow">Foodtruck &amp; Catering</p>
+      <h2>Pizza Point kommt zu dir.</h2>
+      <p style="max-width:62ch;color:var(--mut)">Mit dem Pizza-Point-Foodtruck zu Geburtstagen, Hochzeiten und Firmenfeiern in Ratingen und Umgebung. Frisch gebacken vor Ort. Anfragen einfach telefonisch.</p>
+      <a class="btn" href="../catering.html">Foodtruck ansehen</a> <a class="btn ghost" href="tel:+4921028678877">02102 8678877 anrufen</a>
+    </div>
+  </section>
+
+  <section class="info" id="kontakt" style="padding-top:20px">
+    <div class="wrap">
+      <p class="eyebrow">Lieferung · Abholung · Kontakt</p>
+      <h2>Gerhardstraße 90, Ratingen.</h2>
+      <div class="cols">
+        <div class="tile"><h4>Öffnungszeiten</h4><table class="hours" id="hours"></table></div>
+        <div class="tile"><h4>Lieferung &amp; Abholung</h4><p>Lieferzeit ca. 40 Minuten, Abholung nach ca. 10 Minuten.</p><p><a class="btn" href="tel:+4921028678877">02102 8678877</a></p><p><a href="https://bestellen-pizzapoint.de/" rel="noopener">Online bestellen auf bestellen-pizzapoint.de</a></p></div>
+        <div class="tile"><h4>Pizza Point App</h4><p>Bestellen per App, mit allen Angeboten.</p><p><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.appsmart.delivery.pointt2941" rel="noopener">Google Play</a></p><p><a class="btn ghost" href="https://apps.apple.com/app/id1484470351" rel="noopener">App Store</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews" id="bewertungen">
+    <div class="wrap">
+      <p class="eyebrow">Bewertungen</p>
+      <h2>528 Gäste auf Google.</h2>
+      <div class="rv">
+        <div class="tile">
+          <b>Google</b>
+          <div class="score" data-to="4.8" data-dec="1">0,0</div>
+          <div class="stars" data-p="96"></div>
+          <div><span data-to="528">0</span> Rezensionen</div>
+          <div class="bars" id="gbars"></div>
+          <a class="src" href="https://www.google.com/maps/place/Pizza+Point+Ratingen/@51.2890144,6.8422107,17z/data=!4m6!3m5!1s0x47b8c9d3111235ff:0x6efa70e12fcdb10d" rel="noopener">Google-Profil ansehen · Stand 02.12.2026</a>
+        </div>
+        <div class="tile">
+          <b>Lieferando</b>
+          <div class="score" data-to="4.5" data-dec="1">0,0</div>
+          <div class="stars" data-p="90"></div>
+          <div>über <span data-to="1200">0</span> Bewertungen</div>
+          <p class="src" style="margin:8px 0 0">Besonders oft bestellt: Broccoli-Polo, Salat Cesar, Carbonara, Taranto, Lasagne.</p>
+          <a class="src" href="https://www.lieferando.de/speisekarte/pizza-point-40878" rel="noopener">Lieferando-Profil ansehen · Stand 02.12.2026</a>
+        </div>
+      </div>
+      <div class="ticker" aria-label="Häufig in Google-Rezensionen erwähnt"><div id="ticker"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <img src="../assets/logo.png" alt="Pizza Point – since 2010" width="120" height="96" style="margin-bottom:14px;width:120px;height:auto">
+        <p>Pizza Point Ratingen · seit 2010<br>Gerhardstraße 90, 40878 Ratingen<br><a href="tel:+4921028678877">02102 8678877</a></p>
+      </div>
+      <div>
+        <h5>Bewertungen</h5>
+        <a class="fr" href="https://www.google.com/maps/place/Pizza+Point+Ratingen/@51.2890144,6.8422107,17z/data=!4m6!3m5!1s0x47b8c9d3111235ff:0x6efa70e12fcdb10d" rel="noopener"><b>★ 4,8</b> Google · 528 Rezensionen</a>
+        <a class="fr" href="https://www.lieferando.de/speisekarte/pizza-point-40878" rel="noopener"><b>★ 4,5</b> Lieferando · 1.200+ Bewertungen</a>
+        <p class="src" style="color:#a9b3a2">Stand 02.12.2026</p>
+      </div>
+      <div>
+        <h5>Social</h5>
+        <a class="soc" href="https://www.instagram.com/pizzapoint_ratingen/" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@pizzapoint_ratingen</a>
+        <a class="soc" href="https://bestellen-pizzapoint.de/" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Online-Bestellung</a>
+      </div>
+    </div>
+    <div class="legal"><a href="../">Zur Technik-Fassung mit Scroll-Film</a><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a><span>Betreiber: Pizza Point Ratingen UG (haftungsbeschränkt)</span></div>
+  </div>
+</footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Warenkorb">
+  <header><h3>Warenkorb</h3><button class="x" id="cartx" aria-label="Warenkorb schließen">✕</button></header>
+  <div class="items" id="items"></div>
+  <div class="minbar" id="minbar"><span></span><b><i></i></b></div><div class="tot"><div><span>Summe</span><span id="sum">0,00 €</span></div><a class="btn" id="order" href="https://bestellen-pizzapoint.de/" rel="noopener">Weiter zur Bestellung</a><small class="src">Die Bestellung wird im Pizza-Point-Bestellsystem abgeschlossen.</small></div>
+</aside>
+<div class="oven" id="oven"><div class="box"><div class="stg"></div><img alt=""><div class="glow"></div><span class="lbl">Wird belegt …</span></div></div>
+
+<script src="../menu.js?v=2"></script>
+<script src="../kinds.js?v=1"></script>
+<script src="../assets/web/manifest.js?v=1"></script>
+<script src="../engine.js?v=3"></script>
+<script src="../fotos.js?v=1"></script>
+<script src="../app.js?v=4"></script>
+</body>
+</html>
