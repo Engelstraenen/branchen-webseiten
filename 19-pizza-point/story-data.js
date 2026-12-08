@@ -12,11 +12,11 @@
   ];
   const sq = (k, box) => ({ n: 360, d: 'assets/seq/' + k + '/d/', m: 'assets/seq/' + k + '/m/', ...box });
   const S = {
-    1: { v: 8, mask: 'none', cover: true, seqs: { v1: sq('v1', { n: 361, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
-      ...intro([['v1', 0, 30], ['v1', 30, 62], ['v1', 62, 96]]),
-      { len: 1.3, bg: BG, seq: 'v1', from: 96, to: 132, n: '04', eb: 'Pizza 10 · Diavolo', h: 'Eine Diavolo<br>geht auseinander.', lbl: ['Boden', 'Tomatensoße', 'Mozzarella', 'Pikante Salami', 'Peperoni', 'Rote Zwiebeln', 'Oregano'] },
-      { len: 2.8, bg: BG, seq: 'v1', from: 132, to: 300, n: '05', eb: 'Pizza 7 · Hollandaise', h: 'Und kommt als<br>Hollandaise zurück.', p: 'Salami wird Schinken, Peperoni wird Broccoli, Tomate wird Sauce Hollandaise. Achtundzwanzig Pizzen stehen auf der Karte, und jede kannst du belegen, wie du willst.' },
-      { len: 1.1, bg: BG, seq: 'v1', from: 300, to: 360, n: '06', eb: 'Pizza Hollandaise', h: '11,90 €', p: 'Schinken, Broccoli, Sauce Hollandaise. Lieferung in ca. 40 Minuten.', cta: ['Zur Speisekarte', '#karte'] } ] },
+    1: { v: 9, mask: 'none', cover: true, seqs: { v1: sq('v1', { boxD: [0.6, 0.5, 0.8], boxM: [0.55, 0.4, 1.7] }) }, steps: [
+      ...intro([['v1', 0, 40], ['v1', 40, 90], ['v1', 90, 150]]),
+      { len: 1.4, bg: BG, seq: 'v1', from: 150, to: 230, n: '04', eb: 'Lieferung · ca. 40 Minuten', h: 'Heiß bis<br>vor die Tür.', p: 'Aus dem Ofen direkt in den Karton. Lieferzeit ca. 40 Minuten, Abholung nach ca. 10. Mindestbestellwert 15 €.' },
+      { len: 1.4, bg: BG, seq: 'v1', from: 230, to: 300, n: '05', eb: 'Pizza 1 · Margherita', h: 'Deckel auf,<br>Dampf hoch.', p: 'Tomatensauce, Käse, Basilikum. 8,90 €. Der Klassiker auf der Karte.' },
+      { len: 1.1, bg: BG, seq: 'v1', from: 300, to: 359, n: '06', eb: 'Die ganze Karte', h: 'Was kommt<br>bei dir rein?', p: 'Achtundzwanzig Pizzen, Pasta aus der Pfanne, Salate, Schnitzel und Pizzabrötchen.', cta: ['Zur Speisekarte', '#karte'] } ] },
     2: { v: 7, mask: 'none', cover: true, seqs: { v2: sq('v2', { n: 336, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
       ...intro([['v2', 0, 14], ['v2', 14, 90], ['v2', 90, 170]], { flash: { cx: .505, cy: .6, rx: .305, ry: .155, a: [90, 30, 150], at: [.12, .7] } }),
       { len: 2.0, bg: BG, seq: 'v2', from: 170, to: 255, n: '04', eb: 'Sechs Stücke, sechs Sorten', h: 'Nicht entscheiden<br>können?', p: 'Margherita, Salami, Hawaii, Hollandaise, Schinken mit Champignons, Thunfisch mit Zwiebeln. Jedes Stück eine andere Pizza von unserer Karte.' },
