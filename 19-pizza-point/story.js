@@ -77,6 +77,12 @@
     cx.fillStyle = r; cx.beginPath(); cx.arc(cX, cY, 26 * dpr, 0, 7); cx.fill(); cx.restore();
   }
 
+  /* Filme mit wechselndem Hintergrund (S.filmBg): Seitenfarbe folgt dem Rand des aktuellen Bildes, damit kein Kasten sichtbar wird. */
+  const bgc = document.createElement('canvas'); bgc.width = bgc.height = 8; const bgx = bgc.getContext('2d', { willReadFrequently: true });
+  const bgOf = im => { if (im._bg) return im._bg; bgx.drawImage(im, 0, 0, 8, 8); const d = bgx.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < 64; i++) { const x = i % 8, y = i >> 3; if (x && x < 7 && y < 7) continue; r += d[i * 4]; g += d[i * 4 + 1]; b += d[i * 4 + 2]; n++; }
+    return (im._bg = 'rgb(' + (r / n | 0) + ',' + (g / n | 0) + ',' + (b / n | 0) + ')'); };
+  if (S && S.filmBg) stage.style.transition = 'none';
   let last = -1, resized = false;
   addEventListener('resize', () => { resized = true; });
   function frame() {
@@ -103,6 +109,7 @@
       for (const o of steps) if (o.seq && o !== s && Math.abs(steps.indexOf(o) - si) === 1) seqOf(o.seq).get(o.from);
       if (!im) last = -1; // Bild noch nicht geladen: nächsten Frame erneut zeichnen
       if (im) {
+        if (S.filmBg) stage.style.setProperty('--bg', bgOf(im));
         const box = mob() ? (s.boxM || q.d.boxM || [0.5, 0.42, 1.25]) : (s.boxD || q.d.boxD || [0.62, 0.5, 0.95]);
         if (s.full) { const sc = Math.max(W / im.naturalWidth, H / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; cx.drawImage(im, (W - w) * box[0] * dpr, (H - h) * .5 * dpr, w * dpr, h * dpr); }
         else { const sc = Math.min(W * box[2] / im.naturalWidth, H * box[2] * 1.1 / im.naturalHeight); const w = im.naturalWidth * sc, h = im.naturalHeight * sc; const x0 = W * box[0] - w / 2, y0 = H * box[1] - h / 2; cx.drawImage(im, x0 * dpr, y0 * dpr, w * dpr, h * dpr); if (s.flash) flash(s.flash, t, x0, y0, w, h); }
