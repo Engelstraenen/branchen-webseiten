@@ -1,6 +1,5 @@
 /* Scrollytelling: drei Story-Versionen zur Wahl (?s=1|2|3). Alle starten mit der Pizza-Point-Geschichte (01-03).
    V1 Verwandlung: Diavolo zerlegt sich, die Schichten werden zu Schinken, Broccoli, Hollandaise (Pizza 7).
-   V2 Stuecke: sechs Stuecke gehen auseinander, jedes wird eine andere Sorte, zusammen eine Pizza.
    V3 Vom Teig: Teig wird ausgerollt, belegt und gebacken. */
 (() => {
   const BG = '#d7cdc3';
@@ -12,22 +11,18 @@
   ];
   const sq = (k, box) => ({ n: 360, d: 'assets/seq/' + k + '/d/', m: 'assets/seq/' + k + '/m/', ...box });
   const S = {
-    1: { v: 11, mask: 'none', cover: true, seqs: { v1: sq('v1', { n: 276, boxD: [0.6, 0.5, 0.8], boxM: [0.55, 0.4, 1.7] }) }, steps: [
-      ...intro([['v1', 0, 35], ['v1', 35, 80], ['v1', 80, 130]]),
-      { len: 1.4, bg: BG, seq: 'v1', from: 130, to: 185, n: '04', eb: 'Lieferung · ca. 40 Minuten', h: 'Heiß bis<br>vor die Tür.', p: 'Aus dem Ofen direkt in den Karton. Lieferzeit ca. 40 Minuten, Abholung nach ca. 10. Mindestbestellwert 15 €.' },
-      { len: 1.4, bg: BG, seq: 'v1', from: 185, to: 240, n: '05', eb: 'Pizza 6 · Regina', h: 'Frisch aus<br>dem Karton.', p: 'Schinken, Champignons, Käse, Oregano. 10,90 €.' },
-      { len: 1.1, bg: BG, seq: 'v1', from: 240, to: 275, n: '06', eb: 'Die ganze Karte', h: 'Was kommt<br>bei dir rein?', p: 'Achtundzwanzig Pizzen, Pasta aus der Pfanne, Salate, Schnitzel und Pizzabrötchen.', cta: ['Zur Speisekarte', '#karte'] } ] },
-    2: { v: 7, mask: 'none', cover: true, seqs: { v2: sq('v2', { n: 336, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
-      ...intro([['v2', 0, 14], ['v2', 14, 90], ['v2', 90, 170]], { flash: { cx: .505, cy: .6, rx: .305, ry: .155, a: [90, 30, 150], at: [.12, .7] } }),
-      { len: 2.0, bg: BG, seq: 'v2', from: 170, to: 255, n: '04', eb: 'Sechs Stücke, sechs Sorten', h: 'Nicht entscheiden<br>können?', p: 'Margherita, Salami, Hawaii, Hollandaise, Schinken mit Champignons, Thunfisch mit Zwiebeln. Jedes Stück eine andere Pizza von unserer Karte.' },
-      { len: 1.2, bg: BG, seq: 'v2', from: 255, to: 255, n: '05', eb: 'Die ganze Karte', h: 'Probier dich<br>durch.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10. Mindestbestellwert 15 €.', cta: ['Zur Speisekarte', '#karte'] } ] },
-    3: { v: 9, mask: 'none', cover: true, seqs: { v3: sq('v3', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
+    1: { v: 12, mask: 'none', cover: true, seqs: { v1: sq('v1', { n: 276, boxD: [0.6, 0.5, 0.8], boxM: [0.55, 0.4, 1.7] }) }, steps: [
+      ...intro([['v1', 0, 60], ['v1', 60, 120], ['v1', 120, 170]]),
+      { len: 1.4, bg: BG, seq: 'v1', from: 170, to: 215, n: '04', eb: 'Lieferung · ca. 40 Minuten', h: 'Heiß bis<br>vor die Tür.', p: 'Aus dem Ofen direkt in den Karton. Lieferzeit ca. 40 Minuten, Abholung nach ca. 10. Mindestbestellwert 15 €.' },
+      { len: 1.4, bg: BG, seq: 'v1', from: 215, to: 255, n: '05', eb: 'Pizza 6 · Regina', h: 'Frisch aus<br>dem Karton.', p: 'Schinken, Champignons, Käse, Oregano. 10,90 €.' },
+      { len: 1.1, bg: BG, seq: 'v1', from: 255, to: 275, n: '06', eb: 'Die ganze Karte', h: 'Was kommt<br>bei dir rein?', p: 'Achtundzwanzig Pizzen, Pasta aus der Pfanne, Salate, Schnitzel und Pizzabrötchen.', cta: ['Zur Speisekarte', '#karte'] } ] },
+    3: { v: 10, mask: 'none', cover: true, seqs: { v3: sq('v3', { boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
       ...intro([['v3', 0, 20], ['v3', 20, 40], ['v3', 40, 60]]),
       { len: 1.2, bg: BG, seq: 'v3', from: 60, to: 100, n: '04', eb: 'Es fängt mit Teig an', h: 'Erst<br>der Boden.', p: 'Dünn in der Mitte, mit Rand, der im Ofen aufgeht.' },
       { len: 1.8, bg: BG, seq: 'v3', from: 100, to: 264, n: '05', eb: 'Soße, Käse, Belag', h: 'Dann alles,<br>was du willst.', p: 'Tomatensoße oder Hollandaise, Mozzarella und fast dreißig Zutaten zum Dazubestellen, je 1,50 €.' },
       { len: 1.8, bg: BG, seq: 'v3', from: 264, to: 359, n: '06', eb: 'Ab in den Ofen', h: 'Heiß in<br>die Box.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10.', cta: ['Selbst belegen', '#bauen'] } ] }
   };
-  const k = (new URLSearchParams(location.search).get('s') || '2');
-  window.PP_STORY_KEY = S[k] ? k : '2';
+  const k = (new URLSearchParams(location.search).get('s') || '1');
+  window.PP_STORY_KEY = S[k] ? k : '1';
   window.PP_STORY = S[window.PP_STORY_KEY];
 })();
