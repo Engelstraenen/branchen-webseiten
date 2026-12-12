@@ -269,3 +269,10 @@
   .sub-hero__fig { grid-column: 1; grid-row: auto; height: 46svh; margin-inline: calc(var(--gut) * -1); }
   .sub-hero__t { font-size: clamp(34px, 9.6vw, 54px); font-stretch: 94%; }
 }
+/* Membercard freigestellt, glaenzend: Schatten + Schweben + Kippen */
+.mc-hero__card { -webkit-mask-image: none; mask-image: none; perspective: 1400px; }
+.mc-hero__card picture { display: block; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); animation: mcfloat 6s ease-in-out infinite; }
+.mc-hero__card img { filter: drop-shadow(0 38px 40px rgb(18 17 18 / .28)) drop-shadow(0 8px 10px rgb(18 17 18 / .22)); }
+@keyframes mcfloat { 50% { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .mc-hero__card picture { animation: none; } }
+@media (max-width: 900px) { .mc-hero__card { margin-inline: 0; padding: 4px 6px 24px; } }

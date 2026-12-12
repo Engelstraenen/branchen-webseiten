@@ -72,3 +72,11 @@ document.querySelectorAll('.hres').forEach((sec) => {
     const f = sec.querySelector('.form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
 });
+/* Membercard kippt mit der Maus */
+(() => {
+  const c = document.querySelector('.mc-hero__card'); if (!c || !matchMedia('(hover: hover)').matches) return;
+  const p = c.querySelector('picture');
+  c.addEventListener('pointermove', (ev) => { const r = c.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+    p.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); p.style.setProperty('--rx', (-y * 10).toFixed(2) + 'deg'); });
+  c.addEventListener('pointerleave', () => { p.style.setProperty('--ry', '0deg'); p.style.setProperty('--rx', '0deg'); });
+})();
