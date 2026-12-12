@@ -25,7 +25,7 @@
      Gezeigt wird immer das nächstliegende fertige Bild, nie eine leere Bühne. */
   function seqOf(id) {
     if (seqs[id]) return seqs[id];
-    const d = S.seqs[id]; const dir = (mob() ? d.m : d.d); const n = d.n;
+    const d = S.seqs[id]; const dir = mob() ? ((d.mp && innerHeight > innerWidth) ? d.mp : d.m) : d.d; const n = d.n; // mp = eigene 9:16-Bildfolge fürs Handy hochkant, gleiche Bildzahl n
     const imgs = new Array(n), st = new Uint8Array(n), order = [], seen = new Uint8Array(n);
     for (const step of [24, 12, 6, 3, 1]) for (let k = 0; k < n; k += step) if (!seen[k]) { seen[k] = 1; order.push(k); }
     let cur = 0, oi = 0, active = 0;
