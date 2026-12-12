@@ -120,3 +120,31 @@
 .pick__d i { font-style: normal; }
 .pick:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
 .hres__go { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: clamp(24px, 3vw, 40px); }
+
+/* Hallen hell im CI (Eugen 12.12.: kein schwarzer Hintergrund). Text links auf Kreideweiss, Film/Foto rechts */
+.hstage__sticky { background: var(--bg); }
+.hstage__film { left: 40%; top: calc(var(--nav-h) + 12px); right: var(--gut); bottom: 24px; background: rgb(var(--ink-rgb) / .06); overflow: hidden; }
+.hstage__shade { background: linear-gradient(0deg, rgb(0 0 0 / .28), transparent 35%); }
+.hs { left: var(--gut); width: calc(40% - var(--gut) - 32px); bottom: auto; top: 50%; transform: translateY(-40%); color: var(--ink); }
+.hs.is-on { transform: translateY(-50%); }
+.hs__huge { font-size: clamp(46px, 6.6vw, 118px); font-stretch: 108%; color: var(--ink); }
+.hs__t { font-size: clamp(30px, 3.6vw, 60px); }
+.hs__sub { color: rgb(var(--ink-rgb) / .78); }
+.hs__meta b { color: #fff; }
+.mini { right: calc(var(--gut) + 14px); color: #fff; }
+.hall__back { color: var(--ink); background: rgb(var(--bg-rgb) / .85); border: 1px solid var(--ink); }
+.hall__back:hover { color: #fff; }
+.wall { color: rgb(var(--ink-rgb) / .07) !important; }
+@media (max-width: 760px) {
+  .hstage__film { left: 0; right: 0; top: var(--nav-h); bottom: 46svh; }
+  .hstage__shade { background: none; }
+  .hs { top: auto; bottom: calc(80px + env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--gut)); transform: translateY(20px); }
+  .hs.is-on { transform: none; }
+  .hs__huge { font-size: clamp(40px, 12vw, 64px); }
+  .mini { top: calc(var(--nav-h) + 12px); transform: none; }
+  .mini ol { grid-auto-flow: column; }
+  .mini ol::before { display: none; }
+}
+.wall { display: none; }
+.hs--tables { left: 50%; top: 50%; bottom: auto; width: min(860px, calc(100% - 2 * var(--gut))); transform: translate(-50%, -46%); }
+.hs--tables.is-on { transform: translate(-50%, -50%); }
