@@ -232,3 +232,10 @@ html:not(.js) .st, html:not(.js) .sheet { position: relative; inset: auto; opaci
 .night__text { color: var(--ink); transition: color .8s var(--ease); }
 .nav.is-over { background: linear-gradient(90deg, var(--nbg, rgb(var(--bg-rgb) / .92)) 0 44%, transparent 44%); transition: background .9s var(--ease), color .6s; }
 @media (max-width: 1080px) { .nav.is-over { background: var(--nbg, rgb(var(--bg-rgb) / .92)); } }
+/* Film verschmilzt mit der Nachtfarbe links: weiche Kante in --nbg, animiert ueber @property */
+@property --nbg { syntax: '<color>'; inherits: true; initial-value: #f1eee8; }
+:root { transition: --nbg 1.1s cubic-bezier(.2, .7, .2, 1); }
+.night__stage { transition: none; }
+.night__film::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, var(--nbg) 0, rgb(0 0 0 / 0) 16%); }
+.night:not(.is-dk) .film__shade { background: linear-gradient(0deg, rgb(0 0 0 / .3), transparent 30%); }
+@media (max-width: 1080px) { .night__film::before { background: linear-gradient(180deg, var(--nbg) 0, rgb(0 0 0 / 0) 18%); } }

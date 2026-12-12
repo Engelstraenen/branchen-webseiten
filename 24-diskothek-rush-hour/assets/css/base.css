@@ -200,3 +200,6 @@ html.is-arriving body { opacity: 1; }
 .foot__rates b { font-weight: 300; font-size: 26px; line-height: 1; color: var(--bg); }
 .foot__rates small { grid-column: 1 / -1; color: rgb(var(--bg-rgb) / .55); font-size: 12px; }
 .rev__stars--s { width: 82px; height: 15px; -webkit-mask-size: 82px 15px; mask-size: 82px 15px; background: linear-gradient(90deg, var(--or) calc(var(--p) * 1%), rgb(var(--bg-rgb) / .25) 0); }
+.plan__stage { fill: rgb(var(--ink-rgb) / .2); }
+.plan__void { fill: rgb(var(--ink-rgb) / .04); }
+.plan__hatch { stroke: rgb(var(--ink-rgb) / .16); stroke-width: 1; fill: none; }
