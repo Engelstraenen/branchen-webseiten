@@ -220,3 +220,8 @@ html:not(.js) .st, html:not(.js) .sheet { position: relative; inset: auto; opaci
   .plan__card { position: static; }
 }
 .floor { --fb: var(--ink); --fa: var(--bg); }
+/* 5er-Mädelsgruppe: Sticker unter dem Ladies-Text */
+.squad { display: inline-flex; align-items: center; gap: 12px; margin: 4px 0 2px; padding: 8px 14px 8px 8px; border: 1.5px solid var(--or); transform: rotate(-1.5deg); align-self: flex-start; flex-shrink: 0; }
+.squad b { background: var(--or); color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; padding: 6px 10px; white-space: nowrap; }
+.squad span { font-weight: 600; font-size: 15px; line-height: 1.25; }
+@media (max-width: 1080px) { .squad { padding: 5px 10px 5px 5px; gap: 8px; } .squad b, .squad span { font-size: 13.5px; } }
