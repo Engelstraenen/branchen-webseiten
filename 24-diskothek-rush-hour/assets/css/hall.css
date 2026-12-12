@@ -11,7 +11,7 @@
 
 .hs { position: absolute; left: var(--gut); bottom: clamp(80px, 14svh, 150px); width: min(560px, calc(100% - 2 * var(--gut) - 120px)); color: var(--on); opacity: 0; transform: translateY(26px); transition: opacity .55s var(--ease), transform .7s var(--ease); pointer-events: none; }
 .hs.is-on { opacity: 1; transform: none; pointer-events: auto; }
-.hs__huge { font-weight: 800; font-stretch: 125%; font-size: clamp(64px, 13vw, 220px); line-height: .84; letter-spacing: -.035em; text-transform: uppercase; margin: 0; }
+.hs__huge { font-weight: 800; font-stretch: 125%; font-size: clamp(64px, 13vw, 220px); line-height: .98; letter-spacing: -.035em; text-transform: uppercase; margin: 0; }
 .hs__music { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 22px 0 0; font: 500 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .hs__music span::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--or); margin-right: 8px; vertical-align: 2px; }
 .hs__t { font-weight: 800; font-stretch: 92%; font-size: clamp(34px, 4.6vw, 70px); line-height: .95; letter-spacing: -.02em; text-transform: uppercase; margin: 0; }
@@ -67,7 +67,7 @@
   .mini button { height: 30px; }
 }
 /* Wand-Typo aus dem Storyboard: liegt wie gemalt auf der leeren Wand im Bild */
-.wall { position: absolute; z-index: 1; margin: 0; top: calc(var(--nav-h) + 4svh); display: grid; font-weight: 800; font-stretch: 70%; font-size: clamp(40px, 6.2vw, 108px); line-height: .84; text-transform: uppercase; letter-spacing: -.01em; color: rgb(255 255 255 / .2); mix-blend-mode: overlay; opacity: 0; transform: translateY(4svh); transition: opacity .9s var(--ease), transform 1.2s var(--ease); pointer-events: none; }
+.wall { position: absolute; z-index: 1; margin: 0; top: calc(var(--nav-h) + 4svh); display: grid; font-weight: 800; font-stretch: 70%; font-size: clamp(40px, 6.2vw, 108px); line-height: .96; text-transform: uppercase; letter-spacing: -.01em; color: rgb(255 255 255 / .2); mix-blend-mode: overlay; opacity: 0; transform: translateY(4svh); transition: opacity .9s var(--ease), transform 1.2s var(--ease); pointer-events: none; }
 .wall.is-on { opacity: 1; transform: none; }
 .wall--l { left: var(--gut); transform-origin: left top; rotate: -3deg; }
 .wall--m { left: 36%; }
@@ -103,3 +103,20 @@
 .tl__e { color: var(--hx); }
 .hall--golden-club .tl__e, .hall--tutti-frutti .tl__e { color: color-mix(in srgb, var(--hx) 70%, #000); }
 @media (prefers-reduced-motion: reduce) { .hs__huge::after { animation: none; opacity: 0; } }
+
+/* Tischreservierung auf der Hallenseite */
+.hres { background: var(--bg); position: relative; z-index: 2; }
+.hres .sub-h { margin-bottom: clamp(18px, 2.4vw, 30px); }
+.hres__note { max-width: 62ch; }
+.picks { list-style: none; margin: clamp(20px, 3vw, 36px) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.pick { width: 100%; min-height: 128px; text-align: left; display: grid; align-content: space-between; gap: 10px; padding: 18px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; position: relative; overflow: hidden; transition: border-color .3s, transform .35s var(--ease), background .3s; }
+.pick::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--hx); transform: scaleY(0); transform-origin: bottom; transition: transform .4s var(--ease); }
+.pick:hover { border-color: var(--ink); transform: translateY(-3px); }
+.pick:hover::before, .pick[aria-pressed="true"]::before { transform: none; }
+.pick[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pick__a { font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--or); }
+.pick__n { font-weight: 800; font-size: 20px; line-height: 1.1; text-transform: uppercase; }
+.pick__d { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; }
+.pick__d i { font-style: normal; }
+.pick:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+.hres__go { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: clamp(24px, 3vw, 40px); }

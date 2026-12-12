@@ -50,3 +50,14 @@
     });
   }
 })();
+
+/* Tischauswahl auf Hallenseiten: Karte waehlt den Tisch im Formular */
+document.querySelectorAll('.hres').forEach((sec) => {
+  const sel = sec.querySelector('select[name="Platz"]');
+  const btns = [...sec.querySelectorAll('.pick')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    if (sel) { sel.value = b.dataset.val; sel.dispatchEvent(new Event('change')); }
+    const f = sec.querySelector('.form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+});
