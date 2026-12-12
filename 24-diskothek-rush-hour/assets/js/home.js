@@ -45,6 +45,12 @@
   const setStation = (i) => {
     if (i === active) return; active = i;
     night.dataset.st = i;
+    // Die Nacht wird dunkler: jede Station eine Stufe von Kreideweiss bis Schwarz, ab Dunkelgrau helle Schrift
+    const SH = ['#f1eee8', '#e2ded8', '#c8c4be', '#a29e99', '#4a4747', '#262425', '#121112'];
+    const lvl = Math.round(i / Math.max(1, sts.length - 1) * (SH.length - 1));
+    document.documentElement.style.setProperty('--nbg', SH[lvl]);
+    const dk = lvl >= 4;
+    night.classList.toggle('is-dk', dk); nav.classList.toggle('is-dk', dk);
     sts.forEach((s, k) => { const on = k === i; s.classList.toggle('is-on', on); s.toggleAttribute('inert', !on); s.setAttribute('aria-hidden', !on); });
     sheets.forEach((s) => { const on = +s.dataset.on === i; s.classList.toggle('is-on', on); s.toggleAttribute('inert', !on); });
     if (i === 1) loadMap();

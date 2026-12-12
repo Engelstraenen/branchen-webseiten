@@ -36,19 +36,29 @@
     w.replaceChildren(i);
   }));
 
-  // Lageplan (Floors-Seite)
-  const plan = document.querySelector('.plan__wrap--sub');
-  if (plan) {
+  // Lageplaene (Floors-Seite + Hallenseiten): Tipp auf Tisch -> Karte, auf Hallenseiten waehlt er den Tisch im Formular
+  document.querySelectorAll('.plan__wrap--sub').forEach((plan) => {
     const card = plan.querySelector('.plan__card');
-    plan.querySelectorAll('.plan__t').forEach(t => {
+    const sec = plan.closest('.hres');
+    const sel = sec && sec.querySelector('select[name="Platz"]');
+    const href = plan.dataset.res || 'reservierung.html';
+    plan.querySelectorAll('.plan__t').forEach((t) => {
       const pick = () => {
-        plan.querySelectorAll('.plan__t').forEach(x => x.classList.toggle('is-sel', x === t));
-        card.innerHTML = `<b>${t.dataset.name}</b><span>bis ${t.dataset.p} Personen · ${t.dataset.eur} € Mindestverzehr</span><a href="reservierung.html#luxor">Anfragen →</a>`;
+        plan.querySelectorAll('.plan__t').forEach((x) => x.classList.toggle('is-sel', x === t));
+        const d = t.dataset;
+        const info = d.p ? `bis ${d.p} Personen · ${d.eur} € Mindestverzehr` : 'Größe und Mindestverzehr auf Anfrage';
+        if (sel) {
+          const o = [...sel.options].find((x) => x.value.endsWith(' · ' + d.name));
+          if (o) { sel.value = o.value; sel.dispatchEvent(new Event('change')); }
+        }
+        card.innerHTML = `<b>${d.name}</b><span>${info}</span><a href="${sel ? '#res-form' : href}">${sel ? 'Diesen Tisch anfragen' : 'Anfragen'} →</a>`;
+        const a = card.querySelector('a');
+        if (sel) a.addEventListener('click', (ev) => { ev.preventDefault(); const f = sec.querySelector('.form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       };
       t.addEventListener('click', pick);
-      t.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+      t.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
     });
-  }
+  });
 })();
 
 /* Tischauswahl auf Hallenseiten: Karte waehlt den Tisch im Formular */
@@ -58,6 +68,7 @@ document.querySelectorAll('.hres').forEach((sec) => {
   btns.forEach((b) => b.addEventListener('click', () => {
     btns.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
     if (sel) { sel.value = b.dataset.val; sel.dispatchEvent(new Event('change')); }
+    if (b.dataset.id) sec.querySelectorAll('.plan__t').forEach((t) => t.classList.toggle('is-sel', t.dataset.id === b.dataset.id));
     const f = sec.querySelector('.form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
 });
