@@ -215,7 +215,6 @@ html:not(.js) .st, html:not(.js) .sheet { position: relative; inset: auto; opaci
 }
 .st .lead, .st .h-l, .st__addr, .st .btn, .bday, .bday__gift { flex-shrink: 0; }
 @media (max-width: 1080px) {
-  .night[data-st="0"] .dial { opacity: 0; }
   .dial { transition: opacity .4s; }
   .plan__wrap { grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
   .plan__card { position: static; }

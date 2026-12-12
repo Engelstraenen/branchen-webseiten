@@ -67,7 +67,7 @@
     const ang = 300 + min * .5;
     hand.style.setProperty('--a', `${ang}deg`);
     tickEls.forEach((l, n) => { let d = Math.abs(((n * 6 - ang) % 360 + 540) % 360 - 180);
-      l.style.opacity = Math.max(0, 1 - d / 75) * (l.classList.contains('is-h') ? 1 : .6); });
+      const h = l.classList.contains('is-h'); l.style.opacity = (h ? .55 : .28) + Math.max(0, 1 - d / 75) * (h ? .45 : .5); });
     setStation(i);
     if (window.RHFilm) RHFilm.set(p, i);
     nav.classList.toggle('is-over', r.bottom > innerHeight * .2);
