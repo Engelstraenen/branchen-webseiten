@@ -47,7 +47,7 @@
 @media (max-width: 760px) {
   .hstage__shade { background: linear-gradient(0deg, rgb(0 0 0 / .78) 0%, rgb(0 0 0 / .3) 50%, transparent 72%); }
   .hs { width: calc(100% - 2 * var(--gut) - 52px); bottom: calc(86px + env(safe-area-inset-bottom)); }
-  .hs__huge { font-size: clamp(56px, 19vw, 96px); }
+  .hs__huge { font-size: min(14.5vw, 96px); font-stretch: 112%; max-width: calc(100vw - 2 * var(--gut) - 44px); }
   .hs__t { font-size: clamp(30px, 9vw, 42px); }
   .hs__sub { font-size: 16px; }
   .mini { right: 4px; }
