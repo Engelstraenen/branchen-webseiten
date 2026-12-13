@@ -11,7 +11,7 @@
   ];
   const sq = (k, box) => ({ n: 360, d: 'assets/seq/' + k + '/d/', m: 'assets/seq/' + k + '/m/', ...box });
   const S = {
-    1: { v: 12, mask: 'none', cover: true, seqs: { v1: sq('v1', { n: 276, boxD: [0.6, 0.5, 0.8], boxM: [0.55, 0.4, 1.7] }) }, steps: [
+    1: { v: 13, mask: 'none', cover: true, seqs: { v1: sq('v1', { n: 276, mp: 'assets/seq/v1/mp/', boxD: [0.6, 0.5, 0.8], boxM: [0.55, 0.4, 1.7] }) }, steps: [
       ...intro([['v1', 0, 60], ['v1', 60, 120], ['v1', 120, 170]]),
       { len: 1.4, bg: BG, seq: 'v1', from: 170, to: 215, n: '04', eb: 'Lieferung · ca. 40 Minuten', h: 'Heiß bis<br>vor die Tür.', p: 'Aus dem Ofen direkt in den Karton. Lieferzeit ca. 40 Minuten, Abholung nach ca. 10. Mindestbestellwert 15 €.' },
       { len: 1.4, bg: BG, seq: 'v1', from: 215, to: 255, n: '05', eb: 'Pizza 6 · Regina', h: 'Frisch aus<br>dem Karton.', p: 'Schinken, Champignons, Käse, Oregano. 10,90 €.' },
