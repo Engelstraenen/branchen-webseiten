@@ -53,7 +53,9 @@
         }
         const pp = d.p && d.eur ? (d.eur / d.p).toFixed(2).replace('.', ',').replace(',00', '') : '';
         const facts = d.p ? `<div class="tp__fs"><span><b>${d.p}</b><i>Personen</i></span><span><b>${d.eur} €</b><i>Mindest&shy;verzehr</i></span><span><b>${pp} €</b><i>pro Person</i></span></div>` : `<span class="tp__i">${info}</span>`;
-        const img = d.img ? `<figure class="tp__img"><img src="${d.img}" alt="${d.name}"></figure>` : '';
+        const tf = window.__tf || (window.__tf = JSON.parse((document.getElementById('tisch-fotos') || {}).textContent || '{}'));
+        const src = d.img || tf[(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
+        const img = src ? `<figure class="tp__img"><img src="${src}" alt="${d.name} im Rush Hour"></figure>` : '';
         const lvl = card.dataset.lvl || '';
         card.innerHTML = `${img}<p class="tp__k">${lvl}</p><b class="tp__n">${d.name}</b>${facts}<a class="tp__go" href="${sel ? '#res-form' : href}">${sel ? 'Diesen Tisch anfragen' : 'Anfragen'} →</a>`;
         const a = card.querySelector('a');
