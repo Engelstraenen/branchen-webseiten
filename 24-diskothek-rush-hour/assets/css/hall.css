@@ -155,3 +155,12 @@
 .hstage__plan .plan { width: 100%; height: 100%; max-height: none; pointer-events: none; }
 .hstage__plan-c { position: absolute; left: 18px; bottom: 14px; margin: 0; font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--ink-rgb) / .55); }
 @media (max-width: 760px) { .hstage__plan { padding: 12px; } }
+@media (max-width: 760px) {
+  .mini button { width: 38px; height: 44px; }
+  .mini button span { width: 28px; height: 28px; font-size: 14px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .mini__h { display: none; }
+  .mini button { width: 44px; height: 34px; }
+  .mini button span { width: 28px; height: 28px; font-size: 14px; }
+}

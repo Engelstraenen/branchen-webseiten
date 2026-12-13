@@ -203,3 +203,15 @@ html.is-arriving body { opacity: 1; }
 .plan__stage { fill: rgb(var(--ink-rgb) / .2); }
 .plan__void { fill: rgb(var(--ink-rgb) / .04); }
 .plan__hatch { stroke: rgb(var(--ink-rgb) / .16); stroke-width: 1; fill: none; }
+
+/* Handy: keine Schrift unter 14 px, Tippflächen mind. 44 px (mobil_check 13.12.2026) */
+@media (max-width: 767px), (max-height: 500px) {
+  html body :is(.btn, .btn--sm, .chip, .pick, .job__go, .hall__back, .hs__link, .foot__alt, .foot__btn,
+  .kicker, .eyebrow, .hstage__plan-c, .form__note, .hs__note, .hs__music span, .rev__src, .rev__meta, .rev__link,
+  .fl__n, .fl__f, .fl__m, .fl__go, .floor__no, .floor__music, .floor__lvl, .job__a, .tl__a, .tl__p, .ga__n,
+  .ev__s i, .ga__d i, .tc__f i, .ev__m p, .ev__m a, .ev__t small, .ev__d small, .ev__d span, .tape__in span, .foot__bar span,
+  .hero__scroll span, label.f span, .afs .af > span, .mcs .mc > span, .mn-bd span, .mn-ev time, .ga__mh small, .hres__h small,
+  .rs h2 small, .foot h3, .foot__h2, .foot small, .nav__links a, .ev time small, .mn-fl a > span, .mn-fl a > small) { font-size: 14px; }
+  html body .tcs .pick.tc__go { font-size: 14px; }
+  html body :is(.foot li a, .rs h2 a) { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
+}
