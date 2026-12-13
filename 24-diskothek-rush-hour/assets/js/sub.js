@@ -51,12 +51,17 @@
           const o = [...sel.options].find((x) => x.value.endsWith(' · ' + d.name));
           if (o) { sel.value = o.value; sel.dispatchEvent(new Event('change')); }
         }
-        card.innerHTML = `<b>${d.name}</b><span>${info}</span><a href="${sel ? '#res-form' : href}">${sel ? 'Diesen Tisch anfragen' : 'Anfragen'} →</a>`;
+        const pp = d.p && d.eur ? (d.eur / d.p).toFixed(2).replace('.', ',').replace(',00', '') : '';
+        const facts = d.p ? `<div class="tp__fs"><span><b>${d.p}</b><i>Personen</i></span><span><b>${d.eur} €</b><i>Mindest&shy;verzehr</i></span><span><b>${pp} €</b><i>pro Person</i></span></div>` : `<span class="tp__i">${info}</span>`;
+        const img = d.img ? `<figure class="tp__img"><img src="${d.img}" alt="${d.name}"></figure>` : '';
+        const lvl = card.dataset.lvl || '';
+        card.innerHTML = `${img}<p class="tp__k">${lvl}</p><b class="tp__n">${d.name}</b>${facts}<a class="tp__go" href="${sel ? '#res-form' : href}">${sel ? 'Diesen Tisch anfragen' : 'Anfragen'} →</a>`;
         const a = card.querySelector('a');
-        if (sel) a.addEventListener('click', (ev) => { ev.preventDefault(); const f = sec.querySelector('.form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        if (sel) a.addEventListener('click', (ev) => { ev.preventDefault(); const f = sec.querySelector('.form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => { const n = f && f.querySelector('[name=Name]'); if (n) n.focus({ preventScroll: true }); }, 700); });
       };
       t.addEventListener('click', pick);
       t.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+      if (!plan.dataset.auto && sec && t.dataset.p) { plan.dataset.auto = 1; const k = card.querySelector('.tp__k'); card.dataset.lvl = k ? k.textContent : ''; pick(); }
     });
   });
 })();
@@ -79,4 +84,18 @@ document.querySelectorAll('.hres').forEach((sec) => {
   c.addEventListener('pointermove', (ev) => { const r = c.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
     p.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg'); p.style.setProperty('--rx', (-y * 10).toFixed(2) + 'deg'); });
   c.addEventListener('pointerleave', () => { p.style.setProperty('--ry', '0deg'); p.style.setProperty('--rx', '0deg'); });
+})();
+
+/* App-Seite: Funktion antippen -> passendes iPhone nach vorn, sonst läuft es alle 4 s weiter */
+(() => {
+  const st = document.querySelector('.apx__stage'); if (!st) return;
+  const ph = [...st.querySelectorAll('.ph')], bt = [...document.querySelectorAll('.apx .af button')];
+  let cur = 0, timer;
+  const go = (i) => { cur = (i + ph.length) % ph.length;
+    ph.forEach((p, k) => { p.classList.toggle('is-on', k === cur); p.classList.toggle('is-prev', k === (cur + ph.length - 1) % ph.length); p.classList.toggle('is-next', k === (cur + 1) % ph.length); });
+    bt.forEach((b, k) => b.setAttribute('aria-pressed', k === cur ? 'true' : 'false')); };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 4000); };
+  bt.forEach((b, k) => b.addEventListener('click', () => { go(k); auto(); }));
+  ph.forEach((p, k) => p.addEventListener('click', () => { go(k); auto(); }));
+  go(0); auto();
 })();

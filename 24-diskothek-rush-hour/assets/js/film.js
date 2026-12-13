@@ -42,7 +42,7 @@ window.RHFilm = (() => {
     }
     bar.style.opacity = 0;
   }
-  if (vids.length) ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(loadAll, 200);
+  if (vids.length) { if ('requestIdleCallback' in window) requestIdleCallback(loadAll, { timeout: 600 }); else setTimeout(loadAll, 200); }
 
   function show(i, force) {
     if (i === cur && !force) return;

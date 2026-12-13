@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Membercard · rush hour Dortmund</title>
-<meta name="description" content="Membercard im Rush Hour Dortmund: Geburtstagsaktion je Gruppengröße und Travel-Bonus ab 50 km.">
+<meta name="description" content="Membercard im Rush Hour Dortmund beantragen: Geburtstagsaktion je Gruppengröße und Travel-Bonus ab 50 km.">
 <meta name="theme-color" content="#f1eee8">
 <link rel="icon" href="assets/logo/rh-mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/base.css?v=5">
-<link rel="stylesheet" href="assets/css/sub.css?v=5">
+<link rel="stylesheet" href="assets/css/base.css?v=8">
+<link rel="stylesheet" href="assets/css/sub.css?v=8">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -26,13 +26,21 @@
   <div class="mc-hero__txt">
     <p class="kicker">Membercard</p>
     <h1 class="mc-hero__t">Mehr Nacht<br>für Stamm&shy;gäste</h1>
-    <p class="sub-hero__lead">Die Membercard gibt es am Memberstand im Club. Damit sammelst du Vorteile, und an deinem Geburtstag legen wir drauf.</p>
+    <p class="sub-hero__lead">Vorteile sammeln, Geburtstag mit Flasche, Travel-Bonus ab 50 km. Beantragen dauert eine Minute, abholen kannst du sie samstags am Memberstand.</p>
   </div>
-  <figure class="mc-hero__card"><picture><source media="(max-width: 767px)" srcset="assets/img/membercard-m.webp"><img src="assets/img/membercard.webp" width="1306" height="946" alt="Schwarze glänzende Rush-Hour-Membercard mit rotem Logo" fetchpriority="high"></picture></figure>
+  <div class="mc-hero__side">
+    <figure class="mc-hero__card"><picture><source media="(max-width: 767px)" srcset="assets/img/membercard-m.webp"><img src="assets/img/membercard.webp" width="1306" height="946" alt="Schwarze glänzende Rush-Hour-Membercard mit rotem Logo" fetchpriority="high"></picture></figure>
+    <div class="mc-cta"><a class="btn btn--red mc-cta__go" href="#beantragen">Membercard beantragen <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a><a class="btn" href="https://apps.apple.com/de/app/id1618926869" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 0 0-3.4-1.8c-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.2.8 1.1 1.7 2.3 2.9 2.3s1.6-.8 3-.8 1.8.8 3 .7 2-1.1 2.7-2.2a9 9 0 0 0 1.2-2.5 3.9 3.9 0 0 1-2.3-3.7zM14.2 5.8A3.9 3.9 0 0 0 15.1 3a4 4 0 0 0-2.6 1.3 3.7 3.7 0 0 0-.9 2.7 3.3 3.3 0 0 0 2.6-1.2z" fill="currentColor"/></svg> In der App</a><p>Abholen: Samstag ab 23 Uhr am Memberstand im Eingangsbereich, Ausweis mitbringen.</p></div>
+  </div>
 </header>
+<section class="sub-sec mc-apply" id="beantragen"><h2 class="sub-h">Membercard beantragen</h2><p class="sub-p">Füll das aus, wir legen deine Karte für Samstag bereit.</p><form class="form" id="mc" data-mail="info@effektgmbh.de" data-subject="Membercard-Antrag" novalidate>
+  <label class="f"><span>Vorname und Name</span><input name="Name" autocomplete="name" required></label><label class="f"><span>Geburtsdatum</span><input name="Geburtsdatum" type="date" autocomplete="bday" required></label><label class="f"><span>Wohnort</span><input name="Wohnort" autocomplete="address-level2" placeholder="für den Travel-Bonus" required></label><label class="f"><span>Handy</span><input name="Handy" type="tel" autocomplete="tel" required></label><label class="f f--wide"><span>E-Mail</span><input name="E-Mail" type="email" autocomplete="email" required></label>
+  <p class="form__note">Mit dem Absenden öffnet sich dein Mailprogramm mit allen Angaben. Wir speichern hier nichts.</p>
+  <button class="btn btn--red" type="submit">Antrag senden <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+  <p class="form__ok" role="status" hidden>Fast geschafft: Mail ist vorbereitet, nur noch senden.</p>
+</form></section>
 <section class="sub-sec"><h2 class="sub-h">Geburtstag mit Membercard</h2><p class="sub-p">Je mehr Freunde mit dir bis 1:30 Uhr im Club sind, desto größer die Flasche.</p><ol class="mcs"><li class="mc rv"><b>4</b><span>Freunde</span><em>Flasche Prosecco</em></li><li class="mc rv"><b>7</b><span>Freunde</span><em>9Mile Vodka 0,5 l</em></li><li class="mc rv"><b>11</b><span>Freunde</span><em>9Mile Vodka 0,7 l</em></li><li class="mc rv"><b>14</b><span>Freunde</span><em>Grey Goose 0,7 l</em></li></ol></section>
 <section class="sub-sec"><h2 class="sub-h">Travel-Bonus</h2><p class="sub-p">Ab 50 km Anreise lohnt sich die Membercard doppelt: Ausweis mit Wohnort am Memberstand zeigen.</p></section>
-<section class="band band--red"><p>Membercard holen: Samstag am Memberstand im Eingangsbereich.</p><a class="btn btn--light" href="app.html">Oder in der App <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></section>
 </main><section class="reviews" id="bewertungen"><div class="reviews__head"><h2 class="h-l">Was Gäste<br><b>sagen</b></h2><p class="reviews__note">Die Noten von Google und Tripadvisor, so wie sie dort stehen. Warst du da? <a href="https://www.google.com/maps/search/?api=1&query=Rush+Hour+Dortmund+Im+Sp%C3%A4henfelde+51" rel="noopener" target="_blank">Jetzt bewerten</a></p></div><div class="reviews__grid"><a class="rev rv" href="https://www.google.com/maps/search/?api=1&query=Rush+Hour+Dortmund+Im+Sp%C3%A4henfelde+51" rel="noopener" target="_blank">
       <span class="rev__src">Google</span><span class="rev__score" data-count="3,7">3,7</span>
       <span class="rev__stars" style="--to:74"></span>
@@ -56,7 +64,7 @@
   </div>
 </footer>
 <div class="warp" aria-hidden="true"><div class="warp__fill"></div><div class="warp__label"></div></div>
-<script src="assets/js/core.js?v=5" defer></script>
-<script src="assets/js/sub.js?v=5" defer></script>
+<script src="assets/js/core.js?v=8" defer></script>
+<script src="assets/js/sub.js?v=8" defer></script>
 </body>
 </html>
