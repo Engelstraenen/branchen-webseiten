@@ -16,11 +16,11 @@
       { len: 1.4, bg: BG, seq: 'v1', from: 170, to: 215, n: '04', eb: 'Lieferung · ca. 40 Minuten', h: 'Heiß bis<br>vor die Tür.', p: 'Aus dem Ofen direkt in den Karton. Lieferzeit ca. 40 Minuten, Abholung nach ca. 10. Mindestbestellwert 15 €.' },
       { len: 1.4, bg: BG, seq: 'v1', from: 215, to: 255, n: '05', eb: 'Pizza 6 · Regina', h: 'Frisch aus<br>dem Karton.', p: 'Schinken, Champignons, Käse, Oregano. 10,90 €.' },
       { len: 1.1, bg: BG, seq: 'v1', from: 255, to: 275, n: '06', eb: 'Die ganze Karte', h: 'Was kommt<br>bei dir rein?', p: 'Achtundzwanzig Pizzen, Pasta aus der Pfanne, Salate, Schnitzel und Pizzabrötchen.', cta: ['Zur Speisekarte', '#karte'] } ] },
-    3: { v: 11, mask: 'none', cover: true, seqs: { v3: sq('v3', { n: 358, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
-      ...intro([['v3', 0, 15], ['v3', 15, 30], ['v3', 30, 45]]),
-      { len: 1.2, bg: BG, seq: 'v3', from: 45, to: 119, n: '04', eb: 'Soße und Käse', h: 'Erst<br>die Soße.', p: 'Tomatensoße mit der Kelle in der Spirale, dann Mozzarella mit der Hand bis an den Rand.' },
-      { len: 2.2, bg: BG, seq: 'v3', from: 119, to: 239, n: '05', eb: 'Der Belag', h: 'Dann alles,<br>was du willst.', p: 'Tomatensoße oder Hollandaise, Mozzarella und fast dreißig Zutaten zum Dazubestellen, je 1,50 €.' },
-      { len: 2.2, bg: BG, seq: 'v3', from: 239, to: 357, n: '06', eb: 'Ab in den Ofen', h: 'Heiß in<br>die Box.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10.', cta: ['Selbst belegen', '#bauen'] } ] }
+    3: { v: 12, mask: 'none', cover: true, seqs: { v3: sq('v3', { n: 361, boxD: [0.66, 0.52, 0.8], boxM: [0.5, 0.33, 1.7] }) }, steps: [
+      ...intro([['v3', 0, 30], ['v3', 30, 60], ['v3', 60, 90]]),
+      { len: 1.2, bg: BG, seq: 'v3', from: 90, to: 130, n: '04', eb: 'Es fängt mit Teig an', h: 'Erst<br>der Boden.', p: 'Dünn in der Mitte, mit Rand, der im Ofen aufgeht.' },
+      { len: 1.8, bg: BG, seq: 'v3', from: 130, to: 240, n: '05', eb: 'Soße, Käse, Belag', h: 'Dann alles,<br>was du willst.', p: 'Tomatensoße oder Hollandaise, Mozzarella und fast dreißig Zutaten zum Dazubestellen, je 1,50 €.' },
+      { len: 1.8, bg: BG, seq: 'v3', from: 240, to: 360, n: '06', eb: 'Ab in den Ofen', h: 'Heiß in<br>die Box.', p: 'Lieferung in ca. 40 Minuten, Abholung nach 10.', cta: ['Selbst belegen', '#bauen'] } ] }
   };
   const k = (new URLSearchParams(location.search).get('s') || '1');
   window.PP_STORY_KEY = S[k] ? k : '1';
