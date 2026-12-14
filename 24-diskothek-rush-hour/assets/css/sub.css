@@ -376,3 +376,28 @@
 .apx .af span { display: inline-block; width: 40px; padding: 0; vertical-align: baseline; }
 .apx .af b { display: inline; }
 .apx .af p { margin: 4px 0 0 40px; }
+
+/* ---------- Lost & Found ---------- */
+.lf-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.lf-way { display: grid; gap: 14px; align-content: start; padding: clamp(28px, 3vw, 44px) clamp(20px, 2.4vw, 36px); border-right: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: background .3s var(--ease); }
+.lf-way:last-child { border-right: 0; }
+a.lf-way:hover, a.lf-way:focus-visible { background: rgb(var(--ink-rgb, 18 17 18) / .05); }
+.lf-way__n { font: 500 12px var(--mono); letter-spacing: .14em; color: var(--or); }
+.lf-way b { font-size: clamp(24px, 2.2vw, 34px); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; }
+.lf-way > span:not(.lf-way__n):not(.lf-way__go) { font-size: 16px; line-height: 1.5; max-width: 34ch; }
+.lf-way__go { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.lf-way__go svg { width: 18px; height: 18px; }
+.lf-way--wa { background: var(--or); color: #fff; }
+a.lf-way--wa:hover, a.lf-way--wa:focus-visible { background: #b80f18; }
+.lf-way--wa .lf-way__n { color: #fff; opacity: .7; }
+.lf-things { border: 0; padding: 0; margin: 0; }
+.lf-things legend { padding: 0; margin-bottom: 10px; }
+.lf-things__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-thing { position: relative; }
+.lf-thing input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.lf-thing span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 999px; font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s; }
+.lf-thing input:checked + span { background: var(--ink); color: var(--bg); }
+.lf-thing input:focus-visible + span { outline: 2px solid var(--or); outline-offset: 2px; }
+.lf-alt { margin-top: 24px; }
+.lf-alt a { color: inherit; text-decoration-color: var(--or); text-underline-offset: 4px; }
+@media (max-width: 900px) { .lf-ways { grid-template-columns: 1fr; } .lf-way { border-right: 0; border-bottom: 1px solid var(--line); } }

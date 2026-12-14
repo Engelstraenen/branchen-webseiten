@@ -101,3 +101,14 @@ document.querySelectorAll('.hres').forEach((sec) => {
   ph.forEach((p, k) => p.addEventListener('click', () => { go(k); auto(); }));
   go(0); auto();
 })();
+
+/* Lost & Found: Formularangaben als WhatsApp-Text (Foto hängt man dort an) */
+(() => {
+  const a = document.querySelector('[data-lf-wa-form]'); const f = document.getElementById('lf');
+  if (!a || !f) return;
+  a.addEventListener('click', () => {
+    const d = new FormData(f); const t = ['Lost & Found'];
+    for (const [k, v] of d) if (String(v).trim()) t.push(`${k}: ${v}`);
+    a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(t.join('\n'));
+  });
+})();
