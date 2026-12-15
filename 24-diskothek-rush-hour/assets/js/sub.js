@@ -57,7 +57,7 @@
         const src = d.img || tf[(d.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')];
         const img = src ? `<figure class="tp__img"><img src="${src}" alt="${d.name} im Rush Hour"></figure>` : '';
         const lvl = card.dataset.lvl || '';
-        card.innerHTML = `${img}<p class="tp__k">${lvl}</p><b class="tp__n">${d.name}</b>${facts}<a class="tp__go" href="${sel ? '#res-form' : href}">${sel ? 'Diesen Tisch anfragen' : 'Anfragen'} →</a>`;
+        card.innerHTML = `${img}<p class="tp__k">${lvl}</p><b class="tp__n">${d.name}</b>${facts}<a class="tp__go" href="app/#tische">Diesen Tisch in der App buchen →</a>`;
         const a = card.querySelector('a');
         if (sel) a.addEventListener('click', (ev) => { ev.preventDefault(); const f = sec.querySelector('.form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => { const n = f && f.querySelector('[name=Name]'); if (n) n.focus({ preventScroll: true }); }, 700); });
       };

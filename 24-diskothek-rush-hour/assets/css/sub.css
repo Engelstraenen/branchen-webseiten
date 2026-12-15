@@ -488,3 +488,11 @@ a.lf-way--wa:hover, a.lf-way--wa:focus-visible { background: #b80f18; }
   .hres .plan__scroll .plan { width: 1500px; max-width: none; max-height: none; }
   .plan__scroll::before { content: "← Plan wischen →"; position: sticky; left: 0; display: block; font: 500 14px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--ink-rgb) / .55); margin-bottom: 10px; }
 }
+/* App-Gate: Buchen und Fotos nur für Members in der App */
+.appgate { background: var(--ink); color: var(--bg); border-radius: 22px; padding: clamp(26px, 4vw, 56px); position: relative; overflow: hidden; }
+.appgate::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border: 3px solid var(--or); border-radius: 34px; transform: rotate(30deg); opacity: .8; pointer-events: none; }
+.appgate .kicker { color: var(--or); }
+.appgate__h { font: 800 italic clamp(34px, 5vw, 64px)/.92 "Archivo", sans-serif; font-stretch: 78%; text-transform: uppercase; margin: 10px 0 14px; position: relative; z-index: 1; }
+.appgate__p { max-width: 52ch; color: rgb(241 238 232 / .75); margin: 0 0 22px; position: relative; z-index: 1; }
+.appgate__btns { display: flex; flex-wrap: wrap; gap: 10px; position: relative; z-index: 1; }
+.appgate__btns .btn:not(.btn--red) { color: var(--bg); border-color: rgb(241 238 232 / .35); }

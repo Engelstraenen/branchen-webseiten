@@ -179,3 +179,8 @@
   .hstage:has(.hstage__film--plan) .hs__sub { color: rgb(var(--ink-rgb) / .78); }
   .hstage:has(.hstage__film--plan) .hstage__shade { display: none; }
 }
+/* Rundgang: Kameraflug durch alle Floors, CI-Rot als Akzent */
+.hall--rundgang { --hx: var(--or); --hx2: #ff8a8f; }
+.hs__fl { font: 500 14px/1.2 var(--mono, monospace); letter-spacing: .14em; text-transform: uppercase; color: var(--hx); margin: 0 0 10px; }
+.rg-end { text-align: left; padding-block: clamp(64px, 10vw, 140px); }
+.rg-end__go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
