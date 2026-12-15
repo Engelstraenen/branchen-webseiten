@@ -471,3 +471,13 @@ a.lf-way--wa:hover, a.lf-way--wa:focus-visible { background: #b80f18; }
   .apw__cd { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .apx { padding-top: 8px; } .apx__stage { height: 560px; }
 }
+.lf-way__n { font-size: 14px; }
+.fp__mus small { font-size: 14px; }
+/* Handy: Lageplan breiter als der Bildschirm, nur der Plan wird gewischt */
+.plan__scroll { min-width: 0; }
+@media (max-width: 760px) {
+  .plan__scroll { overflow-x: auto; overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); scrollbar-width: none; }
+  .plan__scroll::-webkit-scrollbar { display: none; }
+  .hres .plan__scroll .plan { width: 820px; max-width: none; max-height: none; }
+  .plan__scroll::before { content: "← Plan wischen →"; position: sticky; left: 0; display: block; font: 500 14px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--ink-rgb) / .55); margin-bottom: 10px; }
+}
