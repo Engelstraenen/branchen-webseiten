@@ -112,3 +112,23 @@ document.querySelectorAll('.hres').forEach((sec) => {
     a.href = a.href.split('?')[0] + '?text=' + encodeURIComponent(t.join('\n'));
   });
 })();
+
+/* App-Seite: Countdown bis zur Ziehung (letzter Samstag im Monat, 01:00 Uhr in der Nacht) */
+(() => {
+  const els = document.querySelectorAll('[data-cd]'); if (!els.length) return;
+  const draw = (from) => {
+    for (let k = 0; k < 3; k++) {
+      const y = from.getFullYear(), m = from.getMonth() + k;
+      const last = new Date(y, m + 1, 0); last.setDate(last.getDate() - ((last.getDay() + 1) % 7));
+      const t = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1, 1, 0, 0);
+      if (t > from) return t;
+    }
+  };
+  const pad = (n) => String(n).padStart(2, '0');
+  const tick = () => {
+    const now = new Date(), d = Math.max(0, draw(now) - now) / 1000;
+    const v = { d: Math.floor(d / 86400), h: Math.floor(d / 3600) % 24, m: Math.floor(d / 60) % 60, s: Math.floor(d) % 60 };
+    els.forEach((el) => Object.keys(v).forEach((k) => { const b = el.querySelector(`[data-cd-${k}]`); if (b) b.textContent = pad(v[k]); }));
+  };
+  tick(); setInterval(tick, 1000);
+})();
