@@ -161,3 +161,21 @@
   .mini button { width: 44px; height: 34px; }
   .mini button span { width: 28px; height: 28px; font-size: 14px; }
 }
+/* Handy: Hallenfilm bildschirmfuellend (eigene 9:16-Datei), Text weiss unten auf Verlauf */
+@media (max-width: 760px) {
+  .hstage__film { top: 0; bottom: 0; }
+  .hstage__shade { background: linear-gradient(0deg, rgb(0 0 0 / .82) 0%, rgb(0 0 0 / .45) 34%, transparent 62%), linear-gradient(180deg, rgb(0 0 0 / .35), transparent 22%); }
+  .hs { color: #fff; bottom: calc(28px + env(safe-area-inset-bottom)); }
+  .hs__huge, .hs__t { color: #fff; }
+  .hs__sub { color: rgb(255 255 255 / .86); }
+  .hs__link { color: #fff; }
+  .hs--tables, .hs--tables .hs__t { color: var(--ink); }
+  .hstage__film--plan { top: var(--nav-h); bottom: 46svh; }
+  .mini { top: calc(var(--nav-h) + 10px); }
+  .hall__back { display: none; }
+}
+@media (max-width: 760px) {
+  .hstage:has(.hstage__film--plan) .hs, .hstage:has(.hstage__film--plan) .hs__huge, .hstage:has(.hstage__film--plan) .hs__t, .hstage:has(.hstage__film--plan) .hs__link { color: var(--ink); }
+  .hstage:has(.hstage__film--plan) .hs__sub { color: rgb(var(--ink-rgb) / .78); }
+  .hstage:has(.hstage__film--plan) .hstage__shade { display: none; }
+}
