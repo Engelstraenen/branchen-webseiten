@@ -86,18 +86,21 @@
 .sheet--cards.is-on .card:nth-child(3) { animation-delay: .24s; }
 
 /* Floors */
-.sheet--floors { left: 44%; right: 0; bottom: 0; top: 34%; background: var(--bg); transform: translateY(12%); padding: 26px 0 28px clamp(16px, 2vw, 32px); }
-.floors { display: flex; gap: 12px; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; padding-right: var(--gut); scrollbar-width: none; overscroll-behavior-x: contain; }
+.sheet--floors { left: 44%; right: 0; top: var(--nav-h); bottom: 0; background: var(--ink); transform: none; padding: 2vh 0 4vh clamp(16px, 2vw, 32px); }
+.floors { display: flex; gap: 10px; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; padding-right: var(--gut); scrollbar-width: none; overscroll-behavior-x: contain; }
 .floors::-webkit-scrollbar { display: none; }
-.floor { flex: 0 0 clamp(170px, 13.5vw, 240px); scroll-snap-align: start; position: relative; display: grid; grid-template-rows: auto 1fr auto auto; gap: 6px; padding: 14px; background: var(--fb); color: var(--fa); isolation: isolate; overflow: hidden; transition: transform .5s var(--ease); }
-.floor:hover { transform: translateY(-6px); }
-.floor__img { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; opacity: .9; transition: transform 1.2s var(--ease); }
-.floor__img[style]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / .75)); }
-.floor:has(.floor__img[style]) { color: #fff; }
-.floor:hover .floor__img { transform: scale(1.06); }
+.floor { flex: 0 0 clamp(190px, 15vw, 270px); scroll-snap-align: start; position: relative; display: grid; grid-template-rows: auto 1fr auto auto; gap: 6px; padding: 16px; color: #fff; isolation: isolate; overflow: hidden; background: #000;
+  clip-path: inset(100% 0 0 0); transition: clip-path 1s var(--ease) calc(var(--i, 0) * 90ms + .2s); }
+.sheet--floors.is-on .floor { clip-path: inset(0 0 0 0); }
+.floor__img { position: absolute; inset: 0; z-index: -1; background: center / cover no-repeat; transform: scale(1.18); transition: transform 1.6s var(--ease) calc(var(--i, 0) * 90ms + .2s), filter .5s; }
+.sheet--floors.is-on .floor__img { transform: scale(1); }
+.floor__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .45), transparent 28%, transparent 50%, rgb(0 0 0 / .82)); }
+.floor::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--or); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); z-index: 1; }
+.floor:hover::before, .floor:focus-visible::before { transform: scaleX(1); }
+.sheet--floors.is-on .floor:hover .floor__img { transform: scale(1.05); transition-delay: 0s; }
 .floor__no { font: 500 12px var(--mono); letter-spacing: .1em; }
-.floor__name { font-weight: 800; font-stretch: 78%; font-size: clamp(24px, 2vw, 34px); line-height: .95; text-transform: uppercase; }
-.floor__music { font-size: 13px; line-height: 1.35; opacity: .9; }
+.floor__name { font-weight: 800; font-stretch: 78%; font-size: clamp(26px, 2.2vw, 38px); line-height: .95; text-transform: uppercase; }
+.floor__music { font-size: 13px; line-height: 1.35; opacity: .92; }
 .floor__lvl { position: absolute; top: 14px; right: 14px; font: 500 11px var(--mono); letter-spacing: .1em; }
 
 /* Lageplan */
@@ -188,7 +191,7 @@ html:not(.js) .st, html:not(.js) .sheet { position: relative; inset: auto; opaci
   .card { padding: 14px 16px; grid-template-columns: 7.5em 1fr; align-items: baseline; }
   .card b { font-size: 18px; }
   .map { inset: 0; }
-  .sheet--floors { padding: 18px 0 calc(18px + env(safe-area-inset-bottom)) var(--gut); }
+  .sheet--floors { top: 52svh; padding: 14px 0 calc(14px + env(safe-area-inset-bottom)) var(--gut); }
   .floor { flex-basis: 62vw; }
   .sheet--plan { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
   .plan__card { bottom: 8px; right: 8px; left: 8px; min-width: 0; padding: 12px 14px; }
@@ -219,7 +222,6 @@ html:not(.js) .st, html:not(.js) .sheet { position: relative; inset: auto; opaci
   .plan__wrap { grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
   .plan__card { position: static; }
 }
-.floor { --fb: var(--ink); --fa: var(--bg); }
 /* 5er-Mädelsgruppe: Sticker unter dem Ladies-Text */
 .squad { display: inline-flex; align-items: center; gap: 12px; margin: 4px 0 2px; padding: 8px 14px 8px 8px; border: 1.5px solid var(--or); transform: rotate(-1.5deg); align-self: flex-start; flex-shrink: 0; }
 .squad b { background: var(--or); color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; padding: 6px 10px; white-space: nowrap; }

@@ -120,9 +120,4 @@
     gift.textContent = b.dataset.gift;
   }));
 
-  /* Floors: Bilder aus film-data, falls vorhanden */
-  const fd = JSON.parse((document.getElementById('film-data') || {}).textContent || '{}');
-  if (fd.halls) night.querySelectorAll('.floor__img').forEach((s) => {
-    const u = fd.halls[s.dataset.img.replace('hall-', '')]; if (u) s.style.backgroundImage = `url(${u})`;
-  });
 })();
