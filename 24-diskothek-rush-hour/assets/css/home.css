@@ -241,3 +241,19 @@ html:not(.js) .st, html:not(.js) .sheet { position: relative; inset: auto; opaci
 .night__film::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, var(--nbg) 0, rgb(0 0 0 / 0) 16%); }
 .night:not(.is-dk) .film__shade { background: linear-gradient(0deg, rgb(0 0 0 / .3), transparent 30%); }
 @media (max-width: 1080px) { .night__film::before { background: linear-gradient(180deg, var(--nbg) 0, rgb(0 0 0 / 0) 18%); } }
+/* Handy hochkant: mehr Film, weniger Flaeche (Eugen 15.12.: Film ca. 2/3) */
+@media (max-width: 1080px) and (min-height: 501px) {
+  .night__stage { grid-template-rows: 37svh 1fr; }
+  .clock { font-size: clamp(40px, 11vw, 64px); }
+  .dial { width: 84px; }
+  .st { top: calc(var(--nav-h) + env(safe-area-inset-top) + 6px + clamp(40px, 11vw, 64px) + 8px); bottom: calc(63svh + 10px); gap: 8px; }
+  .st .h-l { font-size: clamp(21px, 5.8vw, 32px); }
+  .st .lead { font-size: 14px; -webkit-line-clamp: 2; }
+  .st .btn { min-height: 44px; padding-block: 0; }
+  .sheet--map, .sheet--plan, .sheet--floors { top: 37svh; }
+}
+@media (max-width: 1080px) and (min-height: 501px) {
+  .st:has(.squad) .lead, .st:has(.bday) .lead { display: none; }
+  .st:has(.bday) .bday__n { min-height: 44px; }
+  .squad { margin: 0; }
+}
