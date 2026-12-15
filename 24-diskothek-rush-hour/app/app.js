@@ -60,11 +60,11 @@
     bus() {
       return `<div class="v__h"><h1>Bus</h1><small>Members</small></div>
         <div class="bus"><p class="kick">Samstag · hin und zurück</p><p class="bus__t">Gratis<br><em>Bus</em></p>
-        <ol><li>Membercard in der App aktiv</li><li>Für den Samstag anmelden, Plätze wählen</li><li>Abfahrt und Haltestelle kommen als Meldung</li></ol></div>
+        <ol><li>Für den Samstag in der App anmelden</li><li>Bus-Platz buchen, beim Einsteigen QR zeigen</li><li>Zurück um 3:00 oder 5:00, Meldung 20 Min vorher</li></ol></div>
         <form class="box f" data-form="bus"><label>Samstag<select name="ev" required>${D.events.filter(e => e.wd === 'Sa').map(ev => `<option value="${ev.iso}">${ev.d} · ${esc(ev.t)}</option>`).join('')}</select></label>
           <label>Deine Stadt<input name="city" required maxlength="40" placeholder="z. B. Bochum" autocomplete="address-level2"></label>
           <label>Plätze<div class="step" data-step="1" data-min="1" data-max="6"><button type="button" data-d="-1" aria-label="Weniger">−</button><b>1</b><button type="button" data-d="1" aria-label="Mehr">+</button></div></label>
-          <button class="b b--red b--wide" type="submit">Platz sichern ${ARROW}</button><p class="fine">Haltestellen und Zeiten legt der Club je Samstag fest. Du bekommst sie per Meldung.</p></form>
+          <button class="b b--red b--wide" type="submit">Platz sichern ${ARROW}</button><p class="fine">Nur mit Anmeldung für den Abend. Haltestellen und Zeiten legt der Club je Samstag fest, du bekommst sie per Meldung.</p></form>
         ${mine('bus', 'Deine Bus-Plätze')}`;
     },
     fotos() {
@@ -83,6 +83,18 @@
   };
 
   /* Meine Buchungen */
+
+  const TIERS = [{ n: 'Neu', d: 14, v: 0, p: 'Begrüßungsdrink, Fotos, Gästeliste' }, { n: 'Stamm', d: 90, v: 5, p: 'Eintritt frei bis 0 Uhr, Garderobe frei' }, { n: 'Gold', d: 180, v: 12, p: 'schnelle Spur, Drink pro Monat, Geburtstagsflasche' }, { n: 'Black', d: 365, v: 25, p: 'Tisch-Upgrade, 2 Gäste frei pro Monat, Secret Night' }];
+  function loyal() {
+    if (!me) return '';
+    if (!me.since) { me.since = new Date().toISOString().slice(0, 10); me.v = 0; store.set('me', me); }
+    const [y, m, d] = me.since.split('-').map(Number); const days = Math.floor((new Date() - new Date(y, m - 1, d)) / 864e5); const v = me.v || 0;
+    let cur = -1; TIERS.forEach((x, i) => { if (days >= x.d && v >= x.v) cur = i; });
+    const nx = TIERS[cur + 1];
+    return `<div class="loy"><div class="loy__h"><span>Mitglied seit ${d}.${m}.${y}</span><b>Tag ${days}</b></div>
+      <ol class="loy__l">${TIERS.map((x, i) => `<li class="${i <= cur ? 'on' : ''}${i === cur + 1 ? ' nx' : ''}"><b>${x.n}</b><small>ab ${x.d < 30 ? 'Tag ' + x.d : Math.round(x.d / 30) + ' Mon.'}${x.v ? ' · ' + x.v + ' Besuche' : ''}</small><span>${x.p}</span></li>`).join('')}</ol>
+      <p class="fine">${nx ? `Noch ${Math.max(0, nx.d - days)} Tage${nx.v > v ? ' und ' + (nx.v - v) + ' Besuche' : ''} bis ${nx.n}.` : 'Höchste Stufe.'} Gezählt wird ab Kontoanlage, nicht ab Download. Vorteile gibt es ab Tag 14 und nach dem ersten Check-in, einmal pro Abend, auch alkoholfrei.</p></div>`;
+  }
   function mine(kind, title) {
     const list = store.get(kind, []); if (!list.length) return '';
     return `<div class="my"><h2>${title}</h2>${list.map(x => `<div class="pass"><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span><br><span class="pass__st">${esc(x.st)}</span></div>${qr(x.t + x.s)}</div>`).join('')}</div>`;
@@ -118,7 +130,7 @@
       const no = me ? me.no : 'RH-0000-0000';
       return `<p class="kick">Membercard</p><div class="mc"><div class="mc__logo">${$('.top__logo').innerHTML}</div><i class="mc__tri"></i><p class="mc__n">${esc(me ? me.n : 'Gast')}</p><p class="mc__no">${no}</p></div>
         <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:18px 0">${qr(no).replace('class="qr"', 'class="qr" style="width:110px;height:110px"')}<p class="sh__p" style="margin:0">Beim Einlass scannen lassen. Damit sammelst du Besuche, löst Gutscheine ein und bist im Gewinnspiel.</p></div>
-        <h3 class="kick" style="color:var(--ink)">Geburtstag mit Freunden</h3><ul class="stf">${D.bday.map(b => `<li><b>${b.n}</b><span>Freunde dabei: ${esc(b.gift)} aufs Haus</span></li>`).join('')}</ul>
+        ${loyal()}<h3 class="kick" style="color:var(--ink)">Geburtstag mit Freunden</h3><ul class="stf">${D.bday.map(b => `<li><b>${b.n}</b><span>Freunde dabei: ${esc(b.gift)} aufs Haus</span></li>`).join('')}</ul>
         <p class="fine">Travel-Bonus ab 50 km Anreise. Gilt mit gültiger Membercard.</p>`;
     },
     lost() {
@@ -164,7 +176,7 @@
     const tb = t.closest('[data-t]:not(a)'); if (tb && tb.classList.contains('t')) return open(S.t(tb.dataset.t));
     const hall = t.closest('[data-hall]'); if (hall) { store.set('hall', hall.dataset.hall); return go('tische'); }
     const st = t.closest('[data-d]'); if (st) { const w = st.closest('.step'); const v = Math.min(+w.dataset.max, Math.max(+w.dataset.min, +w.dataset.step + +st.dataset.d)); w.dataset.step = v; w.querySelector('b').textContent = v; return; }
-    const tk = t.closest('[data-ticket]'); if (tk) { if (!me) return gate(true); const x = D.events.find(e => e.iso === tk.dataset.ticket); add('ticket', { t: x.t, s: `${x.wd} ${x.d} · Einlass ${x.time}`, st: 'Ticket · Demo' }); close(); toast('Ticket liegt in „Deine Nacht“.'); return go('heute'); }
+    const tk = t.closest('[data-ticket]'); if (tk) { if (!me) return gate(true); const x = D.events.find(e => e.iso === tk.dataset.ticket); add('ticket', { iso: x.iso, t: x.t, s: `${x.wd} ${x.d} · Einlass ${x.time}`, st: 'Ticket · Demo' }); close(); toast('Ticket liegt in „Deine Nacht“.'); return go('heute'); }
     if (t.closest('[data-push]')) { Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Meldungen sind an.' : 'Meldungen bleiben aus.'); go('heute'); }); return; }
     if (t.closest('[data-logout]')) { me = null; store.set('me', null); toast('Abgemeldet.'); return go('heute'); }
   });
@@ -175,7 +187,7 @@
     const k = f.dataset.form, fd = new FormData(f), step = f.querySelector('.step');
     if (k === 'book') { const [slug, i] = f.dataset.k.split(':'); const h = D.halls.find(x => x.slug === slug); const l = h.lounges[+i]; const ev = D.events.find(x => x.iso === fd.get('ev'));
       add('book', { t: l.n, s: `${h.name} · ${ev.wd} ${ev.d} · ${step.dataset.step} Pers. · min. ${l.eur} €`, st: 'Angefragt' }); close(); toast('Anfrage ist raus. Bestätigung kommt als Meldung.'); return go('tische'); }
-    if (k === 'bus') { const ev = D.events.find(x => x.iso === fd.get('ev')); add('bus', { t: 'Gratis-Bus', s: `${ev.d} · ab ${fd.get('city')} · ${step.dataset.step} Platz${step.dataset.step > 1 ? 'e' : ''}`, st: 'Angemeldet' }); toast('Bus-Platz gesichert.'); return go('bus'); }
+    if (k === 'bus') { const ev = D.events.find(x => x.iso === fd.get('ev')); if (!store.get('ticket', []).some(x => x.iso === ev.iso)) { toast('Erst für diesen Samstag anmelden, dann gibt es den Bus-Platz.'); return go('events'); } add('bus', { t: 'Gratis-Bus', s: `${ev.d} · ab ${fd.get('city')} · ${step.dataset.step} Platz${step.dataset.step > 1 ? 'e' : ''}`, st: 'Angemeldet' }); toast('Bus-Platz gesichert.'); return go('bus'); }
     close(); toast(k === 'lost' ? 'Verlustmeldung angelegt (Demo).' : 'Anfrage angelegt (Demo).');
   });
 
@@ -185,7 +197,7 @@
   $('#gate-f').addEventListener('submit', e => {
     e.preventDefault(); const fd = new FormData(e.target); const y = +fd.get('y');
     if (new Date().getFullYear() - y < 18) { toast('Rush Hour ist ab 18.'); return; }
-    me = { n: String(fd.get('n')).trim(), no: 'RH-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000) };
+    me = { since: new Date().toISOString().slice(0, 10), v: 0, n: String(fd.get('n')).trim(), no: 'RH-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000) };
     store.set('me', me); gate(false); $('#ini').textContent = me.n.slice(0, 2).toUpperCase(); toast(`Willkommen, ${me.n}. Deine Membercard ist aktiv.`); go(location.hash.slice(1) || 'heute');
   });
   const guest = document.createElement('button'); guest.type = 'button'; guest.className = 'b'; guest.style.cssText = 'border-color:rgb(241 238 232 / .3);color:var(--bg)'; guest.textContent = 'Erst umschauen';
