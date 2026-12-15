@@ -62,7 +62,7 @@
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .hs { bottom: 24px; }
-  .hs__huge { font-size: 64px; }
+  .hs__huge { font-size: clamp(36px, 6vw, 64px); font-stretch: 100%; }
   .hs__t { font-size: 30px; }
   .mini button { height: 30px; }
 }
