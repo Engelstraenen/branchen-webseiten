@@ -481,3 +481,10 @@ a.lf-way--wa:hover, a.lf-way--wa:focus-visible { background: #b80f18; }
   .hres .plan__scroll .plan { width: 820px; max-width: none; max-height: none; }
   .plan__scroll::before { content: "← Plan wischen →"; position: sticky; left: 0; display: block; font: 500 14px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--ink-rgb) / .55); margin-bottom: 10px; }
 }
+@media (max-width: 760px) { .hres .plan__scroll .plan { width: 880px; } }
+@media (max-height: 500px) and (orientation: landscape) {
+  .plan__scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .plan__scroll::-webkit-scrollbar { display: none; }
+  .hres .plan__scroll .plan { width: 1500px; max-width: none; max-height: none; }
+  .plan__scroll::before { content: "← Plan wischen →"; position: sticky; left: 0; display: block; font: 500 14px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--ink-rgb) / .55); margin-bottom: 10px; }
+}
