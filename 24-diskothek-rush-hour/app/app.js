@@ -5,6 +5,15 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('rh_' + k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem('rh_' + k, JSON.stringify(v)) };
   const ARROW = '→';
+  const FLOORS = [
+    { no: '01', lvl: 'UG', n: 'Arena', mus: 'Afrobeats · Amapiano · Dancehall · Shatta', img: 'arena.webp', post: 'hall-arena-poster-m.webp', hall: 'arena', page: 'arena.html', acc: '#3fb6c9' },
+    { no: '02', lvl: 'OG', n: 'Arena OG', mus: 'Grey-Goose-Lounges · White Bar', img: 'arena-og.webp', post: '', hall: 'arena-og', page: 'arena.html', acc: '#3fb6c9' },
+    { no: '03', lvl: 'UG', n: 'Velvet', mus: 'Russian · La Vida Latina · Old School Latin', img: 'luxor.webp', post: 'hall-velvet-poster-m.webp', hall: 'luxor', page: 'luxor.html', acc: '#1a9e95' },
+    { no: '04', lvl: 'OG', n: 'Velvet OG', mus: 'Lounges über dem Velvet', img: 'luxor-og.webp', post: '', hall: '', page: 'luxor.html', acc: '#1a9e95' },
+    { no: '05', lvl: 'UG', n: 'Latino', mus: 'Reggaeton · Latin', img: 'latino.webp', post: 'hall-latino-poster-m.webp', hall: 'latino', page: 'latino.html', acc: '#d4876c' },
+    { no: '06', lvl: 'UG', n: 'Tutti Frutti', mus: 'Musikrichtung folgt', img: 'tutti-frutti.webp', post: 'hall-tutti-frutti-poster-m.webp', hall: '', page: 'tutti-frutti.html', acc: '#f2a33a' },
+    { no: '07', lvl: 'OG · VIP', n: 'Golden Club', mus: 'Russian · Charts · House', img: 'golden-club.webp', post: 'hall-golden-club-poster-m.webp', hall: 'golden-club', page: 'golden-club.html', acc: '#c9a44c' },
+  ];
   const MEMBERS = ['tische', 'bus', 'fotos', 'card'];
   let me = store.get('me', null);
 
@@ -31,19 +40,28 @@
   const V = {
     heute() {
       const ev = next();
-      return `<div class="hero">${ev.fly ? `<img class="hero__img" src="${ev.fly}" alt="">` : ''}<div class="hero__in">
-        <p class="kick">Nächste Nacht · ${ev.wd} ${ev.d}</p><h1 class="hero__t">${esc(ev.t)}</h1><p class="hero__m">Einlass ab ${ev.time} · ${esc(D.addr)}</p>
+      return `<div class="hx"><video class="hx__img" src="../assets/video/c1-m.mp4" poster="../assets/video/c1-poster-m.webp" muted playsinline autoplay loop preload="auto" aria-hidden="true"></video>
+                <div class="hx__in"><p class="kick">Nächste Nacht · ${ev.wd} ${ev.d}</p><h1 class="hx__t">${esc(ev.t)}</h1><p class="hx__m">${esc(D.addr)} · ab 18</p>
         <div class="cd" data-cd="${ev.iso}T${ev.time}:00" aria-label="Countdown bis Einlass"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
         <button class="b b--red b--wide" data-ev="${ev.iso}">Ticket sichern ${ARROW}</button></div></div>
-        <div class="quick">
-          <a class="q q--ink" href="#tische"><b>Tisch</b><span>Lounge wählen, Mindestverzehr sehen</span></a>
-          <a class="q q--red" href="#bus"><b>Gratis-Bus</b><span>Platz für Samstag sichern</span></a>
-          <a class="q" href="${D.ladies}" target="_blank" rel="noopener"><b>Ladies</b><span>Gästeliste per WhatsApp bis Sa 12 Uhr</span></a>
-          <button class="q" data-go="card"><b>Membercard</b><span>Check-in, Geburtstag, Travel-Bonus</span></button>
+        ${wallet()}
+        <div class="sec"><p class="kick">Samstags · 23:00 · Im Spähenfelde 51</p><h2 class="sec__h">Deine Nacht</h2></div>
+        <div class="ph">
+          <a class="pt" href="#tische"><img src="../assets/video/hall-velvet-poster-m.webp" alt="" loading="lazy"><b>Tisch</b><span>Lounge wählen · Mindestverzehr sehen</span></a>
+          <button class="pt" data-go="card"><img src="../assets/img/membercard-m.webp" alt="" loading="lazy" style="object-fit:contain;background:#0d0c0d"><b>Membercard</b><span>Check-in · Geburtstag · Travel-Bonus</span></button>
+          <a class="pt pt--red" href="#bus"><span class="pt__n">Members</span><b>Gratis-<br>Bus</b><span>Hin und zurück · Platz sichern</span></a>
+          <a class="pt pt--ink" href="${D.ladies}" target="_blank" rel="noopener"><span class="pt__n">Bis Sa 12 Uhr</span><b>Ladies</b><span>Gästeliste per WhatsApp</span></a>
         </div>
-        ${'Notification' in window ? `<div class="push${Notification.permission === 'granted' ? ' is-done' : ''}"><p><b>Meldungen an</b><br><span class="lead" style="padding:0">Line-up, Ticket-Drops, Bus-Abfahrt und deine Fotos der Nacht kommen als Meldung aufs Handy.</span></p>
-          ${Notification.permission === 'granted' ? '<p class="fine">Meldungen sind aktiv.</p>' : '<button class="b b--ink" data-push>Meldungen erlauben</button>'}</div>` : ''}
-        ${wallet()}`;
+        <div class="sec"><p class="kick">7 Floors · ein Dach</p><h2 class="sec__h">Wo willst du hin?</h2></div>
+        <div class="rail">${FLOORS.filter(f => f.post && f.post !== 'hall-velvet-poster-m.webp').map(f => `<a class="pt" href="#floors"><img src="../assets/video/${f.post}" alt="" loading="lazy"><span class="pt__n">${f.no} · ${f.lvl}</span><b>${f.n}</b><span>${f.mus}</span></a>`).join('')}</div>
+        ${'Notification' in window ? `<div class="sec"><div class="push${Notification.permission === 'granted' ? ' is-done' : ''}"><p><b>Meldungen an</b><br><span class="lead" style="padding:0">Line-up, Ticket-Drops, Bus-Abfahrt und deine Fotos der Nacht kommen als Meldung aufs Handy.</span></p>
+          ${Notification.permission === 'granted' ? '<p class="fine">Meldungen sind aktiv.</p>' : '<button class="b b--ink" data-push>Meldungen erlauben</button>'}</div></div>` : ''}`;
+    },
+    floors() {
+      return `<div class="v__h"><h1>Floors</h1><small>7 Floors</small></div><p class="lead">Jeden Samstag alle Floors offen. Wähl deinen Sound, dann deinen Tisch.</p>
+        <ul class="fl">${FLOORS.map(f => `<li><div class="fc" style="--acc:${f.acc}"><img src="../assets/img/floorpage/${f.img}" alt="${f.n}" loading="lazy">
+          <div class="fc__top"><span>${f.no} · ${f.lvl}</span><i></i></div>
+          <div class="fc__in"><h2>${f.n}</h2><p>${f.mus}</p><div class="fc__b">${f.hall ? `<button class="b b--red" data-hall="${f.hall}">Tisch wählen</button>` : `<span></span>`}<a class="b" href="../${f.page}">Reinschauen</a></div></div></div></li>`).join('')}</ul>`;
     },
     events() {
       return `<div class="v__h"><h1>Events</h1><small>${D.events.length} Nächte</small></div><p class="lead">Jeden Samstag ab 23 Uhr. Tippen für Line-up und Ticket.</p>
@@ -74,10 +92,20 @@
         <ul class="gl">${D.gal.map(g => `<li><a class="g" href="${g.url}" target="_blank" rel="noopener"><span class="g__d">${g.day}<small>${g.mon}</small></span><span class="g__t">${esc(g.t)}</span><span class="g__n">${g.n}<br>Fotos</span></a></li>`).join('')}</ul>`;
     },
     mehr() {
-      return `<div class="v__h"><h1>Mehr</h1></div>
-        <ul class="ml"><li><button data-go="card">Membercard</button></li><li><button data-go="lost">Lost &amp; Found</button></li><li><button data-go="kontakt">Kontakt &amp; Raummiete</button></li>
-          <li><a href="../rundgang.html">Rundgang durch den Club</a></li><li><a href="../floors.html">Alle Floors</a></li><li><a href="../karriere.html">Jobs im Rush Hour</a></li><li><a href="../index.html">Zur Webseite</a></li></ul>
-        <div class="box"><p class="kick">Folgen</p><div class="soc">${D.social.map(s => `<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`).join('')}</div>
+      const row = (attr, img, t, sub, ph) => `<li><${attr.startsWith('href') ? 'a' : 'button'} ${attr}>${img ? `<img src="${img}" alt="" loading="lazy">` : `<span class="mr__ph${ph === 'red' ? ' mr__ph--red' : ''}">${ph && ph !== 'red' ? ph : t[0]}</span>`}<span><b>${t}</b><small>${sub}</small></span><em>${ARROW}</em></${attr.startsWith('href') ? 'a' : 'button'}></li>`;
+      return `<div class="v__h"><h1>Mehr</h1><small>Alles vom Club</small></div>
+        <ul class="mr">
+          ${row('data-go="card"', '../assets/img/membercard-m.webp', 'Membercard', 'Treue-Stufen, Geburtstag, Travel-Bonus')}
+          ${row('href="#bus"', '', 'Gratis-Bus', 'Samstags hin und zurück, nur mit App', 'red')}
+          ${row('href="../rundgang.html"', '../assets/video/hall-rundgang-poster-m.webp', 'Rundgang', 'Drohnenflug durch alle 7 Floors')}
+          ${row('href="../events.html"', '../assets/img/h-events-m.webp', 'Events & Flyer', 'Alle Nächte auf der Webseite')}
+          ${row('href="../karriere.html"', '../assets/img/k-bar-m.webp', 'Karriere', 'Bar, Tür, Content, Technik: jetzt bewerben')}
+          ${row('href="../instagram.html"', '', 'Instagram', '@rushhournachtpalast', 'IG')}
+          ${row('data-go="lost"', '', 'Lost & Found', 'Etwas verloren? Hier melden')}
+          ${row('data-go="kontakt"', '', 'Raummiete', 'Firmenfeier, Abiball, eigene Partyreihe', 'red')}
+          ${row('href="../index.html"', '', 'Zur Webseite', 'rushhour-dortmund.de', 'RH')}
+        </ul>
+        <div class="box" style="margin:0 var(--pad) 24px"><p class="kick">Folgen</p><div class="soc">${D.social.map(s => `<a href="${s.u}" target="_blank" rel="noopener">${s.n}</a>`).join('')}</div>
         <p class="fine">${esc(D.addr)}, ${esc(D.plz)} · <a href="${D.maps}" target="_blank" rel="noopener">Route</a></p>${me ? '<p class="fine"><button class="b" data-logout style="min-height:44px">Abmelden</button></p>' : ''}</div>`;
     },
   };
@@ -174,7 +202,7 @@
     const g = t.closest('[data-go]'); if (g) { e.preventDefault(); const n = g.dataset.go; if (V[n]) { close(); location.hash = n; } else go(n); return; }
     const ev = t.closest('[data-ev]'); if (ev) return open(S.ev(ev.dataset.ev));
     const tb = t.closest('[data-t]:not(a)'); if (tb && tb.classList.contains('t')) return open(S.t(tb.dataset.t));
-    const hall = t.closest('[data-hall]'); if (hall) { store.set('hall', hall.dataset.hall); return go('tische'); }
+    const hall = t.closest('[data-hall]'); if (hall) { store.set('hall', hall.dataset.hall); if (location.hash !== '#tische') { location.hash = 'tische'; return; } return go('tische'); }
     const st = t.closest('[data-d]'); if (st) { const w = st.closest('.step'); const v = Math.min(+w.dataset.max, Math.max(+w.dataset.min, +w.dataset.step + +st.dataset.d)); w.dataset.step = v; w.querySelector('b').textContent = v; return; }
     const tk = t.closest('[data-ticket]'); if (tk) { if (!me) return gate(true); const x = D.events.find(e => e.iso === tk.dataset.ticket); add('ticket', { iso: x.iso, t: x.t, s: `${x.wd} ${x.d} · Einlass ${x.time}`, st: 'Ticket · Demo' }); close(); toast('Ticket liegt in „Deine Nacht“.'); return go('heute'); }
     if (t.closest('[data-push]')) { Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Meldungen sind an.' : 'Meldungen bleiben aus.'); go('heute'); }); return; }
