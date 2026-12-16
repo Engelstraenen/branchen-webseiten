@@ -5,6 +5,27 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('rh_' + k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem('rh_' + k, JSON.stringify(v)) };
   const ARROW = '→';
+  const SERIES = [
+    { id: 'afro', n: 'Afro · Amapiano', w: 'Arena · samstags' },
+    { id: 'russian', n: 'Russian · Golden Night', w: 'Golden Club · samstags' },
+    { id: 'latin', n: 'Latin · Reggaeton', w: 'Latino · samstags' },
+    { id: 'ladies', n: 'Ladies Rush', w: 'Gästeliste · Verlosungen' },
+    { id: 'live', n: 'Live-Acts', w: 'Konzerte · Showacts' },
+    { id: 'special', n: 'Große Nächte', w: 'Silvester · Jubiläen · Secret Night' },
+    { id: 'asia', n: 'Asia Night', w: 'neu · Seoul to Dortmund' },
+    { id: 'pop', n: 'Pop Girls Night', w: 'neu · Tutti Frutti' },
+    { id: 'techno', n: 'Techno', w: 'neu · freitags + Feiertage' },
+    { id: 'student', n: 'Ersti & Abi Rush', w: 'neu · freitags' },
+  ];
+  const tags = ev => { const t = (ev.t + ' ' + (ev.sub || '') + ' ' + (ev.note || '')).toLowerCase(), h = ev.lu.map(a => a[0]), r = new Set();
+    if (h.includes('Arena') || /moulaga|amapiano|afro|bad gyal/.test(t)) r.add('afro'); if (h.includes('Golden Club') || /russian|golden/.test(t)) r.add('russian');
+    if (/latin|reggaeton|perreo/.test(t)) r.add('latin'); if (/ladies/.test(t)) r.add('ladies'); if (/ live|showact/.test(' ' + t)) r.add('live');
+    if (/silvester|welcome|year|secret|last dance/.test(t)) r.add('special'); if (/asia|seoul|k-pop/.test(t)) r.add('asia'); if (/pop girls/.test(t)) r.add('pop');
+    if (/techno|unreal/.test(t)) r.add('techno'); if (/ersti|abi /.test(t)) r.add('student'); return [...r]; };
+  const sName = id => (SERIES.find(x => x.id === id) || {}).n;
+  const follows = () => store.get('follow', []);
+  const isMine = ev => tags(ev).some(x => follows().includes(x));
+  const chipsHTML = () => `<div class="sr">${SERIES.map(x => { const on = follows().includes(x.id); return `<button class="sr__c${on ? ' is-on' : ''}" aria-pressed="${on}" data-follow="${x.id}"><b>${x.n}</b><span>${x.w}</span><i aria-hidden="true">${on ? '✓' : '+'}</i></button>`; }).join('')}</div>`;
   const FLOORS = [
     { no: '01', lvl: 'UG', n: 'Arena', mus: 'Afrobeats · Amapiano · Dancehall · Shatta', img: 'arena.webp', post: 'hall-arena-poster-m.webp', hall: 'arena', page: 'arena.html', acc: '#3fb6c9' },
     { no: '02', lvl: 'OG', n: 'Arena OG', mus: 'Grey-Goose-Lounges · White Bar', img: 'arena-og.webp', post: '', hall: 'arena-og', page: 'arena.html', acc: '#3fb6c9' },
@@ -29,7 +50,7 @@
   const sheet = $('#sheet');
   let lastFocus = null;
   const open = html => { lastFocus = document.activeElement; $('#sheet-body').innerHTML = html; sheet.classList.add('is-on'); sheet.setAttribute('aria-hidden', 'false'); $('.sheet__in').scrollTop = 0; setTimeout(() => $('.sheet__x').focus(), 60); };
-  const close = () => { sheet.classList.remove('is-on'); sheet.setAttribute('aria-hidden', 'true'); lastFocus && lastFocus.focus(); };
+  const close = () => { if ($('#sheet-body .sr')) setTimeout(() => go(location.hash.slice(1) || 'heute'), 0); sheet.classList.remove('is-on'); sheet.setAttribute('aria-hidden', 'true'); lastFocus && lastFocus.focus(); };
   sheet.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('is-on')) close(); });
 
@@ -54,8 +75,9 @@
         </div>
         <div class="sec"><p class="kick">7 Floors · ein Dach</p><h2 class="sec__h">Wo willst du hin?</h2></div>
         <div class="rail">${FLOORS.filter(f => f.post && f.post !== 'hall-velvet-poster-m.webp').map(f => `<a class="pt" href="#floors"><img src="../assets/video/${f.post}" alt="" loading="lazy"><span class="pt__n">${f.no} · ${f.lvl}</span><b>${f.n}</b><span>${f.mus}</span></a>`).join('')}</div>
-        ${'Notification' in window ? `<div class="sec"><div class="push${Notification.permission === 'granted' ? ' is-done' : ''}"><p><b>Meldungen an</b><br><span class="lead" style="padding:0">Line-up, Ticket-Drops, Bus-Abfahrt und deine Fotos der Nacht kommen als Meldung aufs Handy.</span></p>
-          ${Notification.permission === 'granted' ? '<p class="fine">Meldungen sind aktiv.</p>' : '<button class="b b--ink" data-push>Meldungen erlauben</button>'}</div></div>` : ''}`;
+        <div class="sec"><p class="kick">Nur was du feierst</p><h2 class="sec__h">Deine Reihen</h2>
+          <p class="lead" style="padding:0;margin:0 0 14px">${follows().length ? `Du folgst ${follows().length} Reihe${follows().length > 1 ? 'n' : ''}. Meldungen und Angebote bekommst du nur dazu, höchstens eine pro Reihe und Woche.` : 'Folg den Reihen, die dich interessieren. Dann bekommst du nur dazu Meldungen, nichts sonst.'}</p></div>
+        <div style="padding:0 var(--pad)">${chipsHTML()}${pushBox()}</div>`;
     },
     floors() {
       return `<div class="v__h"><h1>Floors</h1><small>7 Floors</small></div><p class="lead">Jeden Samstag alle Floors offen. Wähl deinen Sound, dann deinen Tisch.</p>
@@ -64,8 +86,11 @@
           <div class="fc__in"><h2>${f.n}</h2><p>${f.mus}</p><div class="fc__b">${f.hall ? `<button class="b b--red" data-hall="${f.hall}">Tisch wählen</button>` : `<span></span>`}<a class="b" href="../${f.page}">Reinschauen</a></div></div></div></li>`).join('')}</ul>`;
     },
     events() {
-      return `<div class="v__h"><h1>Events</h1><small>${D.events.length} Nächte</small></div><p class="lead">Jeden Samstag ab 23 Uhr. Tippen für Line-up und Ticket.</p>
-        <ul class="evl">${D.events.map(ev => `<li><button class="ev" data-ev="${ev.iso}">${flyer(ev, 'ev__fly')}<span><span class="ev__d">${ev.wd} ${ev.d} · ${ev.time}</span><span class="ev__t">${esc(ev.t)}</span><span class="ev__s">${esc(ev.sub || (ev.lu[0] ? ev.lu.map(a => a[0]).join(' · ') : ev.note || 'Rush Hour Dortmund'))}</span></span></button></li>`).join('')}</ul>`;
+      const only = store.get('evMine', false) && follows().length; const list = only ? D.events.filter(isMine) : D.events;
+      return `<div class="v__h"><h1>Events</h1><small>${list.length} Nächte</small></div><p class="lead">Jeden Samstag ab 23 Uhr. Tippen für Line-up und Ticket.</p>
+        <div class="seg" role="tablist"><button role="tab" aria-selected="${!only}" class="${!only ? 'is-on' : ''}" data-evf="0">Alle</button><button role="tab" aria-selected="${!!only}" class="${only ? 'is-on' : ''}" data-evf="1">Meine Reihen${follows().length ? ' · ' + follows().length : ''}</button></div>
+        ${only && !list.length ? '<p class="lead">Gerade keine Nacht aus deinen Reihen im Kalender. Wir melden uns, sobald eine kommt.</p>' : ''}
+        <ul class="evl">${list.map(ev => `<li><button class="ev" data-ev="${ev.iso}">${flyer(ev, 'ev__fly')}<span><span class="ev__d">${ev.wd} ${ev.d} · ${ev.time}</span><span class="ev__t">${esc(ev.t)}</span><span class="ev__s">${esc(ev.sub || (ev.lu[0] ? ev.lu.map(a => a[0]).join(' · ') : ev.note || 'Rush Hour Dortmund'))}</span><span class="ev__tg">${tags(ev).map(x => `<em class="${follows().includes(x) ? 'on' : ''}">${sName(x)}</em>`).join('')}</span></span></button></li>`).join('')}</ul>`;
     },
     tische() {
       const sel = store.get('hall', D.halls[0].slug); const h = D.halls.find(x => x.slug === sel) || D.halls[0];
@@ -95,6 +120,7 @@
       const row = (attr, img, t, sub, ph) => `<li><${attr.startsWith('href') ? 'a' : 'button'} ${attr}>${img ? `<img src="${img}" alt="" loading="lazy">` : `<span class="mr__ph${ph === 'red' ? ' mr__ph--red' : ''}">${ph && ph !== 'red' ? ph : t[0]}</span>`}<span><b>${t}</b><small>${sub}</small></span><em>${ARROW}</em></${attr.startsWith('href') ? 'a' : 'button'}></li>`;
       return `<div class="v__h"><h1>Mehr</h1><small>Alles vom Club</small></div>
         <ul class="mr">
+          ${row('data-go="reihen"', '', 'Meine Reihen', follows().length ? follows().map(sName).join(' · ') : 'Wählen, wozu du Meldungen bekommst', '♪')}
           ${row('data-go="card"', '../assets/img/membercard-m.webp', 'Membercard', 'Treue-Stufen, Geburtstag, Travel-Bonus')}
           ${row('href="#bus"', '', 'Gratis-Bus', 'Samstags hin und zurück, nur mit App', 'red')}
           ${row('href="../rundgang.html"', '../assets/video/hall-rundgang-poster-m.webp', 'Rundgang', 'Drohnenflug durch alle 7 Floors')}
@@ -135,12 +161,23 @@
   const add = (kind, item) => { const l = store.get(kind, []); l.unshift(item); store.set(kind, l.slice(0, 8)); };
 
   /* Sheets */
+  function pushBox() {
+    if (!('Notification' in window)) return '';
+    const on = Notification.permission === 'granted';
+    return `<div class="push${on ? ' is-done' : ''}"><p><b>${on ? 'Meldungen sind an' : 'Meldungen aufs Handy'}</b><br><span class="lead" style="padding:0">${follows().length ? 'Nur zu deinen Reihen: Line-up, Ticket-Drop, Bus-Abfahrt, deine Fotos.' : 'Erst Reihen wählen, dann kommt nur, was dich interessiert.'}</span></p>${on ? '' : '<button class="b b--ink" data-push>Meldungen erlauben</button>'}</div>`;
+  }
   const S = {
+    reihen() {
+      return `<p class="kick">Was feierst du?</p><h2 class="sh__t">Deine Reihen</h2><p class="sh__p">Wähl, was dich interessiert. Meldungen, Ticket-Drops und Angebote bekommst du nur dazu, höchstens eine Meldung pro Reihe und Woche. Ändern kannst du das jederzeit unter Mehr.</p>
+        ${chipsHTML()}<button class="b b--red b--wide" style="margin-top:16px" data-close>Fertig ${ARROW}</button>
+        <p class="kick" style="margin-top:22px;color:var(--ink)">Was kommt als Meldung</p><ul class="stf"><li><b>Line-up</b><span>wenn deine Reihe einen Termin hat</span></li><li><b>Ticket-Drop</b><span>Early Bird nur in der App</span></li><li><b>Bus</b><span>20 Minuten vor Abfahrt, nur mit Buchung</span></li><li><b>Fotos</b><span>Sonntag, wenn das Album deiner Nacht online ist</span></li></ul>`;
+    },
     ev(iso) {
       const ev = D.events.find(e => e.iso === iso);
       return `${ev.fly ? `<img class="det__fly" src="${ev.fly}" alt="Flyer ${esc(ev.t)}">` : ''}<p class="kick">${ev.wd} ${ev.d} · Einlass ${ev.time}</p><h2 class="sh__t">${esc(ev.t)}</h2>
         ${ev.lu.length ? `<ul class="lu">${ev.lu.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join('')}</ul>` : ''}${ev.note ? `<p class="sh__p">${esc(ev.note)}</p>` : ''}
         <p class="sh__p">Ab 18 · Abendkasse oder Ticket in der App · ${esc(D.addr)}</p>
+        ${tags(ev).length ? `<p class="kick" style="margin-top:14px">Reihe folgen: nur dazu Meldungen</p><div class="fw">${tags(ev).map(x => { const on = follows().includes(x); return `<button class="b${on ? ' b--ink' : ''}" aria-pressed="${on}" data-follow="${x}">${on ? '✓ ' : '+ '}${sName(x)}</button>`; }).join('')}</div>` : ''}
         <button class="b b--red b--wide" data-ticket="${ev.iso}">Ticket sichern ${ARROW}</button><button class="b b--wide" style="margin-top:10px" data-go="tische">Tisch dazu buchen</button>
         <p class="fine">Demo: Das Ticket wird nur auf diesem Gerät angelegt.</p>`;
     },
@@ -200,6 +237,11 @@
   document.addEventListener('click', e => {
     const t = e.target;
     const g = t.closest('[data-go]'); if (g) { e.preventDefault(); const n = g.dataset.go; if (V[n]) { close(); location.hash = n; } else go(n); return; }
+    const fo = t.closest('[data-follow]'); if (fo) { const id = fo.dataset.follow; let l = follows(); l = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; store.set('follow', l);
+      toast(l.includes(id) ? `Du folgst ${sName(id)}. Meldungen nur dazu.` : `${sName(id)} entfernt.`);
+      document.querySelectorAll(`[data-follow="${id}"]`).forEach(b => { const on = l.includes(id); b.setAttribute('aria-pressed', on); b.classList.toggle('is-on', on); if (b.classList.contains('b')) { b.classList.toggle('b--ink', on); b.textContent = (on ? '✓ ' : '+ ') + sName(id); } else b.querySelector('i').textContent = on ? '✓' : '+'; });
+      return; }
+    const ef = t.closest('[data-evf]'); if (ef) { if (ef.dataset.evf === '1' && !follows().length) { open(S.reihen()); return; } store.set('evMine', ef.dataset.evf === '1'); return go('events'); }
     const ev = t.closest('[data-ev]'); if (ev) return open(S.ev(ev.dataset.ev));
     const tb = t.closest('[data-t]:not(a)'); if (tb && tb.classList.contains('t')) return open(S.t(tb.dataset.t));
     const hall = t.closest('[data-hall]'); if (hall) { store.set('hall', hall.dataset.hall); if (location.hash !== '#tische') { location.hash = 'tische'; return; } return go('tische'); }
@@ -226,7 +268,7 @@
     e.preventDefault(); const fd = new FormData(e.target); const y = +fd.get('y');
     if (new Date().getFullYear() - y < 18) { toast('Rush Hour ist ab 18.'); return; }
     me = { since: new Date().toISOString().slice(0, 10), v: 0, n: String(fd.get('n')).trim(), no: 'RH-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000) };
-    store.set('me', me); gate(false); $('#ini').textContent = me.n.slice(0, 2).toUpperCase(); toast(`Willkommen, ${me.n}. Deine Membercard ist aktiv.`); go(location.hash.slice(1) || 'heute');
+    store.set('me', me); gate(false); $('#ini').textContent = me.n.slice(0, 2).toUpperCase(); toast(`Willkommen, ${me.n}. Deine Membercard ist aktiv.`); go(location.hash.slice(1) || 'heute'); if (!follows().length) setTimeout(() => open(S.reihen()), 400);
   });
   const guest = document.createElement('button'); guest.type = 'button'; guest.className = 'b'; guest.style.cssText = 'border-color:rgb(241 238 232 / .3);color:var(--bg)'; guest.textContent = 'Erst umschauen';
   guest.addEventListener('click', () => { gate(false); if (MEMBERS.includes(location.hash.slice(1))) location.hash = 'heute'; });
