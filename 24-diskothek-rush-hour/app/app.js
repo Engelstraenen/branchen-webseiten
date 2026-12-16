@@ -22,6 +22,13 @@
     if (/latin|reggaeton|perreo/.test(t)) r.add('latin'); if (/ladies/.test(t)) r.add('ladies'); if (/ live|showact/.test(' ' + t)) r.add('live');
     if (/silvester|welcome|year|secret|last dance/.test(t)) r.add('special'); if (/asia|seoul|k-pop/.test(t)) r.add('asia'); if (/pop girls/.test(t)) r.add('pop');
     if (/techno|unreal/.test(t)) r.add('techno'); if (/ersti|abi /.test(t)) r.add('student'); return [...r]; };
+  const lastSat = () => { const n = new Date(); for (let k = 0; k < 2; k++) { const y = n.getFullYear(), m = n.getMonth() + k; const d = new Date(y, m + 1, 0); while (d.getDay() !== 6) d.setDate(d.getDate() - 1); d.setHours(23, 59, 0, 0); if (d > n) return d; } };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T23:59:00`;
+  const UNIS = ['TU Dortmund', 'FH Dortmund', 'Ruhr-Uni Bochum', 'Uni Duisburg-Essen', 'ISM Dortmund', 'IU Dortmund', 'Andere Hochschule'];
+  const GOOD = {
+    stud: [['Ersti Rush & Studentenpartys', 'freitags Eintritt 5 €'], ['Early Bird', '24 Stunden vor allen anderen'], ['Fachschafts-Ticket', 'ab 10 Leuten ein Ticket gratis'], ['Gratis-Bus', 'von der Uni zum Club und zurück']],
+    abi: [['Abi Rush freitags', 'Jahrgangs-Ticket, eure Abikasse verdient pro Ticket mit'], ['Mottowoche', 'mit Jahrgangs-Code bis 0 Uhr ohne Eintritt'], ['Abiball-Aftershow', 'ab 2. Juli, Gratis-Bus für den ganzen Jahrgang'], ['Unter 18', 'gelbes Bändchen, bis Mitternacht, kein Alkohol']],
+  };
   const sName = id => (SERIES.find(x => x.id === id) || {}).n;
   const follows = () => store.get('follow', []);
   const isMine = ev => tags(ev).some(x => follows().includes(x));
@@ -35,7 +42,7 @@
     { no: '06', lvl: 'UG', n: 'Tutti Frutti', mus: 'Musikrichtung folgt', img: 'tutti-frutti.webp', post: 'hall-tutti-frutti-poster-m.webp', hall: '', page: 'tutti-frutti.html', acc: '#f2a33a' },
     { no: '07', lvl: 'OG · VIP', n: 'Golden Club', mus: 'Russian · Charts · House', img: 'golden-club.webp', post: 'hall-golden-club-poster-m.webp', hall: 'golden-club', page: 'golden-club.html', acc: '#c9a44c' },
   ];
-  const MEMBERS = ['tische', 'bus', 'fotos', 'card'];
+  const MEMBERS = ['tische', 'bus', 'fotos', 'card', 'status'];
   let me = store.get('me', null);
 
   /* Mini-QR (dekorativ, aus dem Text abgeleitet) */
@@ -77,7 +84,15 @@
         <div class="rail">${FLOORS.filter(f => f.post && f.post !== 'hall-velvet-poster-m.webp').map(f => `<a class="pt" href="#floors"><img src="../assets/video/${f.post}" alt="" loading="lazy"><span class="pt__n">${f.no} · ${f.lvl}</span><b>${f.n}</b><span>${f.mus}</span></a>`).join('')}</div>
         <div class="sec"><p class="kick">Nur was du feierst</p><h2 class="sec__h">Deine Reihen</h2>
           <p class="lead" style="padding:0;margin:0 0 14px">${follows().length ? `Du folgst ${follows().length} Reihe${follows().length > 1 ? 'n' : ''}. Meldungen und Angebote bekommst du nur dazu, höchstens eine pro Reihe und Woche.` : 'Folg den Reihen, die dich interessieren. Dann bekommst du nur dazu Meldungen, nichts sonst.'}</p></div>
-        <div style="padding:0 var(--pad)">${chipsHTML()}${pushBox()}</div>`;
+        <div style="padding:0 var(--pad)">${chipsHTML()}${pushBox()}</div>
+        <div class="sec"><p class="kick">Jeden Monat</p><h2 class="sec__h">Verlosung</h2></div>
+        <div class="lot"><p class="lot__k">Verlosung des Monats · Beispielpreis</p><p class="lot__p">Lounge für dich + 5 Freunde</p>
+          <div class="cd" data-cd2="${iso(lastSat())}"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
+          <p class="lot__s">${me ? `Du bist im Lostopf · <b>${1 + store.get('inv', 0)} Los${store.get('inv', 0) ? 'e' : ''}</b>.` : 'Mit der App bist du automatisch im Lostopf.'} Jeder eingeladene Freund bringt ein Los mehr. Gezogen wird am letzten Samstag im Monat, live auf dem Floor.</p>
+          <button class="b b--red b--wide" data-invite>Freund einladen ${ARROW}</button></div>
+        <div class="sec"><p class="kick">Studierende & Abi 2027</p><h2 class="sec__h">Extra für euch</h2></div>
+        <div class="ph"><button class="pt pt--ink" data-go="status" data-k="stud"><span class="pt__n">Mit Studi-Ausweis</span><b>Studis</b><span>${me && me.st && me.st.k === 'stud' ? '✓ ' + esc(me.st.u) : 'Freitags 5 €, Early Bird, Fachschafts-Ticket'}</span></button>
+          <button class="pt pt--red" data-go="status" data-k="abi"><span class="pt__n">Mit Jahrgangs-Code</span><b>Abi 2027</b><span>${me && me.st && me.st.k === 'abi' ? '✓ ' + esc(me.st.u) : 'Abi Rush, Mottowoche, Aftershow'}</span></button></div>`;
     },
     floors() {
       return `<div class="v__h"><h1>Floors</h1><small>7 Floors</small></div><p class="lead">Jeden Samstag alle Floors offen. Wähl deinen Sound, dann deinen Tisch.</p>
@@ -121,6 +136,7 @@
       return `<div class="v__h"><h1>Mehr</h1><small>Alles vom Club</small></div>
         <ul class="mr">
           ${row('data-go="reihen"', '', 'Meine Reihen', follows().length ? follows().map(sName).join(' · ') : 'Wählen, wozu du Meldungen bekommst', '♪')}
+          ${row('data-go="status"', '', 'Studis & Abi 2027', 'Ausweis oder Jahrgangs-Code: eigene Goodies', '%')}
           ${row('data-go="card"', '../assets/img/membercard-m.webp', 'Membercard', 'Treue-Stufen, Geburtstag, Travel-Bonus')}
           ${row('href="#bus"', '', 'Gratis-Bus', 'Samstags hin und zurück, nur mit App', 'red')}
           ${row('href="../rundgang.html"', '../assets/video/hall-rundgang-poster-m.webp', 'Rundgang', 'Drohnenflug durch alle 7 Floors')}
@@ -167,6 +183,18 @@
     return `<div class="push${on ? ' is-done' : ''}"><p><b>${on ? 'Meldungen sind an' : 'Meldungen aufs Handy'}</b><br><span class="lead" style="padding:0">${follows().length ? 'Nur zu deinen Reihen: Line-up, Ticket-Drop, Bus-Abfahrt, deine Fotos.' : 'Erst Reihen wählen, dann kommt nur, was dich interessiert.'}</span></p>${on ? '' : '<button class="b b--ink" data-push>Meldungen erlauben</button>'}</div>`;
   }
   const S = {
+    status(k = store.get('stk', 'stud')) {
+      const st = me && me.st; const g = GOOD[k];
+      return `<p class="kick">Extra für euch</p><h2 class="sh__t">${k === 'stud' ? 'Studis' : 'Abi 2027'}</h2>
+        <div class="seg" style="margin:0 0 16px"><button class="${k === 'stud' ? 'is-on' : ''}" data-stk="stud">Studierende</button><button class="${k === 'abi' ? 'is-on' : ''}" data-stk="abi">Abi 2027</button></div>
+        <ul class="gd">${g.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ul>
+        ${st && st.k === k ? `<div class="pass" style="margin-top:16px"><div><b>${k === 'stud' ? 'Studi-Status' : 'Abi 2027'}</b><span>${esc(st.u)}</span><br><span class="pass__st">${st.ok ? 'Bestätigt' : 'Wird beim nächsten Einlass am Memberstand bestätigt'}</span></div>${qr(me.no + k)}</div>` :
+        `<form class="f" data-form="status" data-k="${k}" style="margin-top:16px">${k === 'stud' ? `<label>Hochschule<select name="u" required>${UNIS.map(u => `<option>${u}</option>`).join('')}</select></label>
+          <label>Foto vom Studierendenausweis<input type="file" name="f" accept="image/*" capture="environment" required></label>` :
+          `<label>Schule<input name="u" required maxlength="60" placeholder="z. B. Helmholtz-Gymnasium Dortmund"></label><label>Jahrgangs-Code vom Abikomitee<input name="c" required maxlength="12" placeholder="ABI27-XXXX" autocapitalize="characters"></label>`}
+          <button class="b b--red b--wide" type="submit">${k === 'stud' ? 'Ausweis hinterlegen' : 'Jahrgang freischalten'} ${ARROW}</button>
+          <p class="fine">${k === 'stud' ? 'Das Foto bleibt auf deinem Handy. Beim nächsten Einlass zeigst du den Ausweis am Memberstand, dann ist der Status ein Semester lang aktiv.' : 'Den Code bekommt euer Abikomitee vom Club. Unter 18 gilt das gelbe Bändchen: Einlass ab 16, bis Mitternacht, kein Alkohol.'}</p></form>`}`;
+    },
     reihen() {
       return `<p class="kick">Was feierst du?</p><h2 class="sh__t">Deine Reihen</h2><p class="sh__p">Wähl, was dich interessiert. Meldungen, Ticket-Drops und Angebote bekommst du nur dazu, höchstens eine Meldung pro Reihe und Woche. Ändern kannst du das jederzeit unter Mehr.</p>
         ${chipsHTML()}<button class="b b--red b--wide" style="margin-top:16px" data-close>Fertig ${ARROW}</button>
@@ -193,7 +221,7 @@
     },
     card() {
       const no = me ? me.no : 'RH-0000-0000';
-      return `<p class="kick">Membercard</p><div class="mc"><div class="mc__logo">${$('.top__logo').innerHTML}</div><i class="mc__tri"></i><p class="mc__n">${esc(me ? me.n : 'Gast')}</p><p class="mc__no">${no}</p></div>
+      return `<p class="kick">Membercard</p><div class="mc"><div class="mc__logo">${$('.top__logo').innerHTML}</div><i class="mc__tri"></i><p class="mc__n">${esc(me ? me.n : 'Gast')}</p><p class="mc__no">${no}${me && me.st ? ` · ${me.st.k === 'stud' ? 'STUDI' : 'ABI 27'}` : ''}</p></div>
         <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:18px 0">${qr(no).replace('class="qr"', 'class="qr" style="width:110px;height:110px"')}<p class="sh__p" style="margin:0">Beim Einlass scannen lassen. Damit sammelst du Besuche, löst Gutscheine ein und bist im Gewinnspiel.</p></div>
         ${loyal()}<h3 class="kick" style="color:var(--ink)">Geburtstag mit Freunden</h3><ul class="stf">${D.bday.map(b => `<li><b>${b.n}</b><span>Freunde dabei: ${esc(b.gift)} aufs Haus</span></li>`).join('')}</ul>
         <p class="fine">Travel-Bonus ab 50 km Anreise. Gilt mit gültiger Membercard.</p>`;
@@ -229,14 +257,17 @@
   addEventListener('hashchange', () => go(location.hash.slice(1)));
 
   /* Countdown */
-  const tick = () => { const cd = $('.v.is-on [data-cd]'); if (!cd) return; let s = Math.max(0, (new Date(cd.dataset.cd) - Date.now()) / 1000);
-    const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, Math.floor(s) % 60]; cd.querySelectorAll('b').forEach((b, i) => b.textContent = String(v[i]).padStart(2, '0')); };
+  const tick = () => { document.querySelectorAll('.v.is-on [data-cd], .v.is-on [data-cd2]').forEach(cd => { let s = Math.max(0, (new Date(cd.dataset.cd || cd.dataset.cd2) - Date.now()) / 1000);
+    const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, Math.floor(s) % 60]; cd.querySelectorAll('b').forEach((b, i) => b.textContent = String(v[i]).padStart(2, '0')); }); };
   setInterval(tick, 1000);
 
   /* Klicks */
   document.addEventListener('click', e => {
     const t = e.target;
-    const g = t.closest('[data-go]'); if (g) { e.preventDefault(); const n = g.dataset.go; if (V[n]) { close(); location.hash = n; } else go(n); return; }
+    const g = t.closest('[data-go]'); if (g) { e.preventDefault(); const n = g.dataset.go; if (g.dataset.k) store.set('stk', g.dataset.k); if (V[n]) { close(); location.hash = n; } else go(n); return; }
+    const sk = t.closest('[data-stk]'); if (sk) { store.set('stk', sk.dataset.stk); $('#sheet-body').innerHTML = S.status(sk.dataset.stk); return; }
+    if (t.closest('[data-invite]')) { const url = location.href.split('#')[0]; const txt = 'Hol dir die Rush Hour App, dann bekommen wir beide ein Los mehr.'; if (!me) return gate(true);
+      (navigator.share ? navigator.share({ title: 'Rush Hour', text: txt, url }) : navigator.clipboard.writeText(txt + ' ' + url)).then(() => { store.set('inv', store.get('inv', 0) + 1); toast('Einladung raus. Ein Los mehr für dich.'); go('heute'); }).catch(() => {}); return; }
     const fo = t.closest('[data-follow]'); if (fo) { const id = fo.dataset.follow; let l = follows(); l = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; store.set('follow', l);
       toast(l.includes(id) ? `Du folgst ${sName(id)}. Meldungen nur dazu.` : `${sName(id)} entfernt.`);
       document.querySelectorAll(`[data-follow="${id}"]`).forEach(b => { const on = l.includes(id); b.setAttribute('aria-pressed', on); b.classList.toggle('is-on', on); if (b.classList.contains('b')) { b.classList.toggle('b--ink', on); b.textContent = (on ? '✓ ' : '+ ') + sName(id); } else b.querySelector('i').textContent = on ? '✓' : '+'; });
@@ -258,6 +289,7 @@
     if (k === 'book') { const [slug, i] = f.dataset.k.split(':'); const h = D.halls.find(x => x.slug === slug); const l = h.lounges[+i]; const ev = D.events.find(x => x.iso === fd.get('ev'));
       add('book', { t: l.n, s: `${h.name} · ${ev.wd} ${ev.d} · ${step.dataset.step} Pers. · min. ${l.eur} €`, st: 'Angefragt' }); close(); toast('Anfrage ist raus. Bestätigung kommt als Meldung.'); return go('tische'); }
     if (k === 'bus') { const ev = D.events.find(x => x.iso === fd.get('ev')); if (!store.get('ticket', []).some(x => x.iso === ev.iso)) { toast('Erst für diesen Samstag anmelden, dann gibt es den Bus-Platz.'); return go('events'); } add('bus', { t: 'Gratis-Bus', s: `${ev.d} · ab ${fd.get('city')} · ${step.dataset.step} Platz${step.dataset.step > 1 ? 'e' : ''}`, st: 'Angemeldet' }); toast('Bus-Platz gesichert.'); return go('bus'); }
+    if (k === 'status') { me.st = { k: f.dataset.k, u: String(fd.get('u')).trim(), ok: false }; store.set('me', me); $('#sheet-body').innerHTML = S.status(f.dataset.k); toast(f.dataset.k === 'stud' ? 'Ausweis hinterlegt. Am Memberstand zeigen.' : 'Jahrgang freigeschaltet.'); return; }
     close(); toast(k === 'lost' ? 'Verlustmeldung angelegt (Demo).' : 'Anfrage angelegt (Demo).');
   });
 
