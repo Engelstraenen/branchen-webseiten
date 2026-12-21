@@ -37,7 +37,7 @@
   const baueLinie = () => {
     const h = document.documentElement.scrollHeight, w = document.documentElement.clientWidth;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.height = h + 'px';
-    const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rand')) || 40;
+    const pad = parseFloat(getComputedStyle($('.hero__text')).paddingLeft) || 40; // --rand ist clamp(), darum am Element messen
     rand = Math.max(7, Math.min(pad * 0.4, 34));
     const L = rand, R = w - rand;
     const wechsel = $$('[data-wechsel]').map(s => s.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(s).paddingTop) || 80) * 0.45);
@@ -56,7 +56,7 @@
       const p = stuetz[i - 1], q = stuetz[i];
       if (q.gerade) { // senkrechtes Stück am Rand: leichte Welle, die mitatmet
         const n = Math.max(1, Math.round((q.y - p.y) / 420)), st = (q.y - p.y) / n;
-        for (let k = 0; k < n; k++) { const s = k % 2 ? -1 : 1, y0 = p.y + st * k; d += ` C${p.x + s * rand * (0.3 + 0.6 * a)} ${y0 + st * 0.33}, ${p.x + s * rand * (0.3 + 0.6 * a)} ${y0 + st * 0.66}, ${p.x} ${y0 + st}`; }
+        for (let k = 0; k < n; k++) { const s = k % 2 ? -1 : 1, y0 = p.y + st * k; d += ` C${p.x + s * rand * (0.25 + 0.5 * a)} ${y0 + st * 0.33}, ${p.x + s * rand * (0.25 + 0.5 * a)} ${y0 + st * 0.66}, ${p.x} ${y0 + st}`; }
       } else { const my = (p.y + q.y) / 2; d += ` C${p.x} ${my + 10 * a}, ${q.x} ${my - 10 * a}, ${q.x} ${q.y}`; }
     }
     pfad.setAttribute('d', d);
@@ -176,11 +176,17 @@
 
   /* Filme: erst laden, wenn die Datei existiert; Standbild bleibt sonst stehen */
   const FILME = window.MS_FILME || {};
+  const probe = document.createElement('video');
+  const TYPEN = { av1: 'video/mp4; codecs="av01.0.08M.08"', hevc: 'video/mp4; codecs="hvc1"' };
+  const waehle = basis => {
+    for (const k of ['av1', 'hevc']) if (probe.canPlayType(TYPEN[k]) === 'probably') return `${basis}.${k}.mp4?v=${window.MS_V || 1}`;
+    return `${basis}.mp4?v=${window.MS_V || 1}`;
+  };
   const fio = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target, f = FILME[v.dataset.film];
     if (!f) return;
     if (e.isIntersecting) {
-      if (!v.src) { v.src = innerWidth < 768 ? f.m : f.d; }
+      if (!v.src) { v.src = waehle(innerWidth < 768 && innerHeight > 500 ? f.m : f.d); }
       v.play().then(() => v.classList.add('laeuft')).catch(() => {});
     } else v.pause();
   }), { rootMargin: '200px' });
