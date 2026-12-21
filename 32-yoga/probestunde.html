@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Probestunde buchen · Matte Sieben</title>
+<meta name="description" content="Probestunde bei Matte Sieben für 12 €: Stunde wählen, Matte reservieren.">
+<meta name="theme-color" content="#e4eaee">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/unterseite.css?v=2">
+</head>
+<body class="unterseite">
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf ist-unten" data-kopf>
+  <a class="marke" href="./" aria-label="Matte Sieben, Startseite"><svg class="marke__zeichen" viewBox="0 0 40 20" aria-hidden="true"><path d="M1 10 C 8 1, 14 1, 20 10 S 32 19, 39 10"/></svg><span>Matte&nbsp;Sieben</span></a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="./#stunden">Stundenplan</a><a href="stile.html">Stile</a><a href="preise.html">Preise &amp; Kasse</a><a href="jobs.html">Jobs</a><a href="./#stimmen">Bewertungen</a>
+  </nav>
+  <a class="knopf knopf--klein" href="probestunde.html">Probestunde · 12&nbsp;€</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menue" data-burger><span></span><span></span><span class="sr">Menü</span></button>
+</header>
+<div class="menue" id="menue" hidden data-menue>
+  <nav aria-label="Menü"><a href="./">Start</a><a href="./#stunden">Stundenplan</a><a href="stile.html">Stile</a><a href="preise.html">Preise &amp; Kasse</a><a href="jobs.html">Jobs</a><a href="probestunde.html" class="menue__cta">Probestunde buchen</a></nav>
+  <p class="menue__fuss">Lindenstraße 7 · Mo–Fr 6:45–21:30 · Sa/So 8:30–18:00</p>
+</div>
+<main id="inhalt" class="us">
+<a class="zurueck" href="./">Zurück zur Startseite</a>
+
+<header class="us__kopf"><p class="kicker">Probestunde · 12 €</p><h1>Komm einmal vorbei.</h1>
+<p class="us__lead">Such dir eine Stunde aus. Matte, Decke und Block liegen bereit, du brauchst nur bequeme Kleidung. Komm zehn Minuten früher, dann zeigen wir dir die Umkleide.</p></header>
+<form class="formular" data-buchung novalidate>
+  <fieldset><legend>1 · Welcher Stil?</legend>
+    <div class="wahl" data-wahl="stil">
+      <label><input type="radio" name="stil" value="Hatha" checked><span><b>Hatha</b>ruhig, gut für den Anfang</span></label>
+      <label><input type="radio" name="stil" value="Vinyasa"><span><b>Vinyasa</b>fließend, etwas Erfahrung hilft</span></label>
+      <label><input type="radio" name="stil" value="Yin"><span><b>Yin</b>lange, passive Haltungen</span></label>
+      <label><input type="radio" name="stil" value="Pränatal"><span><b>Pränatal</b>ab der 13. Schwangerschaftswoche</span></label>
+    </div>
+  </fieldset>
+  <fieldset><legend>2 · Wann?</legend><div class="termine" data-termine></div></fieldset>
+  <fieldset><legend>3 · Wer kommt?</legend>
+    <div class="felder">
+      <label>Vorname<input name="vorname" autocomplete="given-name" required></label>
+      <label>E-Mail<input name="email" type="email" autocomplete="email" required></label>
+      <label class="breit">Gibt es etwas, das wir wissen sollten? <small>(optional, z. B. Bandscheibe, Schwangerschaftswoche)</small><textarea name="hinweis" rows="3"></textarea></label>
+      <label class="haken"><input type="checkbox" name="ok" required><span>Ich bin einverstanden, dass Matte Sieben meine Angaben für diese Buchung speichert. <a href="datenschutz.html">Datenschutz</a></span></label>
+    </div>
+  </fieldset>
+  <div class="formular__ende"><button class="knopf" type="submit">Matte reservieren · 12 €</button><p class="formular__hinweis">Bezahlt wird vor Ort, bar oder mit Karte. Absagen bis 6 Stunden vorher kostenlos.</p></div>
+  <p class="formular__antwort" data-antwort role="status" hidden></p>
+</form>
+</main>
+<footer class="fuss">
+  <div class="fuss__oben">
+    <p class="fuss__gross">Ausatmen.<br><a href="probestunde.html">Probestunde buchen</a></p>
+    <address>Matte Sieben<br>Lindenstraße 7, 2. OG (Aufzug)<br><a href="tel:+4920000000">0200 / 000 00 00</a> · Beispielnummer</address>
+  </div>
+  <div class="fuss__portale"><p>Bewertungsportale</p><ul><li>Google · noch keine Bewertungen</li><li>Instagram · @mattesieben (Demo)</li></ul></div>
+  <div class="fuss__unten"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="minimal/">Ruhige Fassung</a><span>Fiktives Demo-Studio · Bilder KI-erzeugt</span></div>
+</footer>
+<script src="assets/unterseite.js?v=2" defer></script>
+</body>
+</html>
