@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="de" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HALTUNG Pilates · Reformer-Pilates in kleinen Gruppen</title>
+<meta name="description" content="Reformer-, Cadillac- und Mattenpilates in Gruppen mit höchstens sechs Menschen. Rücken, Schwangerschaft, Reha-nahes Training und Ausbildung zur Pilates-Trainer:in. Demo-Webseite eines fiktiven Studios.">
+<meta name="theme-color" content="#e6e5e0">
+<link rel="preload" href="assets/fonts/Newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/img/hero-m.webp" media="(max-width: 900px)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" imagesizes="100vw" media="(min-width: 901px)" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/site.css?v=8">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+
+<header class="hd" id="hd">
+  <a class="logo" href="#top" aria-label="HALTUNG Pilates, zum Seitenanfang"><b>HALTUNG</b><span>Pilates</span></a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="#geraete">Geräte</a>
+    <a href="#kurse">Kursplan</a>
+    <a href="#preise">Preise</a>
+    <a href="#team">Team</a>
+    <a href="#ausbildung">Ausbildung</a>
+    <a class="btn" href="#buchen">Probestunde</a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Menü öffnen"><i></i><i></i><i></i></button>
+  </nav>
+</header>
+
+<div class="mnav" id="mnav" aria-hidden="true">
+  <ol>
+    <li><a href="#wirbel"><small>C1–C2</small>24 Wirbel</a></li>
+    <li><a href="#ruecken"><small>C3–C6</small>Rücken</a></li>
+    <li><a href="#schwanger"><small>C7–T5</small>Schwangerschaft</a></li>
+    <li><a href="#reha"><small>T6–T11</small>Reha</a></li>
+    <li><a href="#geraete"><small>T12</small>Geräte</a></li>
+    <li><a href="#kurse"><small>L1</small>Kursplan</a></li>
+    <li><a href="#preise"><small>L2</small>Preise</a></li>
+    <li><a href="#team"><small>L3</small>Team</a></li>
+    <li><a href="#ausbildung"><small>L4</small>Ausbildung</a></li>
+    <li><a href="#buchen"><small>L5</small>Probestunde</a></li>
+  </ol>
+  <a class="btn" href="#buchen">Probestunde buchen</a>
+  <p class="mnav__meta">Kalkgasse 7 · 50667 Köln (fiktiv)<br>Mo–Fr 7–21 Uhr · Sa 9–14 Uhr</p>
+</div>
+
+<!-- Wirbelsäule: 24 Wirbel = Navigation. C1–C7 Hals, T1–T12 Brust, L1–L5 Lende -->
+<nav class="spine" id="spine" aria-label="Kapitel entlang der Wirbelsäule">
+  <ol id="spineList"></ol>
+  <span class="spine__now" id="spineNow" aria-hidden="true">Atlas</span>
+</nav>
+
+<main id="inhalt">
+
+<!-- 01–02 · Hero · Panel 1 -->
+<section class="scene hero" id="top" data-v="1" data-name="Start">
+  <div class="stage">
+    <div class="cover">
+      <picture>
+        <source media="(max-width: 900px)" srcset="assets/img/hero-m.webp" width="1080" height="1920">
+        <img src="assets/img/hero.webp" srcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" sizes="100vw" width="2560" height="1440" alt="Mann sitzt von hinten gesehen auf einer grauen Matte und rollt den Rücken Wirbel für Wirbel ein" fetchpriority="high">
+      </picture>
+      <svg class="spineline" id="heroSpine" viewBox="0 0 1024 576" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path id="heroPath" d="M775 150 C771 230 767 330 768 410 C769 455 771 485 772 508"/>
+        <g id="heroDots"></g>
+      </svg>
+    </div>
+    <div class="shade"></div>
+    <div class="hero__txt">
+      <p class="eyebrow">Reformer · Cadillac · Matte</p>
+      <h1>Wirbel<br>für <em>Wirbel.</em></h1>
+      <p class="lead">Pilates an Geräten, in Gruppen mit höchstens sechs Menschen. Eine Trainerin, die jeden Rücken im Raum sieht.</p>
+      <div class="hero__cta">
+        <a class="btn" href="#buchen">Probestunde · 25 €</a>
+        <a class="btn btn--ghost" href="#kurse">Freie Plätze ansehen</a>
+      </div>
+      <div class="hero__meta" aria-label="Kurz gesagt">
+        <div><b>6</b>Plätze je Kurs</div>
+        <div><b>4</b>Gerätearten</div>
+        <div><b>55</b>Minuten je Stunde</div>
+      </div>
+    </div>
+    <span class="scrollhint" aria-hidden="true">Abrollen</span>
+  </div>
+</section>
+
+<!-- 24 Wirbel · Panel 2 -->
+<section class="block" id="wirbel" data-v="2" data-name="24 Wirbel">
+  <div class="block__head">
+    <div>
+      <p class="eyebrow">C1 Atlas – L5</p>
+      <h2>24 Wirbel.<br>Jeder einzelne zählt.</h2>
+    </div>
+    <p>Sieben im Hals, zwölf in der Brust, fünf in der Lende. Joseph Pilates nannte seine Methode „Contrology“: Bewegung, die man steuert, statt sie geschehen zu lassen. Wir arbeiten danach, Segment für Segment.</p>
+  </div>
+  <div class="anat">
+    <figure class="anat__fig" id="anatFig">
+      <picture>
+        <source media="(max-width: 900px)" srcset="assets/img/wirbel-m.webp" width="1080" height="1350">
+        <img src="assets/img/wirbel.webp" srcset="assets/img/wirbel-1280.webp 1280w, assets/img/wirbel.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Anatomisches Modell einer menschlichen Wirbelsäule mit Becken vor grauem Hintergrund">
+      </picture>
+      <svg class="anat__ov" id="anatSvg" viewBox="0 0 2048 1136" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="seg-tabs" role="tablist" aria-label="Abschnitt der Wirbelsäule" aria-orientation="vertical">
+        <button role="tab" aria-selected="true" data-seg="hals" id="tab-hals" aria-controls="seg"><i></i><em>C1–C7</em>Hals <span>7</span></button>
+        <button role="tab" aria-selected="false" data-seg="brust" id="tab-brust" aria-controls="seg"><i></i><em>T1–T12</em>Brust <span>12</span></button>
+        <button role="tab" aria-selected="false" data-seg="lende" id="tab-lende" aria-controls="seg"><i></i><em>L1–L5</em>Lende <span>5</span></button>
+        <button role="tab" aria-selected="false" data-seg="becken" id="tab-becken" aria-controls="seg"><i></i><em>S1–S5</em>Becken</button>
+      </div>
+    </figure>
+    <div class="anat__txt">
+      <div class="segpanel" id="seg" role="tabpanel" aria-live="polite"></div>
+      <div class="stat" id="stat">
+        <h3>Chronische Rückenschmerzen in Deutschland</h3>
+        <div class="bars">
+          <div class="bar" style="--v:24.4"><span>Frauen</span><i></i><b data-count="24.4">0</b></div>
+          <div class="bar" style="--v:17.1"><span>Männer</span><i></i><b data-count="17.1">0</b></div>
+        </div>
+        <p class="src">Anteil der Erwachsenen mit Rückenschmerzen über mindestens drei Monate in den letzten zwölf Monaten, in Prozent. Quelle: Robert Koch-Institut, GEDA 2009–2012, 62.606 Befragte (<a href="https://edoc.rki.de/handle/176904/6042" rel="noopener" target="_blank">edoc.rki.de</a>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C3–C6 · Rücken · Panel 3 -->
+<section class="scene chap" id="ruecken" data-v="3" data-name="Rücken">
+  <div class="stage">
+    <span class="seam" aria-hidden="true"></span>
+    <div class="pic">
+      <div class="cover" style="--fx:50%">
+        <picture>
+          <source media="(max-width: 900px)" srcset="assets/img/ruecken-m.webp" width="1080" height="1350">
+          <img src="assets/img/ruecken.webp" srcset="assets/img/ruecken-1280.webp 1280w, assets/img/ruecken.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Frau mit grauem Kurzhaar streckt sich rücklings über ein Ladder Barrel aus Holz, die Hände hinter dem Kopf">
+        </picture>
+      </div>
+      <div class="shade"></div>
+    </div>
+    <div class="chap__txt">
+      <span class="num">C3 – C6</span>
+      <h2>Rücken</h2>
+      <span class="rule"></span>
+      <ul class="trio"><li>Aufrichten.</li><li>Stärken.</li><li>Bewegen.</li></ul>
+      <ul class="facts">
+        <li><b>Barrel</b><span>Über die Rundung legen, Brustwirbelsäule öffnen. Gegen das ewige Sitzen nach vorn.</span></li>
+        <li><b>2×</b><span>pro Woche, mindestens zwölf Wochen. Danach merkt man es meist beim Aufstehen.</span></li>
+      </ul>
+      <a class="link" href="ruecken.html">Rückenprogramm im Detail</a>
+    </div>
+  </div>
+</section>
+
+<!-- C7–T5 · Schwangerschaft · Panel 4 -->
+<section class="scene chap" id="schwanger" data-v="7" data-name="Schwangerschaft">
+  <div class="stage">
+    <span class="seam" aria-hidden="true"></span>
+    <div class="pic">
+      <div class="cover" style="--fx:50%">
+        <picture>
+          <source media="(max-width: 900px)" srcset="assets/img/schwanger-m.webp" width="1080" height="1350">
+          <img src="assets/img/schwanger.webp" srcset="assets/img/schwanger-1280.webp 1280w, assets/img/schwanger.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Schwangere Frau kniet auf einem Reformer, die Trainerin legt ihr eine Hand auf das Schulterblatt">
+        </picture>
+      </div>
+      <div class="shade"></div>
+    </div>
+    <div class="chap__txt">
+      <span class="num">C7 – T5</span>
+      <h2>Schwanger&shy;schaft</h2>
+      <span class="rule"></span>
+      <ul class="trio"><li>Kraft.</li><li>Verbindung.</li><li>Vertrauen.</li></ul>
+      <ul class="facts">
+        <li><b>ab 13.</b><span>Schwangerschaftswoche, mit Okay von Frauenärztin oder Hebamme. Kurse mit höchstens vier Frauen.</span></li>
+        <li><b>Rückbildung</b><span>frühestens nach der Nachuntersuchung, sechs bis acht Wochen nach der Geburt. Wir prüfen vorher die Rektusdiastase.</span></li>
+      </ul>
+      <a class="link" href="schwangerschaft.html">Prä- und postnatal im Detail</a>
+    </div>
+  </div>
+</section>
+
+<!-- T6–T11 · Reha · Panel 5 -->
+<section class="scene chap" id="reha" data-v="13" data-name="Reha">
+  <div class="stage">
+    <span class="seam" aria-hidden="true"></span>
+    <div class="pic">
+      <div class="cover" style="--fx:50%">
+        <picture>
+          <source media="(max-width: 900px)" srcset="assets/img/reha-m.webp" width="1080" height="1350">
+          <img src="assets/img/reha.webp" srcset="assets/img/reha-1280.webp 1280w, assets/img/reha.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Therapeutin begleitet einen Mann in Seitenlage auf dem Cadillac, die Hände an seinem Schulterblatt">
+        </picture>
+      </div>
+      <div class="shade"></div>
+    </div>
+    <div class="chap__txt">
+      <span class="num">T6 – T11</span>
+      <h2>Reha</h2>
+      <span class="rule"></span>
+      <ul class="trio"><li>Regeneration.</li><li>Funktion.</li><li>Lebensqualität.</li></ul>
+      <ul class="facts">
+        <li><b>1 : 1</b><span>am Cadillac, Federn statt Gewichte. Der Zug unterstützt, wo Kraft noch fehlt.</span></li>
+        <li><b>Physio</b><span>Lena Brandt ist Physiotherapeutin. Mit Ihrem Befund stimmen wir das Training mit der behandelnden Praxis ab.</span></li>
+      </ul>
+      <a class="link" href="reha.html">Reha-nahes Training im Detail</a>
+    </div>
+  </div>
+</section>
+
+<!-- T12 · Geräte -->
+<section class="block block--bone" id="geraete" data-v="19" data-name="Geräte">
+  <div class="in">
+    <div class="block__head">
+      <div>
+        <p class="eyebrow">T12 · Das Studio</p>
+        <h2>Federn statt Hanteln.</h2>
+      </div>
+      <p>Jedes Gerät arbeitet mit Federn. Sie geben Widerstand und helfen zugleich: Wer sich am Reformer abstößt, muss den Schlitten auch kontrolliert zurückholen.</p>
+    </div>
+    <div class="gear">
+      <ul class="gear__list" role="tablist" aria-label="Geräte" id="gearList"></ul>
+      <div class="gear__view" id="gearView" role="tabpanel" aria-live="polite">
+        <div class="gear__draw" id="gearDraw"></div>
+        <div class="gear__info" id="gearInfo"></div>
+      </div>
+    </div>
+    <p style="margin-top:var(--s4)"><a class="link" href="geraete.html">Alle Geräte, Federn und Übungen</a></p>
+  </div>
+</section>
+
+<!-- L1 · Kursplan · Panel 6 -->
+<section class="block" id="kurse" data-v="20" data-name="Kursplan">
+  <div class="plan">
+    <div class="plan__top">
+      <picture>
+        <source media="(max-width: 900px)" srcset="assets/img/kurse-m.webp">
+        <img src="assets/img/kurse.webp" srcset="assets/img/kurse-1280.webp 1280w, assets/img/kurse.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Draufsicht auf sechs Reformer in einer Reihe, auf jedem liegt eine Person">
+      </picture>
+    </div>
+    <div class="plan__board">
+    <div class="block__head" style="margin-bottom:var(--s4)">
+      <div><p class="eyebrow">L1 · Kursplan · max. 6 Personen pro Kurs</p><h2 style="font-size:clamp(2rem,4vw,3.4rem);margin-top:.6rem">Diese Woche</h2></div>
+      <p>Ein Punkt ist ein Reformer. Gefüllt heißt belegt. Tippen Sie auf eine Stunde, um sie für die Probestunde vorzumerken.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Kursart filtern" id="filters">
+      <button aria-pressed="true" data-f="alle">Alle</button>
+      <button aria-pressed="false" data-f="einstieg">Einstieg</button>
+      <button aria-pressed="false" data-f="ruecken">Rücken</button>
+      <button aria-pressed="false" data-f="flow">Reformer Flow</button>
+      <button aria-pressed="false" data-f="schwanger">Prä/Postnatal</button>
+      <button aria-pressed="false" data-f="tower">Tower</button>
+    </div>
+    <div class="week" id="week"></div>
+    <p class="legend"><span>● belegt</span><span>○ frei</span><span>Stand: Beispielwoche, Demo</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- L2 · Preise -->
+<section class="block block--bone" id="preise" data-v="21" data-name="Preise">
+  <div class="in">
+    <div class="block__head">
+      <div>
+        <p class="eyebrow">L2 · Preise</p>
+        <h2>Was eine Stunde kostet.</h2>
+      </div>
+      <p>Ohne Aufnahmegebühr. Abos laufen monatlich, Sie kündigen zum Monatsende.</p>
+    </div>
+    <div class="prices">
+      <table class="ptable">
+        <caption class="vh">Preise HALTUNG Pilates</caption>
+        <thead><tr><th scope="col" colspan="2">Gruppe am Reformer · 55 Min · max. 6</th></tr></thead>
+        <tbody>
+          <tr><td>Probestunde<small>einmalig, mit Gerätekunde vorab</small></td><td>25 €</td></tr>
+          <tr><td>Einzelstunde</td><td>39 €</td></tr>
+          <tr><td>10er-Karte<small>6 Monate gültig</small></td><td>350 €</td></tr>
+          <tr><td>Abo 4 × im Monat</td><td>139 €</td></tr>
+          <tr><td>Abo 8 × im Monat</td><td>249 €</td></tr>
+        </tbody>
+        <thead><tr><th scope="col" colspan="2">Privat &amp; Duett · 55 Min</th></tr></thead>
+        <tbody>
+          <tr><td>Einführung<small>3 Privatstunden, danach dürfen Sie in jede Gruppe</small></td><td>249 €</td></tr>
+          <tr><td>Privatstunde</td><td>95 €</td></tr>
+          <tr><td>Duett<small>zwei Personen, ein Termin</small></td><td>120 €</td></tr>
+          <tr><td>Reha 1 : 1 mit Befund</td><td>105 €</td></tr>
+        </tbody>
+      </table>
+      <div>
+        <div class="calc" id="calc">
+          <h3>Was passt zu Ihnen?</h3>
+          <label for="freq">Wie oft pro Woche möchten Sie kommen? <output id="freqOut">1×</output></label>
+          <input id="freq" type="range" min="0.5" max="3" step="0.5" value="1">
+          <p class="out" id="calcOut">139 €</p>
+          <p class="why" id="calcWhy"></p>
+          <div class="row"><span>Preis je Stunde</span><span id="calcPer"></span></div>
+          <div class="row"><span>Stunden im Monat</span><span id="calcN"></span></div>
+        </div>
+        <p class="kasse">Unser Kurs „Rücken am Reformer“ ist als Präventionskurs nach § 20 SGB V geplant. Viele gesetzliche Kassen erstatten dann einen Teil, die Höhe legt Ihre Kasse fest. (Demo: Zertifizierung fiktiv.)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- L3 · Team · Panel 7 -->
+<section class="block" id="team" data-v="22" data-name="Team">
+  <div class="block__head">
+    <div>
+      <p class="eyebrow">L3 · Team</p>
+      <h2>Vier Menschen.<br><em>Ein</em> Blick für Haltung.</h2>
+    </div>
+    <p>Alle unterrichten an allen Geräten. Jede und jeder hat ein Gebiet, in dem sie oder er tiefer geht.</p>
+  </div>
+  <div class="team__pic">
+    <picture>
+      <img src="assets/img/team.webp" srcset="assets/img/team-1280.webp 1280w, assets/img/team.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Das Team: zwei Trainerinnen und zwei Trainer stehen nebeneinander vor einer hellgrauen Wand">
+    </picture>
+  </div>
+  <div class="team">
+    <article class="person reveal"><h3>Lena Brandt</h3><p class="role">Gründerin · Physiotherapeutin</p><p>Zwölf Jahre Praxis, davon acht am Reformer. Leitet die Reha-Termine und spricht mit Ihrer Physio.</p><span class="vb-tag">T6 – T11 · Reha</span></article>
+    <article class="person reveal"><h3>Jonas Weber</h3><p class="role">Reformer · Rücken</p><p>Früher Handballer, heute der, der Männern mit steifer Brustwirbelsäule das Barrel erklärt.</p><span class="vb-tag">C3 – C6 · Rücken</span></article>
+    <article class="person reveal"><h3>Katrin Hoff</h3><p class="role">Prä- &amp; postnatal</p><p>Hebammenkurse im Hintergrund, Pilates im Vordergrund. Kennt Beckenboden besser als die meisten.</p><span class="vb-tag">C7 – T5 · Schwangerschaft</span></article>
+    <article class="person reveal"><h3>Marek Novak</h3><p class="role">Ausbildungsleitung</p><p>Bildet seit 2015 Trainer:innen aus. Hat immer ein Wirbelsäulenmodell in der Hand.</p><span class="vb-tag">L4 · Ausbildung</span></article>
+  </div>
+</section>
+
+<!-- L4 · Ausbildung · Panel 8 -->
+<section class="scene chap" id="ausbildung" data-v="23" data-name="Ausbildung">
+  <div class="stage">
+    <span class="seam" aria-hidden="true"></span>
+    <div class="pic">
+      <div class="cover" style="--fx:50%">
+        <picture>
+          <source media="(max-width: 900px)" srcset="assets/img/ausbildung-m.webp" width="1080" height="1350">
+          <img src="assets/img/ausbildung.webp" srcset="assets/img/ausbildung-1280.webp 1280w, assets/img/ausbildung.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Ausbilder erklärt drei Teilnehmerinnen an einem Wirbelsäulenmodell die Lendenwirbel">
+        </picture>
+      </div>
+      <div class="shade"></div>
+    </div>
+    <div class="chap__txt">
+      <span class="num">L4</span>
+      <h2>Werde<br>Trainer:in</h2>
+      <span class="rule"></span>
+      <ul class="trio"><li>Fundiert.</li><li>Praxisnah.</li><li>Persönlich.</li></ul>
+      <ul class="facts">
+        <li><b>450 h</b><span>Komplettausbildung an allen Geräten. So viele Stunden verlangt die Pilates Method Alliance für ihre Prüfung.</span></li>
+        <li><b>8</b><span>Plätze je Jahrgang. Start im März und September.</span></li>
+      </ul>
+      <a class="link" href="ausbildung.html">Module, Termine, Kosten</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="jobs-h" data-v="23" data-name="Ausbildung">
+  <div class="modules">
+    <div class="module reveal"><p class="h">100<small>Std.</small></p><h3>Matte</h3><p>Die 34 Originalübungen, Aufbau einer Stunde, Anatomie der Rumpfmuskulatur.</p></div>
+    <div class="module reveal"><p class="h">150<small>Std.</small></p><h3>Reformer</h3><p>Federwahl, Einstellungen, Gruppen bis sechs führen, ohne den Einzelnen zu verlieren.</p></div>
+    <div class="module reveal"><p class="h">200<small>Std.</small></p><h3>Tower, Chair, Barrel</h3><p>Die übrigen Geräte, Arbeit mit Einschränkungen, Hospitation und Prüfung.</p></div>
+  </div>
+  <div class="apply">
+    <div>
+      <p class="eyebrow">Wir stellen ein</p>
+      <h2 id="jobs-h" style="font-size:clamp(2rem,3.6vw,3.2rem)">Sie unterrichten schon?</h2>
+      <p style="margin-top:var(--s3)">Wir suchen eine Trainerin oder einen Trainer für den Reformer, 12 bis 20 Stunden pro Woche, gern ab sofort. Feste Kursblöcke, bezahlte Fortbildung, Stunden zählen auch bei Ausfall des Kurses.</p>
+      <p>Bewerbung in einer Minute. Lebenslauf reichen Sie später nach.</p>
+    </div>
+    <form class="form" id="applyForm" novalidate>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+      <fieldset class="step" data-step="1" style="border:0;padding:0;margin:0">
+        <legend class="field" style="padding:0;margin-bottom:.6rem;color:var(--mute);font-size:.9rem">An welchen Geräten unterrichten Sie?</legend>
+        <div class="chips">
+          <label><input type="checkbox" name="geraet" value="Matte"><span>Matte</span></label>
+          <label><input type="checkbox" name="geraet" value="Reformer"><span>Reformer</span></label>
+          <label><input type="checkbox" name="geraet" value="Tower"><span>Tower / Cadillac</span></label>
+          <label><input type="checkbox" name="geraet" value="Chair"><span>Wunda Chair</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="step" data-step="2" hidden style="border:0;padding:0;margin:0">
+        <div class="row2">
+          <div class="field"><label for="ap-std">Stunden pro Woche</label><select id="ap-std" name="std"><option>bis 12</option><option selected>12–20</option><option>mehr als 20</option></select></div>
+          <div class="field"><label for="ap-ab">Ab wann</label><input id="ap-ab" name="ab" type="text" placeholder="z. B. März" autocomplete="off"></div>
+        </div>
+      </fieldset>
+      <fieldset class="step" data-step="3" hidden style="border:0;padding:0;margin:0">
+        <div class="row2">
+          <div class="field"><label for="ap-name">Name</label><input id="ap-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="ap-tel">Telefon oder E-Mail</label><input id="ap-tel" name="kontakt" autocomplete="email" required></div>
+        </div>
+      </fieldset>
+      <div><button class="btn" type="submit" id="applyBtn">Weiter</button></div>
+      <p class="note">Demo: Es wird nichts gesendet.</p>
+      <div class="done" id="applyDone" hidden role="status"><b>Danke.</b> In einer echten Seite meldet sich Marek innerhalb von zwei Werktagen. Hier ist es eine Demo, es wurde nichts übertragen.</div>
+    </form>
+  </div>
+</section>
+
+<!-- L5 · Probestunde buchen · Panel 9 -->
+<section class="block block--bone" id="buchen" data-v="24" data-name="Probestunde">
+  <div class="in">
+    <div class="block__head">
+      <div>
+        <p class="eyebrow">L5 · Jetzt buchen</p>
+        <h2>Die erste Stunde.</h2>
+      </div>
+      <p>Wir zeigen Ihnen den Reformer zehn Minuten vor Kursbeginn, damit Sie in der Stunde nicht suchen müssen. Bringen Sie Socken mit Noppen mit, oder kaufen Sie sie bei uns für 12 €.</p>
+    </div>
+    <div class="book">
+      <div>
+        <div class="book__pick" id="bookPick"><span>Gewählte Stunde</span><b>Noch keine gewählt</b><a class="link" href="#kurse">Im Kursplan wählen</a></div>
+        <ol class="steps-list">
+          <li><span>Stunde wählen oder Wunschzeit nennen.</span></li>
+          <li><span>Sie bekommen eine Bestätigung mit Anfahrt und Türcode.</span></li>
+          <li><span>Zehn Minuten früher da sein, Gerätekunde, los.</span></li>
+        </ol>
+      </div>
+      <form class="form" id="bookForm" novalidate>
+        <div class="field">
+          <span style="display:block;font-size:.9rem;margin-bottom:.45rem;color:var(--mute)">Was möchten Sie ausprobieren?</span>
+          <div class="chips" role="radiogroup" aria-label="Format">
+            <label><input type="radio" name="format" value="Gruppe" checked><span>Gruppe · 25 €</span></label>
+            <label><input type="radio" name="format" value="Einführung"><span>Einführung privat</span></label>
+            <label><input type="radio" name="format" value="Schwanger"><span>Prä/Postnatal</span></label>
+            <label><input type="radio" name="format" value="Reha"><span>Reha mit Befund</span></label>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="bk-name">Name</label><input id="bk-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="bk-mail">E-Mail</label><input id="bk-mail" name="mail" type="email" autocomplete="email" required></div>
+        </div>
+        <div class="field"><label for="bk-note">Gibt es etwas, das wir wissen sollten?</label><textarea id="bk-note" name="note" placeholder="z. B. Bandscheibenvorfall L4/L5 vor zwei Jahren, aktuell schmerzfrei"></textarea></div>
+        <div><button class="btn" type="submit">Probestunde anfragen</button></div>
+        <p class="note">Demo: Das Formular sendet nichts. Ihre Angaben bleiben in Ihrem Browser.</p>
+        <div class="done" id="bookDone" hidden role="status"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Bewertungen ganz unten -->
+<section class="block" id="bewertungen" aria-labelledby="rv-h" data-v="24" data-name="Bewertungen">
+  <div class="reviews">
+    <div>
+      <p class="eyebrow">Bewertungen</p>
+      <h2 id="rv-h" style="font-size:clamp(2rem,3.6vw,3.2rem)">Was nach der Stunde gesagt wird.</h2>
+      <ul class="portals" style="margin-top:var(--s4)">
+        <li><b>Google</b><span>Profil folgt (Demo)</span></li>
+        <li><b>ProvenExpert</b><span>Profil folgt (Demo)</span></li>
+        <li><b>Instagram</b><span>Stimmen folgen (Demo)</span></li>
+      </ul>
+    </div>
+    <div class="rv-stage" id="rvStage" aria-live="polite">
+      <figure class="rv on"><blockquote>„Ich dachte, Reformer ist was für Tänzerinnen. Nach sechs Wochen bücke ich mich wieder, ohne vorher nachzudenken.“</blockquote><figcaption class="tag">Beispiel · noch keine echte Bewertung</figcaption></figure>
+      <figure class="rv"><blockquote>„In der 30. Woche war das die einzige Stunde, in der mein Rücken Ruhe gegeben hat.“</blockquote><figcaption class="tag">Beispiel · noch keine echte Bewertung</figcaption></figure>
+      <figure class="rv"><blockquote>„Sechs Leute, und trotzdem hat sie gesehen, dass ich die linke Schulter hochziehe.“</blockquote><figcaption class="tag">Beispiel · noch keine echte Bewertung</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="ft">
+  <div class="ft__grid">
+    <div>
+      <h2>HALTUNG<br><em>Pilates</em></h2>
+      <p style="margin-top:var(--s3)">Kalkgasse 7 · 50667 Köln (fiktiv)<br>Mo–Fr 7–21 Uhr · Sa 9–14 Uhr<br>+49 0000 000000 · demo@example.com</p>
+    </div>
+    <div>
+      <h3>Training</h3>
+      <ul><li><a href="ruecken.html">Rücken</a></li><li><a href="schwangerschaft.html">Schwangerschaft</a></li><li><a href="reha.html">Reha</a></li><li><a href="geraete.html">Geräte</a></li><li><a href="#kurse">Kursplan</a></li></ul>
+    </div>
+    <div>
+      <h3>Studio</h3>
+      <ul><li><a href="#preise">Preise</a></li><li><a href="#team">Team</a></li><li><a href="ausbildung.html">Ausbildung</a></li><li><a href="#buchen">Probestunde</a></li><li><a href="minimal/">Ruhige Fassung</a></li></ul>
+    </div>
+    <div>
+      <h3>Rechtliches</h3>
+      <ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li></ul>
+    </div>
+    <div>
+      <h3>Bewertungen</h3>
+      <ul class="rate"><li>Google<span>Profil folgt (Demo)</span></li><li>ProvenExpert<span>Profil folgt (Demo)</span></li></ul>
+      <h3 style="margin-top:var(--s3)">Kanäle</h3>
+      <ul class="soc">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>Instagram <span>@haltung.pilates (Demo)</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>YouTube <span>Übungen (Demo)</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/></svg>WhatsApp <span>Buchung (Demo)</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft__bot"><span>Demo-Webseite eines fiktiven Pilates-Studios. Namen, Preise, Kurse und Stimmen sind Beispiele. © 2026</span><span>Keine Tracking-Cookies, keine Inhalte von Dritten.</span></div>
+</footer>
+
+<div class="dock" id="dock">
+  <span class="dock__now">Sie sind bei<b id="dockNow">Atlas · Start</b></span>
+  <a class="btn" href="#buchen">Jetzt buchen</a>
+</div>
+
+<script src="assets/js/site.js?v=3" defer></script>
+</body>
+</html>
