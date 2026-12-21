@@ -43,7 +43,8 @@
     const wechsel = $$('[data-wechsel]').map(s => s.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(s).paddingTop) || 80) * 0.45);
     stuetz = [{ x: L, y: $('.hero').offsetHeight * 0.55 }];
     let seite = L;
-    wechsel.forEach(y => { stuetz.push({ x: seite, y: y - 40, gerade: 1 }); seite = seite === L ? R : L; stuetz.push({ x: seite, y: y + 40 }); });
+    const handy = w < 768;
+    wechsel.forEach(y => { stuetz.push({ x: seite, y: y - 40, gerade: 1 }); if (!handy) seite = seite === L ? R : L; stuetz.push({ x: seite, y: y + 40, gerade: handy ? 1 : 0 }); });
     stuetz.push({ x: seite, y: h - 60, gerade: 1 });
     zeichne(0.5);
     laenge = pfad.getTotalLength();
