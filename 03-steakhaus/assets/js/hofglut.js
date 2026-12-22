@@ -201,3 +201,5 @@
   let i = 0; st[0].classList.add('aktiv');
   if (st.length > 1 && !ruhig) setInterval(() => { st[i].classList.remove('aktiv'); i = (i + 1) % st.length; st[i].classList.add('aktiv'); }, 6500);
 })();
+
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
