@@ -3,7 +3,7 @@
 <name>.webp (quer) und <name>-m.webp (hochkant)."""
 import json, pathlib, html
 W = pathlib.Path(__file__).resolve().parent.parent
-V = '3'
+V = '4'
 TEL, TELZ = '+492214710240', '0221 4710 240'   # Nummernblock der Bundesnetzagentur fuer Medien (0221 4710 000-999)
 
 ARTEN = {
@@ -210,7 +210,7 @@ blatt('abschied', 'Abschiedsraum und Trauerfeier', 'Ein Raum mit Tageslicht, zw�
  ('Fragen', fragen([('Wie lange dürfen wir bleiben?', 'Der Raum ist für die vereinbarten Tage nur für Sie reserviert.'), ('Dürfen wir den Sarg bemalen?', 'Ja. Rohes Kiefernholz eignet sich am besten, Farben haben wir da.'), ('Geht eine Feier ohne Religion?', 'Ja. Den Ablauf bauen wir dann aus Texten, Musik und Erinnerungen.')]))],
  'Abschiedsraum mit eigenem Schlüssel und Trauerfeiern in Köln.', '', 'abschied')
 blatt('trauerdruck', 'Trauerdruck', 'Karten, Anzeigen und Sterbebilder aus einer Hand. Den ersten Entwurf sehen Sie am selben Tag.', [
- ('Was wir drucken', folge([('Trauerkarten', 'Einladung zur Feier, ab 25 Stück. Mit Umschlägen, auf Wunsch schreiben wir die Adressen.'), ('Traueranzeige', 'Wir setzen sie, holen den Preis bei der Zeitung ein und geben sie erst nach Ihrem Ja frei.'), ('Sterbebilder', 'Kleines Foto mit Namen und Daten zum Mitnehmen.'), ('Danksagung', 'Einige Wochen später, im selben Schriftbild wie die Karte.')])),
+ ('Was wir drucken', folge([('Trauerkarten', 'Einladung zur Feier, ab 25 Stück. Mit Umschlägen, auf Wunsch schreiben wir die Adressen.'), ('Traueranzeige', 'Wir setzen sie, holen den Preis bei der Zeitung ein und geben sie erst nach Ihrem Ja frei.'), ('Sterbebilder', 'Kleines Foto mit Namen und Daten zum Mitnehmen.'), ('Danksagung', 'Einige Wochen später, im selben Schriftbild wie die Karte.'), ('Handsatz auf Wunsch', 'Kleine Auflagen lassen wir in einer Druckwerkstatt mit Bleibuchstaben setzen. Das dauert länger, den Termin sagen wir Ihnen vorher.')])),
  ('So entsteht der Text', '<p>Erzählen Sie uns, was typisch war: ein Satz am Telefon, die Werkstatt, der Schrebergarten. Daraus machen wir zwei Vorschläge. Sie streichen, bis es stimmt.</p><p>Vor dem Druck liest eine zweite Person im Haus Namen und Daten gegen.</p><a class="mehr" href="index.html#trauerdruck">Karte selbst ausprobieren</a>')],
  'Trauerkarten, Traueranzeigen, Sterbebilder und Danksagungen vom Bestattungshaus Hollweg.', '', 'trauerdruck')
 blatt('vorsorge', 'Bestattungs&shy;vorsorge', 'Ein Gespräch, eine Mappe, ein Vertrag, den Sie jederzeit ändern können.', [
