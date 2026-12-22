@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hofglut · Steaks mit Herkunft</title>
+<meta name="description" content="Hofglut: Dry-Aged-Steaks von Black-Angus-Rindern, die 28 km vom Restaurant entfernt weiden. Über Buchenholzglut gegrillt. Tisch reservieren, Gutscheine, Tasting-Abende.">
+<meta name="theme-color" content="#dedbd6">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/libre-caslon-display-normal-latin.woff2" crossorigin>
+<link rel="preload" as="image" imagesrcset="assets/img/weide-m.webp" media="(max-width: 767px) and (orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="assets/img/weide-1600.webp 1600w, assets/img/weide-2560.webp 2560w" imagesizes="100vw" media="(min-width: 768px), (orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/fonts.css?v=1">
+<link rel="stylesheet" href="assets/css/hofglut.css?v=1">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+
+<header class="kopf" id="kopf">
+  <a class="marke" href="#start" aria-label="Hofglut, zum Anfang">HOFGLUT</a>
+  <nav aria-label="Hauptmenü">
+    <a href="#herkunft">Herkunft</a>
+    <a href="#reife">Reifung</a>
+    <a href="#cuts">Cuts</a>
+    <a href="#feuer">Feuer</a>
+    <a href="#gutschein">Gutscheine</a>
+    <a href="#stimmen">Bewertungen</a>
+  </nav>
+  <a class="knopf" href="#tisch">Tisch reservieren</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menue" aria-label="Menü öffnen"><i></i><i></i></button>
+</header>
+
+<div class="menue" id="menue" hidden>
+  <ul>
+    <li><a href="#herkunft">Herkunft <span>28 km bis zur Weide</span></a></li>
+    <li><a href="#reife">Reifung <span>21 bis 45 Tage</span></a></li>
+    <li><a href="#cuts">Cuts <span>Ihr Steak zusammenstellen</span></a></li>
+    <li><a href="#feuer">Feuer <span>Buchenholzglut</span></a></li>
+    <li><a href="#gutschein">Gutscheine &amp; Tasting</a></li>
+    <li><a href="#stimmen">Bewertungen</a></li>
+  </ul>
+  <ul>
+    <li><a href="tel:+4921100000000">Telefon 0211 000 000 00</a></li>
+    <li><a href="#besuch">Öffnungszeiten &amp; Anfahrt</a></li>
+  </ul>
+  <a class="knopf" href="#tisch">Tisch reservieren</a>
+</div>
+
+<main id="inhalt">
+
+<!-- 1 · Weide (ST2 Panel 1) -->
+<section class="held" id="start" aria-labelledby="held-titel">
+  <picture class="held__bild">
+    <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/img/weide-m.webp">
+    <img src="assets/img/weide-1600.webp" srcset="assets/img/weide-1600.webp 1600w, assets/img/weide-2560.webp 2560w" sizes="100vw" alt="Black-Angus-Rinder auf einer Weide im Morgennebel, die Sonne steht tief hinter dem Hügel" fetchpriority="high" width="2560" height="1440">
+  </picture>
+  <div class="held__text">
+    <p class="dachzeile">Von der Weide auf den Teller</p>
+    <h1 id="held-titel">Ehrlicher Genuss hat eine Herkunft.</h1>
+    <p class="held__unter">Dry Aged Beef von Black-Angus-Rindern, die 28&nbsp;Kilometer von unserem Grill entfernt grasen. Gereift im eigenen Salzraum, gegrillt über Buchenholz.</p>
+    <div class="held__aktion">
+      <a class="knopf" href="#tisch">Tisch reservieren</a>
+      <a class="leise" href="#herkunft">Der Weg des Steaks <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    </div>
+  </div>
+  <ol class="fahrt" aria-label="Kapitel">
+    <li><a href="#herkunft"><b>01</b> Weide</a></li>
+    <li><a href="#zerlegung"><b>02</b> Zerlegung</a></li>
+    <li><a href="#reife"><b>03</b> Reife</a></li>
+    <li><a href="#cuts"><b>04</b> Cut</a></li>
+    <li><a href="#feuer"><b>05</b> Feuer</a></li>
+    <li><a href="#tisch"><b>06</b> Tisch</a></li>
+  </ol>
+</section>
+
+<!-- 2 · 28 km (ST2 Panel 2) -->
+<section class="kapitel herkunft" id="herkunft" aria-labelledby="herkunft-titel">
+  <div class="kapitel__kopf">
+    <p class="nummer">01 · Weide</p>
+    <h2 id="herkunft-titel">Kurze Wege. <em>Großer Geschmack.</em></h2>
+  </div>
+  <div class="herkunft__raster">
+    <figure class="karte" aria-labelledby="karte-text">
+      <svg class="karte__svg" viewBox="0 0 600 520" role="img" aria-label="Kartenskizze: Strecke vom Hof Brenner bis zum Restaurant Hofglut, 28 Kilometer">
+        <defs><pattern id="raster" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern></defs>
+        <rect width="600" height="520" fill="url(#raster)"/>
+        <path class="karte__fluss" d="M-10 410 C 90 380 140 430 230 400 S 380 330 470 360 610 330 610 330" fill="none"/>
+        <path class="karte__wald" d="M60 90c30-24 70-30 100-8s60 10 76 34-14 52-58 54-110-8-124-34 6-46 6-46Z"/>
+        <path class="karte__wald" d="M420 150c26-20 70-18 92 4s4 58-30 62-80-4-84-28 22-38 22-38Z"/>
+        <path id="route" class="karte__route" d="M118 128 C 150 190 210 210 236 262 S 262 352 330 372 S 430 362 468 420"/>
+        <g class="karte__punkt karte__punkt--hof"><circle cx="118" cy="128" r="7"/><text x="134" y="122">Hof Brenner</text><text class="klein" x="134" y="140">Weide, 64 Black Angus</text></g>
+        <g class="karte__punkt karte__punkt--metzger"><circle cx="236" cy="262" r="5"/><text x="252" y="258">Landmetzgerei</text><text class="klein" x="252" y="276">km 11 · Schlachtung, Zerlegung</text></g>
+        <g class="karte__punkt karte__punkt--ziel"><circle cx="468" cy="420" r="9"/><text x="380" y="456">Hofglut</text><text class="klein" x="380" y="474">Restaurant, Reiferaum, Grill</text></g>
+      </svg>
+      <figcaption id="karte-text"><span class="zaehler" data-ziel="28">0</span><span class="zaehler__einheit">km</span> vom Gras bis zur Glut</figcaption>
+    </figure>
+    <div class="herkunft__text">
+      <p class="gross">Unsere Rinder stehen auf dem Hof Brenner, eine halbe Autostunde nördlich der Stadt. Von April bis Oktober draußen, im Winter im offenen Laufstall mit Heu von denselben Wiesen.</p>
+      <dl class="fakten">
+        <div><dt>Rasse</dt><dd>Black Angus, reinrassig</dd></div>
+        <div><dt>Weidezeit</dt><dd>ca. 200 Tage im Jahr</dd></div>
+        <div><dt>Transport lebend</dt><dd>11 km, unter 20 Minuten</dd></div>
+        <div><dt>Alter bei Schlachtung</dt><dd>24 bis 30 Monate</dd></div>
+      </dl>
+      <p class="hinweis">Zum Vergleich: In der EU darf ein Rind bis zu 8 Stunden am Stück transportiert werden, bei Spezialfahrzeugen länger. Kurze Wege bedeuten weniger Stress, und Stress macht Fleisch zäh und dunkel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Zerlegung (ST2 Panel 3) -->
+<section class="kapitel zerlegung" id="zerlegung" aria-labelledby="zerlegung-titel">
+  <div class="kapitel__kopf">
+    <p class="nummer">02 · Zerlegung</p>
+    <h2 id="zerlegung-titel">Tradition trifft <em>Präzision.</em></h2>
+    <p class="vorspann">Ein Rind, 280 Kilo Schlachtgewicht, davon gehen rund 9 Prozent als Steak über unseren Grill. Tippen Sie auf ein Teilstück.</p>
+  </div>
+  <div class="rind">
+    <svg class="rind__svg" viewBox="0 70 760 320" aria-hidden="true">
+      <path class="rind__umriss" d="M178 102C200 94 222 92 240 93C340 88 520 88 632 90C650 90 662 98 668 112C680 146 682 190 672 228C665 258 652 282 646 306C643 318 641 330 639 342L637 364C639 370 641 374 641 378L609 378C609 372 611 368 613 364L613 344C611 328 605 312 597 298L588 296C585 312 583 340 582 364C583 370 584 374 584 378L556 378C556 372 558 368 559 364C560 336 560 304 556 272C520 280 430 284 344 276C338 304 334 340 332 364C333 370 334 374 334 378L306 378C306 372 308 368 309 364C310 340 310 300 306 282L298 280C296 304 293 340 292 364C293 370 294 374 294 378L266 378C266 372 268 368 269 364C270 336 268 304 262 274C246 270 232 262 224 250C216 234 202 210 184 196C176 192 168 190 162 188C150 200 132 208 116 211C108 212 102 208 101 202C99 194 99 184 103 176C122 150 150 120 178 102Z"/>
+      <path class="rind__umriss" d="M184 112C196 104 210 104 222 108C214 118 200 124 186 124Z"/>
+      <path class="rind__detail" d="M299 280C301 300 302 330 301 364M588 296C590 270 594 250 600 238M106 186C109 183 113 184 114 188M102 200C108 202 115 202 120 199M162 188M268 366H293M308 366H333M558 366H583M612 366H638M162 188C168 170 168 156 162 146"/>
+      <circle class="rind__auge" cx="158" cy="134" r="3"/>
+      <path class="rind__schwanz" d="M648 92C664 96 674 104 679 120C687 160 687 212 683 260"/>
+      <path class="rind__quaste" d="M683 254C692 266 692 284 682 294C673 284 673 266 683 254Z"/>
+      <path class="rind__linie" d="M240 93C236 150 228 210 216 250M220 208C262 214 302 214 340 212M332 90C336 160 340 220 344 276M332 166C420 172 520 174 600 170M600 170C596 204 588 236 572 270M600 128C626 128 652 122 668 114"/>
+      <path class="rind__teil" data-teil="hochrippe" d="M332 90C368 89 404 89 440 89C442 116 442 142 440 168C404 172 368 171 334 166C335 140 334 114 332 90Z"/>
+      <path class="rind__teil" data-teil="roastbeef" d="M440 89C480 89 516 89 548 89C550 106 550 124 548 140C514 143 476 143 441 141C442 124 442 106 440 89Z"/>
+      <path class="rind__teil" data-teil="filet" d="M456 146C486 143 518 143 548 143L548 170C518 171 484 170 462 166C450 160 448 150 456 146Z"/>
+      <path class="rind__teil" data-teil="tbone" d="M548 89C568 89 586 90 600 90C598 116 598 144 600 170C584 172 566 172 548 170C550 144 550 116 548 89Z"/>
+      <g class="rind__labels">
+        <text x="180" y="176">Hals</text>
+        <text x="246" y="160">Schulter</text>
+        <text x="262" y="246">Brust</text>
+        <text x="448" y="232">Bauch</text>
+        <text x="606" y="116">Hüfte</text>
+        <text x="612" y="214">Keule</text>
+      </g>
+    </svg>
+    <div class="rind__wahl" role="group" aria-label="Teilstück wählen">
+      <button type="button" data-teil="hochrippe" aria-pressed="true">Hochrippe</button>
+      <button type="button" data-teil="roastbeef" aria-pressed="false">Roastbeef</button>
+      <button type="button" data-teil="filet" aria-pressed="false">Filet</button>
+      <button type="button" data-teil="tbone" aria-pressed="false">Short Loin</button>
+    </div>
+    <div class="rind__info" aria-live="polite">
+      <p class="rind__name">Hochrippe</p>
+      <p class="rind__cut">wird zum Ribeye</p>
+      <p class="rind__text">Zwischen 6. und 12. Rippe. Der Fettkern („Eye“) schmilzt auf der Glut und hält das Steak saftig. Unser meistbestellter Cut.</p>
+      <dl class="rind__werte"><div><dt>Anteil am Tier</dt><dd>ca. 2,5 %</dd></div><div><dt>Fett</dt><dd>stark marmoriert</dd></div></dl>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Reifung -->
+<section class="kapitel reife" id="reife" aria-labelledby="reife-titel">
+  <div class="kapitel__kopf">
+    <p class="nummer">03 · Reife</p>
+    <h2 id="reife-titel">Zeit macht den <em>Unterschied.</em></h2>
+    <p class="vorspann">Im Reiferaum hängt das Fleisch bei 1 bis 2 °C, 80 bis 85 % Luftfeuchte und ständigem Luftzug am Knochen. Es verliert Wasser, die Enzyme lockern die Fasern. Schieben Sie die Tage.</p>
+  </div>
+  <div class="reife__raster">
+    <div class="reife__regler">
+      <label for="tage" class="reife__label"><span class="reife__tage"><output id="tage-out" for="tage">28</output> Tage</span><span class="reife__stufe" id="tage-stufe">Unser Standard</span></label>
+      <input type="range" id="tage" min="0" max="60" step="1" value="28" aria-describedby="tage-hinweis">
+      <div class="reife__skala" aria-hidden="true"><span>0</span><span>14</span><span>28</span><span>45</span><span>60</span></div>
+      <p class="reife__text" id="tage-text">Nussig, deutlich mürber, das Fleischaroma wird konzentrierter. Der Punkt, an dem die meisten Gäste sagen: Das ist ein anderes Steak.</p>
+    </div>
+    <figure class="diagramm">
+      <svg viewBox="0 0 640 340" role="img" aria-labelledby="diagramm-titel">
+        <title id="diagramm-titel">Gewichtsverlust und Aromaintensität während der Trockenreifung, Richtwerte</title>
+        <g class="diagramm__achsen">
+          <line x1="60" y1="290" x2="620" y2="290"/><line x1="60" y1="20" x2="60" y2="290"/>
+          <text x="60" y="318">0</text><text x="200" y="318">15</text><text x="340" y="318">30</text><text x="480" y="318">45</text><text x="606" y="318">60 Tage</text>
+          <text x="48" y="294" text-anchor="end">0 %</text><text x="48" y="204" text-anchor="end">10 %</text><text x="48" y="114" text-anchor="end">20 %</text><text x="48" y="24" text-anchor="end">30 %</text>
+        </g>
+        <path class="diagramm__verlust" d="M60 290 C 130 240 200 200 270 178 S 420 140 480 108 S 580 76 620 62"/>
+        <path class="diagramm__aroma" d="M60 280 C 150 260 220 200 300 140 S 440 70 620 46"/>
+        <line class="diagramm__marke" id="marke" x1="321" x2="321" y1="20" y2="290"/>
+        <circle class="diagramm__punkt" id="punkt" cx="321" cy="164" r="6"/>
+      </svg>
+      <figcaption><span class="legende legende--verlust">Gewichtsverlust (Verdunstung + Parieren)</span><span class="legende legende--aroma">Aromaintensität</span><span id="tage-hinweis">Richtwerte aus der Fleischtechnologie, je nach Teilstück und Fettauflage.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 5 · Cuts (ST2 Panel 4) -->
+<section class="kapitel cuts" id="cuts" aria-labelledby="cuts-titel">
+  <div class="kapitel__kopf">
+    <p class="nummer">04 · Cut</p>
+    <h2 id="cuts-titel">Ausgesuchte Stücke. <em>Eigener Charakter.</em></h2>
+    <p class="vorspann">Stellen Sie Ihr Steak zusammen. Wir legen es Ihrer Reservierung bei, damit der Cut am Abend für Sie zurückliegt.</p>
+  </div>
+  <form class="baukasten" id="baukasten" aria-label="Steak zusammenstellen">
+    <fieldset class="baukasten__cuts">
+      <legend>Cut</legend>
+      <label class="cut"><input type="radio" name="cut" value="ribeye" checked><span class="cut__name">Ribeye</span><span class="cut__daten">300 g · 28 Tage</span><span class="cut__preis">39 €</span><span class="cut__text">Intensiv marmoriert, Fettkern in der Mitte</span></label>
+      <label class="cut"><input type="radio" name="cut" value="tbone"><span class="cut__name">T-Bone</span><span class="cut__daten">600 g · 35 Tage</span><span class="cut__preis">58 €</span><span class="cut__text">Filet und Strip am Knochen, für Hungrige oder zu zweit</span></label>
+      <label class="cut"><input type="radio" name="cut" value="filet"><span class="cut__name">Filet</span><span class="cut__daten">220 g · 21 Tage</span><span class="cut__preis">46 €</span><span class="cut__text">Mager, butterzart, mildes Aroma</span></label>
+      <label class="cut"><input type="radio" name="cut" value="entrecote"><span class="cut__name">Entrecôte</span><span class="cut__daten">350 g · 28 Tage</span><span class="cut__preis">42 €</span><span class="cut__text">Fester Biss, Fettrand, kräftig im Geschmack</span></label>
+    </fieldset>
+    <fieldset class="baukasten__gar">
+      <legend>Garstufe <small>Kerntemperatur</small></legend>
+      <div class="gar">
+        <label><input type="radio" name="gar" value="rare"><span>Rare<em>50 °C</em></span></label>
+        <label><input type="radio" name="gar" value="medium-rare" checked><span>Medium rare<em>54 °C</em></span></label>
+        <label><input type="radio" name="gar" value="medium"><span>Medium<em>58 °C</em></span></label>
+        <label><input type="radio" name="gar" value="medium-well"><span>Medium well<em>63 °C</em></span></label>
+      </div>
+      <div class="anschnitt" aria-hidden="true"><i class="anschnitt__kruste"></i><i class="anschnitt__kern"></i></div>
+      <p class="gar__text" id="gar-text">Rosa bis zum Rand, warmer Kern. So empfiehlt unser Grillmeister jedes Dry-Aged-Steak.</p>
+    </fieldset>
+    <fieldset class="baukasten__beilage">
+      <legend>Dazu</legend>
+      <label><input type="checkbox" name="beilage" value="Ofenkartoffel mit Schmand" data-preis="6"><span>Ofenkartoffel mit Schmand</span><b>6 €</b></label>
+      <label><input type="checkbox" name="beilage" value="Grüner Spargel vom Rost" data-preis="8"><span>Grüner Spargel vom Rost</span><b>8 €</b></label>
+      <label><input type="checkbox" name="beilage" value="Pfeffersauce mit Cognac" data-preis="4"><span>Pfeffersauce mit Cognac</span><b>4 €</b></label>
+      <label><input type="checkbox" name="beilage" value="Knochenmark aus dem Ofen" data-preis="9"><span>Knochenmark aus dem Ofen</span><b>9 €</b></label>
+    </fieldset>
+    <div class="baukasten__summe">
+      <p><span id="auswahl-text">Ribeye, medium rare</span><strong id="auswahl-preis">39 €</strong></p>
+      <a class="knopf" href="#tisch" id="auswahl-uebernehmen">Mit Reservierung vormerken</a>
+    </div>
+  </form>
+</section>
+
+<!-- 6 · Feuer (ST2 Panel 5, später Scroll-Film FSB-C) -->
+<section class="feuer" id="feuer" aria-labelledby="feuer-titel">
+  <div class="feuer__buehne">
+    <picture class="feuer__bild">
+      <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/img/grill-m.webp">
+      <img src="assets/img/grill-1600.webp" srcset="assets/img/grill-1600.webp 1600w, assets/img/grill-2560.webp 2560w" sizes="100vw" alt="Ein rohes Ribeye in der Grillzange über dem glühenden Holzkohlegrill, Flammen schlagen hoch" loading="lazy" width="2560" height="1440">
+    </picture>
+    <div class="feuer__text">
+      <p class="nummer nummer--hell">05 · Feuer</p>
+      <h2 id="feuer-titel">Feuer bringt es <em>zur Perfektion.</em></h2>
+      <ol class="feuer__schritte">
+        <li><b>400 °C</b> Buchenholzglut direkt unter dem Rost</li>
+        <li><b>90 Sek.</b> je Seite für die Kruste, einmal wenden</li>
+        <li><b>54 °C</b> Kerntemperatur, gemessen, nicht geschätzt</li>
+        <li><b>5 Min.</b> Ruhe auf dem Brett, dann quer zur Faser</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Teller (ST2 Panel 6) -->
+<section class="teller" aria-labelledby="teller-titel">
+  <picture class="teller__bild">
+    <source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/img/teller-m.webp">
+    <img src="assets/img/teller-1600.webp" srcset="assets/img/teller-1600.webp 1600w, assets/img/teller-2560.webp 2560w" sizes="(min-width: 900px) 60vw, 100vw" alt="Aufgeschnittenes Ribeye, innen rosa, auf einem hellen Keramikteller mit grobem Salz" loading="lazy" width="2560" height="1440">
+  </picture>
+  <div class="teller__text">
+    <h2 id="teller-titel">Handwerk bis zum <em>letzten Detail.</em></h2>
+    <p>Fleur de Sel aus der Guérande, ein Zweig Thymian, sonst nichts. Ein gutes Steak braucht keine Dekoration, nur einen warmen Teller und ein scharfes Messer.</p>
+  </div>
+</section>
+
+<!-- 8 · Tisch (ST2 Panel 7) -->
+<section class="kapitel tisch" id="tisch" aria-labelledby="tisch-titel">
+  <div class="kapitel__kopf">
+    <p class="nummer">06 · Tisch</p>
+    <h2 id="tisch-titel">Gute Gesellschaft <em>macht es besonders.</em></h2>
+  </div>
+  <div class="tisch__raster">
+    <form class="reservierung" id="reservierung" novalidate>
+      <div class="feld"><label for="r-datum">Datum</label><input id="r-datum" name="datum" type="date" required></div>
+      <div class="feld"><label for="r-zeit">Uhrzeit</label>
+        <select id="r-zeit" name="zeit" required>
+          <option>17:30</option><option>18:00</option><option>18:30</option><option selected>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option>
+        </select></div>
+      <div class="feld"><label for="r-personen">Personen</label>
+        <div class="zahl"><button type="button" data-schritt="-1" aria-label="Eine Person weniger">−</button><input id="r-personen" name="personen" type="number" min="1" max="12" value="2" inputmode="numeric"><button type="button" data-schritt="1" aria-label="Eine Person mehr">+</button></div></div>
+      <div class="feld feld--breit"><label for="r-name">Name</label><input id="r-name" name="name" autocomplete="name" required></div>
+      <div class="feld feld--breit"><label for="r-tel">Telefon oder E-Mail</label><input id="r-tel" name="kontakt" autocomplete="email" required></div>
+      <div class="feld feld--breit"><label for="r-notiz">Wunsch</label><textarea id="r-notiz" name="notiz" rows="2" placeholder="z. B. Geburtstag, Kinderstuhl, Platz am Grill"></textarea></div>
+      <p class="tag-hinweis" id="tag-hinweis" hidden></p>
+      <button class="knopf knopf--voll" type="submit">Anfrage senden</button>
+      <p class="formular-status" id="r-status" role="status"></p>
+    </form>
+    <aside class="wochentage" aria-labelledby="wochen-titel">
+      <h3 id="wochen-titel">Unter der Woche</h3>
+      <ul>
+        <li><b>Dienstag</b> Butcher's Cut: das Stück, das der Metzger heute empfiehlt, 300 g für 29 €</li>
+        <li><b>Mittwoch</b> Zweierabend: T-Bone 900 g zum Teilen, zwei Beilagen, 79 €</li>
+        <li><b>Donnerstag</b> Grill-Tresen: Plätze direkt am Feuer, der Grillmeister erklärt jeden Handgriff</li>
+      </ul>
+      <p class="wochentage__zeiten" id="besuch">Di bis Sa ab 17:30, So ab 12:00, Montag Ruhetag · Hofstraße 1, Beispielstadt</p>
+    </aside>
+  </div>
+</section>
+
+<!-- 9 · Gutschein + Tasting (ST2 Panel 8) -->
+<section class="kapitel gutschein" id="gutschein" aria-labelledby="gutschein-titel">
+  <div class="kapitel__kopf">
+    <p class="nummer">Verschenken</p>
+    <h2 id="gutschein-titel">Genuss <em>verschenken.</em></h2>
+  </div>
+  <div class="gutschein__raster">
+    <div class="karte-gs" id="gs-karte" aria-hidden="true">
+      <p class="karte-gs__marke">HOFGLUT</p>
+      <p class="karte-gs__wert"><span id="gs-wert">100</span> €</p>
+      <p class="karte-gs__fuer">für <span id="gs-name">einen Abend am Feuer</span></p>
+      <p class="karte-gs__nr">Nr. HG-2026-0412</p>
+    </div>
+    <form class="gs-form" id="gs-form">
+      <fieldset><legend>Wert</legend>
+        <div class="werte"><label><input type="radio" name="wert" value="50"><span>50 €</span></label><label><input type="radio" name="wert" value="100" checked><span>100 €</span></label><label><input type="radio" name="wert" value="150"><span>150 €</span></label><label><input type="radio" name="wert" value="tasting"><span>Tasting Night</span></label></div>
+      </fieldset>
+      <div class="feld"><label for="gs-fuer">Für wen?</label><input id="gs-fuer" maxlength="32" placeholder="z. B. Papa"></div>
+      <p class="gs-info" id="gs-info">Reicht für zwei Steaks mit Beilage und ein Glas Wein. Als PDF sofort per E-Mail oder als gedruckte Karte im Umschlag.</p>
+      <a class="knopf" href="mailto:gutschein@hofglut.example?subject=Gutschein" id="gs-knopf">Gutschein anfragen</a>
+    </form>
+    <div class="tasting">
+      <h3>Tasting Night</h3>
+      <p>Fünf Cuts, fünf Reifegrade, ein Abend am langen Tisch. 18 Plätze, 119 € mit Weinbegleitung.</p>
+      <ul class="termine">
+        <li><time datetime="2027-01-22">Fr 22. Januar</time><span>Rippe gegen Rücken</span><b>6 Plätze frei</b></li>
+        <li><time datetime="2027-02-19">Fr 19. Februar</time><span>21 gegen 60 Tage</span><b>11 Plätze frei</b></li>
+        <li><time datetime="2027-03-19">Fr 19. März</time><span>Wagyu-Kreuzung vom Nachbarhof</span><b>18 Plätze frei</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Bewertungen: immer ganz unten -->
+<section class="kapitel stimmen" id="stimmen" aria-labelledby="stimmen-titel">
+  <div class="kapitel__kopf">
+    <p class="nummer">Stimmen</p>
+    <h2 id="stimmen-titel">Was Gäste sagen.</h2>
+    <p class="vorspann">Hofglut ist ein Beispielbetrieb. Echte Bewertungen von Google und Tripadvisor erscheinen hier, sobald das Restaurant eröffnet hat.</p>
+  </div>
+  <div class="stimmen__karten" id="stimmen-karten">
+    <blockquote class="stimme"><p>Wir haben das Ribeye mit 28 und mit 45 Tagen nebeneinander bestellt. Den Unterschied schmeckt man sofort, der Service hat ihn auch gut erklärt.</p><footer>Beispiel · noch keine echte Bewertung</footer></blockquote>
+    <blockquote class="stimme"><p>Am Grill-Tresen sitzt man direkt vor der Glut. Für Leute, die zuhause selbst grillen, ist das der beste Platz.</p><footer>Beispiel · noch keine echte Bewertung</footer></blockquote>
+    <blockquote class="stimme"><p>Den Gutschein als Karte im Umschlag bekommen, der Abend war das schönste Geschenk zum Sechzigsten.</p><footer>Beispiel · noch keine echte Bewertung</footer></blockquote>
+  </div>
+</section>
+
+</main>
+
+<footer class="fuss">
+  <div class="fuss__marke">HOFGLUT<small>Steaks mit Herkunft</small></div>
+  <div class="fuss__spalten">
+    <div><h3>Besuch</h3><p>Hofstraße 1<br>Beispielstadt</p><p>Di–Sa ab 17:30<br>So ab 12:00<br>Mo Ruhetag</p></div>
+    <div><h3>Kontakt</h3><p><a href="tel:+4921100000000">0211 000 000 00</a><br><a href="mailto:tisch@hofglut.example">tisch@hofglut.example</a></p></div>
+    <div><h3>Bewertungen</h3><p class="fuss__portal">Google · noch kein Profil<br>Tripadvisor · noch kein Profil</p><p class="fuss__klein">Beispielbetrieb, es werden keine Noten angezeigt.</p></div>
+    <div><h3>Kanäle</h3><p class="fuss__klein">Instagram, TikTok und Facebook werden nach Eröffnung verlinkt.</p></div>
+  </div>
+  <p class="fuss__zeile"><a href="minimal/">Ruhige Fassung dieser Seite</a><span>Impressum und Datenschutz folgen mit dem echten Betreiber</span></p>
+</footer>
+
+<script src="assets/js/hofglut.js?v=1" defer></script>
+</body>
+</html>
