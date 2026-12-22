@@ -1,0 +1,57 @@
+"""Baut site/index.html aus src/inhalt.json. Name, Texte, Preise, Farben: nur dort ändern.
+Bilder: site/assets/img/<id>.webp (quer) und <id>-m.webp (hochkant). Fehlt hochkant, nimmt die Seite quer."""
+import json,html,pathlib,sys
+w=pathlib.Path(__file__).parent.parent; I=json.loads((w/'src/inhalt.json').read_text()); e=html.escape
+V=sys.argv[1] if len(sys.argv)>1 else '1'; img=w/'site/assets/img'
+def pfad(b):
+    q=next((f'assets/img/{b}.{x}' for x in('webp','jpg') if (img/f'{b}.{x}').exists()),''); m=f'assets/img/{b}-m.webp'
+    return [f'{q}?v={V}',f'{m if (w/"site"/m).exists() else q}?v={V}']
+I['bilder']={k['img']:pfad(k['img']) for k in I['kapitel']}
+film=w/'site/assets/film'
+I['filme']={k['img']:[f'assets/film/{k["img"]}.mp4?v={V}',f'assets/film/{k["img"]}{"-m" if (film/(k["img"]+"-m.mp4")).exists() else ""}.mp4?v={V}'] for k in I['kapitel'] if (film/(k['img']+'.mp4')).exists()}
+S=I['suiten'];K=I['kapitel'];q0,m0=I['bilder'][K[0]['img']]
+def bedien(id):
+    if id=='suite': return f'''<div class="tafelbild bedien"><div class="wahl" role="group" aria-label="Terrasse wählen">{"".join(f'<button type="button" value="{s["id"]}" aria-pressed="false">{s["terrasse"]}</button>' for s in S)}</div>
+<div aria-live="polite"><h3></h3><p class="masse"></p><p class="suite-text"></p><p class="suite-preis"><b></b></p></div>
+<label class="regler" for="uhr">Licht in der Suite <output id="uhr-aus">13:00 Uhr</output></label><input type="range" id="uhr" min="6" max="20" value="13"></div>'''
+    if id=='hoehle': return '<div class="stunden bedien" role="group" aria-label="Stunde in der Höhle">'+''.join(f'<button type="button" value="{t}" aria-pressed="false">{t}</button>' for t in I['spa'])+'</div>'
+    if id=='tafel':
+        r=lambda a:'<ol>'+''.join(f'<li><button type="button" value="{n}" aria-pressed="false" aria-label="Platz {n} für zwei">{n}</button></li>' for n in range(a,a+8))+'</ol>'
+        return f'<div class="tisch bedien" role="group" aria-label="Platz an der Tafel, je zwei Personen">{r(1)}<div class="rinne" aria-hidden="true"></div>{r(9)}</div>'
+    if id=='bucht':
+        hi=max(I['meer']);lo=8
+        return f'''<div class="meer bedien"><p class="grad" aria-hidden="true"></p><div class="saeulen" aria-hidden="true">{"".join(f'<i style="--g:{(t-lo)/(hi-lo)*100:.0f}"></i>' for t in I["meer"])}</div>
+<input type="range" id="monat" min="1" max="12" value="6" aria-label="Monat"><p class="regler"><output id="monat-aus"></output>So warm ist das Meer im</p>
+<p class="quelle">Monatsmittel vor Capri, <a href="https://seatemperature.info/capri-water-temperature.html" rel="noopener">seatemperature.info</a></p></div>'''
+    return ''
+def kap(i,k):
+    h='h1' if i==0 else 'h2'; b=bedien(k['id']); t=f'<{h}>{e(k["titel"])}</{h}>'+(f'<p class="vorspann">{e(k["text"])}</p>' if k['text'] else '')
+    return f'<section class="kap" id="{k["id"]}" aria-label="{k["nav"]}"><div class="kap-innen{" zweispaltig" if k["id"]=="suite" else ""}"><div>{t}</div>{b}</div></section>'
+f=I['farben'];ko=I['kontakt']
+daten=json.dumps({x:I[x] for x in('suiten','kapitel','bilder','filme','meer','saison')},ensure_ascii=False).replace('</','<\\/')
+(w/'site/index.html').write_text(f'''<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(I["titel"])}</title><meta name="description" content="{e(I["beschreibung"])}"><meta name="theme-color" content="{f["papier"]}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23{f["akzent"][1:]}'/%3E%3Cpath d='M10 4c0 8 12 8 12 14S12 24 12 32' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="{q0}" media="(min-aspect-ratio:3/4)"><link rel="preload" as="image" href="{m0}" media="(max-aspect-ratio:3/4)">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/newsreader-latin.woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/fonts.css?v={V}"><link rel="stylesheet" href="assets/css/style.css?v={V}">
+<style>:root{{--papier:{f["papier"]};--stein:{f["stein"]};--tinte:{f["tinte"]};--akzent:{f["akzent"]}}}</style></head>
+<body><a class="sprung" href="#buchen">Direkt zur Buchung</a>
+<div class="buehne" aria-hidden="true"><picture><source media="(max-aspect-ratio:3/4)" srcset="{m0}"><img src="{q0}" alt="" fetchpriority="high"></picture><canvas></canvas></div>
+<header class="kopf"><a class="marke" href="#klippe">{e(I["name"])}</a><div class="kopf-knoepfe"><button class="menue-knopf" type="button">Menü</button><a class="knopf" href="#buchen">Buchen</a></div></header>
+<div class="mit" aria-live="polite" aria-label="Ihre Auswahl"></div>
+<nav class="lauf" aria-label="Weg des Wassers"><svg aria-hidden="true"><path/><path class="fluss"/></svg>{"".join(f'<a href="#{k["id"]}"><span>{k["nav"]}, {k["hoehe"]} m</span></a>' for k in K)}</nav>
+<main>{"".join(kap(i,k) for i,k in enumerate(K))}
+<section class="papier" id="buchen" aria-labelledby="b-titel"><div class="papier-innen"><h2 id="b-titel">Wann kommen Sie an?</h2>
+<div class="buchen"><div><div class="kal-kopf"><button type="button" id="kal-zurueck" aria-label="Vorheriger Monat">‹</button><span id="kal-titel" aria-live="polite"></span><button type="button" id="kal-vor" aria-label="Nächster Monat">›</button></div>
+<div class="kal">{"".join(f"<b>{t}</b>" for t in("Mo","Di","Mi","Do","Fr","Sa","So"))}</div><p class="klein">Preis pro Nacht für zwei Personen in Euro, Frühstück inbegriffen.</p></div>
+<form class="zettel" id="anfrage" novalidate><dl><div id="zeilen" style="display:contents"></div><div><dt>Gäste</dt><dd class="stepper"><button type="button" id="g-minus" aria-label="Ein Gast weniger">−</button><span id="gaeste">2</span><button type="button" id="g-plus" aria-label="Ein Gast mehr">+</button></dd></div><div class="summe"><dt id="naechte">Summe</dt><dd id="summe">0 €</dd></div></dl>
+<label class="feld">Name<input name="vorname" autocomplete="name"></label><label class="feld">E-Mail<input name="mail" type="email" autocomplete="email"></label>
+<button class="knopf" type="submit">Aufenthalt anfragen</button><p class="meldung" role="status"></p><p class="klein">Bis 14 Tage vor Anreise kostenfrei stornierbar. Sie buchen direkt beim Haus, ohne Portal dazwischen.</p></form></div>
+<div class="stimmen"><p>Beispiel, noch keine echte Bewertung</p><div class="stapel">{"".join(f"<blockquote>{e(b)}</blockquote>" for b in I["beispiele"])}</div></div></div></section></main>
+<footer class="fuss"><div class="fuss-innen"><div><span class="marke">{e(I["name"])}</span><p>{e(I["zusatz"])}</p></div><address style="font-style:normal"><a href="mailto:{ko["mail"]}">{ko["mail"]}</a><br>{ko["ort"]}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p></div></footer>
+<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I["name"])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{"".join(f'<li><a href="#{k["id"]}">{k["nav"]}<small>{k["hoehe"]} m</small></a></li>' for k in K)}<li><a href="#buchen">Buchen</a></li></ol></dialog>
+<script type="application/json" id="inhalt">{daten}</script>
+<script src="assets/js/wasser.js?v={V}"></script><script src="assets/js/reise.js?v={V}"></script><script src="assets/js/buchung.js?v={V}"></script></body></html>''')
+print('ok',len((w/'site/index.html').read_text()))
