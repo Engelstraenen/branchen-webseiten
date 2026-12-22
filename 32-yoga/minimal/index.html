@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matte Sieben · Yogastudio · ruhige Fassung</title>
+<meta name="description" content="Matte Sieben: Yogastudio mit höchstens 14 Matten pro Stunde. Hatha, Vinyasa, Yin, Power, Pränatal. Probestunde 12 €, Präventionskurse nach § 20 SGB V.">
+<meta name="theme-color" content="#e4eaee">
+<link rel="preload" href="../fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" imagesrcset="../assets/img/hero-m.webp" media="(max-width: 767px)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="../assets/img/hero-1440.webp 1440w, ../assets/img/hero-2560.webp 2560w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
+<link rel="stylesheet" href="../fonts.css?v=2">
+<link rel="stylesheet" href="m.css?v=2">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="kopf" data-kopf>
+  <a class="marke" href="./" aria-label="Matte Sieben, Startseite">
+    <svg class="marke__zeichen" viewBox="0 0 40 20" aria-hidden="true"><path d="M1 10 C 8 1, 14 1, 20 10 S 32 19, 39 10"/></svg>
+    <span>Matte&nbsp;Sieben</span>
+  </a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="#plan">Stundenplan</a>
+    <a href="#stile">Stile</a>
+    <a href="#preise">Preise</a>
+    <a href="#team">Team</a>
+    <a href="#stimmen">Bewertungen</a>
+  </nav>
+  <a class="knopf knopf--klein" href="../probestunde.html">Probestunde</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menue" data-burger><span></span><span></span><span class="sr">Menü</span></button>
+</header>
+
+<div class="menue" id="menue" hidden data-menue>
+  <nav aria-label="Menü">
+    <a href="#plan">Stundenplan</a>
+    <a href="#stile">Stile</a>
+    <a href="#preise">Preise &amp; Kasse</a>
+    <a href="#team">Team &amp; Jobs</a>
+    <a href="#stimmen">Bewertungen</a>
+    <a href="../probestunde.html" class="menue__cta">Probestunde buchen</a>
+  </nav>
+  <p class="menue__fuss">Lindenstraße 7 · Mo–Fr 6:45–21:30 · Sa/So 8:30–18:00</p>
+</div>
+
+<main id="inhalt">
+
+<section class="hero" aria-labelledby="hero-titel">
+  <picture class="hero__bild">
+    <source media="(max-width: 767px)" srcset="../assets/img/hero-m.webp">
+    <img src="../assets/img/hero-1440.webp" srcset="../assets/img/hero-1440.webp 1440w, ../assets/img/hero-2560.webp 2560w" sizes="100vw" alt="Sonnengruß-Klasse in Kobra-Haltung im hellen Altbau-Studio" fetchpriority="high" width="2560" height="1440">
+  </picture>
+  <div class="hero__text">
+    <p class="kicker kicker--hell">Yogastudio · Lindenstraße 7</p>
+    <h1 id="hero-titel">Einatmen.</h1>
+    <p class="hero__lead">Höchstens 14 Matten pro Stunde. Jemand schaut hin, korrigiert, wenn du es willst, und kennt nach drei Wochen deinen Namen.</p>
+    <div class="hero__aktion">
+      <a class="knopf" href="../probestunde.html">Probestunde · 12&nbsp;€</a>
+      <a class="link-pfeil link-pfeil--hell" href="#plan">Stundenplan</a>
+    </div>
+  </div>
+</section>
+
+<section class="intro raster" aria-labelledby="i-titel">
+  <div class="intro__text">
+    <p class="kicker">Ausatmen</p>
+    <h2 id="i-titel">Zwei Hände auf den Schulterblättern. <em>Zehn Sekunden, dann sitzt der Hund.</em></h2>
+    <p>Bei sieben Lehrkräften und 14 Matten bekommt jede und jeder pro Stunde mindestens eine Korrektur. Wer keine Berührung möchte, legt den Block quer neben die Matte. Dann korrigieren wir nur mit Worten.</p>
+  </div>
+  <figure class="intro__bild">
+    <picture>
+      <source media="(max-width: 767px)" srcset="../assets/img/korrektur-m.webp">
+      <img src="../assets/img/korrektur-1440.webp" srcset="../assets/img/korrektur-1440.webp 1440w, ../assets/img/korrektur-2560.webp 2560w" sizes="(max-width: 767px) 100vw, 58vw" alt="Lehrerin legt einem Schüler im herabschauenden Hund die Hände auf die Schulterblätter" loading="lazy" width="2560" height="1440">
+    </picture>
+  </figure>
+  <dl class="zahlen">
+    <div><dt>14</dt><dd>Matten pro Stunde, nie mehr</dd></div>
+    <div><dt>38</dt><dd>Stunden in der Woche</dd></div>
+    <div><dt>200</dt><dd>Ausbildungsstunden hat jede Lehrkraft mindestens</dd></div>
+  </dl>
+</section>
+
+<section class="plan raster" id="plan" aria-labelledby="pl-titel">
+  <div class="plan__kopf">
+    <p class="kicker">Stundenplan</p>
+    <h2 id="pl-titel">Wann passt es dir?</h2>
+  </div>
+  <div class="chips" role="group" aria-label="Nach Stil filtern" data-filter>
+    <button type="button" aria-pressed="true" data-stil="alle">Alle</button>
+    <button type="button" aria-pressed="false" data-stil="hatha">Hatha</button>
+    <button type="button" aria-pressed="false" data-stil="vinyasa">Vinyasa</button>
+    <button type="button" aria-pressed="false" data-stil="power">Power</button>
+    <button type="button" aria-pressed="false" data-stil="yin">Yin</button>
+    <button type="button" aria-pressed="false" data-stil="praenatal">Pränatal</button>
+    <button type="button" aria-pressed="false" data-stil="einsteiger">Einsteiger</button>
+  </div>
+  <div class="tage" role="tablist" aria-label="Wochentag" data-tage></div>
+  <div class="woche" data-woche></div>
+  <p class="plan__fuss">Grüner Punkt: Matten frei. Tippe eine Stunde an, um eine Matte zu reservieren.</p>
+</section>
+
+<section class="stile raster" id="stile" aria-labelledby="st-titel">
+  <div class="stile__kopf">
+    <p class="kicker">Stile</p>
+    <h2 id="st-titel">Sechs Arten, <em>auf der Matte zu sein.</em></h2>
+  </div>
+  <article class="stil">
+    <figure><picture>
+      <source media="(max-width: 767px)" srcset="../assets/img/yin-m.webp">
+      <img src="../assets/img/yin-1440.webp" sizes="(max-width: 767px) 100vw, 50vw" srcset="../assets/img/yin-1440.webp 1440w, ../assets/img/yin-2560.webp 2560w" alt="Yin-Klasse liegt mit geschlossenen Augen auf Bolstern" loading="lazy" width="2560" height="1440">
+    </picture></figure>
+    <div class="stil__text">
+      <p class="kicker">Yin · Do 19:30, Sa 16:00</p>
+      <h3>Fünf Minuten in einer Haltung.</h3>
+      <p>Drei bis fünf Minuten in passiven Haltungen, gestützt von Bolstern und Decken. Der Zug geht auf Bänder und Faszien, die Muskeln bleiben weich.</p>
+      <a class="link-pfeil" href="../stile.html#yin">Wie Yin wirkt</a>
+    </div>
+  </article>
+  <article class="stil stil--gedreht">
+    <figure><picture>
+      <source media="(max-width: 767px)" srcset="../assets/img/praenatal-m.webp">
+      <img src="../assets/img/praenatal-1440.webp" sizes="(max-width: 767px) 100vw, 50vw" srcset="../assets/img/praenatal-1440.webp 1440w, ../assets/img/praenatal-2560.webp 2560w" alt="Drei Schwangere sitzen im Schneidersitz und atmen ruhig" loading="lazy" width="2560" height="1440">
+    </picture></figure>
+    <div class="stil__text">
+      <p class="kicker">Pränatal &amp; Rückbildung</p>
+      <h3>Ab der 13. Woche.</h3>
+      <p>Hanne Wolff ist Hebamme und Yogalehrerin. Sie lässt Bauchlage und tiefe Drehungen weg und übt Beckenboden, Atem und Lagerung. Acht Wochen nach der Geburt geht es mit Baby weiter.</p>
+      <a class="link-pfeil" href="../stile.html#praenatal">Ablauf und Voraussetzungen</a>
+    </div>
+  </article>
+  <ul class="stil-liste">
+    <li><a href="../stile.html#hatha"><b>Hatha</b><span>ruhig, ausgerichtet, gut zum Anfangen</span></a></li>
+    <li><a href="../stile.html#vinyasa"><b>Vinyasa</b><span>fließend, Bewegung im Takt des Atems</span></a></li>
+    <li><a href="../stile.html#power"><b>Power</b><span>Kraft und Schweiß, 75 Minuten</span></a></li>
+    <li><a href="../stile.html#einsteiger"><b>Einsteigerkurs</b><span>8 Wochen, feste Gruppe, § 20 zertifiziert</span></a></li>
+  </ul>
+</section>
+
+<section class="preise raster" id="preise" aria-labelledby="p-titel">
+  <div class="preise__kopf">
+    <p class="kicker">Preise</p>
+    <h2 id="p-titel">Rechne mit uns.</h2>
+  </div>
+  <div class="tarife">
+    <article class="tarif"><h3>Probestunde</h3><p class="tarif__preis">12 €</p><p>Eine Stunde deiner Wahl, Matte und Decke inklusive.</p></article>
+    <article class="tarif"><h3>10er-Karte</h3><p class="tarif__preis">180 €</p><p>18 € pro Stunde, sechs Monate gültig, auch zu zweit nutzbar.</p></article>
+    <article class="tarif tarif--hervor"><h3>Abo</h3><p class="tarif__preis">89 € <small>/ Monat</small></p><p>So oft du willst. Monatlich kündbar, im Sommer zwei Wochen pausierbar.</p></article>
+  </div>
+  <div class="kasse">
+    <p class="kasse__siegel" aria-hidden="true">§&nbsp;20<small>SGB&nbsp;V</small></p>
+    <div>
+      <h3>Deine Krankenkasse zahlt mit.</h3>
+      <p>„Hatha in 8 Wochen“ ist als Präventionskurs nach § 20 SGB V zertifiziert. Gesetzliche Kassen erstatten meist 75 bis 100 Prozent, in der Regel für zwei Kurse im Jahr. Du zahlst vorab und reichst bei mindestens 80 % Anwesenheit die Bescheinigung ein.</p>
+      <form class="rechner" data-rechner onsubmit="return false">
+        <label for="anteil">Erstattung deiner Kasse: <output for="anteil" data-anteil-out>80 %</output></label>
+        <input id="anteil" type="range" min="0" max="100" step="5" value="80" data-anteil>
+        <p>Kurs 160 € · Kasse <b data-kasse-betrag>128 €</b> · du zahlst <b data-eigen>32 €</b></p>
+      </form>
+      <a class="link-pfeil" href="../preise.html#kasse">So reichst du ein</a>
+    </div>
+  </div>
+</section>
+
+<section class="team raster" id="team" aria-labelledby="t-titel">
+  <div class="team__kopf">
+    <p class="kicker">Team</p>
+    <h2 id="t-titel">Sieben Matten vorne. <em>Eine ist frei.</em></h2>
+  </div>
+  <ul class="lehrer">
+    <li><picture><source media="(max-width: 767px)" srcset="../assets/img/lehrer-lena-m.webp"><img src="../assets/img/lehrer-lena.webp" alt="Lena Brandt" loading="lazy" width="960" height="1200"></picture><h3>Lena Brandt</h3><p>Vinyasa, Power · seit 2016</p></li>
+    <li><picture><source media="(max-width: 767px)" srcset="../assets/img/lehrer-jonas-m.webp"><img src="../assets/img/lehrer-jonas.webp" alt="Jonas Keller" loading="lazy" width="960" height="1200"></picture><h3>Jonas Keller</h3><p>Hatha, Einsteiger · seit 2019</p></li>
+    <li><picture><source media="(max-width: 767px)" srcset="../assets/img/lehrer-hanne-m.webp"><img src="../assets/img/lehrer-hanne.webp" alt="Hanne Wolff" loading="lazy" width="960" height="1200"></picture><h3>Hanne Wolff</h3><p>Pränatal, Yin · Hebamme</p></li>
+    <li class="lehrer--frei"><img src="../assets/img/lehrer-frei.webp" alt="Leere Matte vorne im Studio" loading="lazy" width="960" height="1200"><h3>Deine Matte vorne</h3><p>Wir suchen eine Lehrkraft für Vinyasa am Morgen, 6 bis 9 Stunden pro Woche.</p><a class="link-pfeil" href="../jobs.html">In 60 Sekunden bewerben</a></li>
+  </ul>
+</section>
+
+<section class="stimmen raster" id="stimmen" aria-labelledby="b-titel">
+  <div class="stimmen__kopf">
+    <p class="kicker">Bewertungen</p>
+    <h2 id="b-titel">Was nach der Stunde gesagt wird.</h2>
+    <p class="stimmen__hinweis">Matte Sieben ist ein Demo-Studio. Echte Bewertungen gibt es noch nicht, die Karten zeigen Beispieltexte.</p>
+  </div>
+  <div class="stimmen__liste">
+    <blockquote><p>„Nach drei Wochen Yin schlafe ich wieder durch. Ich hatte nicht damit gerechnet, dass Liegen so anstrengend sein kann.“</p><small>Beispiel · noch keine echte Bewertung</small></blockquote>
+    <blockquote><p>„Jonas hat mir in der ersten Stunde den Block unter die Hand geschoben, ohne ein Wort. Seitdem komme ich jeden Dienstag.“</p><small>Beispiel · noch keine echte Bewertung</small></blockquote>
+    <blockquote><p>„Den Kurs hat mir die Kasse zu 80 Prozent erstattet. Die Bescheinigung lag am letzten Abend schon bereit.“</p><small>Beispiel · noch keine echte Bewertung</small></blockquote>
+  </div>
+</section>
+
+</main>
+
+<footer class="fuss">
+  <div class="fuss__oben raster">
+    <p class="fuss__gross">Ausatmen.</p>
+    <address>Matte Sieben<br>Lindenstraße 7, 2. OG (Aufzug)<br><a href="tel:+4920000000">0200 / 000 00 00</a> · Beispielnummer</address>
+    <div class="fuss__portale">
+      <p>Bewertungen &amp; Kanäle</p>
+      <ul><li>Google · noch keine Bewertungen</li><li>Instagram · @mattesieben (Demo)</li></ul>
+    </div>
+    <a class="knopf" href="../probestunde.html">Probestunde buchen</a>
+  </div>
+  <div class="fuss__unten raster">
+    <a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a><a href="../">Fassung mit Filmen</a>
+    <span>Fiktives Demo-Studio · Bilder KI-erzeugt</span>
+  </div>
+</footer>
+
+<script src="m.js?v=1" defer></script>
+</body>
+</html>
