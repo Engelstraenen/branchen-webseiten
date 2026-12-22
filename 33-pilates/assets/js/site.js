@@ -19,7 +19,7 @@
   const curveX = i => Math.round(Math.sin((i / 23) * Math.PI * 2 - .4) * 5);
   const width = i => Math.round(14 + (i / 23) * 14);
 
-  const sections = $$('main > section[data-v]').filter((s, i, a) => a.findIndex(x => x.dataset.v === s.dataset.v) === i);
+  const sections = $$('main [data-v]').filter((s, i, a) => a.findIndex(x => x.dataset.v === s.dataset.v) === i);
   const ranges = sections.map((s, i) => ({ el: s, from: +s.dataset.v, to: (sections[i + 1] ? +sections[i + 1].dataset.v : 25) - 1, name: s.dataset.name }));
   const rangeFor = v => ranges.find(r => v >= r.from && v <= r.to) || ranges[0];
 
@@ -39,50 +39,37 @@
   });
   const lis = $$('li', list);
   const spine = $('#spine'), spineNow = $('#spineNow'), dockNow = $('#dockNow'), dock = $('#dock'), hd = $('#hd');
+  // Während der Wirbelfahrt meldet einstieg.js den Wirbel, der gerade im Bild ist
+  const leiste = { fahrt: '', kapitel: '', jetzt: null };
+  function leisteZeigen(inFahrt) {
+    const text = inFahrt && leiste.fahrt || leiste.kapitel;
+    if (text !== leiste.jetzt) dockNow.textContent = leiste.jetzt = text;
+  }
+  const inFahrt = () => $('.hero').getBoundingClientRect().bottom > innerHeight * 1.5;
+  addEventListener('einstieg:wirbel', e => {
+    const { nr, id, name } = e.detail;
+    leiste.fahrt = nr > 24 ? 'Becken' : `${nr <= 2 ? name || id : id} · Wirbelsäule`;
+    leisteZeigen(inFahrt());
+  });
   let lastV = -1;
   function setVert(v) {
     if (v === lastV) return; lastV = v;
     lis.forEach((li, i) => { li.classList.toggle('is-now', i === v - 1); li.classList.toggle('is-past', i < v - 1); });
     const vt = VERT[v - 1], r = rangeFor(v);
-    spineNow.textContent = `${vt.id} · ${r.name}`;
-    dockNow.textContent = `${vt.nick || vt.id} · ${r.name}`;
+    spineNow.textContent = vt.nick || vt.id;
+    leiste.kapitel = `${vt.nick || vt.id} · ${r.name}`;
   }
-
-  /* ---------- Hero: rote Linie entlang der Wirbelsäule ---------- */
-  const heroPath = $('#heroPath'), heroDots = $('#heroDots');
-  const L = heroPath.getTotalLength();
-  heroPath.style.setProperty('--len', L);
-  const dots = VERT.map((v, i) => {
-    // Halswirbel enger, Lendenwirbel weiter auseinander
-    const t = Math.pow(i / 23, 1.18);
-    const p = heroPath.getPointAtLength(t * L);
-    const c = svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: (2.6 + i * .06).toFixed(2) });
-    heroDots.append(c); return { c, t };
-  });
-  // Handy: 9:16-Ausschnitt des Hero-Bildes (x0 = 0,755 · Breite − halbe Ausschnittbreite)
-  const heroSvg = $('#heroSpine');
-  const setVB = () => heroSvg.setAttribute('viewBox', mqMobile.matches ? '611 0 324 576' : '0 0 1024 576');
-  setVB(); mqMobile.addEventListener('change', setVB);
-  let drawStart = null;
-  function drawHero(ts) {
-    if (!drawStart) drawStart = ts;
-    const k = clamp((ts - drawStart - 500) / 1900);
-    const e = 1 - Math.pow(1 - k, 3);
-    heroPath.style.setProperty('--draw', e);
-    dots.forEach(d => d.c.classList.toggle('on', d.t <= e + .001 && e > 0));
-    if (k < 1) requestAnimationFrame(drawHero);
-  }
-  requestAnimationFrame(drawHero);
 
   /* ---------- Scroll ---------- */
   const chaps = $$('.chap');
-  const heroSec = $('.hero'), ft = $('.ft');
+  const fotos = $$('.hero, .fahrt'), ft = $('.ft');
   let ticking = false;
   function onScroll() {
     ticking = false;
     const vh = innerHeight, y = scrollY;
-    hd.classList.toggle('is-solid', y > vh * .6);
-    const past = heroSec.getBoundingClientRect().bottom < vh * 1.4;
+    // Über den gepinnten Fotos bleibt die Kopfzeile durchsichtig
+    hd.classList.toggle('is-solid', !fotos.some(f => { const b = f.getBoundingClientRect(), n = f.nextElementSibling; return b.top <= 40 && b.bottom > 40 && (!n || n.getBoundingClientRect().top > 60); }));
+    const past = y > vh * .8;
     spine.classList.toggle('is-on', past);
     spine.classList.toggle('is-hid', ft.getBoundingClientRect().top < vh * .9);
     dock.classList.toggle('is-on', past && !document.body.classList.contains('menu-open'));
@@ -90,11 +77,14 @@
     // aktiver Wirbel
     const mid = vh * .45;
     let cur = ranges[0];
-    for (const r of ranges) if (r.el.getBoundingClientRect().top <= mid) cur = r;
-    const rect = cur.el.getBoundingClientRect();
-    const p = clamp((mid - rect.top) / Math.max(rect.height, 1));
+    let next = null;
+    for (const r of ranges) { const t = r.el.getBoundingClientRect().top; if (t <= mid) cur = r; else { next = t; break; } }
+    const oben = cur.el.getBoundingClientRect().top;
+    const unten = next === null ? ft.getBoundingClientRect().top : next;
+    const p = clamp((mid - oben) / Math.max(unten - oben, 1));
     const n = cur.to - cur.from + 1;
     setVert(Math.min(cur.to, cur.from + Math.floor(p * n)));
+    leisteZeigen(inFahrt());
 
     if (!mqMobile.matches) {
       for (const s of chaps) {
@@ -131,41 +121,6 @@
   $$('a', mnav).forEach(a => a.addEventListener('click', () => menu(false)));
   addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) { menu(false); burger.focus(); } });
 
-  /* ---------- Anatomie ---------- */
-  const SEG = {
-    hals: { t: 'Halswirbelsäule · C1–C7', p: 'Der Kopf wiegt fünf bis sechs Kilo. Schiebt er beim Blick aufs Handy nach vorn, arbeitet der Nacken gegen einen langen Hebel. Wir trainieren die tiefen Halsbeuger und lösen die Schultern vom Ohr.', d: [['7', 'Wirbel, der erste heißt Atlas, der zweite Axis'], ['Ziel', 'Kopf über dem Brustkorb, nicht davor']] },
-    brust: { t: 'Brustwirbelsäule · T1–T12', p: 'An jedem Brustwirbel hängt ein Rippenpaar. Deshalb wird dieser Abschnitt beim Sitzen schnell steif. Am Barrel und Reformer holen wir Streckung und Drehung zurück.', d: [['12', 'Wirbel, 12 Rippenpaare'], ['Ziel', 'Aufrichten ohne Hohlkreuz']] },
-    lende: { t: 'Lendenwirbelsäule · L1–L5', p: 'Die fünf größten Wirbel tragen am meisten Last. Hier sitzen die meisten Bandscheibenprobleme, oft zwischen L4 und L5. Wir bauen Kraft von innen auf, bevor die Bewegung größer wird.', d: [['5', 'Wirbel, die kräftigsten der Säule'], ['Ziel', 'Stabil, dann beweglich']] },
-    becken: { t: 'Kreuzbein & Becken', p: 'Kreuzbein und Steißbein sind verwachsen und zählen nicht zu den 24 freien Wirbeln. Sie sind das Fundament: Beckenboden, tiefe Bauchmuskeln und Gesäß arbeiten hier zusammen.', d: [['5', 'Kreuzbeinwirbel, zu einem Knochen verschmolzen'], ['Ziel', 'Neutrales Becken als Ausgangslage']] }
-  };
-  // Klammer am Modell: y-Bereiche im Bild (gemessen am Startbild S2, 2048 × 1136)
-  const anat = $('#anatSvg');
-  const SEGY = { hals: [50, 250], brust: [250, 610], lende: [610, 830], becken: [830, 1095] };
-  const setAnatVB = () => anat.setAttribute('viewBox', mqMobile.matches ? '1020 0 909 1136' : '0 0 2048 1136');
-  setAnatVB(); mqMobile.addEventListener('change', setAnatVB);
-  function drawBracket(k) {
-    const [a, b] = SEGY[k], x = 1555;
-    anat.innerHTML = '';
-    anat.append(svgEl('path', { class: 'br', pathLength: 1, d: `M${x - 26} ${a} H${x} V${b} H${x - 26}` }));
-    const t = svgEl('text', { x: x + 26, y: (a + b) / 2 + 12 });
-    t.textContent = { hals: 'C1–C7', brust: 'T1–T12', lende: 'L1–L5', becken: 'Kreuzbein' }[k];
-    anat.append(t);
-  }
-  function selSeg(k) {
-    $$('#anatFig [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.seg === k));
-    drawBracket(k);
-    const s = SEG[k];
-    $('#seg').innerHTML = `<h3>${s.t}</h3><p>${s.p}</p><dl>${s.d.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
-  }
-  $$('#anatFig [role=tab]').forEach(b => {
-    b.addEventListener('click', () => selSeg(b.dataset.seg));
-    b.addEventListener('keydown', e => {
-      const tabs = $$('#anatFig [role=tab]'), i = tabs.indexOf(b);
-      if (['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key)) { e.preventDefault(); const fw = e.key === 'ArrowRight' || e.key === 'ArrowDown'; const n = tabs[(i + (fw ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); selSeg(n.dataset.seg); }
-    });
-  });
-  selSeg('hals');
-
   /* ---------- Einblenden + Zähler ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
@@ -179,7 +134,6 @@
       });
     } else t.classList.add('in');
   }), { threshold: .35 });
-  io.observe($('#stat'));
   $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
 
   /* ---------- Geräte: technische Seitenansichten ----------
