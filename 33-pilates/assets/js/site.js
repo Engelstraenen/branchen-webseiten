@@ -182,37 +182,311 @@
   io.observe($('#stat'));
   $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 90 + 'ms'; io.observe(el); });
 
-  /* ---------- Geräte ---------- */
+  /* ---------- Geräte: technische Seitenansichten ----------
+     Jede Zeichnung ist ein Patentplan in Nutzer-Einheiten: viewBox 1000 × 460, Boden bei y = 410.
+     Konturen (.draw) zeichnen sich per stroke-dashoffset nacheinander auf (ca. 0,9 s),
+     Flächen (.face) und Beschriftungen (.txt) blenden danach ein.
+     Ochsenblut nur für Federn (.sp) und Bewegungspfeile (.mv).
+     Laptop: Hinweise als Text mit Führungslinie. Handy: eigener Bildausschnitt (vbM),
+     nummerierte Marken in der Zeichnung, Klartext als Legende darunter. */
+  const GZ = (() => {
+    const r = n => Math.round(n * 10) / 10;
+    const P = (x, y) => `${r(x)} ${r(y)}`;
+    const ln = (d, c = '') => `<path class="draw${c ? ' ' + c : ''}" pathLength="1" d="${d}"/>`;
+    const face = (d, c = '') => `<path class="face${c ? ' ' + c : ''}" d="${d}"/>`;
+    const part = (d, c = '') => face(d, c) + ln(d);
+    const wood = d => face(d) + face(d, 'hatch') + ln(d);
+    const tube = (d, w = '') => ln(d, 'tube' + w) + ln(d, 'tube-in' + w);
+    const box = (x, y, w, h, k = 0) => k
+      ? `M${x + k} ${y}H${x + w - k}A${k} ${k} 0 0 1 ${x + w} ${y + k}V${y + h - k}A${k} ${k} 0 0 1 ${x + w - k} ${y + h}H${x + k}A${k} ${k} 0 0 1 ${x} ${y + h - k}V${y + k}A${k} ${k} 0 0 1 ${x + k} ${y}Z`
+      : `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+    const ring = (cx, cy, k) => `M${r(cx - k)} ${r(cy)}A${k} ${k} 0 1 0 ${r(cx + k)} ${r(cy)}A${k} ${k} 0 1 0 ${r(cx - k)} ${r(cy)}Z`;
+    const oval = (cx, cy, rx, ry, rot) => {
+      const a = rot * Math.PI / 180, dx = Math.cos(a) * rx, dy = Math.sin(a) * rx;
+      return `M${P(cx - dx, cy - dy)}A${rx} ${ry} ${rot} 1 0 ${P(cx + dx, cy + dy)}A${rx} ${ry} ${rot} 1 0 ${P(cx - dx, cy - dy)}Z`;
+    };
+    const poly = pts => 'M' + pts.map(p => P(p[0], p[1])).join('L') + 'Z';
+    // Verjüngte Kapsel (Gliederpuppe, Rohre): Mittelpunkt 1 → 2, Radien r1 → r2
+    const caps = (x1, y1, x2, y2, r1, r2) => {
+      const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
+      return `M${P(x1 + nx * r1, y1 + ny * r1)}L${P(x2 + nx * r2, y2 + ny * r2)}A${r2} ${r2} 0 0 0 ${P(x2 - nx * r2, y2 - ny * r2)}L${P(x1 - nx * r1, y1 - ny * r1)}A${r1} ${r1} 0 0 0 ${P(x1 + nx * r1, y1 + ny * r1)}Z`;
+    };
+    // Zugfeder als Zickzack zwischen zwei Haken
+    const coil = (x1, y1, x2, y2, a = 3.4, p = 7) => {
+      const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux;
+      const lead = Math.min(10, L * .14), n = Math.max(2, Math.round((L - 2 * lead) / p)), st = (L - 2 * lead) / n;
+      const at = (s, o) => P(x1 + ux * s + nx * o, y1 + uy * s + ny * o);
+      let d = `M${at(0, 0)}L${at(lead, 0)}`;
+      for (let i = 0; i < n; i++) d += `L${at(lead + st * (i + .5), i % 2 ? -a : a)}`;
+      return d + `L${at(L - lead, 0)}L${at(L, 0)}`;
+    };
+    const spring = (x1, y1, x2, y2, a, p) => `<g class="sp">${ln(coil(x1, y1, x2, y2, a, p))}${ln(ring(x1, y1, 2.4))}${ln(ring(x2, y2, 2.4))}</g>`;
+    const head = (x, y, ang, s = 11) => `M${P(x + Math.cos(ang + 2.7) * s, y + Math.sin(ang + 2.7) * s)}L${P(x, y)}L${P(x + Math.cos(ang - 2.7) * s, y + Math.sin(ang - 2.7) * s)}`;
+    const floor = (x1, x2) => {
+      let t = '';
+      for (let x = x1 + 10; x < x2; x += 16) t += `M${x} 412l-9 9`;
+      return ln(`M${x1} 410H${x2}`) + ln(t, 'thin');
+    };
+    const txt = (x, y, label, c, anchor = 'middle', rot, off = 0) => {
+      const lines = label.split('|');
+      const sp = lines.map((l, i) => `<tspan x="${x}" dy="${i ? 1.2 : r(off - (lines.length - 1) * .6)}em">${l}</tspan>`).join('');
+      return `<text class="txt ${c}" x="${x}" y="${y}" text-anchor="${anchor}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${sp}</text>`;
+    };
+    // Maßkette waagerecht: o1/o2 = y der Bauteilkanten, Hilfslinien laufen 7 E über die Maßlinie, Maßzahl unterbricht die Linie (Hof per paint-order)
+    const dimH = (x1, x2, y, label, o1, o2) => {
+      const ext = (x, o) => o > y ? `M${x} ${o - 5}V${y - 7}` : `M${x} ${o + 5}V${y + 7}`;
+      return ln(ext(x1, o1) + ext(x2, o2), 'thin') + ln(`M${x1 - 10} ${y}H${x2 + 10}`, 'thin')
+        + ln(`M${x1 - 5} ${y + 5}L${x1 + 5} ${y - 5}M${x2 - 5} ${y + 5}L${x2 + 5} ${y - 5}`)
+        + txt((x1 + x2) / 2, y, label.replace(' ', '\u202f'), 't-dim');
+    };
+    const dimV = (y1, y2, x, label, o1, o2) => {
+      const ext = (yy, o) => o < x ? `M${o + 5} ${yy}H${x + 7}` : `M${o - 5} ${yy}H${x - 7}`;
+      return ln(ext(y1, o1) + ext(y2, o2), 'thin') + ln(`M${x} ${y1 + 10}V${y2 - 10}`, 'thin')
+        + ln(`M${x - 5} ${y1 + 5}L${x + 5} ${y1 - 5}M${x - 5} ${y2 + 5}L${x + 5} ${y2 - 5}`)
+        + txt(x, (y1 + y2) / 2, label.replace(' ', '\u202f'), 't-dim', 'middle', -90);
+    };
+    // Hinweis: p = Punkt am Bauteil, t = Ende der Führungslinie (Laptop), s = Textseite (−1 links, 1 rechts), m = Marke (Handy)
+    const callout = (c, i) => {
+      const [px, py] = c.p, [tx, ty] = c.t, [mx, my] = c.m, s = c.s;
+      return `<g class="co">${ln(`M${px} ${py}L${tx} ${ty}h${s * 16}`, 'thin co-d')}${ln(`M${px} ${py}L${mx} ${my}`, 'thin co-m')}`
+        + `<circle class="txt dot" cx="${px}" cy="${py}" r="3"/>`
+        + txt(tx + s * 22, ty, c.l, 't-co co-d', s < 0 ? 'end' : 'start')
+        + `<g class="txt mk co-m"><circle cx="${mx}" cy="${my}" r="11.5"/><text x="${mx}" y="${my}">${i + 1}</text></g></g>`;
+    };
+    const defs = `<defs>
+      <pattern id="gz-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path class="grid-ln" d="M20 0H0V20"/></pattern>
+      <pattern id="gz-wood" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="hatch-ln" d="M0 0V6"/></pattern>
+      <clipPath id="gz-detail"><circle cx="170" cy="226" r="56"/></clipPath>
+    </defs><rect class="grid" x="-200" y="-100" width="1400" height="660"/>`;
+
+    /* --- 01 Reformer, 240 cm (3,5 E = 1 cm). Fußende links, Kopfende rechts. --- */
+    const RF = { gear: 158, plate: 472, rows: [325, 334, 343, 352, 361] };
+    const reformer = () => {
+      const { gear, plate, rows } = RF;
+      return floor(40, 960)
+        + wood(box(98, 372, 24, 38)) + wood(box(488, 372, 24, 38)) + wood(box(878, 372, 24, 38))
+        + face(box(140, 320, 424, 48), 'chalk')
+        + part(box(150, 322, 8, 44, 1), 'ink')
+        // ausgehängte Federn hängen locker an der Federleiste
+        + `<g class="rf-off">${rows.map(y => `<g>${ln(coil(gear, y, gear + 66, y + 3, 2.6, 6), 'thin')}</g>`).join('')}</g>`
+        // eingehängte Federn: werden mit dem Schlitten gedehnt (scaleX ab der Federleiste)
+        + `<g class="rf-on rf-stretch">${rows.map(y => `<g>${spring(gear, y, plate, y, 3.2, 8)}</g>`).join('')}</g>`
+        // Schlitten: fährt als Ganzes (translateX)
+        + `<g class="rf-car">`
+        + part(box(plate, 294, 10, 74, 1))
+        + part(ring(500, 302, 6)) + part(ring(742, 302, 6))
+        + part(box(470, 282, 300, 16, 2))
+        + part(box(474, 270, 292, 12, 6))
+        + part(box(688, 232, 26, 38, 6))
+        + part(poly([[716, 271], [768, 253], [772, 263], [720, 281]]))
+        + part(ring(720, 276, 3.5))
+        + ln('M560 252H640', 'mv') + ln(head(640, 252, 0), 'mv')
+        + `</g>`
+        // Rahmen mit Sichtfenster auf die Federn
+        + `<path class="face" fill-rule="evenodd" d="${box(80, 314, 840, 58, 3)}${box(140, 320, 424, 48)}"/>`
+        + wood(box(80, 314, 14, 58)) + wood(box(906, 314, 14, 58))
+        + ln(box(80, 314, 840, 58, 3)) + ln(box(140, 320, 424, 48), 'thin')
+        + ln('M100 362H134M570 362H900', 'thin')
+        + part(box(96, 308, 808, 6, 1), 'chalk')
+        // Fußstange mit Gelenk und Stütze
+        + tube('M190 314L226 204') + tube('M214 314L208 262', '-s')
+        + part(ring(230, 196, 14)) + ln(ring(230, 196, 7), 'thin') + part(ring(190, 314, 4))
+        // Kopfende: Steher, Seilrolle, Seil mit Schlaufe
+        + tube('M900 314V214')
+        + part(ring(900, 202, 13)) + part(ring(900, 202, 3))
+        + ln('M887 203C874 228 868 246 866 262', 'thin')
+        + ln('M866 262C848 268 846 298 862 302C878 300 882 268 866 262Z')
+        + dimH(80, 920, 96, '240 cm', 314, 314);
+    };
+
+    /* --- 02 Cadillac, 220 × 205 cm (1,6 E = 1 cm). --- */
+    const cadillac = () => floor(150, 850)
+      + part(box(318, 404, 26, 6, 1)) + part(box(656, 404, 26, 6, 1))
+      + tube('M331 404V87', '-l') + tube('M669 404V87', '-l') + tube('M331 87H669', '-l')
+      + part(box(330, 306, 340, 16, 2))
+      + part(box(334, 292, 332, 14, 7))
+      + ln('M344 322V340H656V322', 'thin')
+      // Trapez an zwei Federn
+      + part(ring(462, 96, 3)) + part(ring(538, 96, 3))
+      + spring(462, 100, 462, 140, 4, 6) + spring(538, 100, 538, 140, 4, 6)
+      + ln('M462 142L456 176M538 142L544 176')
+      + part(box(448, 174, 104, 9, 4.5))
+      // Push-Through-Stange, von oben gefedert
+      + part(ring(336, 214, 6)) + tube('M342 214H446', '-s') + part(ring(450, 214, 7))
+      + spring(432, 92, 432, 206, 4, 7)
+      + ln('M472 214H512', 'mv') + ln(head(472, 214, Math.PI), 'mv') + ln(head(512, 214, 0), 'mv')
+      // Bein- und Armfedern am Steher
+      + part(ring(664, 124, 3)) + spring(664, 128, 600, 212, 3.6, 7) + ln(oval(592, 222, 16, 9, 30))
+      + part(ring(664, 196, 3)) + spring(664, 200, 618, 256, 3.6, 7) + ln('M618 256c-8 4-14 14-10 22c6 8 20 4 22-6c2-8-4-14-12-16Z')
+      + dimH(331, 669, 444, '220 cm', 410, 410)
+      + dimV(87, 410, 714, '205 cm', 675, 690);
+
+    /* --- 03 Wunda Chair, 75 × 65 cm (3 E = 1 cm). Pedal vorne links. --- */
+    const CH = { hx: 472, hy: 382, L: 165, rest: -109.9, down: -154 };
+    const chair = () => {
+      const { hx, hy, L } = CH, rad = d => d * Math.PI / 180;
+      const tip = deg => [hx + Math.cos(rad(deg)) * L, hy + Math.sin(rad(deg)) * L];
+      const [tx, ty] = tip(CH.rest), [gx, gy] = tip(CH.down);
+      const along = t => [hx + (tx - hx) * t, hy + (ty - hy) * t];
+      const [a1x, a1y] = along(.45), [a2x, a2y] = along(.62);
+      const R = 186, a0 = rad(CH.rest - 4), a2 = rad(CH.down + 4);
+      const arcA = [hx + Math.cos(a0) * R, hy + Math.sin(a0) * R], arcB = [hx + Math.cos(a2) * R, hy + Math.sin(a2) * R];
+      return floor(230, 820)
+        + wood(box(474, 392, 20, 18)) + wood(box(671, 392, 20, 18))
+        + part(box(470, 229, 225, 163, 3))
+        + face(box(488, 270, 112, 66), 'chalk') + ln(box(488, 270, 112, 66), 'thin')
+        + ln('M680 243V378', 'thin')
+        + part(box(466, 215, 233, 14, 7))
+        // Griffe
+        + tube('M660 229V102Q660 76 634 76H604', '-s') + part(box(592, 70, 24, 12, 6))
+        // Pedal in Ruhe, gedrückt als Strichlinie
+        + `<path class="ghost" d="M${P(hx, hy)}L${P(gx, gy)}"/>`
+        + tube(`M${P(hx, hy)}L${P(tx, ty)}`) + part(ring(tx, ty, 12)) + ln(ring(tx, ty, 6), 'thin') + `<path class="ghost" d="${ring(gx, gy, 12)}"/>`
+        + part(ring(hx, hy, 7)) + part(ring(hx, hy, 2.5))
+        // zwei Federn vom Pedal in den Kasten
+        + part(ring(588, 312, 4), 'ink') + part(ring(588, 290, 4), 'ink')
+        + spring(a1x, a1y, 588, 312, 3.4, 7) + spring(a2x, a2y, 588, 290, 3.4, 7)
+        + ln(`M${P(...arcA)}A${R} ${R} 0 0 0 ${P(...arcB)}`, 'mv') + ln(head(arcB[0], arcB[1], Math.atan2(-Math.cos(a2), Math.sin(a2))), 'mv')
+        + dimH(470, 695, 40, '75 cm', 215, 215)
+        + dimV(215, 410, 734, '65 cm', 699, 695);
+    };
+
+    /* --- 04 Ladder Barrel, 150 cm (3 E = 1 cm). Leiter links, Fass auf Schlitten rechts. --- */
+    const barrel = () => {
+      let rungs = '', holes = '';
+      for (let i = 0; i < 8; i++) rungs += part(ring(300, 132 + i * 34, 5.5));
+      for (let x = 340; x <= 460; x += 24) holes += ln(ring(x, 395, 3), 'thin');
+      return floor(200, 820)
+        + wood(box(278, 404, 22, 6)) + wood(box(700, 404, 22, 6))
+        + part(box(275, 388, 450, 16, 2)) + holes
+        + wood(box(290, 104, 20, 284, 4)) + rungs
+        + part(box(486, 376, 239, 12, 2))
+        + wood('M528 250L544 250L530 376L512 376Z') + wood('M676 250L692 250L708 376L690 376Z')
+        + part(box(524, 312, 172, 12, 2))
+        + part('M510 252A100 100 0 0 1 710 252Z')
+        + ln('M524 252A86 86 0 0 1 696 252', 'thin')
+        + part(ring(492, 383, 7)) + ln('M480 383H485', 'thin')
+        + ln('M318 352H496', 'mv') + ln(head(318, 352, Math.PI), 'mv') + ln(head(496, 352, 0), 'mv')
+        + dimH(275, 725, 444, '150 cm', 410, 410)
+        + dimV(104, 410, 244, '100 cm', 290, 278);
+    };
+
+    /* --- 05 Matte, 183 × 61 × 1,5 cm (4 E = 1 cm), Gliederpuppe in „The Hundred“. --- */
+    const matte = () => floor(60, 940)
+      + part(box(134, 404, 732, 6, 2))
+      // Bein, 45° gestreckt
+      + part(caps(536, 368, 664, 240, 21, 15)) + part(ring(664, 240, 8.5))
+      + part(caps(664, 240, 790, 114, 15, 10)) + part(ring(790, 114, 6.5))
+      + part(caps(792, 112, 822, 84, 8, 4.5))
+      // Gliederpuppe: Becken, Taille, Brustkorb, Hals, Kopf
+      + part(caps(548, 382, 492, 380, 22, 22))
+      + part(caps(482, 376, 438, 362, 17, 17))
+      + part(caps(430, 352, 372, 334, 30, 26))
+      + part(caps(352, 326, 330, 314, 9, 9))
+      + part(oval(300, 298, 31, 26, -28))
+      + part(ring(536, 368, 10))
+      // Arm, lang nach vorn
+      + part(caps(378, 336, 474, 350, 11, 9)) + part(ring(476, 351, 7))
+      + part(caps(478, 352, 566, 360, 9, 7)) + part(caps(568, 361, 604, 364, 7, 5))
+      + part(ring(378, 336, 9))
+      // Pumpen der Arme
+      + ln('M622 334V392', 'mv') + ln(head(622, 334, -Math.PI / 2), 'mv') + ln(head(622, 392, Math.PI / 2), 'mv')
+      // Detail A: Mattenstärke
+      + ln(ring(140, 407, 12), 'thin') + ln('M143 395L160 281', 'thin')
+      + `<g clip-path="url(#gz-detail)">${face(box(100, 228, 96, 28))}${ln('M100 228H188A8 8 0 0 1 196 236V256H100')}${ln('M100 256H240')}${ln('M112 259l-9 9M128 259l-9 9M144 259l-9 9M160 259l-9 9M176 259l-9 9M192 259l-9 9M208 259l-9 9M224 259l-9 9', 'thin')}</g>`
+      + ln(ring(170, 226, 56)) + ln('M210 228V256', 'thin') + ln('M205 233L215 223M205 261L215 251')
+      + txt(170, 140, '1,5 cm', 't-dim')
+      + dimH(134, 866, 444, '183 cm', 410, 410);
+
+    const DEV = {
+      reformer: { draw: reformer, vbM: [24, 60, 952, 400], calls: [
+        { l: 'Fußstange', p: [222, 186], t: [176, 150], s: -1, m: [176, 146] },
+        { l: 'Schlitten', p: [572, 270], t: [490, 170], s: -1, m: [560, 196] },
+        { l: 'Seilrolle und Schlaufe', p: [894, 190], t: [846, 150], s: -1, m: [840, 140] },
+        { l: 'Federn 1–5, einzeln einhängbar', p: [330, 343], t: [380, 444], s: 1, m: [370, 440] }] },
+      cadillac: { draw: cadillac, vbM: [250, 50, 520, 416], calls: [
+        { l: 'Trapez', p: [452, 180], t: [270, 150], s: -1, m: [400, 150] },
+        { l: 'Push-Through-|Stange', p: [404, 214], t: [290, 262], s: -1, m: [390, 270] },
+        { l: 'Arm- und|Beinfedern', p: [634, 172], t: [750, 150], s: 1, m: [580, 140] },
+        { l: 'Liege,|71 cm breit', p: [626, 299], t: [750, 318], s: 1, m: [560, 362] }] },
+      chair: { draw: chair, vbM: [262, 14, 516, 412], calls: [
+        { l: 'Pedal', p: [407, 218], t: [350, 160], s: -1, m: [360, 180] },
+        { l: '2 Federn, Pedal teilbar', p: [560, 312], t: [600, 446], s: 1, m: [560, 364] },
+        { l: 'Griffe', p: [660, 150], t: [760, 120], s: 1, m: [710, 140] }] },
+      barrel: { draw: barrel, vbM: [210, 60, 560, 406], calls: [
+        { l: 'Leiter mit|8 Sprossen', p: [300, 132], t: [220, 70], s: -1, m: [350, 110] },
+        { l: 'Abstand|verstellbar', p: [408, 352], t: [336, 238], s: 1, m: [408, 300] },
+        { l: 'Gepolsterte|Rundung', p: [660, 166], t: [770, 110], s: 1, m: [720, 120] },
+        { l: 'Schlitten|arretierbar', p: [498, 383], t: [780, 330], s: 1, m: [560, 340] }] },
+      matte: { draw: matte, vbM: [96, 64, 790, 402], calls: [
+        { l: 'Kopf und Schultern|gehoben', p: [306, 272], t: [330, 190], s: 1, m: [330, 220] },
+        { l: 'Arme pumpen,|100 Schläge', p: [606, 364], t: [720, 352], s: 1, m: [690, 336] },
+        { l: 'Beine lang,|45° gehoben', p: [716, 196], t: [780, 250], s: 1, m: [640, 160] }] }
+    };
+
+    return {
+      svg: (k, mobile) => {
+        const d = DEV[k];
+        return `<svg class="gz gz--${k}" viewBox="${(mobile ? d.vbM : [0, 0, 1000, 460]).join(' ')}" aria-hidden="true" focusable="false">${defs}${d.draw()}${d.calls.map(callout).join('')}</svg>`;
+      },
+      legend: k => DEV[k].calls.map((c, i) => `<li><b>${i + 1}</b><span>${c.l.replace('-|', '-').replace('|', ' ')}</span></li>`).join(''),
+      viewBox: (k, mobile) => (mobile ? DEV[k].vbM : [0, 0, 1000, 460]).join(' ')
+    };
+  })();
+
   const GEAR = [
-    { k: 'reformer', n: 'Reformer', s: 'Schlitten auf Schienen', h: 'Reformer', p: 'Ein Schlitten rollt auf Schienen, Federn ziehen ihn zurück. Liegen, knien, stehen: über 100 Übungen auf einem Gerät. Bei uns stehen sechs davon.', li: [['Federn', '5, einzeln zuschaltbar'], ['Gut für', 'Einstieg, Kraft, Kontrolle'], ['Bei uns', 'Gruppe bis 6']],
-      svg: `<path class="ln draw" pathLength="1" d="M40 210 H760 M60 210 V240 M740 210 V240"/><path class="ln draw" pathLength="1" d="M60 196 H740"/><rect class="ln draw" pathLength="1" x="300" y="150" width="220" height="36" rx="8"/><path class="ln draw" pathLength="1" d="M330 150 V118 M352 150 V118 M318 118 H364"/><path class="ln draw" pathLength="1" d="M680 196 V120 Q680 96 704 96 H720"/><path class="ln draw" pathLength="1" d="M80 196 V104 M80 104 H120"/>`, springs: true },
-    { k: 'cadillac', n: 'Cadillac', s: 'Tower · Trapeze Table', h: 'Cadillac', p: 'Eine Liege in einem Stahlrahmen, oben eine Trapezstange, an den Seiten Federn auf verschiedenen Höhen. Der Zug kann helfen statt bremsen. Deshalb arbeiten wir hier mit Reha und Einsteigern.', li: [['Federn', 'Arm-, Bein-, Push-Through'], ['Gut für', 'Reha, Mobilität, 1 : 1'], ['Bei uns', 'Privat & Reha']],
-      svg: `<path class="ln draw" pathLength="1" d="M120 240 V60 H680 V240 M120 160 H680"/><rect class="ln draw" pathLength="1" x="120" y="160" width="560" height="26" rx="6"/><path class="ln draw" pathLength="1" d="M300 60 V92 M500 60 V92 M300 92 H500"/><path class="sp draw" pathLength="1" d="M660 72 l-10 6 l20 6 l-20 6 l20 6 l-20 6 l10 6"/><path class="sp draw" pathLength="1" d="M140 72 l10 6 l-20 6 l20 6 l-20 6 l20 6 l-10 6"/>` },
-    { k: 'chair', n: 'Wunda Chair', s: 'Kasten mit Pedal', h: 'Wunda Chair', p: 'Ein gepolsterter Kasten, vorne ein Pedal auf Federn. Klein, aber unbequem ehrlich: Auf dem Chair merkt man sofort, welche Seite schwächer ist.', li: [['Federn', '2, Pedal geteilt möglich'], ['Gut für', 'Beine, Gleichgewicht, Schultern'], ['Bei uns', 'Tower-Kurs & Privat']],
-      svg: `<rect class="ln draw" pathLength="1" x="300" y="80" width="200" height="160" rx="6"/><path class="ln draw" pathLength="1" d="M300 196 L220 170 L214 186 L300 214"/><path class="sp draw" pathLength="1" d="M310 226 l12 -8 l12 8 l12 -8 l12 8 l12 -8 l12 8"/><path class="ln draw" pathLength="1" d="M270 240 H530"/>` },
-    { k: 'barrel', n: 'Ladder Barrel', s: 'Leiter und Rundung', h: 'Ladder Barrel', p: 'Eine gepolsterte Halbrolle, gegenüber eine Holzleiter. Man liegt über der Rundung und öffnet den Brustkorb, Wirbel für Wirbel. Das Gerät für steife Rücken.', li: [['Federn', 'keine, Abstand verstellbar'], ['Gut für', 'Streckung, Seitbeuge, Hüfte'], ['Bei uns', 'Rücken-Kurse']],
-      svg: `<path class="ln draw" pathLength="1" d="M420 240 V140 A120 120 0 0 1 660 140 V240 Z"/><path class="ln draw" pathLength="1" d="M160 240 V70 M240 240 V70 M160 100 H240 M160 140 H240 M160 180 H240 M160 220 H240"/><path class="ln draw" pathLength="1" d="M240 230 H420"/>` },
-    { k: 'matte', n: 'Matte', s: 'Das Original', h: 'Matte', p: 'Joseph Pilates hat mit 34 Mattenübungen angefangen. Ohne Federn fehlt die Hilfe, also ist die Matte schwerer, als sie aussieht. Jede Gerätestunde baut darauf auf.', li: [['Übungen', '34 Originale'], ['Gut für', 'Rumpf, Zuhause, Basis'], ['Bei uns', 'Teil jeder Ausbildung']],
-      svg: `<path class="ln draw" pathLength="1" d="M100 230 L700 230 L740 250 L140 250 Z"/><circle class="ln draw" pathLength="1" cx="560" cy="196" r="22"/><path class="sp draw" pathLength="1" d="M540 204 Q440 196 360 220 Q300 230 220 226"/>` }
+    { k: 'reformer', n: 'Reformer', s: 'Schlitten auf Schienen', h: 'Reformer', sheet: 'Seitenansicht · Maße in cm', p: 'Ein Schlitten rollt auf Schienen, Federn ziehen ihn zurück. Liegen, knien, stehen: über 100 Übungen auf einem Gerät. Bei uns stehen sechs davon.', li: [['Federn', '5, einzeln zuschaltbar'], ['Gut für', 'Einstieg, Kraft, Kontrolle'], ['Bei uns', 'Gruppe bis 6']], springs: true },
+    { k: 'cadillac', n: 'Cadillac', s: 'Tower · Trapeze Table', h: 'Cadillac', sheet: 'Seitenansicht · Maße in cm', p: 'Eine Liege in einem Stahlrahmen, oben eine Trapezstange, an den Seiten Federn auf verschiedenen Höhen. Der Zug kann helfen statt bremsen. Deshalb arbeiten wir hier mit Reha und Einsteigern.', li: [['Federn', 'Arm-, Bein-, Push-Through'], ['Gut für', 'Reha, Mobilität, 1 : 1'], ['Bei uns', 'Privat & Reha']] },
+    { k: 'chair', n: 'Wunda Chair', s: 'Kasten mit Pedal', h: 'Wunda Chair', sheet: 'Seitenansicht · Maße in cm', p: 'Ein gepolsterter Kasten, vorne ein Pedal auf Federn. Klein, aber unbequem ehrlich: Auf dem Chair merkt man sofort, welche Seite schwächer ist.', li: [['Federn', '2, Pedal geteilt möglich'], ['Gut für', 'Beine, Gleichgewicht, Schultern'], ['Bei uns', 'Tower-Kurs & Privat']] },
+    { k: 'barrel', n: 'Ladder Barrel', s: 'Leiter und Rundung', h: 'Ladder Barrel', sheet: 'Seitenansicht · Maße in cm', p: 'Eine gepolsterte Halbrolle, gegenüber eine Holzleiter. Man liegt über der Rundung und öffnet den Brustkorb, Wirbel für Wirbel. Das Gerät für steife Rücken.', li: [['Federn', 'keine, Abstand verstellbar'], ['Gut für', 'Streckung, Seitbeuge, Hüfte'], ['Bei uns', 'Rücken-Kurse']] },
+    { k: 'matte', n: 'Matte', s: 'Das Original', h: 'Matte', sheet: 'Seitenansicht · Übung „Hundred“', p: 'Joseph Pilates hat mit 34 Mattenübungen angefangen. Ohne Federn fehlt die Hilfe, also ist die Matte schwerer, als sie aussieht. Jede Gerätestunde baut darauf auf.', li: [['Übungen', '34 Originale'], ['Gut für', 'Rumpf, Zuhause, Basis'], ['Bei uns', 'Teil jeder Ausbildung']] }
   ];
   const gearList = $('#gearList'), gearDraw = $('#gearDraw'), gearInfo = $('#gearInfo');
   const SPR = [['Leicht', 'eine gelbe Feder: Arme, Feinarbeit'], ['Mittel', 'blau + rot: die meisten Liegeübungen'], ['Kräftig', 'zwei rote + blau: Beinarbeit'], ['Schwer', 'drei rote + grün: Springen, Sprints']];
+  // Schlittenweg je Federstufe in Nutzer-Einheiten (3,5 E = 1 cm): gleicher Druck, mehr Federn, kürzerer Weg
+  const SLIDE = [60, 42, 28, 16];
+  let gearCur = 0;
   GEAR.forEach((g, i) => {
     const li = document.createElement('li');
     li.innerHTML = `<button role="tab" id="gt-${g.k}" aria-selected="${i === 0}" aria-controls="gearView" tabindex="${i === 0 ? 0 : -1}"><span class="n">0${i + 1}</span><span>${g.n}</span><small>${g.s}</small></button>`;
     gearList.append(li);
   });
+  // Strichstärken und Schrift bleiben auf dem Bildschirm gleich groß: --u = 1 / Maßstab der Zeichnung
+  const gearFit = () => {
+    const svg = $('svg', gearDraw), m = svg && svg.getScreenCTM();
+    if (m && m.a) svg.style.setProperty('--u', (1 / m.a).toFixed(3));
+  };
+  const RF_SPAN = 472 - 158; // Federleiste bis Hakenplatte in Ruhe
+  // Reformer: v = 0–3 → 1–4 eingehängte Federn, Schlitten fährt passend weit
+  const setSprings = v => {
+    const svg = $('svg', gearDraw), dx = SLIDE[v], n = v + 1;
+    $('.rf-car', svg).style.transform = `translateX(${dx}px)`;
+    $('.rf-stretch', svg).style.transform = `scaleX(${((RF_SPAN + dx) / RF_SPAN).toFixed(4)})`;
+    $$('.rf-on > g', svg).forEach((g, i) => g.classList.toggle('is-off', i >= n));
+    $$('.rf-off > g', svg).forEach((g, i) => g.classList.toggle('is-off', i < n));
+  };
   function showGear(i) {
     const g = GEAR[i];
+    gearCur = i;
     $$('button', gearList).forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
-    gearDraw.innerHTML = `<svg viewBox="0 0 800 280" aria-hidden="true">${g.svg}</svg>`;
+    gearDraw.innerHTML = `<p class="gear__sheet"><span>Blatt 0${i + 1} / 0${GEAR.length}</span><span>${g.sheet}</span></p>`
+      + `<div class="gear__plate">${GZ.svg(g.k, mqMobile.matches)}</div>`
+      + `<ol class="gear__legend">${GZ.legend(g.k)}</ol>`;
+    const draws = $$('.draw', gearDraw);
+    draws.forEach((p, j) => p.style.setProperty('--dl', (j / draws.length * .42).toFixed(3) + 's'));
+    gearFit();
     gearInfo.innerHTML = `<div><h3>${g.h}</h3><p>${g.p}</p>${g.springs ? `<div class="springs"><label for="spr"><span>Federeinstellung</span><output id="sprOut">${SPR[1][0]}</output></label><input id="spr" type="range" min="0" max="3" value="1" aria-describedby="sprTxt"><p class="src" id="sprTxt">${SPR[1][1]}</p></div>` : ''}</div><ul>${g.li.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`;
     if (g.springs) {
-      const r = $('#spr');
-      const upd = () => { const v = +r.value; $('#sprOut').textContent = SPR[v][0]; $('#sprTxt').textContent = SPR[v][1] + '. Farben je Hersteller verschieden.'; const sl = gearDraw.querySelector('rect'); if (sl) sl.setAttribute('x', 300 + (3 - v) * 40 - 60); };
-      r.addEventListener('input', upd); upd();
+      const rg = $('#spr');
+      const upd = () => { const v = +rg.value; $('#sprOut').textContent = SPR[v][0]; $('#sprTxt').textContent = SPR[v][1] + '. Farben je Hersteller verschieden.'; setSprings(v); };
+      rg.addEventListener('input', upd); upd();
     }
   }
+  if ('ResizeObserver' in window) new ResizeObserver(gearFit).observe(gearDraw);
+  mqMobile.addEventListener('change', () => {
+    const svg = $('svg', gearDraw);
+    if (svg) { svg.setAttribute('viewBox', GZ.viewBox(GEAR[gearCur].k, mqMobile.matches)); gearFit(); }
+  });
   $$('button', gearList).forEach((b, i) => {
     b.addEventListener('click', () => showGear(i));
     b.addEventListener('keydown', e => {
