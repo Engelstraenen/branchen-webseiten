@@ -82,14 +82,14 @@
       const [l, c] = fuehrung[z]; l.style.opacity = c.style.opacity = sicht;
       l.setAttribute('x1', X(m[0])); l.setAttribute('y1', Y(m[1])); l.setAttribute('x2', mx); l.setAttribute('y2', my); c.setAttribute('cx', X(m[0])); c.setAttribute('cy', Y(m[1]));
     }
-    nah.forEach((n, i) => { const an = aktiv === reihe[i] && Zt.offen > .001; if (!an) n.style.visibility = 'hidden'; else n.style.setProperty('--o', clamp((Zt.offen - .55) / .4, 0, 1).toFixed(3)), $('picture', n).style.transform = `scale(${(mix(1.4, 1, Zt.offen) + .07 * (Zt.halt || 0)).toFixed(4)})`; });
+    nah.forEach((n, i) => { const an = aktiv === reihe[i] && Zt.offen > .001; if (!an) n.style.visibility = 'hidden'; else n.style.setProperty('--o', clamp((Zt.offen - .35) / .35, 0, 1).toFixed(3)), $('picture', n).style.transform = `scale(${(mix(1.4, 1, Zt.offen) + .07 * (Zt.halt || 0)).toFixed(4)})`; });
     // Brauen-Vorschau
     const q = Zt.labor || 0; labor.style.visibility = q ? 'visible' : 'hidden'; labor.style.opacity = q;
     labor.style.transform = `translate3d(${X(1740)}px,${Y(380)}px,0) scale(${s})`;
     const d = +regler.value / 100, tx = parseFloat(regler.style.left) + 23 + d * (parseFloat(regler.style.width) - 46);
     neu.style.clipPath = `inset(0 0 0 ${clamp((tx - X(1740)) / (1240 * s) * 100, 0, 100)}%)`;
     teiler.style.transform = `translateX(${tx}px)`; const tz = Zt.ort === 'labor'; teiler.style.visibility = regler.style.visibility = tz ? 'visible' : 'hidden';
-    if (Zt.ort === aktiv && Zt.offen < .62) ort('fahrt'); else ort(Zt.ort);
+    if (Zt.ort === aktiv && Zt.offen < .74) ort('fahrt'); else ort(Zt.ort);
     schild(Zt); kompass.classList.toggle('kompass--an', Zt.ort !== 'start');
     $$('path', kompass).forEach(e => e.classList.toggle('hier', Zt.labor ? e.dataset.z === 'brauen' : !!Zt.s && e.dataset.z === Zt.s.k));
   }

@@ -2,7 +2,7 @@
 import json, re, sys, math
 sys.path.insert(0,'tools')
 from daten import *
-V='6'
+V='7'
 reihe=list(ZONEN)
 def d(p): return 'M'+'L'.join(f'{a} {b}' for a,b in p)+'Z'
 open('assets/js/daten.js','w').write('window.ELAN='+json.dumps(dict(zonen=ZONEN,reihe=reihe,namen=NAMEN,beh=BEH),ensure_ascii=False,separators=(',',':'))+';')
