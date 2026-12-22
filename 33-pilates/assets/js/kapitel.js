@@ -20,14 +20,17 @@
   };
   const RAND = { team: .2 };          // gespiegelte Wand links, Anteil der Bildbreite
   const SCHRITT = .72, WECHSEL = .8;  // in Bildschirmhöhen
+  const INNEN = .4;                   // Anteil von Schritt 1, nach dem die Innenansicht (innen.js) übernimmt; danach geht es mit Schritt 2 weiter
 
   function starte(fahrt) {
   let start = fahrt.classList.contains('fahrt--koerper') ? .75 : .1;
   const lagen = $$('.lage', fahrt).map((el, i) => {
-    const n = el.querySelectorAll('.schritte li').length, von = start, bis = von + n * SCHRITT;
+    const n = el.querySelectorAll('.schritte li').length, von = start;
+    const innen = window.HALTUNG && HALTUNG.innen ? HALTUNG.innen.starte(el) : null, mehr = innen ? innen.dauer - (1 - INNEN) * SCHRITT : 0;
+    const bis = von + n * SCHRITT + mehr;
     start = bis + .75;
     return {
-      el, n, plan: [i ? von - .7 : null, von, bis], kam: KAMERA[el.dataset.lage], rand: RAND[el.dataset.lage] || 0,
+      el, n, innen, mehr, plan: [i ? von - .7 : null, von, bis], kam: KAMERA[el.dataset.lage], rand: RAND[el.dataset.lage] || 0,
       kamera: el.querySelector('.kamera'), bild: el.querySelector('.lage__bild'), pfade: $$('path', el),
       hinweise: $$('.hinweis', el).map(h => ({ el: h, x: +h.dataset.x, y: +h.dataset.y })),
       schritte: $$('.schritte li', el), liste: el.querySelector('.schritte'), ist: -1
@@ -46,16 +49,20 @@
       l.kamera.style.width = w0 + 'px'; l.kamera.style.height = h0 + 'px';
       l.hinweise.forEach(h => { h.b = h.el.offsetWidth; });
     });
+    lagen.forEach(l => l.innen && l.innen.messen({ bw, bh, hoch, flach, kopf: flach ? 58 : 78, fuss: hoch || flach ? 75 : 0 }));
     oben = fahrt.getBoundingClientRect().top + scrollY;
   }
 
   function lage(l, s, naechste) {
-    const [ab, von, bis] = l.plan;
+    const [ab, von] = l.plan, bis = l.plan[2] - l.mehr;
     if (ab !== null) HALTUNG.lamellen(l.el, clamp((s - ab) / WECHSEL), 'auf');
     const weg = naechste && s >= naechste.plan[0] + WECHSEL;
     if (weg || (ab !== null && s < ab)) { l.el.style.visibility = 'hidden'; return; }
     if (ab === null) l.el.style.visibility = '';
 
+    // Innenansicht: hält den Ablauf der Schritte an, solange sie läuft
+    const roh = s, halt = von + INNEN * SCHRITT;
+    if (l.innen && s > halt) s = s < halt + l.innen.dauer - WECHSEL ? halt : Math.max(von + SCHRITT + .001, s - l.mehr);
     const q = clamp((s - von) / (bis - von), 0, .9999) * l.n, n = Math.floor(q), t = q - n;
     // Kamera: im ersten Drittel jedes Schritts fahren, danach langsam weiterdriften
     const a = l.kam[n], b = l.kam[n + 1], e = ruhig.matches ? 1 : sanft(clamp(t / .5));
@@ -63,7 +70,8 @@
     const x = mix(a[0], b[0], e), y = mix(a[1], b[1], e), z = mix(a[2], b[2], e) + drift;
     const zx = hoch ? .5 : .7, zy = hoch ? .52 : .52;
     const tx = clamp(bw * zx - x / BW * w0 * z, bw - w0 * z, hoch ? 0 : l.rand * w0 * z), ty = clamp(bh * zy - y / BH * h0 * z, bh - h0 * z, 0);
-    l.kamera.style.transform = `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${z.toFixed(4)})`;
+    const v = l.innen && l.innen.bild(roh - halt, { x: tx, y: ty, z: z * w0 / BW }, clamp((s - von + .15) / (halt - von)));
+    l.kamera.style.transform = v ? `translate3d(${v.x.toFixed(2)}px,${v.y.toFixed(2)}px,0) scale(${(v.z * BW / w0).toFixed(4)})` : `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${z.toFixed(4)})`;
 
     const gestartet = s > von - .25;
     l.pfade.forEach((p, i) => {

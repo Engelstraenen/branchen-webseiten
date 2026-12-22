@@ -1,0 +1,58 @@
+/* Innenansicht (innen.js): liegt über dem Kapitelfoto, Textspalte an derselben Stelle wie der Kapiteltext */
+.fahrt--koerper{--innen:4.968} /* zusätzliche Scrollhöhen der Szene „Rücken“: 5.4 minus übersprungener Rest von Schritt 1 */
+.innen{position:absolute;inset:0;z-index:4;pointer-events:none}
+.innen__grau,.innen__bild{position:absolute;inset:0}
+.innen__bild{width:100%;height:100%}
+.innen__grau{opacity:0;background:radial-gradient(120% 90% at 62% 38%,#bbb9b5 0%,#b0aeaa 45%,#a19f9b 100%)}
+.kamera .innen__nah{inset:auto;opacity:0;transition:opacity .5s}
+.kamera .innen__nah.da{opacity:1}
+.hat-innen .kamera path:first-child{display:none} /* die Rückenlinie zeichnet innen.js */
+.innen__text{position:absolute;left:calc(var(--pad) + var(--rail) * .6);top:50%;transform:translateY(-50%);width:min(30rem,28vw);visibility:hidden}
+.innen__text>*{opacity:0;will-change:transform,opacity}
+.innen__text .num{display:block;margin-bottom:.8rem}
+.innen__text h3{font-size:clamp(2rem,3.3vw,3.4rem);line-height:1.04;margin-bottom:1.2rem}
+.innen__text p{margin:0;max-width:25rem;text-wrap:pretty}
+.innen__stand{margin-top:1.4rem!important;padding-top:1rem;border-top:1px solid rgba(var(--ink-rgb),.35);display:flex;align-items:baseline;gap:.6rem}
+.innen__stand b{font:350 3.4rem/1 var(--serif);color:var(--or);font-variant-numeric:lining-nums tabular-nums}
+.innen__zeiger{position:absolute;left:0;top:0;opacity:0;visibility:hidden;padding:0 0 .45rem .7rem;white-space:nowrap;color:var(--ink);will-change:transform}
+.innen__zeiger.ist-unten{padding:.45rem 0 0 .7rem}
+.innen__zeiger b{display:block;font:400 1.5rem/1 var(--serif);color:var(--or)}
+.innen__zeiger span{display:block;margin-top:.3rem;font-size:.9375rem;line-height:1.2}
+.innen__zeiger span:empty{display:none}
+.innen__zeiger.ist-schild{padding:0}
+.innen__zeiger.ist-schild b{font:500 .95rem/1 var(--sans);color:var(--on-or);background:var(--or);padding:.6rem .8rem;border-radius:2px}
+
+@media (max-width:900px) and (orientation:portrait){
+  .innen__text{left:var(--pad);right:calc(var(--pad) + 14px);width:auto;top:var(--pt,55svh);transform:none}
+  .innen__text .num{margin-bottom:.35rem}
+  .innen__text h3{font-size:clamp(1.7rem,8vw,2.4rem);margin-bottom:.6rem}
+  .innen__text p{font-size:1rem;line-height:1.45}
+  .innen__stand{margin-top:.8rem!important;padding-top:.6rem}
+  .innen__stand b{font-size:2.2rem}
+  .innen__zeiger b{font-size:1.25rem}
+  .innen__zeiger.ist-schild b{font-size:.9rem;padding:.5rem .65rem}
+}
+@media (max-height:520px){
+  .innen__text{top:calc(50svh - 8px);width:37vw}
+  .innen__text .num{display:none}
+  .innen__text h3{font-size:1.5rem;margin-bottom:.4rem}
+  .innen__text p{font-size:.9375rem;line-height:1.38}
+  .innen__stand{margin-top:.5rem!important;padding-top:.4rem}
+  .innen__stand b{font-size:1.5rem}
+  .innen__zeiger b{font-size:1.15rem}
+  .innen__zeiger.ist-schild b{font-size:.9rem;padding:.45rem .6rem}
+  .innen__text h3 br{display:none}
+}
+/* ohne JavaScript: Foto und Kapiteltext füllen den ersten Bildschirm, die Erklärung steht darunter */
+.no-js .lage--innen .lage__bild{bottom:auto;height:100svh}
+.no-js .lage--innen .lage__txt{position:relative;top:auto;bottom:auto;transform:none;height:auto;min-height:100svh;padding:20svh 0 var(--s4)}
+.no-js .innen{position:relative;inset:auto;display:flex;flex-wrap:wrap;gap:var(--s4);padding:var(--s5) var(--pad);background:#b5b3af}
+.no-js .innen__text{position:static;transform:none;visibility:visible;flex:1 1 17rem;width:auto}
+.no-js .innen__text .num{display:block}
+.no-js .innen__text>*{opacity:1}
+.no-js .innen__stand{display:none}
+@media (max-width:900px) and (orientation:portrait){
+  .no-js .lage--innen .lage__bild{height:55svh}
+  .no-js .lage--innen .lage__txt{right:auto;width:calc(100% - 2*var(--pad));padding-top:55svh}
+}
+@media (max-height:520px){.no-js .lage--innen .lage__txt{padding-top:66px}}

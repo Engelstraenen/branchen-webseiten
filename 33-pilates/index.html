@@ -11,7 +11,8 @@
 <link rel="preload" as="image" imagesrcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" media="(min-width: 901px), (orientation: landscape)" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css?v=12">
 <link rel="stylesheet" href="assets/css/einstieg.css?v=1">
-<link rel="stylesheet" href="assets/css/kapitel.css?v=2">
+<link rel="stylesheet" href="assets/css/kapitel.css?v=3">
+<link rel="stylesheet" href="assets/css/innen.css?v=1">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -140,11 +141,11 @@
   <div class="marke marke--schwanger" id="schwanger" data-v="7" data-name="Schwangerschaft"></div>
   <div class="marke marke--reha" id="reha" data-v="13" data-name="Reha"></div>
   <div class="fahrt__buehne">
-    <article class="lage" data-lage="ruecken">
+    <article class="lage lage--innen" data-lage="ruecken">
       <div class="lage__bild">
         <div class="kamera">
           <img src="assets/img/ruecken.webp" srcset="assets/img/ruecken-1280.webp 1280w, assets/img/ruecken.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Frau mit grauem Kurzhaar streckt sich rücklings über ein Ladder Barrel aus Holz, die Hände hinter dem Kopf">
-          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M962 505 C985 590 1040 690 1130 735 S1290 800 1370 850"/><path pathLength="1" d="M1060 512 C1150 505 1230 520 1290 585 S1400 675 1468 722"/><path pathLength="1" d="M770 1010 A300 300 0 0 1 1370 1010"/></svg>
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M985 448 C990 482 992 520 1000 550 C1010 600 1034 640 1075 672 S1170 706 1222 722 S1345 790 1398 842"/><path pathLength="1" d="M1060 512 C1150 505 1230 520 1290 585 S1400 675 1468 722"/><path pathLength="1" d="M770 1010 A300 300 0 0 1 1370 1010"/></svg>
         </div>
         <span class="hinweis" data-x="1130" data-y="735" aria-hidden="true">Brustwirbelsäule öffnet</span>
         <span class="hinweis" data-x="1290" data-y="585" aria-hidden="true">Vorderseite wird lang</span>
@@ -159,6 +160,24 @@
           <li><b>Bewegen.</b><div><p>Gruppe mit höchstens sechs Plätzen: Di 07:15, Mo und Mi 12:15, Do 17:45.</p></div></li>
         </ol>
         <a class="link" href="ruecken.html">Rückenprogramm im Detail</a>
+      </div>
+      <div class="innen" data-innen="ruecken">
+        <div class="innen__text">
+          <span class="num">T1 – T12</span>
+          <h3>Rund wie am Schreibtisch.</h3>
+          <p>Zwölf Brustwirbel, zwölf Rippenpaare. Wer lange nach vorn gebeugt sitzt, hält diesen Abschnitt rund: vorn stehen die Wirbelkörper eng, hinten ziehen die Dornfortsätze auseinander.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">T12 → T1</span>
+          <h3>Ablegen,<br> Wirbel für Wirbel.</h3>
+          <p>Von unten nach oben über die Rundung. Jeder Wirbel kippt ein Stück nach hinten, erst dann folgt der nächste.</p>
+          <p class="innen__stand" aria-hidden="true"><b>0</b> von 12 gestreckt</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Streckung</span>
+          <h3>Vorn wird es weit.</h3>
+          <p>Die Wirbelkörper öffnen sich zum Brustbein, die Rippen gehen mit. Das Barrel hält das Gewicht, die Bauchmuskeln bremsen den Weg.</p>
+        </div>
       </div>
     </article>
     <article class="lage" data-lage="schwanger">
@@ -519,8 +538,11 @@
 </div>
 
 <script src="assets/js/lamellen.js?v=1" defer></script>
-<script src="assets/js/einstieg.js?v=1" defer></script>
-<script src="assets/js/kapitel.js?v=1" defer></script>
+<script src="assets/js/saeule.js?v=1" defer></script>
+<script src="assets/js/einstieg.js?v=2" defer></script>
+<script src="assets/js/innen.js?v=1" defer></script>
+<script src="assets/js/innen-ruecken.js?v=1" defer></script>
+<script src="assets/js/kapitel.js?v=2" defer></script>
 <script src="assets/js/site.js?v=6" defer></script>
 </body>
 </html>

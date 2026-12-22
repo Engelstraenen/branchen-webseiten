@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const sec = document.getElementById('top'), stage = document.getElementById('einstieg');
-  if (!sec || !stage) return;
+  if (!sec || !stage || !HALTUNG.saeule) return;
   const $ = (s, r = stage) => r.querySelector(s);
   const $$ = (s, r = stage) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
@@ -18,31 +18,8 @@
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   const ENDE = 550;
 
-  /* ---------- Sprite-Bogen (erzeugt aus S2-wirbelsaeule, 4 Einheiten = 1 Bildpunkt) ---------- */
-  const ATLAS = {
-    d: [[1370,0,779,405],[0,1862,494,278],[2080,1862,451,250],[1073,1862,477,259],[1554,1862,522,259],[498,1862,571,275],[857,1546,606,291],[1467,1546,616,286],[773,2144,392,220],[1562,2144,391,213],[1169,2144,389,216],[391,2144,378,228],[1957,2144,384,201],[0,2144,387,250],[0,1546,404,312],[2087,1546,422,280],[408,1546,445,306],[1036,1150,465,356],[1505,1150,487,346],[0,1150,520,392],[524,1150,508,360],[1996,1150,499,314],[0,0,1366,1146]],
-    m: [[851,0,487,253],[389,1161,309,174],[632,1344,282,156],[0,1344,298,162],[302,1344,326,162],[968,1161,357,172],[847,962,379,182],[0,1161,385,179],[0,1510,243,136],[492,1510,242,132],[247,1510,241,134],[1162,1344,234,141],[738,1510,238,125],[918,1344,240,155],[313,962,250,193],[702,1161,262,174],[567,962,276,190],[645,715,288,221],[937,715,302,215],[0,715,322,243],[326,715,315,223],[0,962,309,195],[0,0,847,711]]
-  };
-  const WELT = [[984,73,487,253],[1035,236,309,174],[1043,344,282,156],[1044,426,298,162],[1047,519,326,162],[1063,597,357,172],[1081,687,379,182],[1111,787,385,179],[1143,860,392,220],[1169,987,391,213],[1194,1123,389,216],[1213,1252,378,228],[1222,1416,384,201],[1210,1551,387,250],[1168,1708,404,312],[1123,1908,422,280],[1062,2080,445,306],[1004,2269,465,356],[945,2466,487,346],[892,2630,520,392],[865,2795,508,360],[864,2993,499,314],[186,3177,1366,1146]];
-  const MITTE = [[1130,205],[1120,330],[1115,405],[1105,520],[1110,615],[1125,700],[1160,800],[1205,890],[1240,1000],[1275,1115],[1293,1240],[1305,1375],[1315,1515],[1310,1670],[1285,1830],[1240,1995],[1190,2190],[1130,2385],[1065,2585],[1000,2790],[968,3000],[960,3180],[1150,3560]];
-  // Das Modell zeigt 22 freie Wirbel. T4 und T8 kommen deshalb zweimal vor, damit es wirklich 24 sind.
-  const DOPPELT = { 10: [21, 130], 13: [-11, 164] };
-  const TEIL = [];
-  { let dx = 0, dy = 0;
-    for (let i = 0; i < 23; i++) {
-      TEIL.push({ i, dx, dy });
-      if (DOPPELT[i]) { dx += DOPPELT[i][0]; dy += DOPPELT[i][1]; TEIL.push({ i, dx, dy }); }
-    } }
-  const P = TEIL.map(s => [MITTE[s.i][0] + s.dx, MITTE[s.i][1] + s.dy]);
-  const BODEN = 4312 + TEIL[24].dy, OBEN = 75;
-  P[24] = [890, 3660 + TEIL[24].dy];
-  const NEIG = P.map((p, i) => {
-    if (i === 24) return 0;
-    const a = P[Math.max(0, i - 2)], b = P[Math.min(23, i + 2)];
-    return Math.atan2(b[0] - a[0], b[1] - a[1]);
-  });
-  const WEG = [0]; for (let i = 1; i < 24; i++) WEG[i] = WEG[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
-  const KETTE = WEG[23];
+  /* ---------- Säule (Sprite-Bogen, Maße und Malen: saeule.js) ---------- */
+  const { P, NEIG, WEG, KETTE, BODEN, OBEN, laden, malen } = HALTUNG.saeule;
   const bei = (arr, a) => { const n = Math.min(arr.length - 2, Math.floor(a)), f = a - n; return mix(arr[n], arr[n + 1], f); };
   const PX = P.map(p => p[0]), PY = P.map(p => p[1]);
   const fokus = a => { // Catmull-Rom entlang der Säule
@@ -161,7 +138,7 @@
   }
 
   /* ---------- Zeichnen ---------- */
-  let atlas = null, plan = null, auftritt = 0;
+  let atlas = null, auftritt = 0;
   const NAT = [];
   function kamera(t, a) {
     const O = { x: 1160, y: (OBEN + BODEN) / 2, z: Z.uebersicht / 4, r: 0, ax: Z.ox, ay: Z.oy };
@@ -196,12 +173,8 @@
   };
   function sprite(n, alpha = 1) {
     const q = NAT[n]; if (!q || q.al * alpha <= .003) return;
-    const i = TEIL[n].i, r = plan[i], w = WELT[i], c = P[n], z = q.z;
-    if (q.y + 900 * z < 0 || q.y - 900 * z > H) return;
-    const cs = Math.cos(q.r) * z * dpr, sn = Math.sin(q.r) * z * dpr;
-    ctx.setTransform(cs, sn, -sn, cs, q.x * dpr, q.y * dpr);
-    ctx.globalAlpha = q.al * alpha;
-    ctx.drawImage(atlas, r[0], r[1], r[2], r[3], w[0] + TEIL[n].dx - c[0], w[1] + TEIL[n].dy - c[1], w[2], w[3]);
+    if (q.y + 900 * q.z < 0 || q.y - 900 * q.z > H) return;
+    malen(ctx, atlas, n, q, dpr, alpha);
   }
   function zeichne(t, a, k, fl) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
@@ -382,9 +355,8 @@
 
   // Säule und Nahaufnahme laden, sobald das Titelbild steht
   function lade() {
-    const klein = innerWidth <= 900, im = new Image();
-    im.src = `assets/img/saeule${klein ? '-m' : ''}.webp`;
-    im.decode().then(() => { plan = ATLAS[klein ? 'm' : 'd']; atlas = im; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .01; ctx.drawImage(im, 0, 0, 2, 2); los(); }).catch(() => {});
+    const klein = innerWidth <= 900;
+    laden().then(b => { atlas = b; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = .01; ctx.drawImage(b.bild, 0, 0, 2, 2); los(); }).catch(() => {});
     nah.decoding = 'async'; nah.onload = () => nah.classList.add('da');
     nah.src = `assets/img/hero-nah${klein ? '-m' : ''}.webp`;
   }
