@@ -19,16 +19,18 @@ def bedien(id):
         r=lambda a:'<ol>'+''.join(f'<li><button type="button" value="{n}" aria-pressed="false" aria-label="Platz {n} für zwei">{n}</button></li>' for n in range(a,a+8))+'</ol>'
         return f'<div class="tisch bedien" role="group" aria-label="Platz an der Tafel, je zwei Personen">{r(1)}<div class="rinne" aria-hidden="true"></div>{r(9)}</div>'
     if id=='bucht':
-        hi=max(I['meer']);lo=8
+        hi=max(I['meer']);lo=0
         return f'''<div class="meer bedien"><p class="grad" aria-hidden="true"></p><div class="saeulen" aria-hidden="true">{"".join(f'<i style="--g:{(t-lo)/(hi-lo)*100:.0f}"></i>' for t in I["meer"])}</div>
 <input type="range" id="monat" min="1" max="12" value="6" aria-label="Monat"><p class="regler"><output id="monat-aus"></output>So warm ist das Meer im</p>
 <p class="quelle">Monatsmittel vor Capri, <a href="https://seatemperature.info/capri-water-temperature.html" rel="noopener">seatemperature.info</a></p></div>'''
     return ''
 def kap(i,k):
     h='h1' if i==0 else 'h2'; b=bedien(k['id']); t=f'<{h}>{e(k["titel"])}</{h}>'+(f'<p class="vorspann">{e(k["text"])}</p>' if k['text'] else '')
+    if k.get('mehr'): t+=f'<p class="mehr"><a href="{k["mehr"][0]}.html">{k["mehr"][1]}</a></p>'
     return f'<section class="kap" id="{k["id"]}" aria-label="{k["nav"]}"><div class="kap-innen{" zweispaltig" if k["id"]=="suite" else ""}"><div>{t}</div>{b}</div></section>'
 f=I['farben'];ko=I['kontakt']
 daten=json.dumps({x:I[x] for x in('suiten','kapitel','bilder','filme','meer','saison')},ensure_ascii=False).replace('</','<\\/')
+FUSS=f'''<footer class="fuss"><div class="fuss-innen"><div><a class="marke" href="index.html">{e(I["name"])}</a><p>{e(I["zusatz"])}</p></div><ul>{"".join(f'<li><a href="{x[0]}.html">{x[1]}</a></li>' for x in(("suiten","Suiten"),("hoehle","Höhle"),("tafel","Tafel"),("anreise","Anreise")))}</ul><address><a href="mailto:{ko["mail"]}">{ko["mail"]}</a><br>{ko["ort"]}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p></div></footer>'''
 (w/'site/index.html').write_text(f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(I["titel"])}</title><meta name="description" content="{e(I["beschreibung"])}"><meta name="theme-color" content="{f["papier"]}">
@@ -50,8 +52,17 @@ daten=json.dumps({x:I[x] for x in('suiten','kapitel','bilder','filme','meer','sa
 <label class="feld">Name<input name="vorname" autocomplete="name"></label><label class="feld">E-Mail<input name="mail" type="email" autocomplete="email"></label>
 <button class="knopf" type="submit">Aufenthalt anfragen</button><p class="meldung" role="status"></p><p class="klein">Bis 14 Tage vor Anreise kostenfrei stornierbar. Sie buchen direkt beim Haus, ohne Portal dazwischen.</p></form></div>
 <div class="stimmen"><p>Beispiel, noch keine echte Bewertung</p><div class="stapel">{"".join(f"<blockquote>{e(b)}</blockquote>" for b in I["beispiele"])}</div></div></div></section></main>
-<footer class="fuss"><div class="fuss-innen"><div><span class="marke">{e(I["name"])}</span><p>{e(I["zusatz"])}</p></div><address style="font-style:normal"><a href="mailto:{ko["mail"]}">{ko["mail"]}</a><br>{ko["ort"]}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p></div></footer>
+{FUSS}
 <dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I["name"])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{"".join(f'<li><a href="#{k["id"]}">{k["nav"]}<small>{k["hoehe"]} m</small></a></li>' for k in K)}<li><a href="#buchen">Buchen</a></li></ol></dialog>
 <script type="application/json" id="inhalt">{daten}</script>
 <script src="assets/js/wasser.js?v={V}"></script><script src="assets/js/reise.js?v={V}"></script><script src="assets/js/buchung.js?v={V}"></script></body></html>''')
+import unterseiten
+for u in unterseiten.seiten(I):
+    foto=f'u-{u["datei"]}'; da=(img/f'{foto}.webp').exists()
+    bild=f'<picture class="kopfbild"><source media="(max-aspect-ratio:3/4)" srcset="{pfad(foto)[1]}"><img src="{pfad(foto)[0]}" alt="" fetchpriority="high"></picture>' if da else ''
+    (w/f'site/{u["datei"]}.html').write_text(f'''<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{e(u["titel"])} {e(I["name"])}</title><meta name="description" content="{e(u["besch"])}"><meta name="theme-color" content="{f["papier"]}">
+<link rel="stylesheet" href="assets/css/fonts.css?v={V}"><link rel="stylesheet" href="assets/css/style.css?v={V}"><style>:root{{--papier:{f["papier"]};--stein:{f["stein"]};--tinte:{f["tinte"]};--akzent:{f["akzent"]}}}</style></head>
+<body class="unter auf-papier{" mit-bild" if da else ""}"><header class="kopf"><a class="marke" href="index.html">{e(I["name"])}</a><div class="kopf-knoepfe"><a class="menue-knopf" href="index.html#{u["zu"]}">Zurück</a><a class="knopf" href="index.html#buchen">Buchen</a></div></header>
+<main><div class="auftakt">{bild}<h1>{e(u["titel"])}</h1><p>{e(u["text"])}</p></div>{u["inhalt"]}<p class="weiter"><a class="knopf" href="index.html#{u["zu"]}">Weiter mit dem Wasser</a></p></main>{FUSS}</body></html>''')
 print('ok',len((w/'site/index.html').read_text()))

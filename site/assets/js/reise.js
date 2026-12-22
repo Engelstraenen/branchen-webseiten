@@ -112,7 +112,7 @@
   /* Sprünge: in die Mitte des Kapitels, wo der Text steht */
   const menue = $('.menue');
   $('.menue-knopf').onclick = () => menue.showModal(); $('.menue-zu').onclick = () => menue.close();
-  const springe = id => { const i = kaps.findIndex(k => k.id === id); if (i < 0) return false; scrollTo({ top: i ? tops[i] + vh * .25 : 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(tops[i] - scrollY) > vh * 4 ? 'auto' : 'smooth' }); return true; };
+  const springe = id => { const i = kaps.findIndex(k => k.id === id); if (id === 'buchen') { scrollTo(0, tops[kaps.length]); return true; } if (i < 0) return false; scrollTo({ top: i ? tops[i] + vh * .25 : 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(tops[i] - scrollY) > vh * 4 ? 'auto' : 'smooth' }); return true; };
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { menue.open && menue.close(); if (springe(a.hash.slice(1))) { e.preventDefault(); history.replaceState(null, '', a.hash); } }));
   if (location.hash) requestAnimationFrame(() => springe(location.hash.slice(1)));
 
