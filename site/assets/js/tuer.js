@@ -35,11 +35,15 @@
   /* 3D-Bühne: kommt dazu, sobald sie bereit ist. Ohne WebGL übernimmt der flache Flügel. */
   let T = null, dreiD = false;
   const canvas = $('.tuer3d'), fluegel = $('.fluegel');
-  if (window.Tuer3D) try {
-    const t = Tuer3D(canvas, { welten: I.welten, farben: { marmor: I.farben.marmor, akzent: I.farben.akzent }, name: I.name }); T = t; window.TUER = t;
-    t.setze({ an: 0, dreh: 0, fx: .5, maus: [0, 0], zeit: 0 });
-    t.bereit.then(() => { dreiD = true; document.body.classList.add('drei-d'); });
-  } catch (f) { T = null; canvas.remove(); }
+  const ohne3D = () => { T = null; dreiD = false; document.body.classList.remove('drei-d'); canvas.style.visibility = 'hidden'; };
+  const starte3D = () => {
+    if (!window.Tuer3D) return;
+    try {
+      const t = Tuer3D(canvas, { welten: I.welten, farben: { marmor: I.farben.marmor, akzent: I.farben.akzent }, name: I.name }); T = t; window.TUER = t;
+      t.bereit.then(() => { dreiD = true; document.body.classList.add('drei-d'); }, ohne3D);
+    } catch { ohne3D(); }
+  };
+  requestAnimationFrame(() => setTimeout(starte3D, 60));   // erst Titel und Standbild zeigen, dann 3D laden
 
   /* Tür anschieben: waagerecht ziehen dreht sie, beim Loslassen läuft sie mit Schwung nach und bremst */
   let s = 0, halt = 0, griff = null, schwung = null, maus = [0, 0], sm = [0, 0];
@@ -80,6 +84,7 @@
     if (stand === letzte && s > .001) { if (++ruhe > 60) return; } else { letzte = stand; ruhe = 0; }
 
     const an = klemm(s), dreh = Math.max(0, s - 1), hin = Math.round(dreh) - 1, r = dreh % 1;
+    document.body.classList.toggle('im-fach', an > .35 && hin < 0);
     if (hin !== aktiv) { aktiv = hin; document.body.dataset.welt = hin < 0 ? 'strasse' : I.welten[hin].id; planLinks.forEach((a, i) => i === hin ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
     [hin, hin + 1, hin - 1].forEach(lade); [hin, hin + 1].forEach(holeFilm);
     const f = fx[Math.max(0, hin)], steht = r < .0005 && dreh > .5;
@@ -130,7 +135,7 @@
 
   /* Ballsaal umstellen: Das Modell lädt beim ersten Annähern, nach der Wahl löst es das Foto ab */
   let modell = null, holt = false; const saalCanvas = $('.saal3d', saal);
-  const saalLaden = () => { if (holt) return; holt = true; const j = document.createElement('script'); j.src = I.saal3d; j.onload = () => { try { const m = Saal3D(saalCanvas, { handy: innerWidth <= 900 }); m.bereit.then(() => { modell = m; if (wahl.saal) m.stelle(wahl.saal); saalZeigen(); }); } catch { saalCanvas.remove(); } }; document.head.append(j); };
+  const saalLaden = () => { if (holt) return; holt = true; const j = document.createElement('script'); j.src = I.saal3d; delete window.__THREE__; j.onload = () => { try { const m = Saal3D(saalCanvas, { handy: innerWidth <= 900 }); m.bereit.then(() => { modell = m; if (wahl.saal) m.stelle(wahl.saal); saalZeigen(); }); } catch { saalCanvas.remove(); } }; document.head.append(j); };
   const saalZeigen = () => { if (!modell) return; const hier = document.body.dataset.welt === 'ballsaal'; saal.classList.toggle('umgestellt', !!wahl.saal); modell.zeige(hier && !!wahl.saal); };
   addEventListener('saal', () => { saalLaden(); if (modell) { modell.zeige(true); modell.stelle(wahl.saal); } saalZeigen(); });
   addEventListener('resize', () => modell && modell.messen()); addEventListener('pointermove', () => modell && wahl.saal && modell.maus(maus), { passive: true });

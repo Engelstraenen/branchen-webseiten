@@ -40,6 +40,12 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;p
 .buehne::before,.buehne::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none}
 .buehne::before{top:0;height:150px;background:linear-gradient(rgba(36,20,8,.62),transparent)}.buehne::after{bottom:0;height:170px;background:linear-gradient(0deg,rgba(36,20,8,.72),transparent)}
 
+/* Vor dem Haus: heller Marmor ohne Schatten, dafür dunkle Schrift */
+.buehne::before,.buehne::after{transition:opacity .4s}[data-welt=strasse] .buehne::before,[data-welt=strasse] .buehne::after{opacity:0}
+[data-welt=strasse] .kopf,.vor-der-tuer .schub{color:var(--tinte)}.vor-der-tuer svg,.vor-der-tuer .schub{filter:none;text-shadow:none}.plan.vor-der-tuer path{stroke:var(--tinte)}.plan.vor-der-tuer circle{fill:var(--tinte)}
+/* Beim Durchgehen liegt Messing hinter der Schrift */
+.im-fach .kopf,.im-fach .vor-der-tuer .schub{color:#fff}.im-fach .plan.vor-der-tuer path{stroke:#fff}.im-fach .plan.vor-der-tuer circle{fill:#fff}.im-fach .buehne::before,.im-fach .buehne::after{opacity:1!important}
+
 /* Flacher Flügel, nur wenn kein 3D möglich ist */
 .fluegel{position:absolute;z-index:2;top:-2%;bottom:-2%;left:0;width:clamp(26px,4.4vw,78px);margin-left:-2vw;background:linear-gradient(90deg,#3b2608,#a98142 16%,#f0d9a2 30%,#a57c3c 46%,#6b4a1a 70%,#c49a56 86%,#2d1c05);box-shadow:-26px 0 60px rgba(30,16,2,.45),34px 0 60px rgba(30,16,2,.35);visibility:hidden}
 
