@@ -75,7 +75,7 @@ class Raum3D {
     g.uHimF.value.set(T.zenit.r * .34 + T.horizont.r * .29 + T.dunst.r * .06, T.zenit.g * .34 + T.horizont.g * .29 + T.dunst.g * .06, T.zenit.b * .34 + T.horizont.b * .29 + T.dunst.b * .06); g.uLampe.value.set(1, .60, .30).multiplyScalar(T.lampe * .75);
     const w = stundengewicht(h); g.uGewicht.value.set(...w); g.uGewicht2.value.set(w[4], 0);
     // Schattenkarte nur neu, wenn sich Sonne, Raum oder Höhe geändert haben
-    const s = this.sok, k = raum.d.kasten, hash = raum.name + S.x.toFixed(3) + S.y.toFixed(3) + this.hoehe.toFixed(0); if (S.y < 0 || hash === this.sonnenHash) return; this.sonnenHash = hash;
+    const s = this.sok, k = raum.d.kasten, hash = raum.name + S.x.toFixed(3) + S.y.toFixed(3) + this.hoehe.toFixed(0); if (this.sonnenHash && S.y < 0 || hash === this.sonnenHash) return; this.sonnenHash = hash;
     const m = new V3((k[0] + k[1]) / 2, (k[2] + k[3]) / 2, (k[4] + k[5]) / 2); s.position.copy(m).addScaledVector(S, 60); s.lookAt(m); s.updateMatrixWorld(true); const q = new V3(); let l = 1e9, r = -1e9, u = 1e9, o = -1e9; for (let i = 0; i < 8; i++) { q.set(k[i & 1], k[2 + (i >> 1 & 1)], k[4 + (i >> 2)]).applyMatrix4(s.matrixWorldInverse); l = Math.min(l, q.x); r = Math.max(r, q.x); u = Math.min(u, q.y); o = Math.max(o, q.y); }
     s.left = l; s.right = r; s.bottom = u; s.top = o; s.near = 1; s.far = 110; s.updateProjectionMatrix(); g.uSM.value.multiplyMatrices(s.projectionMatrix, s.matrixWorldInverse); g.uSP.value.y = Math.max(r - l, o - u) / this.sch.width * 1.6;
     this.durchgang(raum, 'schatten', s, this.sch);
