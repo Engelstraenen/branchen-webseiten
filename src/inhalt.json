@@ -1,0 +1,26 @@
+{
+ "name":"ELISENTOR","zusatz":"Grand Hotel am Fluss","titel":"ELISENTOR. Grand Hotel am Fluss",
+ "beschreibung":"Grand Hotel mit Badehalle, Restaurant, Flusssuiten und Ballsaal. Durch die Drehtür gehen, umsehen und direkt buchen.",
+ "farben":{"marmor":"#f2ece1","stein":"#e2d8c7","tinte":"#241a14","akzent":"#7a3b1e"},
+ "kontakt":{"mail":"empfang@elisentor.example","ort":"Fiktiver Betrieb, Demo-Webseite"},
+ "welten":[
+  {"id":"halle","nav":"Halle","img":"d3","fx":0.5,"titel":"Kommen Sie rein","text":"Ihr Koffer ist schon unterwegs nach oben. Der Empfang steht links hinter der Treppe und ist die ganze Nacht besetzt."},
+  {"id":"bad","nav":"Badehalle","img":"d5","fx":0.5,"titel":"25 Meter unter Glas","text":"Das Wasser hat 28 Grad. Bis neun Uhr morgens gehören die beiden linken Bahnen den Schwimmern."},
+  {"id":"restaurant","nav":"Restaurant","img":"d6","fx":0.42,"titel":"Heute kocht er selbst","text":"Sechs Gänge, zwei Stunden, kein Dresscode. Wann dürfen wir Ihren Tisch decken?"},
+  {"id":"suite","nav":"Suiten","img":"d7","fx":0.12,"titel":"Oben wird es still","text":""},
+  {"id":"ballsaal","nav":"Ballsaal","img":"d8","fx":0.5,"titel":"Platz für alle, die kommen","text":""}
+ ],
+ "zimmer":[
+  {"id":"park","name":"Zimmer zum Park","blick":"Park","qm":42,"bett":"180 cm","preis":420,"fx":0.8,"text":"Dritte Etage, Kastanien vor dem Fenster. Das Bad hat Tageslicht."},
+  {"id":"fluss","name":"Suite zum Fluss","blick":"Fluss","qm":78,"bett":"200 cm","preis":890,"fx":0.05,"text":"Zwei Räume, sieben Meter Fensterfront. Abends legen gegenüber die Ausflugsschiffe an."},
+  {"id":"salon","name":"Salonsuite","blick":"Fluss und Park","qm":118,"bett":"200 cm","preis":1450,"fx":0.95,"text":"Eigenes Esszimmer für acht Gäste. Auf Wunsch deckt das Restaurant bei Ihnen oben."}
+ ],
+ "saison":[0.8,0.8,0.9,1,1.1,1.1,1,1,1.15,1.05,0.9,1.25],
+ "tische":["18:30","20:00","21:15"],
+ "saal":[
+  {"gaeste":50,"art":"Eine lange Tafel","text":"Alle sitzen an einem Tisch, 25 auf jeder Seite. Der Rest des Saals bleibt zum Tanzen frei."},
+  {"gaeste":150,"art":"15 runde Tische","text":"Zehn Plätze je Tisch, Tanzfläche unter dem Kronleuchter, die Band steht vor dem Vorhang."},
+  {"gaeste":400,"art":"Reihen zur Bühne","text":"Bestuhlung für Vortrag oder Konzert, mit Mittelgang. Umbau auf Abendessen in 90 Minuten."}
+ ],
+ "beispiele":["Der Portier wusste am zweiten Tag, dass ich morgens links aus der Tür will, zum Laufen.","Wir hatten 140 Gäste, und um Mitternacht gab es noch einmal Suppe für alle.","Um sieben allein in der Badehalle. Dafür stehe ich auch im Urlaub auf."]
+}
