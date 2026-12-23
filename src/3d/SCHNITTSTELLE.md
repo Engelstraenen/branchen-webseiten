@@ -13,6 +13,7 @@ Achsen 1..17 von links, Etagen 1..5 von unten. Ein Raum belegt mehrere Achsen: `
   - `nacht` 0 = helles, warmes Tages-/Abendlicht · 1 = blaue Stunde (P8).
   - `auf` 0..1: Hauswand löst sich ab (P5): die Fassade gleitet in Geschoss-Streifen nach oben/vorn weg, dahinter stehen die Räume als offene Zimmer mit Wandfarbe `ton`, Kronleuchter, Bett, Lampen, Sesseln, Bildern. Bei `auf` = 1 gilt eine eigene Kamera: ca. 2 Etagen × 4 Räume im Bild, Mitte `ziel` (am Rand begrenzt); Hochformat ca. 3 Etagen × 1–2 Räume.
   - `tief` 0..1: Kamera fährt von dort hinunter vor den Mittelbogen des Erdgeschosses, bis er bei 1 das Bild füllt.
+  - `rand` [oben, unten] in Anteilen der Bildhöhe (freiwillig): Das Motiv rückt in den freien Bereich dazwischen.
 - `h.licht(nummern)` Set/Array der Räume mit Licht; Wechsel wandert als weiche Welle übers Haus (ca. 900 ms).
 - `h.treffe(x, y)` CSS-Pixel im Canvas → Raumnummer oder `null` (auch im aufgeschnittenen Haus).
 - `h.ort(nr)` → `{x,y,b,h}` Rechteck in CSS-Pixeln: alle Fenster des Raums; `h.ort(nr,'mitte')` = die mittlere Fensteröffnung; `h.ort('bogen')` = Mittelbogen; im Schnitt `h.ort(nr)` = der offene Raum. Muss im selben Bild wie `setze` stimmen.

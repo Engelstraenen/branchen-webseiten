@@ -1,3 +1,4 @@
 node_modules/
 site/assets/img/*.jpg
 site/assets/film/
+src/3d/node_modules

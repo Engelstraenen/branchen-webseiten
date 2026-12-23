@@ -22,7 +22,7 @@
   const nacht = (nr, d) => { const r = R[nr]; return Math.round((I.arten[r.art].preis + (r.etage - 1) * 20) * I.saison[d.getMonth()] * ([5, 6].includes(d.getDay()) ? 1.15 : 1) / 10) * 10; };
   const summe = nr => { let s = 0; for (let i = 0; i < naechte(); i++) s += nacht(nr, plus(an, i)); return s; };
 
-  const lichter = () => h.licht(ort === 'abend' ? I.raeume.map(r => r.nr).filter(istFrei) : [wahl]);
+  const lichter = () => h.licht(ort === 'schnitt' ? I.raeume.map(r => r.nr) : ort === 'abend' ? I.raeume.map(r => r.nr).filter(istFrei) : [wahl]);
   const zeige = () => {
     const r = R[wahl], a = I.arten[r.art], fr = istFrei(wahl), n = naechte(), nt = n === 1 ? '1 Nacht' : `${n} Nächte`, zahl = I.raeume.filter(x => istFrei(x.nr)).length;
     $$('.nr').forEach(s => s.value = wahl); rahmen[0].querySelector('b').textContent = `${a.name} ${wahl}, ${a.qm} m²`;
@@ -47,15 +47,18 @@
   const foto = (n, da, stil = 'none', deck = 1) => { const f = F[n]; f.style.visibility = da ? 'visible' : 'hidden'; if (!da) return f; f.style.opacity = deck; f.firstElementChild.style.transform = stil; f.style.clipPath = 'none'; f.style.transform = 'none'; return f; };
   const kapitel = () => { let k = 'haus'; for (const n in HALT) if (q >= HALT[n][0] - .45) k = n; return k; };
 
+  /* Platz, den Leiste und Tabelle über dem Haus brauchen */
+  const rand = (auf, abend, tief) => { const hoch = B / H < .75, flachB = H < 500, w = hoch ? (auf ? [.1, .4] : abend ? [.06, 0] : [0, 0]) : auf ? (flachB ? [.14, .4] : [.1, .33]) : abend ? (flachB ? [.34, .1] : [.2, .07]) : [0, 0]; return auf ? w.map(x => x * (1 - weich(klemm(tief * 1.6)))) : w; };
   const takt = zeit => {
     requestAnimationFrame(takt); if (!sichtbar) return;
     const zq = klemm((scrollY - weg.offsetTop) / H, 0, ENDE); q = Math.abs(zq - q) > 3 ? zq : mix(q, zq, .16);
     mausZ = mausZ.map((m, i) => mix(m, maus[i], .06)); const neu = kapitel();
     if (neu !== ort) { ort = neu; document.body.dataset.ort = ort; $$('.stock a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + (ort === 'blick' ? 'fenster' : ort))); lichter(); }
+    if (document.body.classList.contains('oben') !== q < .3) document.body.classList.toggle('oben', q < .3);
     /* Haus */
     const s = q < 7 ? weich(von(q, .25, 1.25)) + von(q, 2.3, 3.4) : 0, auf = q > 6 && q < 11 ? 1 : 0, tief = von(q, 8.4, 9.6), abend = q > 11.6;
     const atem = abend ? .1 * (1 - weich(von(q, 12.9, 13.9))) : 0;
-    if (q < 3.45 || (q > 6.3 && q < 9.62) || q > 12.8) h.setze({ s: s + atem, nacht: abend ? 1 : 0, auf, tief: auf ? tief : 0, ziel: auf ? paar[teil] : wahl, maus: mausZ, zeit });
+    if (q < 3.45 || (q > 6.3 && q < 9.62) || q > 12.8) h.setze({ s: s + atem, nacht: abend ? 1 : 0, auf, tief: auf ? tief : 0, ziel: auf ? paar[teil] : wahl, rand: rand(auf, abend, tief), maus: mausZ, zeit });
     haus.style.transform = abend ? `translateY(${(1 - weich(von(q, 12.8, 13.9))) * 100}%)` : 'none';
     /* Durchs Fenster: das Foto sitzt in der Öffnung, bis sie das Bild füllt */
     const fb = foto('blick', q > 2.75 && q < 5.25, `scale(${mix(1.16, 1, weich(von(q, 2.75, 4)))}) translate(${mausZ[0] * -1.2}%,${mausZ[1] * -.8}%)`, von(q, 2.75, 3.1)); if (q > 2.75 && q < 3.4) oeffnung(fb, h.ort(wahl, 'mitte'));
@@ -71,7 +74,7 @@
     /* Rahmen am Fenster */
     const zeig = ort === 'schnitt' && q > 7 && q < 8.45 ? 2 : (ort === 'fenster' && q > 1 && q < 2.75) || (ort === 'abend' && q > 13.85) ? 1 : 0;
     rahmen.forEach((r, i) => { const da = i < zeig; r.classList.toggle('an', da); if (!da) return; const nr = zeig === 2 ? paar[i] : wahl, o = h.ort(nr); r.style.transform = `translate(${o.x}px,${o.y}px)`; r.firstElementChild.style.width = o.b + 'px'; r.firstElementChild.style.height = o.h + 'px'; r.lastElementChild.style.transform = `translate(${klemm(o.b / 2, 90 - o.x, B - 90 - o.x)}px,${zeig === 2 ? 0 : o.h + 8}px) translateX(-50%)`; const t = `${I.arten[R[nr].art].name} ${nr}, ${I.arten[R[nr].art].qm} m²`; if (r.lastElementChild.textContent !== t) r.lastElementChild.textContent = t; });
-    WORT.forEach(w => { const [a, b] = HALT[w.dataset.w], letzte = w.dataset.w === 'abend', d = w.dataset.w === 'haus' ? 1 - von(q, .2, .6) : von(q, a - .3, a) * (letzte ? 1 : 1 - von(q, b, b + .25)); w.style.opacity = d; w.style.visibility = d > .02 ? 'visible' : 'hidden'; if (w.dataset.w !== 'haus') w.style.transform = `translateY(${(1 - d) * (q < a ? 26 : -26)}px)`; });
+    WORT.forEach(w => { const [a, b] = HALT[w.dataset.w], letzte = w.dataset.w === 'abend', d = w.dataset.w === 'haus' ? 1 - von(q, .2, .6) : von(q, a - .3, a) * (letzte ? 1 : 1 - von(q, b, b + .25)); w.style.opacity = d; w.style.visibility = d > .02 ? 'visible' : 'hidden'; if (w.dataset.w !== 'haus') w.style.transform = `translateY(${(1 - d) * -22}px)`; });
   };
 
   /* Bedienung */
@@ -86,6 +89,7 @@
   const menue = $('.menue'); $('.menue-knopf').onclick = () => menue.showModal(); $('.menue-zu').onclick = () => menue.close();
   const springe = (id, sanft) => { if (!HALT[id]) return false; scrollTo({ top: weg.offsetTop + (HALT[id][0] + (id === 'haus' ? 0 : .12)) * H, behavior: sanft && Math.abs(scrollY / H - HALT[id][0]) < 3 ? 'smooth' : 'instant' }); return true; };
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; if (menue.open) menue.close(); if (springe(a.hash.slice(1), true)) { e.preventDefault(); history.replaceState(null, '', a.hash); } });
+  const ausLink = new URLSearchParams(location.search).get('zimmer'); if (R[ausLink]) waehle(ausLink);
   if (location.hash) springe(location.hash.slice(1)); new IntersectionObserver(([x]) => { sichtbar = x.isIntersecting; h.halt(!sichtbar); }).observe(weg);
   new IntersectionObserver(([x]) => document.body.classList.toggle('auf-papier', x.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe($('.papier'));
   $('#anfrage').onsubmit = e => { e.preventDefault(); const f = e.target, m = $('.meldung'); m.classList.remove('ok'); if (!ab) return m.textContent = 'Bitte wählen Sie oben noch den Abreisetag.'; if (!istFrei(wahl)) return m.textContent = `Zimmer ${wahl} ist an diesen Tagen belegt. Bitte wählen Sie ein Fenster mit Licht.`; if (!f.elements.name.value.trim()) { f.elements.name.focus(); return m.textContent = 'Auf welchen Namen dürfen wir reservieren?'; } if (!f.elements.mail.value || !f.elements.mail.checkValidity()) { f.elements.mail.focus(); return m.textContent = 'Bitte prüfen Sie die E-Mail-Adresse.'; } m.classList.add('ok'); m.textContent = 'Das ist eine Demo: Es wurde nichts verschickt. In der echten Seite käme jetzt die Bestätigung.'; };

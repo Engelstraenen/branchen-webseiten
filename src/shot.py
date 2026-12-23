@@ -8,7 +8,11 @@ async def g(b, n, w, h, m):
     c = await b.new_context(viewport={'width': w, 'height': h}, has_touch=m, is_mobile=m); s = await c.new_page()
     if flach: await s.route('**/haus3d.js*', lambda r: r.abort())
     s.on('console', lambda x: print(n, x.type, x.text) if x.type in ('error', 'warning') else 0); s.on('pageerror', lambda x: print('FEHLER', n, x))
-    await s.goto('http://localhost:4741/'); await s.wait_for_timeout(900)
+    await s.goto('http://localhost:4741/')
+    if not flach:
+        try: await s.wait_for_function("document.body.classList.contains('drei-d')", timeout=40000)
+        except Exception: print('FEHLER 3D nicht fertig', n)
+    await s.wait_for_timeout(900)
     for i, q in enumerate(Q): await s.evaluate(f'scrollTo(0,{q}*document.querySelector(".buehne").clientHeight)'); await s.wait_for_timeout(850); await s.screenshot(path=f'{o}{n}{i:02}.png')
     await s.evaluate("scrollTo(0,document.querySelector('#anfragen').offsetTop)"); await s.wait_for_timeout(300); await s.screenshot(path=f'{o}{n}17.png')
     print(n, 'Querscroll', await s.evaluate('document.documentElement.scrollWidth-innerWidth')); await c.close()

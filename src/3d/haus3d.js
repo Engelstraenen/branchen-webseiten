@@ -135,6 +135,8 @@ window.Haus3D=function(canvas,opt){
       const C={h:ha,cx:klemm(ce,-cm,cm),cy:misch(ey(eb)+3.98,klemm(ty+1.9,5.8+ha/2-1.1,26.3-ha/2+1.5),k),d:misch(15.5,17,k),ox:0,oy:0,z0:-.5};C.oy=misch(ey(eb+1)+.9,ty+1.7,k)-C.cy
       if(tief>0){const hb=Math.min(3.55,(c>1?2.2:2.26)/c),D={h:hb,cx:0,cy:misch(1.72,1.9,klemm(hb/3.5)),d:Math.min(hb/2/Math.tan(.44),3.6),z0:(k?.9:.06)+M.BZ},g=weich(0,.66,tief),f=weich(.22,1,tief);C.cx=misch(C.cx,0,weich(0,.44,tief));C.cy=misch(C.cy,D.cy,g);C.h=lmisch(C.h,D.h,f);C.d=lmisch(C.d,D.d,f);C.z0=misch(C.z0,D.z0,g);C.oy*=1-g}
       const g=weich(0,1,auf);K_={h:lmisch(K_.h,C.h,g),cx:misch(K_.cx,C.cx,g),cy:misch(K_.cy,C.cy,g),d:lmisch(K_.d,C.d,g),ox:misch(K_.ox,0,g),oy:misch(K_.oy,C.oy,g),z0:misch(K_.z0,C.z0,g)}}
+    // freier Rand oben und unten (Anteile der Bildhöhe) für Leisten und Tabellen der Seite
+    if(q.rand&&(q.rand[0]||q.rand[1])){const[o,un]=q.rand,h=K_.h/(1-o-un),cy=K_.cy-(un-o)/2*h;K_.oy+=K_.cy-cy;K_.d*=h/K_.h;K_.h=h;K_.cy=cy}
     const mx=q.maus?+q.maus[0]||0:0,my=q.maus?+q.maus[1]||0:0,ruhig=(1-weich(1.4,2,s)*(1-auf))*(1-weich(.6,1,tief));K_.ox+=mx*K_.d*.055*ruhig;K_.oy-=my*K_.d*.022*ruhig
     Object.assign(B,{cx:K_.cx,cy:K_.cy,h:K_.h,w:K_.h*c,ex:K_.cx+K_.ox,ey:Math.max(K_.cy+K_.oy,UFER.Wy+1.2),d:K_.d,z0:K_.z0});return{r,ta,te,s,auf,tief}}
   const v3=(v,a,b,t)=>v.set(misch(a[0],b[0],t),misch(a[1],b[1],t),misch(a[2],b[2],t))

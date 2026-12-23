@@ -23,6 +23,7 @@ for et, breiten in I['etagen'].items():
 
 daten = {k: I[k] for k in ('name', 'farben', 'achsen', 'start', 'vergleich', 'arten', 'toene', 'hoehe', 'saison')}
 daten |= {'raeume': raeume, 'haus3d': f'assets/js/haus3d.js?v={V}' if (S / 'assets/js/haus3d.js').exists() else None}
+UNTER = [('zimmer', 'Alle 33 Zimmer'), ('wintergarten', 'Karte Wintergarten'), ('badehaus', 'Badegang'), ('etage', 'Eine Etage mieten'), ('anreise', 'Anreise')]
 STOCK = [('haus', 'Das Haus'), ('fenster', 'Ihr Fenster'), ('zimmer', 'Ihr Zimmer'), ('schnitt', 'Zimmer vergleichen'), ('garten', 'Wintergarten'), ('bad', 'Badehaus'), ('abend', 'Freie Zimmer')]
 auswahl = ''.join(f'<option value="{r["nr"]}">{r["nr"]}, {I["arten"][r["art"]]["name"]}</option>' for r in raeume)
 akz = f['akzent'][1:]
@@ -34,7 +35,7 @@ akz = f['akzent'][1:]
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/gildadisplay-latin.woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v={V}"><link rel="stylesheet" href="assets/css/style.css?v={V}">
 <style>:root{{--stein:{f['stein']};--akzent:{f['akzent']};--tinte:{f['tinte']};--nacht:{f['nacht']}}}</style></head>
-<body data-ort="haus"><a class="sprung" href="#anfragen">Direkt zur Anfrage</a>
+<body data-ort="haus" class="oben"><a class="sprung" href="#anfragen">Direkt zur Anfrage</a>
 <header class="kopf"><a class="marke" href="#haus">{e(I['name'])}</a><div><button class="menue-knopf" type="button">Menü</button><a class="knopf" href="#abend">Zimmer<span>&nbsp;wählen</span></a></div></header>
 <main><div class="weg"><div class="buehne">
 <div class="haus"><div class="flach">{bild('f1', True)}<div class="nachtbild">{bild('f8')}</div><canvas class="laeden" aria-hidden="true"></canvas></div><div class="schnittbild">{bild('f5')}</div><canvas class="haus3d" aria-hidden="true"></canvas></div>
@@ -45,18 +46,18 @@ akz = f['akzent'][1:]
 <section class="wort titel" data-w="haus"><h1>{e(I['name'])}</h1><p>{e(I['zusatz'])}</p></section>
 <section class="wort" data-w="fenster"><h2>Welches Fenster ist Ihres?</h2><p>Tippen Sie eins an, dann geht das Licht an. Oder Sie wählen nach Nummer.</p><label class="nummer">Zimmer <select class="nr">{auswahl}</select></label></section>
 <section class="wort" data-w="blick"><h2 class="blick-titel"></h2><p class="blick-text"></p></section>
-<section class="wort" data-w="zimmer"><p class="gross-nr"></p><div><h2 class="z-name"></h2><p class="z-text"></p><a class="mehr" href="#abend">Wann ist es frei?</a></div></section>
+<section class="wort" data-w="zimmer"><p class="gross-nr"></p><div><h2 class="z-name"></h2><p class="z-text"></p><a class="mehr" href="zimmer.html">Alle 33 Zimmer ansehen</a></div></section>
 <section class="wort" data-w="schnitt"><h2>Zwei Zimmer vergleichen</h2><p>Tippen Sie nacheinander zwei an.</p><div class="tafel"><table class="vergleich"><tbody></tbody></table></div></section>
-<section class="wort" data-w="garten"><h2>Ein Tisch unter Palmen</h2><p class="g-text"></p><div class="wahl zeiten" role="group" aria-label="Tageszeit"><button type="button" value="morgen" aria-pressed="false">Frühstück</button><button type="button" value="nachmittag" aria-pressed="false">Nachmittag</button><button type="button" value="abend" aria-pressed="true">Abend</button></div></section>
-<section class="wort" data-w="bad"><h2>Das Wasser hat 36 Grad</h2><p>Unter dem Haus liegt das alte Badehaus. Grüner Marmor, zwölf Säulen, geöffnet von sechs bis 23 Uhr. Wischen Sie den Dampf zur Seite.</p></section>
+<section class="wort" data-w="garten"><h2>Ein Tisch unter Palmen</h2><p class="g-text"></p><div class="wahl zeiten" role="group" aria-label="Tageszeit"><button type="button" value="morgen" aria-pressed="false">Frühstück</button><button type="button" value="nachmittag" aria-pressed="false">Nachmittag</button><button type="button" value="abend" aria-pressed="true">Abend</button></div><a class="mehr" href="wintergarten.html">Die Karte ansehen</a></section>
+<section class="wort" data-w="bad"><h2>Das Wasser hat 36 Grad</h2><p>Unter dem Haus liegt das alte Badehaus. Grüner Marmor, zwölf Säulen, geöffnet von sechs bis 23 Uhr. Wischen Sie den Dampf zur Seite.</p><a class="mehr" href="badehaus.html">Der Badegang in fünf Schritten</a></section>
 <section class="wort" data-w="abend" aria-label="Freie Zimmer"><div class="tage"><button type="button" class="z" aria-label="Eine Woche früher">‹</button><ol></ol><button type="button" class="v" aria-label="Eine Woche später">›</button></div><p class="hinweis" aria-live="polite"></p>
 <div class="leiste"><p class="l-zimmer"><b></b><span></span></p><p class="l-zeit"><b></b><span></span></p><p class="l-preis"><b></b><span></span></p><a class="knopf" href="#anfragen">Weiter</a></div></section>
 <nav class="stock" aria-label="Im Haus"><ol>{''.join(f'<li><a href="#{a}">{b}</a></li>' for a, b in STOCK)}</ol></nav>
 </div></div>
 <section class="papier" id="anfragen" aria-labelledby="a-titel"><h2 id="a-titel">Wir lassen das Licht an</h2>
 <div class="anfrage"><dl class="zeilen"></dl><form id="anfrage" novalidate><label class="feld">Zimmer<select class="nr">{auswahl}</select></label><label class="feld">Name<input name="name" autocomplete="name"></label><label class="feld">E-Mail<input name="mail" type="email" autocomplete="email"></label><button class="knopf" type="submit">Zimmer anfragen</button><p class="meldung" role="status"></p><p class="klein">Preise pro Zimmer mit Frühstück. Bis 18 Uhr am Vortag kostenfrei stornierbar.</p></form></div>
-<div class="stimmen"><p>Beispiele, noch keine echten Bewertungen</p>{''.join(f'<blockquote>{e(b)}</blockquote>' for b in I['beispiele'])}</div></section></main>
+<p class="ganz"><a href="etage.html">Sie kommen mit vielen? Mieten Sie eine ganze Etage.</a></p><div class="stimmen"><p>Beispiele, noch keine echten Bewertungen</p>{''.join(f'<blockquote>{e(b)}</blockquote>' for b in I['beispiele'])}</div></section></main>
 <footer class="fuss"><p class="marke">{e(I['name'])}</p><address><a href="mailto:{ko['mail']}">{ko['mail']}</a><br>{ko['ort']}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Zimmer sind erfunden.</p></footer>
-<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I['name'])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{''.join(f'<li><a href="#{a}">{b}</a></li>' for a, b in STOCK)}</ol><a class="knopf" href="#abend">Zimmer wählen</a></dialog>
+<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I['name'])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{''.join(f'<li><a href="#{a}">{b}</a></li>' for a, b in STOCK)}</ol><p class="unter">{''.join(f'<a href="{a}.html">{b}</a>' for a, b in UNTER)}</p><a class="knopf" href="#abend">Zimmer wählen</a></dialog>
 <script type="application/json" id="inhalt">{json.dumps(daten, ensure_ascii=False).replace('</', '<\\/')}</script><script defer src="assets/js/flach.js?v={V}"></script><script defer src="assets/js/fassade.js?v={V}"></script></body></html>''')
 print('ok', len(raeume), 'Zimmer')

@@ -5,7 +5,7 @@ URL = 'http://localhost:4741/'; o = sys.argv[1] if len(sys.argv) > 1 else None
 async def lauf(p, n):
     b = await (p.chromium.launch(args=['--use-angle=metal']) if n == 'chromium' else p.webkit.launch())
     c = await b.new_context(**(p.devices['iPhone 14'] if n == 'webkit' else {'viewport': {'width': 1440, 'height': 810}})); s = await c.new_page(); s.on('pageerror', lambda x: print('FEHLER', n, x))
-    await s.goto(URL); await s.wait_for_timeout(700)
+    await s.goto(URL); await s.wait_for_function("document.body.classList.contains('drei-d')", timeout=40000); await s.wait_for_timeout(1500)
     async def zu(id): await s.evaluate(f"FASSADE.springe('{id}')"); await s.wait_for_timeout(1500)
     async def tippe(x, y): await (s.touchscreen.tap(x, y) if n == 'webkit' else s.mouse.click(x, y))
     B, H = s.viewport_size['width'], s.viewport_size['height']
