@@ -118,7 +118,7 @@
     if (!A.raum) spule(A, pa); if (B !== A && !B.raum) spule(B, 0);
     wasser.zeichnen({ a: A, b: B.tex ? B : A, t: B.tex ? T : 0, zeit, warm, zeiger, na: A.film || A.raum ? 0 : pa * .10, nb: 0 });
   };
-  $('canvas', buehne).addEventListener('webglcontextlost', () => { verloren = true; raum = null; document.documentElement.classList.remove('gl'); ohneGl(Math.max(0, aktiv)); });
+  $('canvas', buehne).addEventListener('webglcontextlost', () => { verloren = true; raum = null; document.documentElement.classList.remove('gl', 'raum'); ohneGl(Math.max(0, aktiv)); });
   new ResizeObserver(() => { messen(); weg(); }).observe(document.body); messen(); weg(); requestAnimationFrame(bild);
 
   /* Suite */

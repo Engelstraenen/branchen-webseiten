@@ -166,5 +166,6 @@ table{width:100%;border-collapse:collapse}caption{text-align:left;padding-bottom
 .fuss-netz small{grid-column:1/-1;font-size:15px;font-weight:400}.fuss-netz svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:900px){.fuss-netz section{flex:none}.fuss .fuss-netz ul{display:grid;grid-template-columns:1fr 1fr}}
 /* Halle und Suite in 3D: hellere Bühne, dafür Schatten direkt am Text */
-.raum .kap-innen h2,.raum .kap-innen p,.raum .kap-innen>a{text-shadow:0 0 2px rgba(14,22,40,.35),0 2px 22px rgba(14,22,40,.6)}.raum .wahl *,.raum .wahl{text-shadow:none}
-@media(max-width:900px){.raum #suite .kap-innen::before{background:linear-gradient(180deg,transparent 8%,rgba(14,22,40,.5) 36%,rgba(14,22,40,.18) 58%,transparent 80%)}}
+.raum .kap-innen>div:first-child :is(h2,p,a){text-shadow:0 0 2px rgba(14,22,40,.35),0 2px 22px rgba(14,22,40,.6)}
+@media(max-width:900px) and (orientation:portrait){.raum #suite .kap-innen::before{background:linear-gradient(180deg,transparent,rgba(14,22,40,.16) 18%,rgba(14,22,40,.34) 36%,rgba(14,22,40,.20) 56%,transparent 80%)}}
+@media(max-height:500px){.raum #suite .kap-innen::before{background:linear-gradient(78deg,rgba(14,22,40,.5),rgba(14,22,40,.16) 34%,transparent 56%)}}
