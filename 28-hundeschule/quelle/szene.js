@@ -102,7 +102,7 @@ export async function szene(leinwand, { basis, v, klein, ruhig, dichte: dVor }) 
     kamera.position.copy(ort); kamera.lookAt(hin); kamera.setViewOffset(B, H, -s.sx * H, s.sy * H, B, H); kamera.updateMatrixWorld();
 
     zimmer.material.uniforms.uDunst.value = s.raum;
-    for (const m of [mStadt, mHaus]) { m.uniforms.uDunst.value = s.dunst; m.uniforms.uHell.value = 1.0; }
+    for (const m of [mStadt, mHaus]) { m.uniforms.uDunst.value = s.dunst; m.uniforms.uHell.value = s.hell; }
     const E = s.faden; const dick = klemm(.42 + (s.dist - 6) * .030, .5, 1.45); for (const m of [mF, mS]) { m.uniforms.uDick.value = dick; m.uniforms.uEnde.value = E; m.uniforms.uHub.value = s.hub; }
     const ringe = Math.min(f.n - 1, Math.ceil(E / f.schritt)); f.geo.setDrawRange(0, ringe * f.proRing); f.sch.setDrawRange(0, ringe * f.proSch);
 

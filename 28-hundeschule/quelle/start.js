@@ -34,7 +34,7 @@ const stand = (y) => {
 function texte() {
   const y = scrollY;
   halte.forEach((h, i) => {
-    const rein = i ? klemm((y - oben[i] + H * .30) / (H * .24)) : 1, raus = i === teil ? 1 : !i ? klemm((oben[0] + H * .46 - y) / (H * .32)) : klemm((oben[i] + h.hoch - H + H * .06 - y) / (H * .30)), o = weich(Math.min(rein, raus));
+    const rein = i === 7 ? klemm((y - oben[i] + H * .12) / (H * .12)) : i ? klemm((y - oben[i] + H * .30) / (H * .24)) : 1, raus = i === teil ? 1 : !i ? klemm((oben[0] + H * .46 - y) / (H * .32)) : klemm((oben[i] + h.hoch - H + H * .06 - y) / (H * .30)), o = weich(Math.min(rein, raus));
     if (h.o === o) return; h.o = o; h.blatt.style.opacity = o.toFixed(3); h.haft.classList.toggle('zu', o < .5);
   });
 }

@@ -1,6 +1,7 @@
 /* Das Viertel: eine feste Bühne mit dem Holzmodell, darüber laufen die Halte */
 .fahrt{position:relative}
-.tisch{position:sticky;top:0;height:100svh;height:100lvh;margin-bottom:-100svh;margin-bottom:-100lvh;overflow:hidden;background:var(--kiesel)}
+.tischlauf{position:absolute;inset:0;pointer-events:none}
+.tisch{position:sticky;top:0;height:100svh;height:100lvh;overflow:hidden;background:var(--kiesel)}
 .tisch picture,.tisch canvas,.halt-bild{position:absolute;inset:0;width:100%;height:100%}
 .tisch img,.halt-bild,.foto-auf img{width:100%;height:100%;object-fit:cover;display:block}
 .tisch canvas{opacity:0;transition:opacity .45s linear}
@@ -64,7 +65,7 @@
  .schluss h2{font-size:clamp(2.3rem,10.4vw,4.4rem)}.schluss p{margin:12px 0 18px;font-size:1.0625rem}
 }
 @media(min-aspect-ratio:21/20) and (max-height:520px){
- .anfang .innen{top:64px;max-width:47vw}.viertel h1{font-size:3.3rem}.anfang p{margin-top:10px;font-size:1rem;line-height:1.4}
+ .anfang .innen{top:62px;max-width:52vw}.viertel h1{font-size:2.9rem}.anfang p{margin-top:8px;font-size:1rem;line-height:1.4}
  .ort .innen{top:calc(50svh + 26px);width:43vw}.ort h2{font-size:1.7rem;margin:0 0 4px}.nr{font-size:.9375rem;line-height:1.2}
  .ort .innen>p:not(.nr){font-size:.9375rem;line-height:1.35}.ort ol{margin:7px 0 9px}.ort ol li{padding:4px 0;font-size:.9375rem;line-height:1.25;grid-template-columns:4.6rem 1fr}
  .tun{flex-wrap:nowrap;gap:16px}.tun .knopf{min-height:44px;padding:0 18px;white-space:nowrap}.zurueck,.hin{line-height:44px;white-space:nowrap}
@@ -79,5 +80,6 @@
 .ohne-3d .nadeln{position:absolute;left:var(--rand);bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:6px;z-index:2}
 .ohne-3d .nadeln button{position:static;visibility:visible;width:auto;height:48px;padding:0 14px;background:var(--hell);border-radius:4px;font-weight:600}
 .ohne-3d .nadeln button::after{all:unset;content:attr(data-name)}
+@media(min-aspect-ratio:21/20) and (max-height:520px){.ohne-3d .nadeln{right:22rem;bottom:auto;top:calc(50svh - 40px);flex-wrap:wrap}}
 .ohne-3d .nadeln button[aria-pressed=true]{background:var(--cognac);color:var(--weiss)}
 @media(max-aspect-ratio:21/20){.ohne-3d .nadeln{left:14px;right:14px;bottom:auto;top:calc(72px + 6.2rem);flex-wrap:wrap}}

@@ -9,7 +9,7 @@ export const BLICKE = {
   spielplatz: { ziel: [-1.75, .5, -7.0], az: -152, el: 27, r: 1.95, hoch: { r: 1.75, el: 31 }, ab: { az: -161, el: 24, r: .92 } },
   markt: { ziel: [2.45, .62, -3.0], az: -177, el: 24, r: 2.0, hoch: { r: 1.85, el: 27 }, ab: { az: -184, el: 21, r: .94 } },
   wiese: { ziel: [10.95, .5, -4.6], az: -203, el: 22, r: 2.3, hoch: { r: 2.0, el: 28 }, ab: { az: -212, el: 20, r: .94 } },
-  schulraum: { ziel: [11.55, .42, 6.45], az: -266, el: 33, r: 1.6, hoch: { r: 1.45, el: 37 }, ab: { az: -274, el: 29, r: .9 } },
+  schulraum: { ziel: [11.55, .42, 6.45], az: -266, el: 33, r: 1.6, hell: .76, hoch: { r: 1.45, el: 37 }, ab: { az: -274, el: 29, r: .9 } },
 };
 
 /* Glatte Kurve durch Stützstellen ohne Überschwingen (monotone kubische Hermite-Kurve) */
@@ -35,7 +35,7 @@ export function kurve(lagen, { B, H, weg, punkt }) {
   const frei = (t) => !t ? voll : quer ? { l: Math.min(t.right + B * .015, B * .6), r: B - B * .02, o: kopf, u: H } : { l: 0, r: B, o: kopf, u: Math.max(t.top, H * .3) };
   const setze = (T, b, t, extra = {}) => {
     const f = frei(t), fb = (f.r - f.l) / H, fh = (f.u - f.o) / H, platz = Math.min(fb, fh * (quer ? 1 : 1.12)) / 2, dist = b.r / (tan * 2 * platz) * 1.0;
-    st.push({ T, x: b.ziel[0], y: b.ziel[1], z: b.ziel[2], az: b.az, el: b.el, dist: Math.max(dist, 3.2), fov: FOV, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: ((f.o + f.u) / 2 - H / 2) / H * -1, raum: .25, dunst: .55, tiefe: 1.5, fokus: 1, hub: .12, ...extra });
+    st.push({ T, x: b.ziel[0], y: b.ziel[1], z: b.ziel[2], az: b.az, el: b.el, dist: Math.max(dist, 3.2), fov: FOV, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: ((f.o + f.u) / 2 - H / 2) / H * -1, raum: .25, dunst: .55, tiefe: 1.5, fokus: 1, hub: .12, hell: b.hell ?? 1, ...extra });
     if (t) dunst.push({ T, ...schl(t) });
   };
   const schl = (t) => { if (quer) { const k = t.right / B; return { v0: k * .80, v1: k + .16, vb: 1, vd: .9 }; } const o = t.top / H; return { v0: o - .075, v1: o + .045, vb: 1, vd: .94 }; };
@@ -44,8 +44,8 @@ export function kurve(lagen, { B, H, weg, punkt }) {
   // Einstieg: fester Bezugsrahmen, damit Standbild und 3D deckungsgleich liegen
   const bezug = quer ? 16 / 9 : 390 / 844, zoom = Math.max(1, w / bezug);
   const s0 = quer ? { x: -2.2, y: .9, z: 1.6, az: -37, el: 14.5, dist: 27, fov: 34, sx: .15, sy: -.085 } : { x: -4.9, y: 1.0, z: 2.6, az: -42, el: 17, dist: 35, fov: 36, sx: .01, sy: -.15 };
-  s0.fov = 2 * Math.atan(Math.tan(s0.fov * Math.PI / 360) / zoom) * 180 / Math.PI;
-  const anfang = { raum: 0, dunst: .12, tiefe: quer ? 1.7 : 1.7, fokus: .77, hub: 1 };
+  s0.sx *= zoom; s0.sy *= zoom; s0.fov = 2 * Math.atan(Math.tan(s0.fov * Math.PI / 360) / zoom) * 180 / Math.PI;
+  const anfang = { raum: 0, dunst: .12, tiefe: quer ? 1.7 : 1.7, fokus: .77, hub: 1, hell: 1 };
   st.push({ T: 0, ...s0, ...anfang });
   st.push({ T: .45, ...s0, x: -6.8, y: .7, z: 4.4, az: -30, el: 15, dist: s0.dist * (quer ? .60 : .56), sx: s0.sx * .8, sy: -.05, ...anfang, raum: .08, dunst: .25, tiefe: 1.9, fokus: .95 });
 
@@ -63,10 +63,10 @@ export function kurve(lagen, { B, H, weg, punkt }) {
   });
   // Übersicht (Panel 5): Text links oben, Karte rechts bzw. unten
   const k = lagen[7], kr = k.karte, kt = k.text; let f;
-  if (quer) f = { l: flach ? B * .02 : B * .05, r: (kr ? kr.left : B) - B * .01, o: kopf + (flach ? 62 : H * .13), u: H * .99 }; else f = { l: 0, r: B, o: (kt ? kt.bottom : kopf) + 24, u: kr ? kr.top - 4 : H };
+  if (quer) f = { l: flach ? B * .02 : B * .05, r: (kr ? kr.left : B) - B * .01, o: kopf + (flach ? 62 : H * .13), u: H * .99 }; else f = { l: 0, r: B, o: (kt ? kt.bottom : kopf) + 34, u: kr ? kr.top - 4 : H };
   const fb = (f.r - f.l) / H, fh = (f.u - f.o) / H, el = quer ? 47 : 56, tief = Math.sin(el * Math.PI / 180), azU = quer ? -382 : -290;
-  const halbB = quer ? 15.4 : 11.4, halbH = quer ? (11.2 * tief + 2.4) : (13.6 * tief + 1.6), F = 24, tF = Math.tan(F * Math.PI / 360), dU = Math.max(halbB / (fb / 2), halbH / (fh / 2)) / (2 * tF);
-  const ueber = { x: 0, y: .3, z: 0, el, dist: dU, fov: F, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: -((f.o + f.u) / 2 - H / 2) / H, raum: 1, dunst: 1, tiefe: .55, fokus: 1, hub: .12 };
+  const halbB = quer ? 15.4 : 12.7, halbH = quer ? (11.2 * tief + 2.4) : (13.6 * tief + 1.6), F = 24, tF = Math.tan(F * Math.PI / 360), dU = Math.max(halbB / (fb / 2), halbH / (fh / 2)) / (2 * tF);
+  const ueber = { x: 0, y: .3, z: 0, el, dist: dU, fov: F, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: -((f.o + f.u) / 2 - H / 2) / H, raum: 1, dunst: 1, tiefe: .55, fokus: 1, hub: .12, hell: 1 };
   setze(6 + (1 + lagen[6].halt) / 2, { ziel: [7, .4, 4.2], az: -322, el: 42, r: 7 }, null, { raum: .7, dunst: .85, tiefe: .8, hub: .3 });
   st.push({ T: 7, ...ueber, az: azU }, { T: 7 + k.halt, ...ueber, az: azU + (quer ? 7 : -5), dist: dU * .97 });
   fadenT.push([7, weg.halte.schulraum + .05], [7 + k.halt, weg.halte.schulraum + .3]);

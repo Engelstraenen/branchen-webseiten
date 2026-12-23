@@ -84,7 +84,7 @@ export const fadenSchatten = () => new RawShaderMaterial({
   vertexShader: /* glsl */`${KOPF} ${FADENLAGE} uniform mat4 viewMatrix, projectionMatrix; in vec3 position; in vec2 lauf; out vec2 vS; out float vHub;
   void main(){ float h; vec3 m = lage(position, lauf.x, h); vec3 p = vec3(m.x, position.y, m.z) + vec3(-.88, 0., .47)*(h*.62)*.9; vS = lauf; vHub = h; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.); }`,
   fragmentShader: /* glsl */`${KOPF} uniform float uEnde, uDick; in vec2 vS; in float vHub; out vec4 aus;
-  void main(){ if (vS.x > uEnde) discard; float q = abs(vS.y/uDick - .12); float a = (1. - smoothstep(.12, .95, q))*.62*(1. - clamp(vHub*1.3, 0., .72)); a *= 1. - smoothstep(.85, 1., abs(vS.y)); aus = vec4(vec3(1. - a) + vec3(.10, .03, 0.)*a, 1.); }`,
+  void main(){ if (vS.x > uEnde) discard; float q = abs(vS.y/uDick - .12); float a = (1. - smoothstep(.12, .95, q))*.62*(1. - clamp(vHub*1.3, 0., .72)); a *= (1. - smoothstep(.85, 1., abs(vS.y)))*smoothstep(uEnde - .02, uEnde - .32, vS.x); aus = vec4(vec3(1. - a) + vec3(.10, .03, 0.)*a, 1.); }`,
 });
 
 // Rundbild des Zimmers
@@ -100,7 +100,7 @@ export const platzStoff = (karte) => new RawShaderMaterial({
   glslVersion: GLSL3, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, blending: CustomBlending, blendSrc: ZeroFactor, blendDst: SrcColorFactor,
   uniforms: { uKarte: { value: karte }, uHoch: { value: 9 } },
   vertexShader: `${KOPF} uniform mat4 modelMatrix, viewMatrix, projectionMatrix; uniform float uHoch; in vec3 position; in vec2 uv; out vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(position + vec3(-.5, 0., .27)*uHoch*.5, 1.); }`,
-  fragmentShader: `${KOPF} uniform sampler2D uKarte; uniform float uHoch; in vec2 vU; out vec4 aus; void main(){ float a = textureLod(uKarte, vU, clamp(uHoch*3.2, 0., 5.)).r*exp(-uHoch*.75); vec2 r = smoothstep(vec2(0.), vec2(.08), vU)*smoothstep(vec2(0.), vec2(.08), 1. - vU); aus = vec4(vec3(1. - a*r.x*r.y), 1.); }`,
+  fragmentShader: `${KOPF} uniform sampler2D uKarte; uniform float uHoch; in vec2 vU; out vec4 aus; void main(){ float a = textureLod(uKarte, vU, clamp(uHoch*3.2, 0., 5.)).r*exp(-uHoch*.75); vec2 r = smoothstep(vec2(0.), vec2(.08), vU)*smoothstep(vec2(0.), vec2(.08), 1. - vU); aus = vec4(1. - a*r.x*r.y*vec3(.74, .78, .82), 1.); }`,
 });
 
 export const nadelStoff = () => new RawShaderMaterial({
