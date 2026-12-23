@@ -94,7 +94,7 @@
         <div class="sec"><p class="kick">Jeden Monat</p><h2 class="sec__h">Verlosung</h2></div>
         <div class="lot"><p class="lot__k">Verlosung des Monats · Beispielpreis</p><p class="lot__p">Lounge für dich + 5 Freunde</p>
           <div class="cd" data-cd2="${iso(lastSat())}"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
-          <p class="lot__s">${me ? `Du bist im Lostopf · <b>${1 + store.get('inv', 0)} Los${store.get('inv', 0) ? 'e' : ''}</b>.` : 'Mit der App bist du automatisch im Lostopf.'} Jeder neue Freund bringt ein Los mehr, sobald er an der Tür gescannt ist. Er zählt nur einmal. Gezogen wird am letzten Samstag im Monat, live auf dem Floor.</p>
+          <p class="lot__s">${me ? `Du bist im Lostopf · <b>${1 + store.get('inv', 0)} Los${store.get('inv', 0) ? 'e' : ''}</b>.` : 'Mit der App bist du automatisch im Lostopf.'} Jeder neue Freund bringt ein Los mehr, sobald er an der Tür gescannt ist. Er zählt nur einmal. Die Einladung ist keine Garantie für den Einlass, Hausrecht haben die Türsteher. Gezogen wird am letzten Samstag im Monat, live auf dem Floor.</p>
           <button class="b b--red b--wide" data-invite>Freund einladen ${ARROW}</button></div>
         <div class="sec"><p class="kick">Studierende & Abi 2027</p><h2 class="sec__h">Extra für euch</h2></div>
         <div class="ph"><button class="pt pt--ink" data-go="status" data-k="stud"><span class="pt__n">Mit Studi-Ausweis</span><b>Studis</b><span>${me && me.st && me.st.k === 'stud' ? '✓ ' + esc(me.st.u) : 'Freitags 5 €, Early Bird, Fachschafts-Ticket'}</span></button>
@@ -210,7 +210,7 @@
       const ev = D.events.find(e => e.iso === iso);
       return `${ev.fly ? `<img class="det__fly" src="${ev.fly}" alt="Flyer ${esc(ev.t)}">` : ''}<p class="kick">${ev.wd} ${ev.d} · Einlass ${ev.time}</p><h2 class="sh__t">${esc(ev.t)}</h2>
         ${ev.lu.length ? `<ul class="lu">${ev.lu.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join('')}</ul>` : ''}${ev.note ? `<p class="sh__p">${esc(ev.note)}</p>` : ''}
-        <p class="sh__p">Ab 18 · Abendkasse oder Ticket in der App · ${esc(D.addr)}</p>
+        <p class="sh__p">Ab 18 · Abendkasse oder Ticket in der App · ${esc(D.addr)}<br>Ticket, Gästeliste und Einladung sind keine Garantie für den Einlass. Hausrecht haben die Türsteher.</p>
         ${tags(ev).length ? `<p class="kick" style="margin-top:14px">Reihe folgen: nur dazu Meldungen</p><div class="fw">${tags(ev).map(x => { const on = follows().includes(x); return `<button class="b${on ? ' b--ink' : ''}" aria-pressed="${on}" data-follow="${x}">${on ? '✓ ' : '+ '}${sName(x)}</button>`; }).join('')}</div>` : ''}
         <button class="b b--red b--wide" data-ticket="${ev.iso}">Ticket sichern ${ARROW}</button><button class="b b--wide" style="margin-top:10px" data-go="tische">Tisch dazu buchen</button>
         <p class="fine">Demo: Das Ticket wird nur auf diesem Gerät angelegt.</p>`;
@@ -232,7 +232,7 @@
       return `<p class="kick">Membercard</p><div class="mc"><div class="mc__logo">${$('.top__logo').innerHTML}</div><i class="mc__tri"></i><p class="mc__n">${esc(me ? me.n : 'Gast')}</p><p class="mc__no">${no}${me && me.st ? ` · ${me.st.k === 'stud' ? 'STUDI' : 'ABI 27'}` : ''}</p></div>
         <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:18px 0">${qr(no).replace('class="qr"', 'class="qr" style="width:110px;height:110px"')}<p class="sh__p" style="margin:0">Beim Einlass scannen lassen. Damit sammelst du Besuche, löst Gutscheine ein und bist im Gewinnspiel.</p></div>
         ${loyal()}<h3 class="kick" style="color:var(--ink)">Geburtstag mit Freunden</h3><ul class="stf">${D.bday.map(b => `<li><b>${b.n}</b><span>Freunde dabei: ${esc(b.gift)} aufs Haus</span></li>`).join('')}</ul>
-        <p class="fine">Travel-Bonus ab 50 km Anreise. Gilt mit gültiger Membercard.</p>`;
+        <p class="fine">Travel-Bonus ab 50 km Anreise. Gilt mit gültiger Membercard. Keine Aktion garantiert den Einlass, Hausrecht haben die Türsteher.</p>`;
     },
     lost() {
       return `<p class="kick">Fundbüro</p><h2 class="sh__t">Lost &amp; Found</h2><p class="sh__p">Handy, Jacke, Schlüssel weg? Melde es hier, wir gleichen mit der Fundliste ab.</p>
@@ -274,7 +274,7 @@
     const t = e.target;
     const g = t.closest('[data-go]'); if (g) { e.preventDefault(); const n = g.dataset.go; if (g.dataset.k) store.set('stk', g.dataset.k); if (V[n]) { close(); location.hash = n; } else go(n); return; }
     const sk = t.closest('[data-stk]'); if (sk) { store.set('stk', sk.dataset.stk); $('#sheet-body').innerHTML = S.status(sk.dataset.stk); return; }
-    if (t.closest('[data-invite]')) { const url = location.href.split('#')[0]; const txt = 'Hol dir die Rush Hour App, dann bekomme ich ein Los mehr, sobald du das erste Mal da bist.'; if (!me) return gate(true);
+    if (t.closest('[data-invite]')) { const url = location.href.split('#')[0]; const txt = 'Hol dir die Rush Hour App, dann bekomme ich ein Los mehr, sobald du das erste Mal da bist. Ob du reinkommst, entscheidet die Tür.'; if (!me) return gate(true);
       (navigator.share ? navigator.share({ title: 'Rush Hour', text: txt, url }) : navigator.clipboard.writeText(txt + ' ' + url)).then(() => { toast('Einladung raus. Dein Los kommt, wenn dein Freund das erste Mal an der Tür gescannt wird.'); go('heute'); }).catch(() => {}); return; }
     const fo = t.closest('[data-follow]'); if (fo) { const id = fo.dataset.follow; let l = follows(); l = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; store.set('follow', l);
       toast(l.includes(id) ? `Du folgst ${sName(id)}. Meldungen nur dazu.` : `${sName(id)} entfernt.`);
