@@ -62,7 +62,7 @@ if (buehne) {
     const f1 = filme.f1 && filme.f1.bereit;
     lage.forEach((e, i) => {
       const s = S[i]; let an = p >= s.l[0] && p < s.l[1], o = 1, t = '';
-      if (i === 0) { const z = f1 ? 1 : 1 + zoom * (h ? 1.5 : 2.6); t = `scale(${z})`; e.style.transformOrigin = h ? '28% 22%' : '23.5% 44%'; if (f1) an = p < .5; }
+      if (i === 0) { const z = f1 ? 1 : 1 + zoom * (h ? 1.5 : 2.6); t = `scale(${z})`; e.style.transformOrigin = h ? '38% 18%' : '23.5% 44%'; if (f1) an = p < .5; }
       if (i === 1) { if (f1) an = false; o = rein; t = `scale(${1.22 - .22 * weich(rein) + .06 * teil(p, .27, .5)})`; }
       if (i > 1) { const q = teil(p, s.l[0], s.l[1]); t = `scale(${1.1 - .1 * weich(teil(q, 0, .35)) + .05 * teil(q, .35, 1)})`; }
       e.classList.toggle('sicht', an); if (an) { e.style.opacity = o; e.style.transform = t; }
@@ -140,6 +140,18 @@ $$('.wahl button').forEach(b => b.addEventListener('click', () => {
   const d = $('.daten'); d.classList.add('weg');
   setTimeout(() => { $$('[data-ti]', d).forEach(e => e.textContent = e.dataset[b.dataset.m]); d.classList.remove('weg'); }, 220);
 }));
+// 3D-Fassung des Kapitels: laedt erst kurz vorher, bis dahin und ohne WebGL bleibt das Foto
+const sm = $('#schmuck');
+if (sm) {
+  const kann = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  if (kann) {
+    sm.classList.add('raum'); sm.dataset.stand = 'daten';
+    const io = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; io.disconnect();
+      import(new URL($('.foto', sm).dataset.skript, document.baseURI).href).then(m => m.start(sm)).then(takt).catch(f => { sm.classList.remove('raum', 'raum-da'); console.warn('Schmuck bleibt beim Foto:', f.message); });
+    }, { rootMargin: '160% 0px' });
+    io.observe(sm);
+  }
+}
 
 /* ---------- 7 Heilung ---------- */
 const heil = $('.heil');
