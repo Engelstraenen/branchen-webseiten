@@ -124,9 +124,10 @@ export const linseStoff = (proben) => new RawShaderMaterial({
     float km = k; for (int i = 0; i < 6; i++) { float a = float(i)*1.0472 + .3; vec2 p = vU + vec2(cos(a), sin(a))*(i % 2 == 0 ? .45 : .9)*R*asp; km = max(km, kreis(p)); }   // größte Unschärfe der Umgebung = Suchradius
     vec3 c = texture(uBild, vU).rgb, su = c; float g = 1., z = tiefe(vU);
     if (km > .03) {
-      float lod = log2(max(1., R*uGr.y*km*2.1/sqrt(float(PROBEN)))); su = c = textureLod(uBild, vU, lod*smoothstep(0., .8, k/km)).rgb;
-      for (int i = 0; i < PROBEN; i++) {   // Sammeln wie bei Gustafsson: jede Probe wirkt nur so weit, wie sie selbst unscharf ist
-        float q = sqrt((float(i) + .5)/float(PROBEN)), a = float(i)*2.39996; vec2 p = vU + vec2(cos(a), sin(a))*q*km*R*asp;
+      int zahl = int(float(PROBEN)*clamp(.22 + km*.95, 0., 1.));   // wenig Unschärfe braucht wenig Proben
+      float lod = log2(max(1., R*uGr.y*km*2.1/sqrt(float(zahl)))); su = c = textureLod(uBild, vU, lod*smoothstep(0., .8, k/km)).rgb;
+      for (int i = 0; i < zahl; i++) {   // Sammeln wie bei Gustafsson: jede Probe wirkt nur so weit, wie sie selbst unscharf ist
+        float q = sqrt((float(i) + .5)/float(zahl)), a = float(i)*2.39996; vec2 p = vU + vec2(cos(a), sin(a))*q*km*R*asp;
         float kk = max(kreis(p), schleier(p)*uSchleier.z*.75); if (tiefe(p) > z) kk = min(kk, k*2.);
         su += mix(su/g, textureLod(uBild, p, lod).rgb, smoothstep(q - .16, q + .10, kk/km)); g += 1.;
       }

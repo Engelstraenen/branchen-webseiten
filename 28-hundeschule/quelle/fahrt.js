@@ -88,7 +88,7 @@ export function kurve(lagen, { B, H, weg, punkt }) {
       s.v0 = quer ? 0 : 1.05; s.v1 = quer ? .25 : 1.3; s.vb = s.vd = 0;
       for (const d of nebel) { const k = weich((T - d.a) / .15) * (1 - weich((T - d.b) / .14)); if (k > s.vb) { s.vb = k; s.vd = d.vd * k; s.v0 = d.v0; s.v1 = d.v1; } }
       if (an) { s.az += an * 3.2; s.el += an * .8; s.dist *= 1 - an * .035; s.faden += an * 1.1; }       // ruhige Anfangsbewegung
-      s.nadeln = klemm((T - 6.72) / .3) * (1 - weich((T - 7 - k.halt * .92) / .1)); s.nadel = dU / (quer ? 32 : 36) * (quer ? 1.12 : .98) * klemm(700 / H, .85, flach ? 1.45 : 1.2);
+      s.nadeln = klemm((T - 6.72) / .3) * (1 - weich((T - 7 - k.halt * .93) / .06)); s.nadel = dU / (quer ? 32 : 36) * (quer ? 1.12 : .98) * klemm(700 / H, .85, flach ? 1.45 : 1.2);
       const h = klemm((T - 7.55) / 1.12); s.haus = T < 7.6 ? 1 : 1 - weich(h); if (s.haus > .999) s.haus = 1; return s;
     },
   };

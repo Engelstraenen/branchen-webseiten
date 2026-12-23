@@ -1,4 +1,4 @@
-"""Aufruf: python3 quelle/modell/packen.py <zwischenordner>. Macht aus den Rohdaten von backen.py die Dateien unter assets/viertel/."""
+"""Aufruf: python3 quelle/modell/packen.py <zwischenordner>. Macht aus den Rohdaten von licht.py die Dateien unter assets/viertel/."""
 import gzip, json, sys
 from pathlib import Path
 import numpy as np

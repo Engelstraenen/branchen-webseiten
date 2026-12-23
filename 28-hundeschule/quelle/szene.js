@@ -82,7 +82,7 @@ export async function szene(leinwand, { basis, v, klein, ruhig, dichte: dVor }) 
   // Letzter Durchgang
   const ziel = new WebGLRenderTarget(4, 4, { samples: 4, type: UnsignedByteType, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, generateMipmaps: true });
   ziel.depthTexture = new DepthTexture(4, 4, UnsignedIntType); ziel.depthTexture.minFilter = ziel.depthTexture.magFilter = NearestFilter;
-  const linse = linseStoff(mobil ? 20 : 36); linse.uniforms.uBild.value = ziel.texture; linse.uniforms.uTiefe.value = ziel.depthTexture; linse.blending = NoBlending;
+  const linse = linseStoff(mobil ? 20 : 28); linse.uniforms.uBild.value = ziel.texture; linse.uniforms.uTiefe.value = ziel.depthTexture; linse.blending = NoBlending;
   const nachG = new BufferGeometry(); nachG.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const nach = new Scene(), nk = new OrthographicCamera(); const dreieck = new Mesh(nachG, linse); dreieck.frustumCulled = false; nach.add(dreieck);
 
