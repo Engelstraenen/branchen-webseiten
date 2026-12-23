@@ -43,7 +43,7 @@ def sessel(b=.78,t=.82,polster='creme',ruecken='creme',holz='eiche',sitze=1,wurf
     L+=[Q(x0+r,x1-r,.19,.255,z1-r+.006,z1-.006,holz,.006),Q(x0+r,x1-r,.19,.255,z0+.006,z0+r-.006,holz,.006),Q(x0+r,x1-r,.50,.555,z0+.006,z0+r-.012,holz,.006)]
     for i in range(int(B/.16)): x=x0+.10+i*(B-.2)/max(1,int(B/.16)-1);L.append(Q(x-.016,x+.016,.25,.505,z0+.018,z0+.036,holz,.004))
     for i in range(sitze):
-        c=-B/2+.05+b*(i+.5);k=kissen(b-.03,t-.13,.13,polster,druck=3.6,seed=seed+i,n=18,gew=1.3);L.append(schieben(k,c,.33,.055))
+        c=-B/2+.05+b*(i+.5);k=kissen(b-.03,t-.13,.13,polster,druck=3.6,seed=seed+i,n=18,gew=1.3);k=schieben(k,c,.33,.055);y=k['P'][:,1];lo=max(.31-y.min(),1e-3);y=np.where(y<.31,.31-(.31-y)*min(1.,.052/lo),y);k['P'][:,1]=np.maximum(np.where(y>.43,.43+(y-.43)*.62,y)-.034,.249);L.append(k)
         k=kissen(b-.05,.46,.12,ruecken,druck=4.2,seed=seed+20+i,n=18,gew=1.3);L.append(schieben(drehen(drehen(k,-74,achse='x'),(-1)**(seed+i)*2.5),c,.60,z0+.185))
         if wurf: k=kissen(.46,.46,.03,wurf,druck=9,seed=seed+40+i,n=18,gew=1.3);L.append(schieben(drehen(drehen(k,-64,achse='x'),(-1)**i*14),c+(-1)**i*.10,.60,z0+.33))
     return L
@@ -257,7 +257,7 @@ def suite2():
     L+=[Q(-5.0,-3.5,.71,.745,-10.42,-9.85,'eiche',.006),Q(-4.96,-4.91,0,.71,-10.38,-9.9,'eiche',.005),Q(-3.59,-3.54,0,.71,-10.38,-9.9,'eiche',.005),Q(-4.91,-3.59,.60,.71,-10.38,-10.35,'eiche',.004)]+stuhl(-4.25,-9.6,168)
     L.append(Q(-8.0,-3.5,.001,.013,-8.9,-5.4,'creme',.005,1.2));L.append(Q(-8.3,-2.9,H-.32,H-.12,-10.58,-10.36,'nuss',.008))
     L+=setze(sessel(b=.70,t=.78,seed=21),70,.15,-7.9)+setze(sessel(b=.70,t=.78,seed=23),104,.35,-9.6)+beistell(.75,-8.75,.27,.40)
-    L.append(felsblock([(-2.7,3.5,-1.,2.6,-13.6,-11.05),(-2.7,1.2,2.,3.9,-13.8,-11.6),(3.0,4.6,-2.,1.0,-13.4,-11.4)],ziel=11000,seed=12,m='fels',rau=.035,rund=.16,aufl=.07,grob=2.3,bank=.12,zelle=.85))
+    L.append(felsblock([(-2.7,3.5,-1.,2.6,-13.6,-11.05),(-2.7,1.2,2.,3.9,-13.8,-11.6),(3.0,4.6,-2.,1.0,-13.4,-11.4)],ziel=8000,seed=12,m='fels',rau=.030,rund=.16,aufl=.07,grob=2.3,bank=.075,zelle=1.3))
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[],lampen=[(-6.0,H-.04,-10.3,4.,.06,4.),(-7.2,.72,-8.75,.14,.14,24.),(-7.2,.72,-6.05,.14,.14,24.)])
 def suite8():
     "Haus an der Quelle (S8): zwei Schlafzimmer nebeneinander, Rinne in der Terrasse, dahinter höher als das Dach der Bogen mit der Quelle"
@@ -275,7 +275,7 @@ def suite8():
     L+=setze(sessel(b=.74,t=.80,seed=31),82,-.35,-6.1)+setze(sessel(b=.74,t=.80,seed=33),98,-.35,-7.7)
     # Schwellen der Rinne zum Bogen hinauf
     for y,z0,z1 in((.42,Z-1.5,Z),(.95,Z-3.1,Z-1.5)):L+=[Q(1.0,2.0,-.6,y-.05,z0,z1,'nass',.02,1.),Q(.72,1.0,-.6,y+.12,z0,z1,'kante',.02,1.),Q(2.0,2.28,-.6,y+.12,z0,z1,'kante',.02,1.)]
-    a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.12,5.45,5.9,b,a),(1.88,2.1,5.45,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=16000,seed=21,m='fels',rau=.035,rund=.10,aufl=.085,gew=.5,grob=2.3,bank=.12,zelle=.95))
-    L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=3000,seed=25,m='fels',rau=.05,rund=.5,aufl=.08,grob=2.4,bank=.11,zelle=.7),felsblock([(2.3,4.6,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=3000,seed=27,m='fels',rau=.05,rund=.3,aufl=.08,grob=2.4,bank=.11,zelle=.7)]
+    a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.12,5.45,5.9,b,a),(1.88,2.1,5.45,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=10000,seed=21,m='fels',rau=.030,rund=.10,aufl=.085,gew=.5,grob=2.3,bank=.075,zelle=1.45))
+    L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=2400,seed=25,m='fels',rau=.04,rund=.5,aufl=.08,grob=2.4,bank=.08,zelle=1.),felsblock([(2.3,4.6,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=2400,seed=27,m='fels',rau=.04,rund=.3,aufl=.08,grob=2.4,bank=.08,zelle=1.)]
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[(1.0,2.0,Z,4.5)],lampen=[(-6.0,H-.04,-10.35,5.,.06,4.),(-6.0,H-.04,-18.5,5.,.06,4.)]+[(-6.76,.72,z+d,.14,.14,24.) for z in(-6.8,-15.1) for d in(-1.43,1.43)])
 RAEUME=dict(halle=halle,t5=suite5,t2=suite2,t8=suite8)
