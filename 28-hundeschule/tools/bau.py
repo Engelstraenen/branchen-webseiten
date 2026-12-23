@@ -1,7 +1,7 @@
 """Baut index.html und das-viertel/index.html. Bilder erscheinen erst, wenn assets/img/<ID>.webp existiert (Handy: <ID>-m.webp)."""
 from pathlib import Path
 W = Path(__file__).resolve().parent.parent
-V = '1'
+V = '2'
 
 def bild(id, alt, tief='', eilig=False):
     if not (W/f'assets/img/{id}.webp').exists(): return '<div class="bild"></div>'
@@ -78,12 +78,25 @@ seite = kopf('Leinenlos · Hundetraining auf Augenhöhe','Hundeschule in Hannove
 <li><p>Uns wurde erst mal zum Tierarztbesuch geraten. Es war die Hüfte, nicht die Erziehung.</p><small>Beispiel · noch keine echte Bewertung</small></li></ul></section></main>''' + fuss()
 (W/'index.html').write_text(seite)
 
+def foto(id, alt):
+    """Foto eines Halts: geht aus dem Modell heraus auf. Ohne Datei kein Element."""
+    if not (W/f'assets/img/{id}.webp').exists(): return ''
+    m = f'<source media="(max-width:900px) and (orientation:portrait)" srcset="../assets/img/{id}-m.webp?v={V}">' if (W/f'assets/img/{id}-m.webp').exists() else ''
+    return f'<figure class="foto-auf"><picture>{m}<img src="../assets/img/{id}.webp?v={V}" alt="{alt}" width="2560" height="1440" loading="lazy"></picture></figure>'
+
 def ort(i, o):
     id,b,name,alt,text,plan,kurs,zurueck,_ = o
     li = ''.join(f'<li><b>{a}</b><span>{t}</span></li>' for a,t in plan)
-    return f'''<section class="ort" id="{id}"><div class="foto">{bild(b,alt,'../')}</div><div class="inhalt"><p class="nr">{i} von 6</p><h2>{name}</h2><p>{text}</p><ol>{li}</ol><a class="knopf" href="../?kurs={kurs}#buchen">Platz anfragen</a><a class="zurueck" href="../#{zurueck}">Zurück zur Stelle</a></div></section>'''
-unter = kopf('Das Viertel · Leinenlos','Sechs Trainingsorte in einem Viertel: Haustür, Treppenhaus, Spielplatz, Markt, Wiese und Schulraum.','../') + '<body class="viertel">' + leiste('../','./') + f'''
-<main id="inhalt"><header class="modell">{bild('LV1','Holzmodell eines Stadtviertels mit cognacfarbenem Faden','../',True)}<div class="wort"><h1>Das Viertel</h1><p>Folge dem Faden. Jeder Halt ist eine Situation, die ihr sowieso jeden Tag habt, vom Schloss der Haustür bis zum Theorieabend.</p></div></header>
+    f = foto(b, alt)
+    return f'''<section class="halt ort{' mit-foto' if f else ''}" id="{id}"><div class="haft">{f}<div class="blatt"><div class="innen"><p class="nr">{i} von 6</p><h2>{name}</h2><p>{text}</p><ol>{li}</ol><div class="tun"><a class="knopf" href="../?kurs={kurs}#buchen">Platz anfragen</a><a class="zurueck" href="../#{zurueck}">Zurück zur Stelle</a></div></div></div></div></section>'''
+nadeln = ''.join(f'<li><button type="button" data-ort="{o[0]}" data-kurs="{o[6]}" data-name="{o[2]}" aria-label="Halt {i}: {o[2]}" aria-pressed="false"></button></li>' for i,o in enumerate(ORTE,1))
+unter = kopf('Das Viertel · Leinenlos','Sechs Trainingsorte in einem Viertel: Haustür, Treppenhaus, Spielplatz, Markt, Wiese und Schulraum.','../').replace('</head>', f'''<link rel="preload" as="image" href="../assets/viertel/standbild.webp?v={V}" media="(min-aspect-ratio:21/20)" fetchpriority="high"><link rel="preload" as="image" href="../assets/viertel/standbild-m.webp?v={V}" media="(max-aspect-ratio:21/20)" fetchpriority="high">
+<link rel="stylesheet" href="../assets/css/viertel.css?v={V}"><script type="module" src="../assets/js/viertel.js?v={V}"></script></head>''') + '<body class="viertel">' + leiste('../','./') + f'''
+<main id="inhalt"><div class="fahrt">
+<div class="tisch" data-basis="../assets/viertel/" data-v="{V}"><picture><source media="(max-aspect-ratio:21/20)" srcset="../assets/viertel/standbild-m.webp?v={V}"><img src="../assets/viertel/standbild.webp?v={V}" alt="Holzmodell eines Stadtviertels mit Kirchturm, ein cognacfarbener Wollfaden läuft durch die Straßen" width="2560" height="1440" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas></div>
+<section class="halt anfang" id="start"><div class="haft"><div class="blatt"><div class="innen"><h1>Das Viertel</h1><p>Folge dem Faden. Jeder Halt ist eine Situation, die ihr sowieso jeden Tag habt, vom Schloss der Haustür bis zum Theorieabend.</p></div></div></div></section>
 {''.join(ort(i,o) for i,o in enumerate(ORTE,1))}
-<section class="modell" id="verstaerkung">{bild('LV9','Eine Hand setzt ein neues Haus in das Holzmodell','../')}<div class="wort"><h2>Ein Haus fehlt noch.</h2><p>Wir suchen Verstärkung für den siebten Trainingsort. Welcher das wird, entscheidest du mit.</p><p><a class="knopf" href="../?kurs=bewerbung#buchen">Kurz bewerben</a></p></div></section></main>''' + fuss('../','./')
+<section class="halt uebersicht" id="karte"><div class="haft"><div class="blatt"><h2 class="innen">Ein Viertel. <br>Sechs Trainingsorte. <br>Ein starkes Team.</h2><ol class="nadeln">{nadeln}</ol><div class="kurskarte" aria-live="polite"></div></div></div></section>
+<section class="halt schluss" id="verstaerkung"><div class="haft"><div class="blatt"><div class="innen"><h2>Ein Haus fehlt noch.</h2><p>Wir suchen Verstärkung für den siebten Trainingsort. Welcher das wird, entscheidest du mit.</p><a class="knopf" href="../?kurs=bewerbung#buchen">Kurz bewerben</a></div></div></div></section>
+</div></main>''' + fuss('../','./')
 (W/'das-viertel/index.html').write_text(unter)

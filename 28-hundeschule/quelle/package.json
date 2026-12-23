@@ -1,0 +1,3 @@
+{ "name": "leinenlos-viertel", "private": true, "type": "module",
+  "scripts": { "bau": "esbuild start.js --bundle --format=esm --minify --target=es2022 --outfile=../assets/js/viertel.js" },
+  "dependencies": { "three": "0.188.0" }, "devDependencies": { "esbuild": "^0.25.0" } }

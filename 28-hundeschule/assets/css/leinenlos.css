@@ -120,22 +120,6 @@ form textarea{min-height:120px;resize:vertical}
 .fuss .marke{color:#d99a6b}
 .fuss a:not(.marke){display:block;line-height:44px}
 
-/* Unterseite Das Viertel */
-.viertel .strecke{height:auto}
-.modell{position:relative;min-height:100svh;display:flex;align-items:flex-start;padding:17svh var(--rand) 60px;overflow:hidden}
-.modell>.wort{position:relative;z-index:2;max-width:34rem}
-.modell h1{font-weight:750;font-size:clamp(2.9rem,7vw,7rem);line-height:.92;letter-spacing:-.04em;color:var(--cognac)}
-.ort{display:grid;grid-template-columns:7fr 5fr;min-height:100svh;background:var(--hell)}
-.ort:nth-of-type(even){grid-template-columns:5fr 7fr}.ort:nth-of-type(even) .foto{order:2}
-.ort .foto{position:relative;min-height:56svh}
-.ort .inhalt{padding:clamp(48px,9vh,120px) var(--rand);align-self:center}
-.ort .nr{font-weight:750;color:var(--cognac);font-size:1.125rem}
-.ort h2{font-size:clamp(2rem,3.6vw,3.5rem);margin:8px 0 18px}
-.ort ol{margin:22px 0;border-top:1px solid var(--stein)}
-.ort ol li{padding:13px 0;border-bottom:1px solid var(--stein);display:grid;grid-template-columns:5.6rem 1fr;gap:12px}
-.ort ol b{color:var(--cognac)}
-.zurueck{display:inline-block;line-height:48px;margin-left:20px;font-weight:600}
-
 @media(max-width:900px){
  :root{--auge:calc(100svh - 58px)}
  .kopf nav{display:none;position:fixed;inset:0;height:100dvh;background:var(--kiesel);flex-direction:column;justify-content:center;padding:80px var(--rand);gap:4px}
@@ -154,9 +138,6 @@ form textarea{min-height:120px;resize:vertical}
  .szene.sicht .wort{top:76px;bottom:auto}.szene.sicht>div+div .wort{top:20px}
  .karten,.alltag,.buchen,.stimmen ul,form{grid-template-columns:1fr}
  .alltag header{position:static}
- .ort,.ort:nth-of-type(even){grid-template-columns:1fr;min-height:0}.ort:nth-of-type(even) .foto{order:0}
- .ort .foto{min-height:62svh}
- .zurueck{margin-left:0;display:block}
 }
 @media(max-height:500px){.szene .wort{top:64px!important;bottom:auto!important}.start h1{font-size:3rem}.start .unter{font-size:1.4rem;margin-top:8px}.start .knopf{margin-top:12px}.start p:not(.unter){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

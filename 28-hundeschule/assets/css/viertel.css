@@ -1,0 +1,82 @@
+/* Das Viertel: eine feste Bühne mit dem Holzmodell, darüber laufen die Halte */
+.fahrt{position:relative}
+.tisch{position:sticky;top:0;height:100svh;height:100lvh;margin-bottom:-100svh;margin-bottom:-100lvh;overflow:hidden;background:var(--kiesel)}
+.tisch picture,.tisch canvas,.halt-bild{position:absolute;inset:0;width:100%;height:100%}
+.tisch canvas{opacity:0;transition:opacity .45s linear}
+.mit-3d .tisch canvas{opacity:1}
+.halt-bild{opacity:0;transition:opacity .5s}.halt-bild.auf{opacity:1}
+.halt{position:relative;height:225svh;pointer-events:none}
+.halt.mit-foto{height:300svh}
+.haft{position:sticky;top:0;height:100svh}
+.blatt{position:absolute;inset:0;pointer-events:none}
+.haft:not(.zu) :is(a,button,.kurskarte){pointer-events:auto}
+.innen{position:absolute}
+.anfang{height:175svh}
+.anfang .innen{left:var(--rand);top:17svh;max-width:min(33rem,40vw)}
+.viertel h1{font-weight:750;font-size:clamp(3rem,7.4vw,7.5rem);line-height:.9;letter-spacing:-.045em;color:var(--cognac);margin-left:-.045em}
+.anfang p{margin-top:22px;font-size:1.1875rem;max-width:29rem}
+
+.ort .innen{left:var(--rand);top:calc(50svh + 34px);translate:0 -50%;width:min(27rem,34vw)}
+.nr{font-weight:750;color:var(--cognac);font-size:1.125rem}
+.ort h2{font-size:clamp(2.2rem,4vw,3.9rem);margin:6px 0 16px}
+.ort ol{margin:22px 0 26px;border-top:1px solid #a9afab}
+.ort ol li{padding:12px 0;border-bottom:1px solid #a9afab;display:grid;grid-template-columns:5.4rem 1fr;gap:12px;line-height:1.4}
+.ort ol b{color:var(--cognac-tief)}
+.tun{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.zurueck,.hin{line-height:48px;font-weight:600;text-underline-offset:.22em;text-decoration-thickness:1px}
+.zurueck:hover,.hin:hover{color:var(--cognac)}
+.foto-auf{position:absolute;overflow:hidden;visibility:hidden}
+
+.uebersicht{height:260svh}
+.uebersicht h2{left:var(--rand);top:17svh;font-size:clamp(1.7rem,2.7vw,2.75rem);font-weight:650;line-height:1.16;letter-spacing:-.02em;text-wrap:initial}
+.nadeln button{position:absolute;left:-28px;top:-28px;width:56px;height:62px;padding:0;border:0;border-radius:28px;background:none;cursor:pointer;visibility:hidden}
+.nadeln button.da{visibility:visible}
+.nadeln button::after{content:attr(data-name);position:absolute;left:50%;bottom:100%;translate:-50% 4px;padding:4px 11px;background:var(--hell);font-weight:600;font-size:1rem;white-space:nowrap;opacity:0;transition:opacity .18s,translate .18s;pointer-events:none}
+.nadeln button:hover::after,.nadeln button:focus-visible::after{opacity:1;translate:-50% -4px}
+.kurskarte{position:absolute;right:var(--rand);top:calc(50svh + 34px);translate:0 -50%;width:clamp(19rem,25vw,23rem);background:var(--hell);border-radius:6px;padding:clamp(20px,1.9vw,30px);box-shadow:0 1px 2px rgb(60 48 34/.14),0 22px 50px -18px rgb(60 48 34/.34)}
+.wo{display:flex;align-items:center;gap:12px;font-weight:650}
+.wo b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--cognac);color:var(--weiss);font-variant-numeric:tabular-nums}
+.kurskarte h3{font-size:1.75rem;letter-spacing:-.02em;margin-top:14px}
+.was{color:var(--leise);margin-top:8px;line-height:1.45}
+.kurskarte dl{border-top:1px solid var(--stein);margin:16px 0 18px;padding-top:6px}
+.kurskarte dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+.kurskarte dt{color:var(--leise)}.kurskarte dd{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+
+.schluss{height:330svh}
+.schluss .innen{left:var(--rand);top:calc(50svh + 20px);translate:0 -50%;width:min(29rem,35vw)}
+.schluss h2{font-size:clamp(2.4rem,5vw,5rem)}
+.schluss p{margin:20px 0 28px;font-size:1.125rem}
+
+@media(max-aspect-ratio:21/20){
+ .halt{height:215svh}.halt.mit-foto{height:280svh}.anfang{height:165svh}.uebersicht{height:240svh}.schluss{height:290svh}
+ .anfang .innen{top:84px;right:var(--rand);max-width:34rem}.viertel h1{font-size:clamp(3.2rem,16.4vw,7.4rem)}
+ .anfang p{margin-top:14px;font-size:1.0625rem;line-height:1.45}
+ .ort .innen,.schluss .innen{top:auto;translate:0;left:var(--rand);right:var(--rand);width:auto;max-width:36rem;bottom:max(18px,env(safe-area-inset-bottom))}
+ .nr{font-size:1rem;line-height:1.2}
+ .ort h2{font-size:clamp(2rem,9.4vw,3.6rem);margin:2px 0 8px}.ort .innen>p:not(.nr){font-size:1rem;line-height:1.42}
+ .ort ol{margin:12px 0 14px}.ort ol li{padding:7px 0;font-size:1rem;line-height:1.3;grid-template-columns:4.9rem 1fr}
+ .tun{flex-wrap:nowrap;justify-content:space-between;gap:12px}.tun .knopf{padding:0 22px;white-space:nowrap}.zurueck,.hin{white-space:nowrap}
+ .uebersicht h2{top:72px;font-size:clamp(1.45rem,6.4vw,2.6rem)}
+ .kurskarte{top:auto;translate:0;left:14px;right:14px;width:auto;bottom:max(14px,env(safe-area-inset-bottom));padding:14px 18px 16px}
+ .kurskarte h3{font-size:1.4rem;margin-top:6px}.wo b{width:28px;height:28px}.was{display:none}
+ .kurskarte dl{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:8px 0 12px;padding-top:5px}.kurskarte dl div{padding:3px 0;display:block}.kurskarte dt{font-size:.9375rem;line-height:1.25}.kurskarte dd{text-align:left;line-height:1.3}
+ .schluss h2{font-size:clamp(2.3rem,10.4vw,4.4rem)}.schluss p{margin:12px 0 18px;font-size:1.0625rem}
+}
+@media(min-aspect-ratio:21/20) and (max-height:520px){
+ .anfang .innen{top:66px;max-width:40vw}.viertel h1{font-size:3.3rem}.anfang p{margin-top:10px;font-size:1rem;line-height:1.4}
+ .ort .innen{top:calc(50svh + 26px);width:43vw}.ort h2{font-size:1.7rem;margin:0 0 4px}.nr{font-size:.9375rem;line-height:1.2}
+ .ort .innen>p:not(.nr){font-size:.9375rem;line-height:1.35}.ort ol{margin:7px 0 9px}.ort ol li{padding:4px 0;font-size:.9375rem;line-height:1.25;grid-template-columns:4.6rem 1fr}
+ .tun{flex-wrap:nowrap;gap:16px}.tun .knopf{min-height:44px;padding:0 18px}.zurueck,.hin{line-height:44px;white-space:nowrap}
+ .uebersicht h2{top:66px;font-size:1.2rem}
+ .kurskarte{top:calc(50svh + 26px);width:16.5rem;padding:12px 16px}.kurskarte h3{font-size:1.2rem;margin-top:4px}.wo b{width:26px;height:26px}.was{display:none}
+ .kurskarte dl{margin:6px 0 8px;padding-top:4px}.kurskarte dl div{padding:2px 0;line-height:1.35}
+ .schluss .innen{top:calc(50svh + 20px);width:38vw}.schluss h2{font-size:2.3rem}.schluss p{margin:10px 0 14px;font-size:1rem}
+}
+/* Ohne WebGL: Standbilder, Texte auf ruhigem Grund */
+.ohne-3d :is(.ort,.schluss) .innen{background:var(--kiesel);box-shadow:0 0 0 24px var(--kiesel)}
+.ohne-3d .foto-auf{display:none}
+.ohne-3d .nadeln{position:absolute;left:var(--rand);bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:6px;z-index:2}
+.ohne-3d .nadeln button{position:static;visibility:visible;width:auto;height:48px;padding:0 14px;background:var(--hell);border-radius:4px;font-weight:600}
+.ohne-3d .nadeln button::after{all:unset;content:attr(data-name)}
+.ohne-3d .nadeln button[aria-pressed=true]{background:var(--cognac);color:var(--weiss)}
+@media(max-aspect-ratio:21/20){.ohne-3d .nadeln{left:14px;right:14px;bottom:auto;top:calc(72px + 6.2rem);flex-wrap:wrap}}
