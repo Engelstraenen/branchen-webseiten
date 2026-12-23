@@ -1,3 +1,8 @@
 # Platzhalter aus dem Storyboard, nur zum Entwickeln
 site/assets/img/*.jpg
 site/assets/film/
+
+# Zwischenstände des 3D-Raums
+src/raum/aus/
+node_modules/
+__pycache__/

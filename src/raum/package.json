@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "scripts": { "bau": "esbuild js/start.js --bundle --minify --format=iife --target=es2021 --legal-comments=eof --outfile=../../site/assets/js/raum.js" }, "devDependencies": { "esbuild": "0.28.2", "meshoptimizer": "*", "three": "0.188.0" } }
