@@ -1,4 +1,5 @@
 (() => {
+  const hier = new URL(document.currentScript.src), basis = new URL('../3d/', hier).href, version = hier.search;
   const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
   const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -36,27 +37,46 @@
     addEventListener('keydown', (e) => { if (e.key === 'Escape') stelle(false); });
   }
 
-  /* Reise: ein Bild zoomt in das nächste */
+  /* Reise durch den Zahn: Texte und Kamera hängen am selben Scrollstand. 3D lädt nach, bis dahin (und ohne WebGL) stehen Standbilder. */
   const reise = $('.reise'), kopf = $('.kopf');
   if (reise) {
-    const schichten = $$('.schicht', reise), stationen = $$('.station', reise), auftakt = $('.auftakt'), buehne = $('.buehne'), n = schichten.length;
-    let ist = 0, laeuft = false;
-    addEventListener('load', () => $$('[data-src]', reise).forEach((e) => { if (e.dataset.srcset) e.srcset = e.dataset.srcset; if (e.dataset.src) e.src = e.dataset.src; }));
-    $$('source[data-srcset]', reise).forEach((s) => addEventListener('load', () => { s.srcset = s.dataset.srcset; }));
+    const schichten = $$('.schicht', reise), stationen = $$('.station', reise), auftakt = $('.auftakt'), buehne = $('.buehne'), leinwand = $('.fahrt', reise), n = schichten.length;
+    const hoch = matchMedia('(max-width:820px) and (orientation:portrait)');
+    let ist = 0, laeuft = false, fahrt = null, bilderDa = false, gezeigt = -1, zuletzt = 0, langsam = 0;
     const ziel = () => klemm(-reise.getBoundingClientRect().top / (reise.offsetHeight - innerHeight)) * (n - 1);
-    const male = () => {
-      const soll = ziel(); ist = ruhig ? soll : ist + (soll - ist) * .16; if (Math.abs(soll - ist) < .0006) ist = soll;
-      schichten.forEach((s, i) => {
-        const d = ist - i, raus = klemm((d - .42) / .34), rein = i ? klemm((d + .58) / .3) : 1;
-        s.style.opacity = rein; s.style.visibility = d > .8 || d < -.6 ? 'hidden' : 'visible';
-        s.style.transform = `scale(${(1 + (1 - rein) * .16 + klemm(d, 0) * .05 + raus * raus * 1.5).toFixed(4)})`;
-      });
+    const holeBilder = () => { if (bilderDa) return; bilderDa = true; $$('source[data-srcset]', reise).forEach((e) => { e.srcset = e.dataset.srcset; }); $$('img[data-src]', reise).forEach((e) => { e.src = e.dataset.src; }); };
+    const rechtecke = () => schichten.map((s) => { const c = getComputedStyle($('img', s)), h = parseFloat(c.height) / (hoch.matches ? 2.6 : 1); return { x: parseFloat(c.left), y: parseFloat(c.top), h, w: h * 1.6 }; });
+    const zeigeStandbilder = () => schichten.forEach((s, i) => { const d = ist - i, rein = i ? klemm((d + .58) / .3) : 1; s.style.opacity = rein; s.style.visibility = d > .8 || d < -.6 ? 'hidden' : 'visible'; });
+    const ueberblende = () => { // ruhige Fassung: letztes Bild kurz stehen lassen, dann weich auflösen
+      const k = document.createElement('canvas'); k.className = 'fahrt nachbild'; k.width = leinwand.width; k.height = leinwand.height; k.getContext('2d').drawImage(leinwand, 0, 0); leinwand.after(k);
+      requestAnimationFrame(() => requestAnimationFrame(() => { k.style.transition = 'opacity .45s'; k.style.opacity = 0; setTimeout(() => k.remove(), 500); }));
+    };
+    const male = (jetzt) => {
+      const soll = ziel(), dt = Math.min(50, jetzt - zuletzt || 16.7); zuletzt = jetzt;
+      ist = ruhig ? soll : ist + (soll - ist) * (1 - Math.exp(-dt / 95)); if (Math.abs(soll - ist) < .0006) ist = soll;
+      if (fahrt) {
+        const stand = ruhig ? Math.round(ist) : ist;
+        if (ruhig && gezeigt >= 0 && stand !== gezeigt) { fahrt.male(gezeigt, true); ueberblende(); }
+        fahrt.male(stand); gezeigt = stand;
+        if (dt < 50) { langsam = langsam * .94 + dt * .06; if (langsam > 27 && fahrt.langsamer()) langsam = 16; }
+      } else zeigeStandbilder();
       const a = klemm(ist / .3); auftakt.style.opacity = 1 - a; auftakt.style.transform = `translateY(${-a * 60}px)`; auftakt.style.visibility = a === 1 ? 'hidden' : ''; buehne.style.setProperty('--schleier', 1 - a);
       stationen.forEach((k, j) => { const d = ist - (j + 1), v = Math.min(klemm((d + .3) / .22), j === n - 2 ? 1 : klemm((.4 - d) / .16)); k.classList.toggle('an', v > 0); k.style.opacity = v; k.style.transform = `translateY(${(1 - v) * (d < 0 ? 60 : -40)}px)`; });
       if (ist !== soll) requestAnimationFrame(male); else laeuft = false;
     };
-    const los = () => { if (!laeuft) { laeuft = true; requestAnimationFrame(male); } };
-    addEventListener('scroll', los, { passive: true }); addEventListener('resize', los); los();
+    const los = () => { if (!laeuft) { laeuft = true; zuletzt = 0; requestAnimationFrame(male); } };
+    const passe = () => { if (fahrt) fahrt.groesse(buehne.clientWidth, buehne.clientHeight, rechtecke()); los(); };
+    addEventListener('scroll', los, { passive: true }); new ResizeObserver(passe).observe(buehne); los();
+    const ohne3d = () => { fahrt = null; leinwand.classList.remove('an'); leinwand.style.visibility = 'hidden'; holeBilder(); los(); };
+    const lade3d = async () => {
+      try {
+        const probe = document.createElement('canvas').getContext('webgl2'); if (!probe) throw new Error('kein WebGL 2'); probe.getExtension('WEBGL_lose_context')?.loseContext();
+        const { starte } = await import(basis + 'zahnfahrt.js' + version);
+        const f = await starte(leinwand, { basis, version, klein: Math.min(screen.width, screen.height) < 700, fehler: ohne3d });
+        f.groesse(buehne.clientWidth, buehne.clientHeight, rechtecke()); f.male(ruhig ? Math.round(ist) : ist, true); fahrt = f; leinwand.fahrt = f; leinwand.classList.add('an'); los();
+      } catch (e) { ohne3d(); }
+    };
+    if (document.readyState === 'complete') lade3d(); else addEventListener('load', () => setTimeout(lade3d, 60));
     const legeAnker = () => $$('.anker', reise).forEach((e, i) => { e.style.top = (reise.offsetHeight - innerHeight) * (i + 1) / (n - 1) + 'px'; e.style.scrollMarginTop = '0px'; });
     legeAnker(); addEventListener('resize', legeAnker);
     if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
