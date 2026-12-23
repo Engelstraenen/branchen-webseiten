@@ -1,0 +1,8 @@
+Modell und Licht neu bauen (nur nach Änderungen an form.py oder masse.json nötig):
+  B=/Applications/Blender.app/Contents/MacOS/Blender; Z=/pfad/zum/zwischenordner
+  $B -b -P backen.py -- $Z 20          Lichtkarten (mit "gpu" am Ende über Metal)
+  $B -b -P entrauschen.py -- $Z        ergibt $Z/glatt
+  $B -b -P zimmer.py -- $Z 64          Räume hinter den Glasfronten + Sitzgruppe
+  glatt/*.npy, tische.npy, gruppe.npz, zimmer*.png nach daten/ legen (liegt nicht in Git)
+  python3 packen.py daten              schreibt site/assets/3d/
+Skript bündeln: cd src/3d && npm install && npm run bau

@@ -3,3 +3,4 @@ site/assets/img/*.jpg
 site/assets/film/
 node_modules/
 __pycache__/
+src/3d/modell/daten/
