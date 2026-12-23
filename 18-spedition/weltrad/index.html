@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lademeter Spedition · Wir bewegen die Welt</title>
+<meta name="description" content="Spedition für Land, See und Luft. Routenplaner mit Laufzeit und Preisrahmen.">
+<meta name="theme-color" content="#d3dee2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-width='6'%3E%3Cpath stroke='%23676c36' d='M16 4a12 12 0 0 1 10.4 18'/%3E%3Cpath stroke='%231d6f96' d='M26.400 22a12 12 0 0 1-20.800 0'/%3E%3Cpath stroke='%23e2a900' d='M5.600 22A12 12 0 0 1 16 4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="assets/schrift/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/stil.css?v=1">
+<link rel="modulepreload" href="assets/weltrad.js?v=1">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf"><a class="marke" href="#inhalt"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4a12 12 0 0 1 10.400 18"/><path d="M26.400 22a12 12 0 0 1-20.800 0"/><path d="M5.600 22A12 12 0 0 1 16 4"/></svg>Lademeter</a>
+<nav aria-label="Hauptmenü"><a href="land.html">Land</a><a href="see.html">See</a><a href="luft.html">Luft</a><a href="lager.html">Lager</a><a href="karriere.html">Karriere</a><a href="#stimmen">Stimmen</a></nav><a class="knopf" href="#planer">Route planen</a><button class="kopf__knopf" type="button" aria-expanded="false" aria-controls="menue">Menü</button></header>
+<nav class="menue" id="menue" aria-label="Menü" hidden><a href="land.html">Land</a><a href="see.html">See</a><a href="luft.html">Luft</a><a href="lager.html">Lager</a><a href="karriere.html">Karriere</a><a href="#sendung">Sendung</a><a href="#stimmen">Stimmen</a><a href="#planer">Route planen</a></nav>
+<main id="inhalt">
+
+<div class="strecke"><div class="buehne"><picture class="vorab"><source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/vorab-m.webp"><img src="assets/vorab.webp" width="1600" height="900" fetchpriority="high" alt=""></picture><canvas class="buehne__bild" aria-hidden="true"></canvas>
+<section class="szene  an szene--auftakt"><div class="szene__text"><h1>Wir bewegen die Welt.</h1><p>Straße, Meer und Himmel liegen bei uns auf einer Strecke. Drehen Sie das Rad.</p><a class="knopf" href="#planer">Route planen</a></div></section>
+<section class="szene "><div class="szene__text"><h2>Auf der Straße jeden Tag.</h2><p>Eigene Züge und feste Partner in Europa. Eine Palette fährt genauso mit wie dreiunddreißig.</p><a class="mehr" href="land.html">Landverkehr</a></div></section>
+<section class="szene "><div class="szene__text"><h2>Dach ab, bitte.</h2><p>Hochregal, Kühlzone, fünf Tore. Was morgens ankommt, geht am selben Tag wieder raus.</p><a class="mehr" href="lager.html">Lager und Kontraktlogistik</a></div></section>
+<section class="szene "><div class="szene__text"><h2>Hier endet die Straße.</h2><p>Der Kran hebt den Container vom Lkw aufs Schiff. Ihre Papiere sind dann schon beim Zoll.</p></div></section>
+<section class="szene "><div class="szene__text"><h2>Über den Berg aus Wasser.</h2><p>Volle Container und Sammelladung nach Asien, Amerika und an den Golf.</p><a class="mehr" href="see.html">Seefracht</a></div></section>
+<section class="szene "><div class="szene__text"><h2>Lage für Lage geplant.</h2><p>Schweres nach unten, Eiliges nach oben. Im geöffneten Container stehen acht Paletten auf zwei Ebenen.</p></div></section>
+<section class="szene "><div class="szene__text"><h2>Aus Wellen werden Wolken.</h2><p>Reicht die Zeit für das Schiff nicht, nehmen wir einen Teil der Ladung aus dem Container und fliegen ihn.</p></div></section>
+<section class="szene "><div class="szene__text"><h2>Sieben Paletten im Hauptdeck.</h2><p>Unter jedem Netz liegt eine Luftfrachtpalette. Gerechnet wird Gewicht oder Volumen, je nachdem, was höher ist.</p><a class="mehr" href="luft.html">Luftfracht</a></div></section>
+<section class="szene szene--schluss"><div class="szene__text"><h2>Ausgerollt: drei Wege zum Ziel.</h2></div><div class="bahnen"><div><h3>Land</h3><p><strong>1–4 Tage</strong>Europa, Tür zu Tür</p></div><div><h3>See</h3><p><strong>14–40 Tage</strong>am günstigsten je Palette</p></div><div><h3>Luft</h3><p><strong>1–5 Tage</strong>wenn es drängt</p></div></div></section>
+<nav class="raduhr" aria-label="Zu einer Bahn springen"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="47"/><g class="raduhr__nadel"><path d="M60 4v20"/></g></svg><a href="land.html" data-zu="1">Land</a><a href="see.html" data-zu="4">See</a><a href="luft.html" data-zu="7">Luft</a></nav>
+</div></div>
+
+<section class="teil" id="planer"><h2>Wann muss es da sein?</h2>
+<form class="planer" novalidate><div class="planer__wahl">
+<label class="feld">Von<select id="p-von" data-orte="Hamburg"></select></label><label class="feld">Nach<select id="p-nach" data-orte="Schanghai"></select></label>
+<label class="feld">Europaletten <output id="p-pal-wert"></output><input id="p-pal" type="range" min="1" max="33" value="4"></label>
+<label class="feld">Zeit bis zur Lieferung <output id="p-frist-wert"></output><input id="p-frist" type="range" min="15" max="100" value="94"></label></div>
+<div class="planer__bahnen"><div class="bahn" data-bahn="Land"><h3>Land</h3><div class="bahn__weg"><span class="bahn__balken"></span></div><p><strong class="bahn__preis"></strong><span class="bahn__tage"></span></p></div><div class="bahn" data-bahn="See"><h3>See</h3><div class="bahn__weg"><span class="bahn__balken"></span></div><p><strong class="bahn__preis"></strong><span class="bahn__tage"></span></p></div><div class="bahn" data-bahn="Luft"><h3>Luft</h3><div class="bahn__weg"><span class="bahn__balken"></span></div><p><strong class="bahn__preis"></strong><span class="bahn__tage"></span></p></div><div class="achse" aria-hidden="true"></div><p class="achse__name">Tage</p></div>
+<p class="planer__rat" aria-live="polite"></p>
+<div class="planer__ab"><label class="feld">E-Mail für das Angebot<input id="p-mail" type="email" autocomplete="email" required placeholder="name@firma.de"></label><button class="knopf">Angebot anfordern</button></div><p class="planer__danke" role="status"></p>
+<p class="klein">Beispielrechnung dieser Demo aus Entfernung und Palettenzahl. Kein echter Tarif und kein Angebot.</p></form></section>
+
+<section class="teil teil--blau" id="sendung"><div class="spur"><div><h2>Wo ist meine Ware?</h2><form><input id="nummer" aria-label="Sendungsnummer" value="LM-4711" autocomplete="off"><button class="knopf">Suchen</button></form>
+ <div class="spur__proben"><button type="button" data-nr="LM-4711">LM-4711 See</button><button type="button" data-nr="LM-2033">LM-2033 Land</button><button type="button" data-nr="LM-0815">LM-0815 Luft</button></div><p class="klein">Drei Beispielsendungen zum Ausprobieren.</p></div><div class="spur__aus" aria-live="polite"></div></div></section>
+
+<section class="teil teil--paar" id="karriere"><div><h2>Wir suchen Leute, die gern unterwegs sind.</h2><p>Feste Zugmaschine, Touren stehen am Freitag, Weiterbildung in der Arbeitszeit. Fünf Fragen, kein Lebenslauf.</p><a class="mehr" href="karriere.html">Alle Stellen</a></div><form class="bewerbung" aria-label="Kurzbewerbung"><p class="bewerbung__zeile"><span class="bewerbung__stand"></span><span class="bewerbung__uhr">0 s</span></p><fieldset><legend>Welchen Führerschein haben Sie?</legend><label class="wahl"><input type="radio" name="klasse" value="CE">CE</label><label class="wahl"><input type="radio" name="klasse" value="C">C</label><label class="wahl"><input type="radio" name="klasse" value="Noch keinen, ich will ihn machen">Noch keinen, ich will ihn machen</label></fieldset><fieldset><legend>Schlüsselzahl 95 eingetragen?</legend><label class="wahl"><input type="radio" name="sz95" value="Ja">Ja</label><label class="wahl"><input type="radio" name="sz95" value="Nein">Nein</label><label class="wahl"><input type="radio" name="sz95" value="Läuft bald ab">Läuft bald ab</label></fieldset><fieldset><legend>Wie möchten Sie fahren?</legend><label class="wahl"><input type="radio" name="tour" value="Nahverkehr, abends daheim">Nahverkehr, abends daheim</label><label class="wahl"><input type="radio" name="tour" value="Fernverkehr, Wochenende daheim">Fernverkehr, Wochenende daheim</label><label class="wahl"><input type="radio" name="tour" value="Beides ist in Ordnung">Beides ist in Ordnung</label></fieldset><fieldset><legend>Wann können Sie anfangen?</legend><label class="wahl"><input type="radio" name="start" value="Sofort">Sofort</label><label class="wahl"><input type="radio" name="start" value="In ein bis drei Monaten">In ein bis drei Monaten</label><label class="wahl"><input type="radio" name="start" value="Ich will erst reden">Ich will erst reden</label></fieldset><fieldset><legend>Wohin rufen wir zurück?</legend><label class="feld">Name<input name="name" autocomplete="name" required></label><label class="feld">Telefon<input name="telefon" type="tel" autocomplete="tel" required></label><button class="knopf">Abschicken</button></fieldset><button class="textknopf" type="button" data-zurueck>Eine Frage zurück</button></form></section>
+
+<section class="teil" id="stimmen"><h2>Was Kunden sagen würden.</h2><div class="stimmen"><blockquote class="stimme">Drei Paletten nach Lyon, freitags angefragt, montags im Regal. Den Preisrahmen hatte ich schon, bevor ich telefoniert habe.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Einkauf, Maschinenbau</footer></blockquote><blockquote class="stimme">Früher habe ich zweimal am Tag angerufen, wo der Container steckt. Jetzt schaue ich nach und lasse es.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Logistikleitung, Möbelimport</footer></blockquote><blockquote class="stimme">Ein Ersatzteil musste nach New York. Die Disposition hat uns Luftfracht empfohlen und beim Rest zur See geraten.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Service, Medizintechnik</footer></blockquote></div>
+ <div class="schalter"><button type="button" data-stimme="-1">Zurück</button><button type="button" data-stimme="1">Weiter</button></div>
+</section>
+</main>
+<footer class="fuss"><div class="fuss__oben"><p class="fuss__satz">Land, See und Luft.<br>Ein Anruf.</p>
+<div><h3>Disposition</h3><address>Lademeter Spedition<br>Hafenstraße 136, Dortmund<br><a href="tel:+4923100000">0231 / 000 00</a><br>Beispielnummer</address></div>
+<div><h3>Bewertungen</h3><p>Google und Trustpilot: noch keine Bewertungen, weil dieser Betrieb erfunden ist.</p><a href="#stimmen">Beispielstimmen lesen</a></div>
+<div><h3>Kanäle</h3><p>LinkedIn, Instagram, YouTube: @lademeter<br>In der Demo nicht verlinkt.</p></div></div>
+<div class="fuss__unten"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="minimal/">Ruhige Fassung</a><span>Fiktive Demo-Spedition</span></div></footer>
+<script type="module" src="assets/weltrad.js?v=1"></script>
+</body>
+</html>

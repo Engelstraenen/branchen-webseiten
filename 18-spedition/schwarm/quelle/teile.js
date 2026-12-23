@@ -14,21 +14,21 @@ menue?.addEventListener('click', (e) => { if (e.target.closest('a')) menueSchalt
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && menue && !menue.hidden) { menueSchalten(false); knopf.focus(); } });
 
 // Kopfzeile bekommt Grund, sobald sie über Text läuft
-const kopf = $('.kopf'), ersteFlaeche = $('.strecke') || $('.modell') || $('.auftakt');
+const kopf = $('.kopf'), ersteFlaeche = $('.strecke') || $('.modell') || $('.auftakt') || $('.kopfbild');
 const kopfPruefen = () => kopf.classList.toggle('kopf--grund', !ersteFlaeche || ersteFlaeche.getBoundingClientRect().bottom < 90);
 addEventListener('scroll', kopfPruefen, { passive: true }); kopfPruefen();
 
 /* ---------- Frachtrechner ---------- */
-const ORTE = {
+export const ORTE = {
   Hamburg: [53.55, 9.99, 'EU'], Berlin: [52.52, 13.4, 'EU'], Dortmund: [51.51, 7.47, 'EU'], Frankfurt: [50.11, 8.68, 'EU'], Leipzig: [51.34, 12.37, 'EU'], München: [48.14, 11.58, 'EU'], Stuttgart: [48.78, 9.18, 'EU'],
   Lyon: [45.76, 4.84, 'EU'], Mailand: [45.46, 9.19, 'EU'], Posen: [52.41, 16.93, 'EU'], Rotterdam: [51.92, 4.48, 'EU'], Wien: [48.21, 16.37, 'EU'], Barcelona: [41.39, 2.17, 'EU'],
   Singapur: [1.35, 103.82, 'Asien'], Schanghai: [31.23, 121.47, 'Asien'], 'New York': [40.71, -74.01, 'Amerika'], Santos: [-23.96, -46.33, 'Amerika'], Dubai: [25.2, 55.27, 'Golf'],
 };
-const luftlinie = (a, b) => { const r = Math.PI / 180, [x, y] = ORTE[a], [u, w] = ORTE[b]; const k = Math.sin((u - x) * r / 2) ** 2 + Math.cos(x * r) * Math.cos(u * r) * Math.sin((w - y) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(k)); };
+export const luftlinie = (a, b) => { const r = Math.PI / 180, [x, y] = ORTE[a], [u, w] = ORTE[b]; const k = Math.sin((u - x) * r / 2) ** 2 + Math.cos(x * r) * Math.cos(u * r) * Math.sin((w - y) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(k)); };
 const SEE = { Asien: [30, 40, 118], Amerika: [14, 26, 96], Golf: [22, 32, 104] };
 
 // Beispiel-Tarif der Demo: bewusst einfach und auf der Seite offengelegt.
-function rechne({ von, nach, paletten, kg }) {
+export function rechne({ von, nach, paletten, kg }) {
   const km = luftlinie(von, nach), ldm = paletten * 0.4, cbm = paletten * 1.44, fern = ORTE[von][2] !== ORTE[nach][2], wege = [];
   const zuschlag = kg > 0 ? Math.max(1, kg / (paletten * 750)) : 1;
   if (!fern) { const s = km * 1.24; wege.push({ weg: 'Land', tage: s < 450 ? '1 Tag' : s < 1000 ? '1–2 Tage' : '2–4 Tage', preis: Math.max(110, s * 1.62 * Math.pow(Math.min(1, ldm / 13.6), 0.74) * Math.min(1.4, zuschlag)) }); }
