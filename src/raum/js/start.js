@@ -21,6 +21,8 @@ const leer = (() => { const a = new THREE.DataTexture(new Uint8Array([140]), 1, 
 
 class Raum3D {
   constructor(gl, canvas, opt) {
+    // Grafik ohne Grafikkarte (Software) würde die Seite sekundenlang blockieren: dann bleibt das Bild
+    const info = gl.getExtension('WEBGL_debug_renderer_info'), karte = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(karte)) throw new Error('keine Grafikkarte');
     Object.assign(this, { gl, basis: opt.basis, version: opt.version || '', klein: opt.klein, ruhig: opt.ruhig, guete: 1, gut: 0, warten: 4, gehoben: false, raeume: {}, naechste: null, wechsel: null, suite: 't5', hoehe: 96, zeitB: 0, letzte: 0, mess: [] });
     const r = this.r = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: false }); r.autoClear = true; r.shadowMap.enabled = false; r.setClearColor(0, 1); r.info.autoReset = true; r.debug.checkShaderErrors = !!opt.pruefen;
     this.kam = new THREE.PerspectiveCamera(); this.kam.matrixAutoUpdate = false; this.kam.matrixWorldAutoUpdate = false; this.spk = new THREE.PerspectiveCamera(); this.spk.matrixAutoUpdate = false; this.spk.matrixWorldAutoUpdate = false;
@@ -102,8 +104,8 @@ class Raum3D {
     g.uAus.value = 0; g.uSpiegelAn.value = 0; g.uSpiegel.value = null; this.durchgang(raum, 'spiegel', this.spk, this.spiegel); g.uSpiegel.value = this.spiegel.texture; g.uAus.value = 1; g.uSpiegelAn.value = 1; this.durchgang(raum, 'direkt', this.kam, bild); this.r.setRenderTarget(alt);
     this.regle(dt); return this.r.properties.get(bild.texture).__webglTexture;
   }
-  regle(dt) { // zu langsam: feiner Schritt weniger Bildpunkte, nie zurück
-    if (dt <= 0 || dt > .049 && !this.mess.length) return; this.mess.push(dt); if (this.mess.length < 50) return; const s = this.mess.sort((a, b) => a - b)[30]; this.mess = []; if (this.festeGuete) return;
+  regle(dt) { // zu langsam: feiner Schritt weniger Bildpunkte, sehr langsame Geräte schon nach 18 Bildern
+    if (dt <= 0) return; this.mess.push(dt); const n = this.mess.length; if (n < 50 && !(n > 17 && this.mess.reduce((a, b) => a + b) / n > .042)) return; const s = this.mess.sort((a, b) => a - b)[n * .6 | 0]; this.mess = []; if (this.festeGuete) return;
     if (s > .0235) { this.gut = 0; if (Math.min(this.dpr, this.klein ? 1.75 : 1.5) * this.guete * .86 >= .8) { if (this.gehoben) this.warten = Math.min(64, this.warten * 2); this.gehoben = false; this.guete *= .86; this.groesse(this.w, this.h, this.dpr); } }
     else if (s < .019 && this.guete < 1 && ++this.gut >= this.warten) { this.gut = 0; this.gehoben = true; this.guete = Math.min(1, this.guete / .86); this.groesse(this.w, this.h, this.dpr); } // Engpass vorbei: wieder schärfer, nach jedem Rückfall mit längerer Geduld
   }
