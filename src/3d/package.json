@@ -1,0 +1,8 @@
+{
+ "name": "aufzug-3d",
+ "private": true,
+ "type": "module",
+ "scripts": { "bau": "esbuild start.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=../../site/assets/js/haus.js" },
+ "dependencies": { "three": "0.188.0" },
+ "devDependencies": { "esbuild": "^0.27.0" }
+}

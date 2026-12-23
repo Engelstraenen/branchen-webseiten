@@ -1,3 +1,4 @@
 # Platzhalter aus dem Storyboard, nur zum Entwickeln
 site/assets/img/*.jpg
 site/assets/film/
+node_modules/

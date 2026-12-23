@@ -1,14 +1,19 @@
 import asyncio
 from playwright.async_api import async_playwright
 U='http://localhost:4737/'
-async def film(p,n,eng,o):
-    b=await eng.launch();c=await b.new_context(**o);g=await c.new_page();g.on('pageerror',lambda x:print('FEHLER',n,x));await g.goto(U);await g.wait_for_timeout(700);w=[]
-    L=await g.evaluate("(document.querySelector('.schacht').offsetHeight-document.querySelector('.kabine').clientHeight)/7.56")
+M=['--use-angle=metal','--enable-gpu']                      # mit Grafikkarte = 3D-Haus, ohne = flache Fassung
+async def raum(g,n):
+    try: await g.wait_for_function("document.documentElement.classList.contains('raum')||!document.documentElement.classList.contains('mit-3d')",timeout=60000)
+    except Exception: print('FEHLER 3D nicht fertig',n)
+    print(n,'3D' if await g.evaluate("document.documentElement.classList.contains('raum')") else 'flach')
+async def film(p,n,eng,o,a=[]):
+    b=await eng.launch(args=a);c=await b.new_context(**o);g=await c.new_page();g.on('pageerror',lambda x:print('FEHLER',n,x));await g.goto(U);await raum(g,n);await g.wait_for_timeout(700);w=[];H=float(await g.evaluate("document.querySelector('.schacht').dataset.halt"))
+    L=await g.evaluate("(document.querySelector('.schacht').offsetHeight-document.querySelector('.kabine').clientHeight)/(7+ +document.querySelector('.schacht').dataset.halt)")
     await g.evaluate(f'scrollTo(0,{3*L})');await g.wait_for_timeout(2500)
-    for a in(.02,.2,.4,.54): await g.evaluate(f'scrollTo(0,{(3+a)*L})');await g.wait_for_timeout(1300);w.append(await g.evaluate("document.querySelector('.kabine').dataset.film"))
+    for a in(.02,.2,.4,.54): await g.evaluate(f'scrollTo(0,{(3+a*H/.56)*L})');await g.wait_for_timeout(1300);w.append(await g.evaluate("document.querySelector('.kabine').dataset.film"))
     print('Film',n,w);await b.close()
-async def gast(p):
-    b=await p.chromium.launch();g=await b.new_page(viewport={'width':1440,'height':810});g.set_default_timeout(6000);g.on('pageerror',lambda x:print('FEHLER',x));await g.goto(U);await g.wait_for_timeout(700)
+async def gast(p,a=[]):
+    b=await p.chromium.launch(args=a);g=await b.new_page(viewport={'width':1440,'height':810});g.set_default_timeout(6000);g.on('pageerror',lambda x:print('FEHLER',x));await g.goto(U);await raum(g,'gast');await g.wait_for_timeout(700)
     E=lambda:g.evaluate('document.body.dataset.etage')
     async def zu(id): await g.evaluate(f"document.querySelector('.menue a[href=\"#{id}\"]').click()");await g.wait_for_function("i=>document.body.dataset.etage===i&&+getComputedStyle(document.querySelector('#'+i+' .wort')).opacity>.95",arg=id,timeout=9000)
     await zu('halle');await g.click('.anzeige a:nth-of-type(4)');await g.wait_for_timeout(2600);print('Ziffer 6 →',await E())
@@ -19,5 +24,5 @@ async def gast(p):
     await g.click('#kal-vor');k=g.locator('.kal button');await k.nth(9).click();await k.nth(12).click();print((await g.inner_text('.zettel dl')).replace('\n',' '),'|',await g.input_value('#zimmerwahl'))
     await g.click('.zettel .knopf');print(await g.inner_text('.meldung'));await g.fill('[name=vorname]','Test');await g.fill('[name=mail]','a@b.de');await g.click('.zettel .knopf');print(await g.inner_text('.meldung'));await b.close()
 async def main():
-    async with async_playwright() as p: await asyncio.gather(*[film(p,'chromium',p.chromium,{}),film(p,'webkit',p.webkit,p.devices['iPhone 14']),gast(p)],return_exceptions=False)
+    async with async_playwright() as p: await film(p,'chromium',p.chromium,{},M);await film(p,'webkit',p.webkit,p.devices['iPhone 14']);await gast(p,M);await gast(p)
 asyncio.run(main())

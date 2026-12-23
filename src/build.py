@@ -32,6 +32,7 @@ FUSS=f'<footer class="fuss"><div><a class="marke" href="index.html">{e(I["name"]
 <body><a class="sprung" href="#buchen">Direkt zur Buchung</a>
 <header class="kopf"><a class="marke" href="#atrium">{e(I["name"])}</a><div><button class="menue-knopf" type="button">Menü</button><a class="knopf" href="#buchen">Buchen</a></div></header>
 <main><div class="schacht" style="--n:{len(E)}"><div class="kabine">{"".join(etage(i,k) for i,k in enumerate(E))}
+<div class="haus" aria-hidden="true"><canvas></canvas></div>
 <div class="glas" aria-hidden="true"><i></i><i></i><b></b></div>
 <div class="mit" aria-live="polite" aria-label="Ihre Auswahl"></div>
 <nav class="anzeige" aria-label="Etage wählen"><div class="scheibe"></div><div class="schein"></div><div class="zeiger"></div>{"".join(f'<a href="#{k["id"]}" aria-label="Etage {k["nr"]}, {k["nav"]}">{k["nr"]}</a>' for k in E[1:7])}</nav>

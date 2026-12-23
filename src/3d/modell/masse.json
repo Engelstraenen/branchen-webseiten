@@ -1,0 +1,6 @@
+{
+ "A": 14.0, "B": 8.6, "etage": 4.0, "boden1": 4.6,
+ "portal": { "halb": 2.5, "hoehe": 2.8, "tiefe": 0.85 },
+ "deckenkante": 1.2, "wand": 3.4, "krone": 4.4, "etagen": 12,
+ "rose": 2.45
+}

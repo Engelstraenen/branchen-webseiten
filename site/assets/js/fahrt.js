@@ -2,7 +2,10 @@
 (() => {
   const I = JSON.parse(document.getElementById('inhalt').textContent), $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
   const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sanft = x => x * x * x * (x * (x * 6 - 15) + 10), euro = n => n.toLocaleString('de-DE') + ' €';
-  const schacht = $('.schacht'), kabine = $('.kabine'), et = $$('.etage'), N = et.length, HALT = .56; let SCHRITT = 9;
+  const schacht = $('.schacht'), kabine = $('.kabine'), et = $$('.etage'), N = et.length; let SCHRITT = 9;
+  /* 3D nur mit echter Grafikkarte, sonst läuft die flache Fassung */
+  const skript = document.currentScript.src, kann3d = !/[?&]flach\b/.test(location.search) && 'DecompressionStream' in window && (() => { try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const i = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return !/swiftshader|llvmpipe|software|basic render/i.test(n); } catch { return false; } })();
+  if (kann3d) document.documentElement.classList.add('mit-3d'); const HALT = kann3d ? .44 : .56; schacht.dataset.halt = HALT; let raum = null;
   const wahl = window.WAHL = { zimmer: I.zimmer[1], tisch: null, pool: null, fest: false };
   const melden = () => { $('.mit').innerHTML = [wahl.fest && wahl.zimmer.name, wahl.tisch && `Tisch ${wahl.tisch}`, wahl.pool && `Dach ${wahl.pool}`].filter(Boolean).map(t => `<span>${t}</span>`).join(''); dispatchEvent(new CustomEvent('wahl')); };
   const hoch = matchMedia('(max-aspect-ratio:3/4)'), ruhig = matchMedia('(prefers-reduced-motion:reduce)');
@@ -46,19 +49,26 @@
   const bild = jetzt => {
     requestAnimationFrame(bild); const dt = Math.min(.05, (jetzt - vor) / 1000 || 0); vor = jetzt;
     sy += (scrollY - sy) * (1 - Math.exp(-dt * (dreht ? 22 : 9))); if (Math.abs(scrollY - sy) < .3) sy = scrollY;
-    const bewegung = `${sy.toFixed(1)}|${maus}|${vh}|${film.map(v => v ? 1 : 0)}|${blick.map(b => b.z)}`; if (bewegung !== letzte) { letzte = bewegung; ruhe = 0; } else if (++ruhe > 90) return;
+    const bewegung = `${raum ? 1 : 0}|${sy.toFixed(1)}|${maus}|${vh}|${film.map(v => v ? 1 : 0)}|${blick.map(b => b.z)}`; if (bewegung !== letzte) { letzte = bewegung; ruhe = 0; } else if (++ruhe > 90) return;
     const p = stellung(sy), q = klemm(sy / L, 0, N - 1 + HALT), hin = Math.round(p); document.body.classList.toggle('auf-papier', $('#buchen').getBoundingClientRect().top < 60);
     if (hin !== aktiv) { aktiv = hin; zieht = null; document.body.dataset.etage = I.etagen[hin].id; ziffern.forEach((z, i) => i + 1 === hin ? z.setAttribute('aria-current', 'true') : z.removeAttribute('aria-current')); }
     [hin, hin + 1, hin - 1, hin + 2].forEach(lade); [hin, hin + 1, hin - 1].forEach(holeFilm);
     sm[0] += (maus[0] - sm[0]) * .06; sm[1] += (maus[1] - sm[1]) * .06; reflex += ((p % 1 ? Math.sin(p * Math.PI * 2) * 60 : 0) + sm[0] * 40 - reflex) * .1;
+    const u = klemm((q - Math.floor(q) - HALT) / (1 - HALT)), blende = klemm((u - .3) / .4), still = ruhig.matches, h = raum && (still ? (q < 1 ? { ...raum.zeichne(0), fotos: {}, opak: 1 - blende } : { opak: 0, fotos: {} }) : raum.zeichne(q, sm));
+    if (h) { const w = haus.style; w.opacity = h.opak.toFixed(3); w.visibility = h.opak > 0 ? 'visible' : 'hidden'; }
     et.forEach((s, i) => {
-      const d = p - i, tuer = i === N - 1, da = Math.abs(d) < 1; s.classList.toggle('da', da); s.inert = Math.abs(d) > .3; if (!da) return;
+      const d = p - i, tuer = i === N - 1, da = Math.abs(d) < 1; s.classList.toggle('da', da); s.inert = Math.abs(d) > .3; if (!da) { $('.wort', s).style.visibility = $('.bild', s).style.visibility = 'hidden'; return; }
       const w = $('.wort', s); let y = d * 1.24, sicht = klemm(1 - Math.abs(d) * 3.2);
-      if (i < 2 && p < 1) {                                   // Lichtoval → Boden der Halle
+      if (h || still) {                                       // Foto hinter dem Portal des 3D-Hauses, bei ruhiger Fassung nur überblenden
+        const b = $('.bild', s), f = still ? { css: 'none', clip: 'none', a: i > Math.floor(q) ? blende : 1 } : h.fotos[i]; y = 0; s.style.transform = s.style.clipPath = 'none'; s.style.opacity = 1; b.style.visibility = f && f.a > 0 ? 'inherit' : 'hidden';
+        if (f) { b.style.transform = u || !i ? f.css : 'none'; b.style.clipPath = u ? f.clip : 'none'; b.style.opacity = f.a; }
+        if (h && !still) sicht = klemm(1 - (i === Math.floor(q) ? u : 1 - u) / (i ? .17 : .3));   // Text erst, wenn das Foto fast das Bild füllt
+      } else if (i < 2 && p < 1) {                                   // Lichtoval → Boden der Halle
         if (!i) { s.style.transform = `scale(${1 + p * p * 2.4})`; s.style.opacity = 1; }
         else { const r = 19 * (1 + p * p * 2.4) + p ** 3 * 60, o = klemm(p * 4); s.style.transform = 'none'; s.style.clipPath = `ellipse(${r}% ${r}% at 50% ${21 + p * 29}%)`; s.style.opacity = o; sicht = klemm((p - .8) * 5); }
       } else { s.style.clipPath = 'none'; s.style.opacity = 1; s.style.transform = `translate3d(0,${(y * 100).toFixed(3)}%,0)`; }
-      if (tuer) { const auf = sanft(klemm((q - i) / .3)); $('.links', s).style.transform = `translateX(${-auf * 101}%)`; $('.rechts', s).style.transform = `translateX(${auf * 101}%)`; sicht = klemm(auf * 3 - 2); }
+      if (!h && !still) $('.bild', s).style.visibility = 'inherit';
+      if (tuer) { const auf = still ? 1 : sanft(klemm((q - i) / .3)); $('.links', s).style.transform = `translateX(${-auf * 101}%)`; $('.rechts', s).style.transform = `translateX(${auf * 101}%)`; sicht = Math.min(still ? sicht : 1, klemm(auf * 3 - 2)); }
       setze(w, '--sicht', sicht.toFixed(3)); w.style.visibility = sicht < .02 ? 'hidden' : 'visible';
       const b = blick[i]; b.x += (b.z - b.x) * .08; const v = film[i], halt = klemm((q - i) / HALT), nah = 1 + (v ? 0 : halt * .05);
       $('picture', s).style.transform = `translate3d(${-sm[0] * 1.6}%,${-y * 9 - sm[1] * 1.6}%,0) scale(${nah})`;
@@ -71,6 +81,14 @@
     const g = $('.glas'); setze(g, '--glas', (klemm((p - .6) * 3) * klemm((7 - p) * 3)).toFixed(2)); setze(g, '--reflex', `${reflex.toFixed(1)}px`);
   };
   new ResizeObserver(messen).observe(schacht); messen();
+
+  /* 3D-Haus erst nach Titel und Startbild holen; einblenden, wenn das erste Bild fertig gezeichnet ist */
+  const haus = $('.haus'), flach = () => { raum = null; document.documentElement.classList.remove('raum'); letzte = ''; et.forEach(s => { $('.bild', s).removeAttribute('style'); }); };
+  const baue = async () => { try {
+    const v = skript.includes('?') ? skript.slice(skript.indexOf('?')) : '', { haus: bau } = await import(new URL('haus.js' + v, skript)), NR = I.etagen.map(k => k.nr === 'Dach' ? 13 : +k.nr || 0);
+    const h = await bau($('canvas', haus), { etagen: NR, halt: HALT, basis: { u: new URL('../3d/', skript), v } }); h.zeichne(ruhig.matches ? 0 : klemm(sy / L, 0, N - 1 + HALT)); await new Promise(f => requestAnimationFrame(() => setTimeout(f, 60)));
+    raum = window.HAUS = h; letzte = ''; document.documentElement.classList.add('raum'); } catch (f) { console.info('3D aus:', f.message); haus.remove(); } };
+  addEventListener('haus-weg', flach); if (kann3d) { const los = () => setTimeout(baue, 250); document.readyState === 'complete' ? los() : addEventListener('load', los, { once: true }); }
 
   /* Sprungziele */
   const menue = $('.menue'); $('.menue-knopf').onclick = () => menue.showModal(); $('.menue-zu').onclick = () => menue.close();
