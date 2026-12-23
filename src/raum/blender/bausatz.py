@@ -199,7 +199,7 @@ def baum(seed,hoehe,krone,stamm,x=0,y=0,z=0,neigung=(.0,.0),blatt=(.055,.012),an
             for j in range(k):
                 t=1. if j==0 and tiefe<2 else r.uniform(.42,1);q=pf[min(n,int(t*n))];a=r.uniform(0,2*np.pi) if tiefe else j*2*np.pi/k+r.uniform(-.4,.4);u=np.cross(dd,[.3,.1,.9]);u/=np.linalg.norm(u);v=np.cross(dd,u);w=r.uniform(.45,.95) if j or tiefe>1 else .25
                 nd=dd*np.cos(w)+(u*np.cos(a)+v*np.sin(a))*np.sin(w);ast_(q,nd,l*r.uniform(.55,.8)*(krone if tiefe==0 else 1),max(rad*r.uniform(.45,.62),.0035),tiefe+1)
-    def reiser(pf): # feine Zweige quer zum Ast, daran die Blätter paarweise: gibt der Krone Tiefe
+    def reiser(pf): # feine Zweige quer zum Ast, daran die Blätter paarweise: gibt der Krone Tiefe (Holz unter 3 mm wird nicht gebaut)
         i=r.uniform(.15,1)*(len(pf)-1);k=min(int(i),len(pf)-2);o=pf[k]+(pf[k+1]-pf[k])*(i-k);tg=pf[k+1]-pf[k];tg/=np.linalg.norm(tg);s=r.normal(0,1,3);s-=tg*(s@tg);s/=np.linalg.norm(s);d=tg*r.uniform(.2,.9)+s*.9+np.array([0,.25,0]);l=r.uniform(.10,.30);n=3;q=[o]
         for _ in range(n):d=d+r.normal(0,.16,3)+np.array([0,-.16*haengend-.03,0]);d/=np.linalg.norm(d);q.append(q[-1]+d*l/n)
         return np.array(q)
@@ -208,7 +208,7 @@ def baum(seed,hoehe,krone,stamm,x=0,y=0,z=0,neigung=(.0,.0),blatt=(.055,.012),an
     if reisig:
         for (pf,_),q in zip(zweige,g):
             for _ in range(max(1,int(round(q*anzahl/reisig)))):
-                z=reiser(pf);H.append(rohr(z,np.linspace(.0028,.0012,len(z)),stoff,ecken=3,gew=.05,kappe=False));w0=r.uniform(0,np.pi);m=max(2,reisig//2)
+                z=reiser(pf);w0=r.uniform(0,np.pi);m=max(2,reisig//2)
                 for j in range(m):
                     t=(.12+.88*(j+r.uniform(-.25,.25))/max(m-1,1));t=min(max(t,.05),1)*(len(z)-1);i=min(int(t),len(z)-2);o=z[i]+(z[i+1]-z[i])*(t-i);tg=z[i+1]-z[i];tg/=np.linalg.norm(tg);u=np.cross(tg,[.2,.95,.1]);u/=np.linalg.norm(u);v=np.cross(tg,u);w=w0+j*np.pi/2+r.normal(0,.35);s=u*np.cos(w)+v*np.sin(w)
                     for vz in(1,-1):
