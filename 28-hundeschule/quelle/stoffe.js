@@ -6,10 +6,10 @@ export const FENSTER = new Vector3(Math.sin(AZ) * Math.cos(HO), Math.sin(HO), Ma
 
 const KOPF = /* glsl */`precision highp float; precision highp int;
 const vec3 FENSTER = vec3(${FENSTER.toArray().map((v) => v.toFixed(5)).join(',')});
-const vec3 KIESEL = vec3(.7157,.7379,.7230);
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 bild(vec3 c){
-  c *= 1.0; float p = max(c.r, max(c.g, c.b)); const float s = .74;
+  float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, .90)*vec3(.985, 1., 1.035);   // Holz etwas kühler und ruhiger
+  c *= .94*pow(max(l, 1e-4)/.5, .13); float p = max(c.r, max(c.g, c.b)); const float s = .74;
   if (p > s) { float d = 1. - s; float n = 1. - d*d/(p + d - s); c *= n/p; float g = 1. - 1./(.12*(p - n) + 1.); c = mix(c, vec3(n), g); }
   return mix(c*12.92, 1.055*pow(max(c, vec3(0.)), vec3(1./2.4)) - .055, step(.0031308, c));
 }
@@ -47,8 +47,9 @@ void main(){
   vec3 h = normalize(FENSTER + v); float ns = max(dot(n, h), 0.), fr = pow(1. - max(dot(n, v), 0.), 4.);
   c += glanz*hl*(pow(ns, 26.)*1.5*vec3(1., .96, .9) + fr*.75*vec3(.86, .92, .95));
   float weit = length(vOrt.xz*vec2(.72, 1.));
-  if (vArt == 5) c = mix(c, KIESEL*mix(1., clamp(hl*1.12, .55, 1.04), .75), uDunst);
-  aus = vec4(bild(c), 1.);
+  vec3 f = bild(c);
+  if (vArt == 5) f = mix(f, vec3(.8627, .8745, .8667)*mix(1., clamp(.5 + hl*.56, .72, 1.), .8*(1. - smoothstep(13., 19., weit))), uDunst);
+  aus = vec4(f, 1.);
 }`;
 
 export const holzStoff = (geo, licht, faser) => new RawShaderMaterial({
@@ -106,7 +107,7 @@ export const nadelStoff = () => new RawShaderMaterial({
   glslVersion: GLSL3, uniforms: { uFarbe: { value: new Vector3(.604, .353, .169) } },
   vertexShader: `${KOPF} uniform mat4 modelMatrix, viewMatrix, projectionMatrix; in vec3 position, normal; out vec3 vN, vO; void main(){ vec4 w = modelMatrix*vec4(position, 1.); vO = w.xyz; vN = mat3(modelMatrix)*normal; gl_Position = projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `${KOPF} uniform vec3 uFarbe, cameraPosition; in vec3 vN, vO; out vec4 aus; void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vO); vec3 h = normalize(FENSTER + v);
-    vec3 b = lin(uFarbe); float d = .62 + .2*n.y + .42*max(dot(n, FENSTER), 0.); vec3 c = b*d + pow(max(dot(n, h), 0.), 48.)*.28 + pow(1. - max(dot(n, v), 0.), 4.)*.10; aus = vec4(bild(c), 1.); }`,
+    vec3 b = lin(uFarbe); float d = .62 + .2*n.y + .42*max(dot(n, FENSTER), 0.); vec3 c = b*d + pow(max(dot(n, h), 0.), 48.)*.28 + pow(1. - max(dot(n, v), 0.), 4.)*.10; aus = vec4(bild(c*1.22), 1.); }`,
 });
 
 // Letzter Durchgang: Miniatur-Unschärfe, Dunst hinter dem Text, feines Korn gegen Streifen
@@ -120,12 +121,15 @@ export const linseStoff = (proben) => new RawShaderMaterial({
   float kreis(vec2 p){ float d = tiefe(p); return clamp((abs(d - uFokus)/d - .05)*uStark, 0., 1.); }
   void main(){
     float s = schleier(vU)*uSchleier.z; float k = max(kreis(vU), s*.75); const float R = .0135; vec2 asp = vec2(uGr.y/uGr.x, 1.);
-    vec3 c = texture(uBild, vU).rgb;
-    float z = tiefe(vU); vec3 su = c; float g = 1.;
-    for (int i = 0; i < PROBEN; i++) {   // Sammeln wie bei Gustafsson: jede Probe wirkt nur so weit, wie sie selbst unscharf ist
-      float q = sqrt((float(i) + .5)/float(PROBEN)), a = float(i)*2.39996; vec2 p = vU + vec2(cos(a), sin(a))*q*R*asp;
-      float kk = max(kreis(p), schleier(p)*uSchleier.z*.75); if (tiefe(p) > z) kk = min(kk, k*2.);
-      su += mix(su/g, textureLod(uBild, p, kk*2.2).rgb, smoothstep(q - .14, q + .14, kk)); g += 1.;
+    float km = k; for (int i = 0; i < 6; i++) { float a = float(i)*1.0472 + .3; vec2 p = vU + vec2(cos(a), sin(a))*(i % 2 == 0 ? .45 : .9)*R*asp; km = max(km, kreis(p)); }   // größte Unschärfe der Umgebung = Suchradius
+    vec3 c = texture(uBild, vU).rgb, su = c; float g = 1., z = tiefe(vU);
+    if (km > .03) {
+      float lod = log2(max(1., R*uGr.y*km*2.1/sqrt(float(PROBEN)))); su = c = textureLod(uBild, vU, lod*smoothstep(0., .8, k/km)).rgb;
+      for (int i = 0; i < PROBEN; i++) {   // Sammeln wie bei Gustafsson: jede Probe wirkt nur so weit, wie sie selbst unscharf ist
+        float q = sqrt((float(i) + .5)/float(PROBEN)), a = float(i)*2.39996; vec2 p = vU + vec2(cos(a), sin(a))*q*km*R*asp;
+        float kk = max(kreis(p), schleier(p)*uSchleier.z*.75); if (tiefe(p) > z) kk = min(kk, k*2.);
+        su += mix(su/g, textureLod(uBild, p, lod).rgb, smoothstep(q - .16, q + .10, kk/km)); g += 1.;
+      }
     }
     c = su/g; c = mix(c, vec3(.8627, .8745, .8667), s*uSchleier.w); c += (rausch(gl_FragCoord.xy) - .5)/255.; aus = vec4(c, 1.); }`,
 });

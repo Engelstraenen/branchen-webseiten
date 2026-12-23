@@ -180,7 +180,7 @@ class Stadt(Bau):
 
     # ---------- Orte
     def platte(self):
-        d = self.dichte; self.dichte = 0.25
+        d = self.dichte; self.dichte = 0.34
         self.kasten(dreh(y=-DICK - 1.2), 74, 1.2, 52, TISCH, .05, korn=(1, 0, 0), streu=0, art=5)
         self.dichte = 0.62
         for (a, b) in ((-BX, -4.32), (-4.29, 4.86), (4.89, BX)):   # drei verleimte Tafeln, Fugen sichtbar
@@ -238,7 +238,7 @@ class Stadt(Bau):
 
     def treppenhaus(self):
         """Halt 2: Haus ohne Fassade, Blick auf die Treppe. Offene Seite nach −x."""
-        self.dichte = 2.2
+        self.dichte = 3.0
         w, d, eh, n = 2.3, 1.35, .72, 3; h = eh * n + .1; M = dreh(-10.85, G, -7.0, -math.pi / 2); X, Z = w / 2, d / 2; t = .07; ti = .12; f = self.ton(BIRKE, .01); vs = (12.0, 4.0)
         rw = [(.32 + i * .62 + (0 if i < 2 else 0), .17 + e * eh, .24, .36, .045, '') for e in range(n) for i in (0, 1, 2) if i != 1] + [(w / 2 - .13, .02 + e * eh, .26, .46, .045, '') for e in range(n)]
         # Rückwand: außen glatt mit Fenstern, innen mit Wohnungstüren
@@ -405,7 +405,7 @@ class Stadt(Bau):
 
     def schule(self):
         """Halt 6: Schulgebäude, ein Raum ohne Dach und ohne Außenwand (offen nach +x)."""
-        self.dichte = 1.9
+        self.dichte = 2.3
         self.haus(10.35, 6.45, math.pi / 2, 2.7, 1.25, 1.5, 'sattel', 2, .8, BIRKE, gaube=0, b=.2, hh=.34, abstand=.42, leer=0, tief=.09)
         # Dachreiter mit Uhr
         self.kasten(dreh(10.35, G + 1.9, 6.45), .3, .42, .3, BIRKE, .01); self.koerper(dreh(10.35, G + 2.32, 6.45), [(-.2, 0, -.2), (.2, 0, -.2), (.2, 0, .2), (-.2, 0, .2), (0, .36, 0)], [(3, 2, 4), (2, 1, 4), (1, 0, 4), (0, 3, 4), (0, 1, 2, 3)], AHORN, .008)
