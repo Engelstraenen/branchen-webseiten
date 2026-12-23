@@ -1,0 +1,10 @@
+/* Ruhige Fassung: Standbilder, viel Fläche, kaum Bewegung */
+.auftakt{position:relative;height:100svh;min-height:560px;overflow:hidden}.auftakt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 60%}
+.auftakt div{position:absolute;left:var(--rand);right:var(--rand);top:clamp(90px,15svh,170px)}.auftakt h1{font-size:clamp(92px,min(13vw,25svh),250px)}.auftakt h1 span{display:block;color:var(--or)}.auftakt p{margin:18px 0 24px;font-size:clamp(18px,1.4vw,22px);max-width:22em}
+.arten{max-width:1680px;margin:0 auto;padding:clamp(60px,9vw,150px) var(--rand) 0}
+.art{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(28px,5vw,96px);align-items:center;margin-bottom:clamp(72px,10vw,170px)}
+.art:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}.art:nth-child(even) img{order:2}
+.art img,.sitz{display:block;width:100%;height:auto}.art h2{font-size:clamp(72px,9vw,160px)}.art p{margin-top:16px;font-size:20px}
+.sitz{max-width:420px;margin-bottom:36px}.band--papier,.band--rot{padding-inline:max(var(--rand),calc((100vw - 1680px)/2 + var(--rand)))}
+@media(max-width:900px){.art,.art:nth-child(even){grid-template-columns:minmax(0,1fr);gap:22px}.art:nth-child(even) img{order:0}.art img{width:calc(100% + 2*var(--rand));max-width:none;margin-inline:calc(-1*var(--rand))}.auftakt div{top:calc(84px + env(safe-area-inset-top))}.auftakt h1{font-size:clamp(84px,min(32vw,15.4svh),170px)}.auftakt img{object-position:50% 100%}}
+@media(max-height:500px) and (orientation:landscape){.auftakt{min-height:340px}.auftakt div{top:66px;max-width:50%}.auftakt h1{font-size:88px}.auftakt p{margin:8px 0 12px;font-size:16px}.auftakt img{object-position:60% 70%}}

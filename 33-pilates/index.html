@@ -7,9 +7,12 @@
 <meta name="description" content="Reformer-, Cadillac- und Mattenpilates in Gruppen mit höchstens sechs Menschen. Rücken, Schwangerschaft, Reha-nahes Training und Ausbildung zur Pilates-Trainer:in. Demo-Webseite eines fiktiven Studios.">
 <meta name="theme-color" content="#e6e5e0">
 <link rel="preload" href="assets/fonts/Newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/img/hero-m.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="preload" as="image" imagesrcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" imagesizes="100vw" media="(min-width: 901px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=10">
+<link rel="preload" as="image" href="assets/img/hero-m.webp?v=2" media="(max-width: 900px) and (orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" media="(min-width: 901px), (orientation: landscape)" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/site.css?v=12">
+<link rel="stylesheet" href="assets/css/einstieg.css?v=1">
+<link rel="stylesheet" href="assets/css/kapitel.css?v=3">
+<link rel="stylesheet" href="assets/css/innen.css?v=1">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -53,158 +56,178 @@
 
 <main id="inhalt">
 
-<!-- 01–02 · Hero · Panel 1 -->
+<!-- Einstieg · Panel 1 + 2 · eine gepinnte Kamerafahrt: Rücken → Wirbelsäule → Becken (einstieg.js) -->
 <section class="scene hero" id="top" data-v="1" data-name="Start">
-  <div class="stage">
-    <div class="cover">
+  <div class="marke" id="wirbel" data-v="2" data-name="24 Wirbel"></div>
+  <div class="stage e" id="einstieg">
+    <div class="e-foto">
       <picture>
-        <source media="(max-width: 900px)" srcset="assets/img/hero-m.webp" width="1080" height="1920">
-        <img src="assets/img/hero.webp" srcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" sizes="100vw" width="2560" height="1440" alt="Mann sitzt von hinten gesehen auf einer grauen Matte und rollt den Rücken Wirbel für Wirbel ein" fetchpriority="high">
+        <source media="(max-width: 900px) and (orientation: portrait)" srcset="assets/img/hero-m.webp?v=2" width="1080" height="1920">
+        <img src="assets/img/hero.webp" srcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" width="2560" height="1440" alt="Mann sitzt von hinten gesehen auf einer grauen Matte und rollt den Rücken Wirbel für Wirbel ein" fetchpriority="high">
       </picture>
-      <svg class="spineline" id="heroSpine" viewBox="0 0 1024 576" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <path id="heroPath" d="M775 150 C771 230 767 330 768 410 C769 455 771 485 772 508"/>
-        <g id="heroDots"></g>
-      </svg>
+      <img class="e-nah" id="eNah" alt="" aria-hidden="true">
     </div>
-    <div class="shade"></div>
-    <div class="hero__txt">
-      <p class="eyebrow">Reformer · Cadillac · Matte</p>
-      <h1>Wirbel<br>für <em>Wirbel.</em></h1>
-      <p class="lead">Pilates an Geräten, in Gruppen mit höchstens sechs Menschen. Eine Trainerin, die jeden Rücken im Raum sieht.</p>
-      <div class="hero__cta">
-        <a class="btn" href="#buchen">Probestunde · 25 €</a>
+    <div class="e-schleier"></div>
+    <div class="e-grau"></div>
+    <div class="e-zahl" aria-hidden="true"><div class="e-zahl__band"></div></div>
+
+    <div class="e-balken" aria-hidden="true">
+      <div class="e-b" data-wert="24.4"><i></i><span><b>0,0 %</b>Frauen</span></div>
+      <div class="e-b" data-wert="17.1"><i></i><span><b>0,0 %</b>Männer</span></div>
+    </div>
+
+    <canvas class="e-canvas" id="eCanvas" aria-hidden="true"></canvas>
+    <p class="e-marke" aria-hidden="true"><b></b><span></span></p>
+    <div class="e-boden"></div>
+
+    <nav class="e-liste" aria-label="Die 24 Wirbel"><ol></ol></nav>
+
+    <div class="hero__txt e-titel">
+      <p class="eyebrow" data-aus="0">Reformer · Cadillac · Matte</p>
+      <h1 aria-label="Wirbel für Wirbel."><span class="zeile" aria-hidden="true"><span>Wirbel</span></span><span class="zeile" aria-hidden="true"><span>für <em>Wirbel.</em></span></span></h1>
+      <p class="lead" data-aus="1">Pilates an Geräten, in Gruppen mit höchstens sechs Menschen. Eine Trainerin, die jeden Rücken im Raum sieht.</p>
+      <div class="hero__cta" data-aus="2">
+        <a class="btn" href="#buchen">Probestunde <small>25 €</small></a>
         <a class="btn btn--ghost" href="#kurse">Freie Plätze ansehen</a>
       </div>
-      <div class="hero__meta" aria-label="Kurz gesagt">
+      <div class="hero__meta" data-aus="3" role="group" aria-label="Kurz gesagt">
         <div><b>6</b>Plätze je Kurs</div>
         <div><b>4</b>Gerätearten</div>
         <div><b>55</b>Minuten je Stunde</div>
       </div>
     </div>
     <span class="scrollhint" aria-hidden="true">Abrollen</span>
-  </div>
-</section>
 
-<!-- 24 Wirbel · Panel 2 -->
-<section class="block" id="wirbel" data-v="2" data-name="24 Wirbel">
-  <div class="block__head">
-    <div>
-      <p class="eyebrow">C1 Atlas – L5</p>
+    <div class="e-text e-text--kopf" data-panel="kopf">
       <h2>24 Wirbel.<br>Jeder einzelne zählt.</h2>
+      <p>Sieben im Hals, zwölf in der Brust, fünf in der Lende. Joseph Pilates nannte seine Methode „Contrology“: Bewegung, die man steuert, statt sie geschehen zu lassen. Wir arbeiten danach, Segment für Segment.</p>
     </div>
-    <p>Sieben im Hals, zwölf in der Brust, fünf in der Lende. Joseph Pilates nannte seine Methode „Contrology“: Bewegung, die man steuert, statt sie geschehen zu lassen. Wir arbeiten danach, Segment für Segment.</p>
+    <div class="e-text" data-panel="hals">
+      <p class="num">C1–C7</p>
+      <h3>Halswirbelsäule</h3>
+      <p>Der Kopf wiegt fünf bis sechs Kilo. Schiebt er beim Blick aufs Handy nach vorn, arbeitet der Nacken gegen einen langen Hebel. Wir trainieren die tiefen Halsbeuger und lösen die Schultern vom Ohr.</p>
+      <dl><dt>7</dt><dd>Wirbel, der erste heißt Atlas, der zweite Axis</dd><dt>Ziel</dt><dd>Kopf über dem Brustkorb, nicht davor</dd></dl>
+    </div>
+    <div class="e-text" data-panel="brust">
+      <p class="num">T1–T12</p>
+      <h3>Brustwirbelsäule</h3>
+      <p>An jedem Brustwirbel hängt ein Rippenpaar. Deshalb wird dieser Abschnitt beim Sitzen schnell steif. Am Barrel und Reformer holen wir Streckung und Drehung zurück.</p>
+      <dl><dt>12</dt><dd>Wirbel, 12 Rippenpaare</dd><dt>Ziel</dt><dd>Aufrichten ohne Hohlkreuz</dd></dl>
+    </div>
+    <div class="e-text" data-panel="lende">
+      <p class="num">L1–L5</p>
+      <h3>Lendenwirbelsäule</h3>
+      <p>Die fünf größten Wirbel tragen am meisten Last. Hier sitzen die meisten Bandscheibenprobleme, oft zwischen L4 und L5. Wir bauen Kraft von innen auf, bevor die Bewegung größer wird.</p>
+      <dl><dt>5</dt><dd>Wirbel, die kräftigsten der Säule</dd><dt>Ziel</dt><dd>Stabil, dann beweglich</dd></dl>
+    </div>
+    <div class="e-stat" data-panel="stat">
+      <h3>Chronische Rückenschmerzen in Deutschland</h3>
+      <p class="nur-vorlesen">Frauen 24,4 Prozent, Männer 17,1 Prozent.</p>
+      <p class="src">Anteil der Erwachsenen mit Rückenschmerzen über mindestens drei Monate in den letzten zwölf Monaten, in Prozent. Quelle: Robert Koch-Institut, GEDA 2009–2012, 62.606 Befragte (<a href="https://edoc.rki.de/handle/176904/6042" rel="noopener" target="_blank">edoc.rki.de</a>).</p>
+    </div>
+    <div class="e-text" data-panel="becken">
+      <p class="num">S1–S5</p>
+      <h3>Kreuzbein &amp; Becken</h3>
+      <p>Kreuzbein und Steißbein sind verwachsen und zählen nicht zu den 24 freien Wirbeln. Sie sind das Fundament: Beckenboden, tiefe Bauchmuskeln und Gesäß arbeiten hier zusammen.</p>
+      <dl><dt>5</dt><dd>Kreuzbeinwirbel, zu einem Knochen verschmolzen</dd><dt>Ziel</dt><dd>Neutrales Becken als Ausgangslage</dd></dl>
+    </div>
+    <noscript><img class="e-ersatz" src="assets/img/wirbel-1280.webp" width="1280" height="710" alt="Anatomisches Modell einer menschlichen Wirbelsäule mit Becken"></noscript>
   </div>
-  <div class="anat">
-    <figure class="anat__fig" id="anatFig">
-      <picture>
-        <source media="(max-width: 900px)" srcset="assets/img/wirbel-m.webp" width="1080" height="1350">
-        <img src="assets/img/wirbel.webp" srcset="assets/img/wirbel-1280.webp 1280w, assets/img/wirbel.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Anatomisches Modell einer menschlichen Wirbelsäule mit Becken vor grauem Hintergrund">
-      </picture>
-      <svg class="anat__ov" id="anatSvg" viewBox="0 0 2048 1136" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-      <div class="seg-tabs" role="tablist" aria-label="Abschnitt der Wirbelsäule" aria-orientation="vertical">
-        <button role="tab" aria-selected="true" data-seg="hals" id="tab-hals" aria-controls="seg"><i></i><em>C1–C7</em>Hals <span>7</span></button>
-        <button role="tab" aria-selected="false" data-seg="brust" id="tab-brust" aria-controls="seg"><i></i><em>T1–T12</em>Brust <span>12</span></button>
-        <button role="tab" aria-selected="false" data-seg="lende" id="tab-lende" aria-controls="seg"><i></i><em>L1–L5</em>Lende <span>5</span></button>
-        <button role="tab" aria-selected="false" data-seg="becken" id="tab-becken" aria-controls="seg"><i></i><em>S1–S5</em>Becken</button>
-      </div>
-    </figure>
-    <div class="anat__txt">
-      <div class="segpanel" id="seg" role="tabpanel" aria-live="polite"></div>
-      <div class="stat" id="stat">
-        <h3>Chronische Rückenschmerzen in Deutschland</h3>
-        <div class="bars">
-          <div class="bar" style="--v:24.4"><span>Frauen</span><i></i><b data-count="24.4">0</b></div>
-          <div class="bar" style="--v:17.1"><span>Männer</span><i></i><b data-count="17.1">0</b></div>
+</section>
+
+<!-- C3–T11 · Rücken, Schwangerschaft, Reha · Panel 3, 4, 5: eine gepinnte Fahrt -->
+<section class="fahrt fahrt--koerper" id="fahrt" aria-label="Rücken, Schwangerschaft, Reha">
+  <div class="marke marke--ruecken" id="ruecken" data-v="3" data-name="Rücken"></div>
+  <div class="marke marke--schwanger" id="schwanger" data-v="7" data-name="Schwangerschaft"></div>
+  <div class="marke marke--reha" id="reha" data-v="13" data-name="Reha"></div>
+  <div class="fahrt__buehne">
+    <article class="lage lage--innen" data-lage="ruecken">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/ruecken.webp" srcset="assets/img/ruecken-1280.webp 1280w, assets/img/ruecken.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Frau mit grauem Kurzhaar streckt sich rücklings über ein Ladder Barrel aus Holz, die Hände hinter dem Kopf">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M985 448 C990 482 992 520 1000 550 C1010 600 1034 640 1075 672 S1170 706 1222 722 S1345 790 1398 842"/><path pathLength="1" d="M1060 512 C1150 505 1230 520 1290 585 S1400 675 1468 722"/><path pathLength="1" d="M770 1010 A300 300 0 0 1 1370 1010"/></svg>
         </div>
-        <p class="src">Anteil der Erwachsenen mit Rückenschmerzen über mindestens drei Monate in den letzten zwölf Monaten, in Prozent. Quelle: Robert Koch-Institut, GEDA 2009–2012, 62.606 Befragte (<a href="https://edoc.rki.de/handle/176904/6042" rel="noopener" target="_blank">edoc.rki.de</a>).</p>
+        <span class="hinweis" data-x="1130" data-y="735" aria-hidden="true">Brustwirbelsäule öffnet</span>
+        <span class="hinweis" data-x="1290" data-y="585" aria-hidden="true">Vorderseite wird lang</span>
+        <span class="hinweis" data-x="1070" data-y="752" aria-hidden="true">Rundung stützt</span>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- C3–C6 · Rücken · Panel 3 -->
-<section class="scene chap" id="ruecken" data-v="3" data-name="Rücken">
-  <div class="stage">
-    <span class="seam" aria-hidden="true"></span>
-    <div class="pic">
-      <div class="cover" style="--fx:50%">
-        <picture>
-          <source media="(max-width: 900px)" srcset="assets/img/ruecken-m.webp" width="1080" height="1350">
-          <img src="assets/img/ruecken.webp" srcset="assets/img/ruecken-1280.webp 1280w, assets/img/ruecken.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Frau mit grauem Kurzhaar streckt sich rücklings über ein Ladder Barrel aus Holz, die Hände hinter dem Kopf">
-        </picture>
+      <div class="lage__txt">
+        <span class="num">C3 – C6</span>
+        <h2>Rücken</h2>
+        <ol class="schritte">
+          <li><b>Aufrichten.</b><div><p>Über die Rundung legen, Brustwirbelsäule öffnen. Gegen das ewige Sitzen nach vorn.</p></div></li>
+          <li><b>Stärken.</b><div><p>Zweimal pro Woche, mindestens zwölf Wochen. Danach merkt man es meist beim Aufstehen.</p></div></li>
+          <li><b>Bewegen.</b><div><p>Gruppe mit höchstens sechs Plätzen: Di 07:15, Mo und Mi 12:15, Do 17:45.</p></div></li>
+        </ol>
+        <a class="link" href="ruecken.html">Rückenprogramm im Detail</a>
       </div>
-      <div class="shade"></div>
-    </div>
-    <div class="chap__txt">
-      <span class="num">C3 – C6</span>
-      <h2>Rücken</h2>
-      <span class="rule"></span>
-      <ul class="trio"><li>Aufrichten.</li><li>Stärken.</li><li>Bewegen.</li></ul>
-      <ul class="facts">
-        <li><b>Barrel</b><span>Über die Rundung legen, Brustwirbelsäule öffnen. Gegen das ewige Sitzen nach vorn.</span></li>
-        <li><b>2×</b><span>pro Woche, mindestens zwölf Wochen. Danach merkt man es meist beim Aufstehen.</span></li>
-      </ul>
-      <a class="link" href="ruecken.html">Rückenprogramm im Detail</a>
-    </div>
-  </div>
-</section>
-
-<!-- C7–T5 · Schwangerschaft · Panel 4 -->
-<section class="scene chap" id="schwanger" data-v="7" data-name="Schwangerschaft">
-  <div class="stage">
-    <span class="seam" aria-hidden="true"></span>
-    <div class="pic">
-      <div class="cover" style="--fx:50%">
-        <picture>
-          <source media="(max-width: 900px)" srcset="assets/img/schwanger-m.webp" width="1080" height="1350">
-          <img src="assets/img/schwanger.webp" srcset="assets/img/schwanger-1280.webp 1280w, assets/img/schwanger.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Schwangere Frau kniet auf einem Reformer, die Trainerin legt ihr eine Hand auf das Schulterblatt">
-        </picture>
+      <div class="innen" data-innen="ruecken">
+        <div class="innen__text">
+          <span class="num">T1 – T12</span>
+          <h3>Rund wie am Schreibtisch.</h3>
+          <p>Zwölf Brustwirbel, zwölf Rippenpaare. Wer lange nach vorn gebeugt sitzt, hält diesen Abschnitt rund: vorn stehen die Wirbelkörper eng, hinten ziehen die Dornfortsätze auseinander.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">T12 → T1</span>
+          <h3>Ablegen,<br> Wirbel für Wirbel.</h3>
+          <p>Von unten nach oben über die Rundung. Jeder Wirbel kippt ein Stück nach hinten, erst dann folgt der nächste.</p>
+          <p class="innen__stand" aria-hidden="true"><b>0</b> von 12 gestreckt</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Streckung</span>
+          <h3>Vorn wird es weit.</h3>
+          <p>Die Wirbelkörper öffnen sich zum Brustbein, die Rippen gehen mit. Das Barrel hält das Gewicht, die Bauchmuskeln bremsen den Weg.</p>
+        </div>
       </div>
-      <div class="shade"></div>
-    </div>
-    <div class="chap__txt">
-      <span class="num">C7 – T5</span>
-      <h2>Schwanger&shy;schaft</h2>
-      <span class="rule"></span>
-      <ul class="trio"><li>Kraft.</li><li>Verbindung.</li><li>Vertrauen.</li></ul>
-      <ul class="facts">
-        <li><b>ab 13.</b><span>Schwangerschaftswoche, mit Okay von Frauenärztin oder Hebamme. Kurse mit höchstens vier Frauen.</span></li>
-        <li><b>Rückbildung</b><span>frühestens nach der Nachuntersuchung, sechs bis acht Wochen nach der Geburt. Wir prüfen vorher die Rektusdiastase.</span></li>
-      </ul>
-      <a class="link" href="schwangerschaft.html">Prä- und postnatal im Detail</a>
-    </div>
-  </div>
-</section>
-
-<!-- T6–T11 · Reha · Panel 5 -->
-<section class="scene chap" id="reha" data-v="13" data-name="Reha">
-  <div class="stage">
-    <span class="seam" aria-hidden="true"></span>
-    <div class="pic">
-      <div class="cover" style="--fx:50%">
-        <picture>
-          <source media="(max-width: 900px)" srcset="assets/img/reha-m.webp" width="1080" height="1350">
-          <img src="assets/img/reha.webp" srcset="assets/img/reha-1280.webp 1280w, assets/img/reha.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Therapeutin begleitet einen Mann in Seitenlage auf dem Cadillac, die Hände an seinem Schulterblatt">
-        </picture>
+    </article>
+    <article class="lage" data-lage="schwanger">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/schwanger.webp" srcset="assets/img/schwanger-1280.webp 1280w, assets/img/schwanger.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Schwangere Frau sitzt aufrecht auf einem Reformer, die Hände am Fußbügel, die Trainerin legt ihr eine Hand auf das Schulterblatt">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M1382 470 C1392 600 1398 760 1396 905"/><path pathLength="1" d="M1232 760 C1250 890 1320 925 1395 925 S1530 890 1546 760"/><path pathLength="1" d="M1590 715 A62 62 0 1 1 1714 715 A62 62 0 1 1 1590 715"/></svg>
+        </div>
+        <span class="hinweis" data-x="1392" data-y="620" aria-hidden="true">Aufrecht über dem Becken</span>
+        <span class="hinweis" data-x="1395" data-y="925" aria-hidden="true">Beckenboden trägt</span>
+        <span class="hinweis" data-x="1652" data-y="653" aria-hidden="true">Hand als Rückmeldung</span>
       </div>
-      <div class="shade"></div>
-    </div>
-    <div class="chap__txt">
-      <span class="num">T6 – T11</span>
-      <h2>Reha</h2>
-      <span class="rule"></span>
-      <ul class="trio"><li>Regeneration.</li><li>Funktion.</li><li>Lebensqualität.</li></ul>
-      <ul class="facts">
-        <li><b>1 : 1</b><span>am Cadillac, Federn statt Gewichte. Der Zug unterstützt, wo Kraft noch fehlt.</span></li>
-        <li><b>Physio</b><span>Lena Brandt ist Physiotherapeutin. Mit Ihrem Befund stimmen wir das Training mit der behandelnden Praxis ab.</span></li>
-      </ul>
-      <a class="link" href="reha.html">Reha-nahes Training im Detail</a>
-    </div>
+      <div class="lage__txt">
+        <span class="num">C7 – T5</span>
+        <h2>Schwanger&shy;schaft</h2>
+        <ol class="schritte">
+          <li><b>Kraft.</b><div><p>Ab der 13. Woche, mit Okay von Frauenärztin oder Hebamme.</p></div></li>
+          <li><b>Verbindung.</b><div><p>Rückbildung frühestens sechs bis acht Wochen nach der Geburt. Vorher prüfen wir die Rektusdiastase.</p></div></li>
+          <li><b>Vertrauen.</b><div><p>Kurse mit höchstens vier Frauen. Mo und Mi 09:30, Rückbildung Fr 16:30.</p></div></li>
+        </ol>
+        <a class="link" href="schwangerschaft.html">Prä- und postnatal im Detail</a>
+      </div>
+    </article>
+    <article class="lage" data-lage="reha">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/reha.webp" srcset="assets/img/reha-1280.webp 1280w, assets/img/reha.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Therapeutin begleitet einen Mann in Seitenlage auf dem Cadillac, die Hände an seinem Schulterblatt">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M952 4 V182"/><path pathLength="1" d="M1115 575 A115 62 0 1 1 1345 575 A115 62 0 1 1 1115 575"/><path pathLength="1" d="M785 862 C860 884 990 908 1095 866"/></svg>
+        </div>
+        <span class="hinweis" data-x="952" data-y="140" aria-hidden="true">Feder statt Gewicht</span>
+        <span class="hinweis" data-x="1230" data-y="513" aria-hidden="true">Schulterblatt führen</span>
+        <span class="hinweis" data-x="960" data-y="892" aria-hidden="true">Nacken liegt lang</span>
+      </div>
+      <div class="lage__txt">
+        <span class="num">T6 – T11</span>
+        <h2>Reha</h2>
+        <ol class="schritte">
+          <li><b>Regeneration.</b><div><p>Eins zu eins am Cadillac. Der Zug der Feder unterstützt, wo Kraft noch fehlt.</p></div></li>
+          <li><b>Funktion.</b><div><p>Lena Brandt ist Physiotherapeutin. Bringen Sie Ihren Befund mit.</p></div></li>
+          <li><b>Lebensqualität.</b><div><p>Das Training stimmen wir mit Ihrer behandelnden Praxis ab.</p></div></li>
+        </ol>
+        <a class="link" href="reha.html">Reha-nahes Training im Detail</a>
+      </div>
+    </article>
   </div>
 </section>
 
 <!-- T12 · Geräte -->
-<section class="block block--bone" id="geraete" data-v="19" data-name="Geräte">
+<section class="block block--bone ueber" id="geraete" data-v="19" data-name="Geräte">
+  <link rel="stylesheet" href="assets/css/geraete3d.css?v=1" media="print" onload="this.media='all'">
   <div class="in">
     <div class="block__head">
       <div>
@@ -224,15 +247,37 @@
   </div>
 </section>
 
-<!-- L1 · Kursplan · Panel 6 -->
-<section class="block" id="kurse" data-v="20" data-name="Kursplan">
+<!-- L1 · Der sechste Platz · Panel 6 -->
+<section class="fahrt fahrt--platz" aria-label="Der sechste Platz">
+  <div class="marke marke--platz" id="platz" data-v="20" data-name="Kursplan"></div>
+  <div class="fahrt__buehne">
+    <article class="lage lage--kurse" data-lage="kurse">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/kurse.webp" srcset="assets/img/kurse-1280.webp 1280w, assets/img/kurse.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Draufsicht auf sechs Reformer: Auf fünf liegt eine Person, der sechste vorn ist leer">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M285 545 H1850"/><path pathLength="1" d="M280 260 a85 85 0 1 1 170 0 a85 85 0 1 1 -170 0M625 270 a85 85 0 1 1 170 0 a85 85 0 1 1 -170 0M935 275 a85 85 0 1 1 170 0 a85 85 0 1 1 -170 0M1280 275 a85 85 0 1 1 170 0 a85 85 0 1 1 -170 0M1630 340 a85 85 0 1 1 170 0 a85 85 0 1 1 -170 0"/><path pathLength="1" d="M1530 660 L1835 612 L1885 1128 H1590 Z"/></svg>
+        </div>
+        <span class="hinweis" data-x="1000" data-y="545" aria-hidden="true">Eine Reihe, ein Blick</span>
+        <span class="hinweis" data-x="1020" data-y="360" aria-hidden="true">Fünf Plätze belegt</span>
+        <span class="hinweis" data-x="1590" data-y="760" aria-hidden="true">Ihr Platz</span>
+      </div>
+      <div class="lage__txt">
+        <span class="num">L1</span>
+        <h2>Der sechste Platz.</h2>
+        <ol class="schritte">
+          <li><b>Sechs Reformer.</b><div><p>Mehr stellen wir nicht auf. So sieht die Trainerin jeden Rücken.</p></div></li>
+          <li><b>Fünf belegt.</b><div><p>Kurse von 07:15 bis 19:15 Uhr, montags bis samstags.</p></div></li>
+          <li><b>Einer frei.</b><div><p>Tippen Sie im Kursplan auf eine Stunde, dann merken wir sie für Ihre Probestunde vor.</p></div></li>
+        </ol>
+        <a class="link" href="#kurse">Zum Kursplan</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- L1 · Kursplan -->
+<section class="block ueber" id="kurse">
   <div class="plan">
-    <div class="plan__top">
-      <picture>
-        <source media="(max-width: 900px)" srcset="assets/img/kurse-m.webp">
-        <img src="assets/img/kurse.webp" srcset="assets/img/kurse-1280.webp 1280w, assets/img/kurse.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Draufsicht auf sechs Reformer in einer Reihe, auf jedem liegt eine Person">
-      </picture>
-    </div>
     <div class="plan__board">
     <div class="block__head" style="margin-bottom:var(--s4)">
       <div><p class="eyebrow">L1 · Kursplan · max. 6 Personen pro Kurs</p><h2 style="font-size:clamp(2rem,4vw,3.4rem);margin-top:.6rem">Diese Woche</h2></div>
@@ -297,56 +342,59 @@
   </div>
 </section>
 
-<!-- L3 · Team · Panel 7 -->
-<section class="block" id="team" data-v="22" data-name="Team">
-  <div class="block__head">
-    <div>
-      <p class="eyebrow">L3 · Team</p>
-      <h2>Vier Menschen.<br><em>Ein</em> Blick für Haltung.</h2>
-    </div>
-    <p>Alle unterrichten an allen Geräten. Jede und jeder hat ein Gebiet, in dem sie oder er tiefer geht.</p>
-  </div>
-  <div class="team__pic">
-    <picture>
-      <img src="assets/img/team.webp" srcset="assets/img/team-1280.webp 1280w, assets/img/team.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Das Team: zwei Trainerinnen und zwei Trainer stehen nebeneinander vor einer hellgrauen Wand">
-    </picture>
-  </div>
-  <div class="team">
-    <article class="person reveal"><h3>Lena Brandt</h3><p class="role">Gründerin · Physiotherapeutin</p><p>Zwölf Jahre Praxis, davon acht am Reformer. Leitet die Reha-Termine und spricht mit Ihrer Physio.</p><span class="vb-tag">T6 – T11 · Reha</span></article>
-    <article class="person reveal"><h3>Jonas Weber</h3><p class="role">Reformer · Rücken</p><p>Früher Handballer, heute der, der Männern mit steifer Brustwirbelsäule das Barrel erklärt.</p><span class="vb-tag">C3 – C6 · Rücken</span></article>
-    <article class="person reveal"><h3>Katrin Hoff</h3><p class="role">Prä- &amp; postnatal</p><p>Hebammenkurse im Hintergrund, Pilates im Vordergrund. Kennt Beckenboden besser als die meisten.</p><span class="vb-tag">C7 – T5 · Schwangerschaft</span></article>
-    <article class="person reveal"><h3>Marek Novak</h3><p class="role">Ausbildungsleitung</p><p>Bildet seit 2015 Trainer:innen aus. Hat immer ein Wirbelsäulenmodell in der Hand.</p><span class="vb-tag">L4 · Ausbildung</span></article>
-  </div>
-</section>
-
-<!-- L4 · Ausbildung · Panel 8 -->
-<section class="scene chap" id="ausbildung" data-v="23" data-name="Ausbildung">
-  <div class="stage">
-    <span class="seam" aria-hidden="true"></span>
-    <div class="pic">
-      <div class="cover" style="--fx:50%">
-        <picture>
-          <source media="(max-width: 900px)" srcset="assets/img/ausbildung-m.webp" width="1080" height="1350">
-          <img src="assets/img/ausbildung.webp" srcset="assets/img/ausbildung-1280.webp 1280w, assets/img/ausbildung.webp 2048w" sizes="100vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Ausbilder erklärt drei Teilnehmerinnen an einem Wirbelsäulenmodell die Lendenwirbel">
-        </picture>
+<!-- L3 · Team · Panel 7  →  L4 · Ausbildung · Panel 8: eine Fahrt -->
+<section class="fahrt fahrt--team" aria-label="Team und Ausbildung">
+  <div class="marke marke--team" id="team" data-v="22" data-name="Team"></div>
+  <div class="marke marke--ausbildung" id="ausbildung" data-v="23" data-name="Ausbildung"></div>
+  <div class="fahrt__buehne">
+    <article class="lage lage--team" data-lage="team">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/team.webp" srcset="assets/img/team-1280.webp 1280w, assets/img/team.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Das Team: zwei Trainerinnen und zwei Trainer stehen nebeneinander vor einer hellgrauen Wand">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M640 600 C628 720 634 850 630 985"/><path pathLength="1" d="M975 480 C966 640 972 800 968 960"/><path pathLength="1" d="M1290 625 C1300 740 1294 860 1298 975"/><path pathLength="1" d="M1650 480 C1660 640 1652 800 1656 975"/></svg>
+        </div>
+        <span class="hinweis" data-x="632" data-y="800" aria-hidden="true">Reha · T6 bis T11</span>
+        <span class="hinweis" data-x="970" data-y="760" aria-hidden="true">Rücken · C3 bis C6</span>
+        <span class="hinweis" data-x="1296" data-y="800" aria-hidden="true">Schwangerschaft · C7 bis T5</span>
+        <span class="hinweis" data-x="1656" data-y="760" aria-hidden="true">Ausbildung · L4</span>
       </div>
-      <div class="shade"></div>
-    </div>
-    <div class="chap__txt">
-      <span class="num">L4</span>
-      <h2>Werde<br>Trainer:in</h2>
-      <span class="rule"></span>
-      <ul class="trio"><li>Fundiert.</li><li>Praxisnah.</li><li>Persönlich.</li></ul>
-      <ul class="facts">
-        <li><b>450 h</b><span>Komplettausbildung an allen Geräten. So viele Stunden verlangt die Pilates Method Alliance für ihre Prüfung.</span></li>
-        <li><b>8</b><span>Plätze je Jahrgang. Start im März und September.</span></li>
-      </ul>
-      <a class="link" href="ausbildung.html">Module, Termine, Kosten</a>
-    </div>
+      <div class="lage__txt">
+        <span class="num">L3</span>
+        <h2>Vier Menschen. <br><em>Ein</em> Blick.</h2>
+        <ol class="schritte">
+          <li><b>Lena Brandt</b><div><p>Gründerin, Physiotherapeutin. Zwölf Jahre Praxis. Leitet die Reha-Termine und spricht mit Ihrer Physio.</p></div></li>
+          <li><b>Jonas Weber</b><div><p>Reformer und Rücken. Früher Handballer, heute erklärt er steifen Brustwirbelsäulen das Barrel.</p></div></li>
+          <li><b>Katrin Hoff</b><div><p>Prä- und postnatal. Kommt aus Hebammenkursen und kennt den Beckenboden besser als die meisten.</p></div></li>
+          <li><b>Marek Novak</b><div><p>Leitet die Ausbildung und bildet seit 2015 Trainer:innen aus.</p></div></li>
+        </ol>
+        
+      </div>
+    </article>
+    <article class="lage" data-lage="ausbildung">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/ausbildung.webp" srcset="assets/img/ausbildung-1280.webp 1280w, assets/img/ausbildung.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Ausbilder erklärt drei Teilnehmerinnen an einem Wirbelsäulenmodell die Lendenwirbel">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M1365 560 a85 85 0 1 1 170 0 a85 85 0 1 1 -170 0"/><path pathLength="1" d="M1498 190 C1484 320 1436 420 1438 540 S1450 660 1446 712"/><path pathLength="1" d="M1880 345 C1760 262 1620 262 1512 306"/></svg>
+        </div>
+        <span class="hinweis" data-x="1450" data-y="645" aria-hidden="true">Am Modell erklärt</span>
+        <span class="hinweis" data-x="1440" data-y="480" aria-hidden="true">Wirbel für Wirbel</span>
+        <span class="hinweis" data-x="1690" data-y="268" aria-hidden="true">Fragen erwünscht</span>
+      </div>
+      <div class="lage__txt">
+        <span class="num">L4</span>
+        <h2>Werde <br>Trainer:in</h2>
+        <ol class="schritte">
+          <li><b>Fundiert.</b><div><p>450 Stunden an allen Geräten. So viele verlangt die Pilates Method Alliance für ihre Prüfung.</p></div></li>
+          <li><b>Praxisnah.</b><div><p>Matte 100, Reformer 150, Tower, Chair und Barrel 200 Stunden.</p></div></li>
+          <li><b>Persönlich.</b><div><p>Acht Plätze je Jahrgang. Start im März und September.</p></div></li>
+        </ol>
+        <a class="link" href="ausbildung.html">Module, Termine, Kosten</a>
+      </div>
+    </article>
   </div>
 </section>
 
-<section class="block" aria-labelledby="jobs-h" data-v="23" data-name="Ausbildung">
+<section class="block ueber" aria-labelledby="jobs-h">
   <div class="modules">
     <div class="module reveal"><p class="h">100<small>Std.</small></p><h3>Matte</h3><p>Die 34 Originalübungen, Aufbau einer Stunde, Anatomie der Rumpfmuskulatur.</p></div>
     <div class="module reveal"><p class="h">150<small>Std.</small></p><h3>Reformer</h3><p>Federwahl, Einstellungen, Gruppen bis sechs führen, ohne den Einzelnen zu verlieren.</p></div>
@@ -465,7 +513,7 @@
     </div>
     <div>
       <h3>Studio</h3>
-      <ul><li><a href="#preise">Preise</a></li><li><a href="#team">Team</a></li><li><a href="ausbildung.html">Ausbildung</a></li><li><a href="#buchen">Probestunde</a></li><li><a href="minimal/">Ruhige Fassung</a></li></ul>
+      <ul><li><a href="#preise">Preise</a></li><li><a href="#team">Team</a></li><li><a href="ausbildung.html">Ausbildung</a></li><li><a href="#buchen">Probestunde</a></li></ul>
     </div>
     <div>
       <h3>Rechtliches</h3>
@@ -490,6 +538,13 @@
   <a class="btn" href="#buchen">Jetzt buchen</a>
 </div>
 
-<script src="assets/js/site.js?v=4" defer></script>
+<script src="assets/js/lamellen.js?v=1" defer></script>
+<script src="assets/js/saeule.js?v=1" defer></script>
+<script src="assets/js/einstieg.js?v=2" defer></script>
+<script src="assets/js/innen.js?v=1" defer></script>
+<script src="assets/js/innen-ruecken.js?v=1" defer></script>
+<script src="assets/js/geraete3d-lader.js?v=1" defer></script>
+<script src="assets/js/kapitel.js?v=3" defer></script>
+<script src="assets/js/site.js?v=8" defer></script>
 </body>
 </html>

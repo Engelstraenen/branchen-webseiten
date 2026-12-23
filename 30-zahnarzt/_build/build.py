@@ -4,7 +4,7 @@ import html, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "2"
+V = "4"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 
@@ -38,6 +38,13 @@ def pic(n, alt, eager=False, data=False):
     if data: return f'<picture><source media="{mq}" data-srcset="{m}"><img data-src="{d}" alt="{alt}" width="2560" height="1440" decoding="async"></picture>'
     return f'<picture><source media="{mq}" srcset="{m}"><img src="{d}" alt="{alt}" width="2560" height="1440" decoding="async" {"fetchpriority=high" if eager else "loading=lazy"}></picture>'
 
+# Standbilder der 3D-Zahnfahrt (aus der eigenen Szene gerendert, quelle/standbilder.py). Kapitel 1 sofort, der Rest nur, wenn 3D nicht geht.
+HOCH = "(max-width:820px) and (orientation:portrait)"
+def standbild(k, alt):
+    d, m = f"assets/3d/k{k}.webp?v={V}", f"assets/3d/k{k}-m.webp?v={V}"
+    if k == 1: return f'<picture><source media="{HOCH}" srcset="{m}" width="900" height="1800"><img src="{d}" alt="{alt}" width="2920" height="1000" decoding="async" fetchpriority="high"></picture>'
+    return f'<picture><source media="{HOCH}" data-srcset="{m}" width="900" height="1800"><img data-src="{d}" alt="{alt}" width="2920" height="1000" decoding="async"></picture>'
+
 def knopf(href, t, extra=""): return f'<a class="glas knopf" href="{href}"{extra}>{t}<i aria-hidden="true"></i></a>'
 MARKE = '<a class="marke" href="index.html" aria-label="Prisma Zahnärzte, Startseite"><b>PRISMA</b><span>Zahnärzte</span></a>'
 NAV = [("leistungen.html", "Leistungen"), ("praxis.html", "Praxis"), ("jobs.html", "Jobs"), ("termin.html", "Termin")]
@@ -45,7 +52,7 @@ KREUZ = '<svg class="kreuz" viewBox="0 0 24 24" fill="none" stroke="currentColor
 
 def seite(datei, titel, besch, inhalt, start=False):
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == datei else ""}>{t}</a>' for h, t in NAV)
-    pre = (f'<link rel="preload" as="image" href="assets/img/p1-m.webp?v={V}" media="(max-width:820px) and (orientation:portrait)" fetchpriority="high"><link rel="preload" as="image" href="assets/img/p1.webp?v={V}" media="(min-width:821px), (orientation:landscape)" fetchpriority="high">' if start else "")
+    pre = "".join(f'<link rel="preload" as="image" href="assets/3d/{n}.webp?v={V}" media="{m}" fetchpriority="high">' for n, m in (("k1-m", HOCH), ("k1", "(min-width:821px), (orientation:landscape)"))) if start else ""
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": titel, "description": besch, "inLanguage": "de"}, ensure_ascii=False)
     fuss = f'''<footer class="fuss"><div>{MARKE}<p style="margin-top:18px">Kastanienhof 12<br>50677 Köln</p><a href="{TEL_L}">{TEL}</a></div>
 <div><h3>Sprechzeiten</h3><table><tr><td>Mo, Di, Do</td><td>8 bis 19 Uhr</td></tr><tr><td>Mi</td><td>8 bis 14 Uhr</td></tr><tr><td>Fr</td><td>8 bis 16 Uhr</td></tr></table></div>
@@ -76,13 +83,13 @@ def buchung():
 <p class="fehler" role="alert"></p><div class="buchung-fuss"><button type="button" class="zurueck">Zurück</button><button type="button" class="glas knopf vor">Weiter<i aria-hidden="true"></i></button></div></form>'''
 
 # ---------- Startseite ----------
-ST = [("p2", "prophylaxe", "Prophylaxe · PZR", "Auf dem Schmelz", "Wir entfernen Beläge, an die keine Bürste kommt. 50 Minuten, mit Politur und Fluorid.", "50% 40%"),
-      ("p3", "fuellungen", "Füllungen", "Im Dentin", "Unter dem Schmelz breitet sich Karies schneller aus. Wir entfernen sie und bauen den Zahn in Schichten auf.", "38% 45%"),
-      ("p4", "wurzelbehandlung", "Wurzel\u00adbehandlung", "In der Pulpa", "Ist der Nerv entzündet, reinigen wir die Kanäle bis zur Spitze. So lässt sich der Zahn oft erhalten.", "22% 50%"),
-      ("p5", "implantate", "Implantate", "Im Kieferknochen", "Fehlt die Wurzel, kann eine Schraube aus Titan ihren Platz einnehmen. Sie heilt drei bis sechs Monate ein.", "30% 60%")]
-ALT = {"p2": "Nahaufnahme der Kaufläche eines Zahns", "p3": "Aufgeschnittenes Zahnmodell aus Keramik mit Schmelz und Dentin", "p4": "Zahnmodell im Längsschnitt mit Wurzelkanälen", "p5": "Implantat aus Titan neben einem Zahnmodell"}
-schichten = f'<div class="schicht" style="--ox:55%;--oy:24%">{pic("p1", "Weißes Zahnmodell aus Keramik auf einer Steinplatte", True)}</div>' + "".join(f'<div class="schicht" style="--ox:{o.split()[0]};--oy:{o.split()[1]}">{pic(p, ALT[p], data=True)}</div>' for p, *_, o in ST)
-karten = "".join(f'<article class="station karte"><p class="vorsatz">{w}</p><h2>{t}</h2><p>{x}</p>{knopf(i + ".html", "Mehr erfahren", f""" aria-label="Mehr über {t.replace(chr(173), "")}" """)}</article>' for p, i, t, w, x, _ in ST)
+ST = [("prophylaxe", "Prophylaxe · PZR", "Auf dem Schmelz", "Wir entfernen Beläge, an die keine Bürste kommt. 50 Minuten, mit Politur und Fluorid."),
+      ("fuellungen", "Füllungen", "Im Dentin", "Unter dem Schmelz breitet sich Karies schneller aus. Wir entfernen sie und bauen den Zahn in Schichten auf."),
+      ("wurzelbehandlung", "Wurzel\u00adbehandlung", "In der Pulpa", "Ist der Nerv entzündet, reinigen wir die Kanäle bis zur Spitze. So lässt sich der Zahn oft erhalten."),
+      ("implantate", "Implantate", "Im Kieferknochen", "Fehlt die Wurzel, kann eine Schraube aus Titan ihren Platz einnehmen. Sie heilt drei bis sechs Monate ein.")]
+ALT = ["Weißes Modell eines oberen Backenzahns auf einer Steinplatte", "Nahaufnahme der Kaufläche mit ihren Furchen", "Zahnmodell im Längsschnitt: Schmelz, Dentin, Pulpa und eine Füllung in der Kaufläche", "Zahnmodell im Längsschnitt mit gefüllten Wurzelkanälen", "Implantat aus Titan neben dem Zahnmodell"]
+schichten = "".join(f'<div class="schicht k{i + 1}">{standbild(i + 1, a)}</div>' for i, a in enumerate(ALT)) + '<canvas class="fahrt" aria-hidden="true"></canvas>'
+karten = "".join(f'<article class="station karte"><p class="vorsatz">{w}</p><h2>{t}</h2><p>{x}</p>{knopf(i + ".html", "Mehr erfahren", f""" aria-label="Mehr über {t.replace(chr(173), "")}" """)}</article>' for i, t, w, x in ST)
 reg = lambda: "".join(f'<li><a href="{l["id"]}.html"><b>{l["k"]}</b><span>{l["kurz"]}</span><em>{l["zahlt"]}</em></a></li>' for l in L) + f'<li><a href="notfall.html"><b>Notfall</b><span>Ausgeschlagener Zahn, starke Schmerzen, Schwellung</span><em>Kasse</em></a></li>'
 radio = lambda n, opts: "".join(f'<label><input type="radio" name="{n}" value="{v}" {"checked" if i == 0 else ""}><span>{t}</span></label>' for i, (v, t) in enumerate(opts))
 rechner = f'''<section class="rechner" id="kosten"><div><div class="rechner-kopf"><p class="vorsatz">Mit den Festzuschüssen ab 1. Januar 2027</p><h2>Ihr Eigenanteil</h2><p>Krone oder Lücke, Metall oder Keramik: Schieben Sie den Regler und sehen Sie, was die Kasse trägt und was bei Ihnen bleibt.</p></div>
@@ -92,7 +99,7 @@ rechner = f'''<section class="rechner" id="kosten"><div><div class="rechner-kopf
 <fieldset class="feld" id="bonus-feld"><legend>Bonusheft lückenlos seit</legend><div class="wahl">{radio("bonus", [(0, "weniger als 5 Jahren"), (5, "5 Jahren"), (10, "10 Jahren")])}</div></fieldset>
 <fieldset class="feld" id="tarif-feld" hidden><legend>Ihr Tarif erstattet Zahnersatz zu</legend><div class="wahl">{radio("tarif", [(60, "60 %"), (75, "75 %"), (90, "90 %")])}</div></fieldset></div>
 <div class="ergebnis" aria-live="polite"><p>Bleibt voraussichtlich bei Ihnen</p><output>0 €</output><div class="balken" aria-hidden="true"><i></i><i></i></div><dl><dt>Beispielpreis gesamt</dt><dd id="r-gesamt"></dd><dt id="r-traeger"></dt><dd id="r-anteil"></dd></dl><p class="klein">Beispielrechnung mit erfundenen Praxispreisen, bei verblendeten Kronen ohne den Zuschlag für sichtbare Zähne. Verbindlich ist der Heil- und Kostenplan. <a href="https://www.g-ba.de/richtlinien/27/" rel="noopener">Festzuschuss-Richtlinie des G-BA</a></p></div></section>'''
-start = f'''<section class="reise" aria-label="Vom Schmelz bis zur Wurzel"><div class="buehne">{schichten}<div class="auftakt"><h1>Klar bis<br>zur Wurzel.</h1><p>Zahnarztpraxis in der Kölner Südstadt. Sie wissen vor jeder Behandlung, was wir tun, wie lange es dauert und was es kostet.</p>{knopf("termin.html", "Termin buchen")}</div>{karten}</div>{"".join(f'<span class="anker" id="{i}"></span>' for _, i, *_ in ST)}</section>
+start = f'''<section class="reise" aria-label="Vom Schmelz bis zur Wurzel"><div class="buehne">{schichten}<div class="auftakt"><h1>Klar bis<br>zur Wurzel.</h1><p>Zahnarztpraxis in der Kölner Südstadt. Sie wissen vor jeder Behandlung, was wir tun, wie lange es dauert und was es kostet.</p>{knopf("termin.html", "Termin buchen")}</div>{karten}</div>{"".join(f'<span class="anker" id="{i}"></span>' for i, *_ in ST)}</section>
 {rechner}
 <section class="register" id="leistungen"><h2>Zehn Behandlungen und wer sie bezahlt</h2><ul>{reg()}</ul></section>
 <section class="bild" id="praxis">{pic("p7", "Zahnarzt und Assistentin behandeln eine Patientin")}<div class="text"><p class="vorsatz">Zwei Zahnärzte, sechs Assistentinnen, drei Zimmer</p><h2>In guten Händen.</h2><p>Sie sehen Röntgenbild und Kamerabild auf dem Monitor neben dem Stuhl. Erst danach reden wir über die Behandlung.</p>{knopf("praxis.html", "Praxis ansehen")}</div></section>

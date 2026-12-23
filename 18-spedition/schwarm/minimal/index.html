@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lademeter Spedition · Land, See und Luft</title>
+<meta name="description" content="Spedition für Teil- und Komplettladungen, Seefracht und Luftfracht. Preisrahmen sofort, Sendungsstand jederzeit.">
+<meta name="theme-color" content="#f0efec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e0452b' d='M0 8h32v16H0z'/%3E%3Cpath stroke='%23a92c18' stroke-width='2' d='M5 8v16M11 8v16M16 8v16M21 8v16M27 8v16'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/schrift/sofia-eng.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/stil.css?v=2">
+<link rel="preload" as="image" href="bilder/start.webp" media="(min-width: 768px), (orientation: landscape)"><link rel="preload" as="image" href="bilder/start-m.webp" media="(max-width: 767px) and (orientation: portrait)">
+<link rel="stylesheet" href="minimal.css?v=2">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf">
+  <a class="marke" href="#inhalt">Lademeter</a>
+  <nav aria-label="Hauptmenü"><a href="#land">Land</a><a href="#see">See</a><a href="#luft">Luft</a><a href="#lager">Lager</a><a href="#karriere">Karriere</a><a href="#stimmen">Stimmen</a></nav>
+  <a class="knopf" href="#rechner">Fracht anfragen</a>
+  <button class="kopf__knopf" type="button" aria-expanded="false" aria-controls="menue">Menü</button>
+</header>
+<nav class="menue" id="menue" aria-label="Menü" hidden><a href="#land">Land</a><a href="#see">See</a><a href="#luft">Luft</a><a href="#lager">Lager</a><a href="#karriere">Karriere</a><a href="#sendung">Sendung</a><a href="#stimmen">Stimmen</a><a href="#rechner">Fracht anfragen</a></nav>
+<main id="inhalt">
+
+<section class="auftakt"><picture><source media="(max-width: 767px) and (orientation: portrait)" srcset="bilder/start-m.webp"><img src="bilder/start.webp" width="2560" height="1440" fetchpriority="high" alt="Eine Welle aus roten Containern"></picture>
+<div><h1>Alles <span>kommt an.</span></h1><p>Lkw, Schiff, Flugzeug. Eine Disposition für die ganze Strecke.</p><a class="knopf" href="#rechner">Fracht anfragen</a></div></section>
+<div class="arten"><article class="art" id="land"><img src="bilder/land.webp" width="1920" height="1280" loading="lazy" alt="Sattelzug aus roten Containern"><div><h2>Land</h2><p>Eigene Sattelzüge für Deutschland und Europa. Teilladungen fahren mit, sobald Platz ist.</p><ul class="fakten"><li>13,6 Lademeter, 33 Europaletten</li><li>Tiefkühl bis −20 °C mit Temperaturschrieb</li><li>Gefahrgut mit ADR-Fahrern</li></ul><a class="mehr" href="../land.html">Alle Einzelheiten</a></div></article><article class="art" id="see"><img src="bilder/see.webp" width="1920" height="1280" loading="lazy" alt="Containerschiff von vorn auf ruhigem Wasser"><div><h2>See</h2><p>Voller Container oder ein paar Kubikmeter in der Sammelladung, mit Zoll auf beiden Seiten.</p><ul class="fakten"><li>Ab Hamburg, Bremerhaven, Rotterdam, Antwerpen</li><li>20 Fuß, 40 Fuß, High Cube, Reefer</li><li>Gewichtsmeldung (VGM) durch uns</li></ul><a class="mehr" href="../see.html">Alle Einzelheiten</a></div></article><article class="art" id="luft"><img src="bilder/luft.webp" width="1920" height="1280" loading="lazy" alt="Frachtflugzeug aus roten Containern"><div><h2>Luft</h2><p>Für Ersatzteile, Muster und alles, was teurer wird, wenn es später kommt.</p><ul class="fakten"><li>Tür zu Tür in zwei bis fünf Tagen</li><li>1 m³ zählt wie 167 kg</li><li>Kombination mit Seefracht möglich</li></ul><a class="mehr" href="../luft.html">Alle Einzelheiten</a></div></article><article class="art" id="lager"><img src="bilder/lager.webp" width="1920" height="1280" loading="lazy" alt="Hochregal mit Paletten"><div><h2>Lager</h2><p>Wir lagern, packen und versenden, Sie sehen den Bestand.</p><ul class="fakten"><li>Palettenregal, Fachboden, Blocklager</li><li>Scan bei jedem Griff</li><li>Offene Kalkulation in der Kontraktlogistik</li></ul><a class="mehr" href="../lager.html">Alle Einzelheiten</a></div></article></div>
+<section class="band band--papier" id="rechner">
+ <h2>Was kostet das?</h2>
+ <form class="rechner" novalidate>
+  <div class="felder">
+   <label class="feld" for="von">Von<select id="von" data-orte="Dortmund"></select></label><label class="feld" for="nach">Nach<select id="nach" data-orte="Lyon"></select></label>
+   <label class="feld" for="paletten">Europaletten <output id="paletten-wert"></output><input id="paletten" type="range" min="1" max="33" value="6"></label>
+   <label class="feld" for="gewicht">Gewicht <output id="gewicht-wert"></output><input id="gewicht" type="range" min="50" max="26000" step="50" value="2100"></label>
+   <div class="ladeplan"><p><span>Ihr Platz auf dem Auflieger</span><span class="ladeplan__mass"></span></p><div class="ladeplan__flaeche"></div></div>
+  </div>
+  <div>
+   <div class="ergebnis" aria-live="polite"></div>
+   <div class="rechner__ab"><label class="feld" for="mail">E-Mail für das Angebot<input id="mail" type="email" autocomplete="email" required placeholder="name@firma.de"></label><button class="knopf">Angebot anfordern</button><p class="rechner__danke" role="status"></p>
+   <p class="klein">Beispielrechnung dieser Demo aus Entfernung, Lademetern und Gewicht. Kein echter Tarif und kein Angebot.</p></div>
+  </div>
+ </form>
+</section>
+
+<section class="band band--rot" id="sendung"><div class="zwei spur">
+ <div><h2>Wo ist meine Ware?</h2><form><input id="nummer" aria-label="Sendungsnummer" value="LM-4711" autocomplete="off"><button class="knopf">Suchen</button></form>
+ <div class="spur__proben"><button type="button" data-nr="LM-4711">LM-4711 See</button><button type="button" data-nr="LM-2033">LM-2033 Land</button><button type="button" data-nr="LM-0815">LM-0815 Luft</button></div><p class="klein">Drei Beispielsendungen zum Ausprobieren.</p></div>
+ <div class="spur__aus" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="karriere"><div class="zwei">
+ <div><img class="sitz" src="bilder/sitz.webp" width="1600" height="1600" loading="lazy" alt="Offener Container mit leerem Fahrersitz"><h2>Der Sitz ist frei.</h2><p style="margin-top:20px">Fünf Fragen, kein Lebenslauf, kein Anschreiben.</p>
+ <ul class="fakten"><li>Feste Zugmaschine statt Wechsel jede Woche</li><li>Touren, die freitags bekannt sind</li><li>Weiterbildung nach Schlüsselzahl 95 in der Arbeitszeit</li></ul><a class="mehr" href="../karriere.html">Mehr zur Arbeit bei uns</a></div>
+ <form class="bewerbung" aria-label="Kurzbewerbung"><p class="bewerbung__zeile"><span class="bewerbung__stand"></span><span class="bewerbung__uhr">0 s</span></p><fieldset><legend>Welchen Führerschein haben Sie?</legend><label class="wahl"><input type="radio" name="klasse" value="CE">CE</label><label class="wahl"><input type="radio" name="klasse" value="C">C</label><label class="wahl"><input type="radio" name="klasse" value="Noch keinen, ich will ihn machen">Noch keinen, ich will ihn machen</label></fieldset><fieldset><legend>Schlüsselzahl 95 eingetragen?</legend><label class="wahl"><input type="radio" name="sz95" value="Ja">Ja</label><label class="wahl"><input type="radio" name="sz95" value="Nein">Nein</label><label class="wahl"><input type="radio" name="sz95" value="Läuft bald ab">Läuft bald ab</label></fieldset><fieldset><legend>Wie möchten Sie fahren?</legend><label class="wahl"><input type="radio" name="tour" value="Nahverkehr, abends daheim">Nahverkehr, abends daheim</label><label class="wahl"><input type="radio" name="tour" value="Fernverkehr, Wochenende daheim">Fernverkehr, Wochenende daheim</label><label class="wahl"><input type="radio" name="tour" value="Beides ist in Ordnung">Beides ist in Ordnung</label></fieldset><fieldset><legend>Wann können Sie anfangen?</legend><label class="wahl"><input type="radio" name="start" value="Sofort">Sofort</label><label class="wahl"><input type="radio" name="start" value="In ein bis drei Monaten">In ein bis drei Monaten</label><label class="wahl"><input type="radio" name="start" value="Ich will erst reden">Ich will erst reden</label></fieldset><fieldset><legend>Wohin rufen wir zurück?</legend><label class="feld">Name<input name="name" autocomplete="name" required></label><label class="feld">Telefon<input name="telefon" type="tel" autocomplete="tel" required></label><button class="knopf">Abschicken</button></fieldset><button class="textknopf" type="button" data-zurueck>Eine Frage zurück</button></form>
+</div></section>
+
+<section class="band band--papier" id="stimmen"><h2>Was Kunden sagen würden.</h2>
+ <div class="stimmen"><blockquote class="stimme">Drei Paletten nach Lyon, freitags angefragt, montags im Regal. Den Preisrahmen hatte ich schon, bevor ich telefoniert habe.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Einkauf, Maschinenbau</footer></blockquote><blockquote class="stimme">Früher habe ich zweimal am Tag angerufen, wo der Container steckt. Jetzt schaue ich nach und lasse es.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Logistikleitung, Möbelimport</footer></blockquote><blockquote class="stimme">Ein Ersatzteil musste nach New York. Die Disposition hat uns Luftfracht empfohlen und beim Rest zur See geraten.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Service, Medizintechnik</footer></blockquote></div>
+ <div class="schalter"><button type="button" data-stimme="-1">Zurück</button><button type="button" data-stimme="1">Weiter</button></div>
+</section>
+</main>
+<footer class="fuss">
+  <span class="blech" aria-hidden="true"></span>
+  <div class="fuss__oben">
+    <p class="gross">Alles<br>kommt an.</p>
+    <div><h3>Disposition</h3><address>Lademeter Spedition<br>Hafenstraße 136, Dortmund<br><a href="tel:+4923100000">0231 / 000 00</a><br>Beispielnummer</address></div>
+    <div><h3>Bewertungen</h3><p>Google und Trustpilot: noch keine Bewertungen, weil dieser Betrieb erfunden ist.</p><a href="#stimmen">Beispielstimmen lesen</a></div>
+    <div><h3>Kanäle</h3><p>LinkedIn, Instagram, YouTube: @lademeter<br>In der Demo nicht verlinkt.</p></div>
+  </div>
+  <div class="fuss__unten"><a href="../impressum.html">Impressum</a><a href="../datenschutz.html">Datenschutz</a><a href="../">3D-Fassung</a><a href="#rechner">Fracht anfragen</a><span>Fiktive Demo-Spedition</span></div>
+</footer>
+<script type="module" src="../assets/teile.js?v=2"></script>
+</body>
+</html>

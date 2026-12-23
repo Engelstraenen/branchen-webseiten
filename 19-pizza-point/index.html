@@ -10,7 +10,8 @@
 <link rel="preload" as="image" href="assets/seq/v1/mp/0001.webp?v=13" media="(max-width:767px)" fetchpriority="high">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/logo-pp.png">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="karton.css?v=1">
 </head>
 <body>
 <header class="top solid" id="top">
@@ -29,6 +30,21 @@
 <main>
   <section id="story"></section>
   <nav class="sv-pick" aria-label="Story-Version zur Auswahl">Story-Version <a href="?s=1#story">1</a><a href="?s=3#story">3</a></nav>
+
+  <section class="kt" id="karton" aria-labelledby="kt-titel">
+    <div class="kt-buehne">
+      <img class="kt-still" src="assets/karton/karton-still.webp?v=1" alt="Pizza-Point-Lieferkarton aus brauner Wellpappe mit offenem Deckel, innen bedrucktes Fettpapier" width="1253" height="1236" loading="lazy" decoding="async">
+      <canvas class="kt-cv" aria-hidden="true"></canvas>
+      <p class="kt-ansicht" aria-hidden="true"><span>Deckel</span><i>1/6</i></p>
+      <div class="kt-txt">
+        <p class="eyebrow">Lieferkarton · Gerhardstraße 90</p>
+        <h2 id="kt-titel">Was kommt<br>rein?</h2>
+        <p class="kt-zeile" data-ab=".3">Du belegst, wir backen. Lieferung ca. 40 Minuten, Abholung nach 10.</p>
+        <p class="kt-fein" data-ab=".8">Wellpappe mit Lüftungsschlitzen an den Seiten, damit der Boden auf dem Weg nicht weich wird.</p>
+        <a class="btn" href="#bauen" data-bau="pizza" data-ab=".8">Selbst belegen</a>
+      </div>
+    </div>
+  </section>
 
   <section class="karte" id="karte">
     <div class="wrap">
@@ -140,5 +156,6 @@
 <script src="app.js?v=5"></script>
 <script src="story-data.js?v=19"></script>
 <script src="story.js?v=11"></script>
+<script type="module" src="karton.js?v=1"></script>
 </body>
 </html>

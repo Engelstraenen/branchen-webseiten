@@ -1,0 +1,12 @@
+{
+  "name": "matte-sieben-welle3d",
+  "private": true,
+  "description": "Stundenplan-Welle in Echtzeit-3D (Three.js), gebündelt nach ../assets/welle3d.js",
+  "scripts": {
+    "bauen": "esbuild welle3d.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=../assets/welle3d.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

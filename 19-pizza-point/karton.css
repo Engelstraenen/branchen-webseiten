@@ -1,0 +1,46 @@
+/* Kapitel „Der Karton“: Echtzeit-3D, klebende Bühne, Text links (quer) bzw. unten (hoch) */
+.kt{position:relative;height:300svh;background:#d7cdc3;--kt-kopf:76px}
+.kt-buehne{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(ellipse 46% 52% at 71% 56%,#e2d9cf 0%,rgba(226,217,207,0) 72%),#d7cdc3}
+.kt-cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .7s ease}
+.kt-3d .kt-cv{opacity:1}
+.kt-still{position:absolute;left:42%;top:var(--kt-kopf);width:58%;height:calc(100% - var(--kt-kopf));object-fit:contain;display:none}
+.kt:not(.kt-js) .kt-still,.kt-ohne-3d .kt-still{display:block}
+.kt-ohne-3d .kt-cv,.kt-ohne-3d .kt-ansicht{display:none}
+
+.kt-txt{position:absolute;z-index:2;left:var(--pad);bottom:calc(11svh + env(safe-area-inset-bottom));width:min(520px,38vw)}
+.kt-txt h2{font:800 clamp(2.3rem,6.2vw,5.4rem)/.95 var(--fd);letter-spacing:-.02em;margin:.25em 0 .32em}
+.kt-zeile{font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.5;max-width:40ch;margin:0 0 .7em}
+.kt-fein{font-size:.875rem;line-height:1.5;color:var(--mut);max-width:42ch;margin:0 0 1.3em}
+.kt-js [data-ab]{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.kt-js [data-ab].an{opacity:1;transform:none}
+.kt .btn{box-shadow:0 10px 24px -12px rgba(var(--gr-rgb),.7)}
+.kt .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.kt-ansicht{position:absolute;z-index:2;right:var(--pad);top:calc(var(--kt-kopf) + 20px + env(safe-area-inset-top));margin:0;display:flex;align-items:baseline;gap:.7em;font:600 .875rem/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.kt-ansicht i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mut);letter-spacing:.04em}
+.kt-ansicht::before{content:"";width:28px;height:1.5px;background:currentColor;align-self:center;opacity:.5}
+
+/* Handy quer: kleinere Typo, Text bleibt links */
+@media (orientation:landscape) and (max-height:520px){
+  .kt-txt{bottom:calc(7svh + env(safe-area-inset-bottom));width:44vw}
+  .kt-txt h2{font-size:clamp(1.8rem,11svh,2.6rem)}
+  .kt-zeile{font-size:.95rem;margin-bottom:.4em}
+  .kt-fein{margin-bottom:.8em}
+  .kt-ansicht{top:calc(var(--kt-kopf) + 6px)}
+  .kt-still{left:47%;width:53%}
+}
+/* Handy hoch: Karton oben, Text unten (Platz für die Story-Auswahl am unteren Rand) */
+@media (max-aspect-ratio:21/20){
+  .kt{height:280svh}
+  .kt-buehne{background:radial-gradient(ellipse 70% 34% at 50% 30%,#e2d9cf 0%,rgba(226,217,207,0) 72%),#d7cdc3}
+  .kt-txt{left:var(--pad);right:var(--pad);width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+  .kt-txt h2{font-size:clamp(2.1rem,10.5vw,3rem);margin:.2em 0 .28em}
+  .kt-zeile{font-size:1rem;margin-bottom:.5em}
+  .kt-fein{margin-bottom:1em}
+  .kt-still{left:0;width:100%;height:calc(53% - var(--kt-kopf))}
+  .kt-ansicht{left:var(--pad);right:auto;top:calc(var(--kt-kopf) + 10px + env(safe-area-inset-top))}
+}
+@media (max-width:767px){.kt{--kt-kopf:70px}}
+/* Bewegung reduzieren: kein Scroll-Weg, Karton steht mit offenem Deckel, alle Texte sichtbar */
+.kt-ruhig{height:auto}
+.kt-ruhig .kt-buehne{position:relative}

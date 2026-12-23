@@ -43,6 +43,12 @@
     { no: '07', lvl: 'OG · VIP', n: 'Golden Club', mus: 'Russian · Charts · House', img: 'golden-club.webp', post: 'hall-golden-club-poster-m.webp', hall: 'golden-club', page: 'golden-club.html', acc: '#c9a44c' },
   ];
   const MEMBERS = ['tische', 'bus', 'fotos', 'card', 'status'];
+  /* Regeln für Tische: stehen vor jeder Anfrage und im Link an die Gruppe */
+  const RULES = [['Keine Garantie', 'Ein Tisch oder Link sichert nicht den Einlass.'], ['Die Tür entscheidet', 'Sie hat Hausrecht und kann einzelne Freunde abweisen, auch mit Link.'], ['Kommt zusammen', 'Seid als ganze Gruppe gleichzeitig an der Tür.'], ['Prüfung durch den Club', 'Wir sehen uns jede Reservierung an und können sie stornieren. Hast du schon bezahlt und kommst nicht rein, bekommst du dein Geld zurück.']];
+  const rules = () => `<ul class="rul">${RULES.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul>`;
+  /* Ein Gast, ein Konto: Handynummer, E-Mail oder Name + Geburtsdatum */
+  const norm = { tel: s => String(s).replace(/[^\d+]/g, '').replace(/^(\+|00)49/, '0').replace(/^\+/, '00'), mail: s => { const [u, d = ''] = String(s).trim().toLowerCase().split('@'); return u.split('+')[0] + '@' + d; }, name: s => String(s).trim().toLowerCase().replace(/\s+/g, ' ') };
+  const known = a => { const l = store.get('konten', []); return [['Handynummer', x => x.tel === a.tel], ['E-Mail-Adresse', x => x.mail === a.mail], ['Name und Geburtsdatum', x => x.name === a.name && x.geb === a.geb]].map(([w, t]) => [w, l.find(t)]).find(x => x[1]); };
   let me = store.get('me', null);
 
   /* Mini-QR (dekorativ, aus dem Text abgeleitet) */
@@ -88,7 +94,7 @@
         <div class="sec"><p class="kick">Jeden Monat</p><h2 class="sec__h">Verlosung</h2></div>
         <div class="lot"><p class="lot__k">Verlosung des Monats · Beispielpreis</p><p class="lot__p">Lounge für dich + 5 Freunde</p>
           <div class="cd" data-cd2="${iso(lastSat())}"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
-          <p class="lot__s">${me ? `Du bist im Lostopf · <b>${1 + store.get('inv', 0)} Los${store.get('inv', 0) ? 'e' : ''}</b>.` : 'Mit der App bist du automatisch im Lostopf.'} Jeder eingeladene Freund bringt ein Los mehr. Gezogen wird am letzten Samstag im Monat, live auf dem Floor.</p>
+          <p class="lot__s">${me ? `Du bist im Lostopf · <b>${1 + store.get('inv', 0)} Los${store.get('inv', 0) ? 'e' : ''}</b>.` : 'Mit der App bist du automatisch im Lostopf.'} Jeder neue Freund bringt ein Los mehr, sobald er an der Tür gescannt ist. Er zählt nur einmal. Die Einladung ist keine Garantie für den Einlass, Hausrecht haben die Türsteher. Gezogen wird am letzten Samstag im Monat, live auf dem Floor.</p>
           <button class="b b--red b--wide" data-invite>Freund einladen ${ARROW}</button></div>
         <div class="sec"><p class="kick">Studierende & Abi 2027</p><h2 class="sec__h">Extra für euch</h2></div>
         <div class="ph"><button class="pt pt--ink" data-go="status" data-k="stud"><span class="pt__n">Mit Studi-Ausweis</span><b>Studis</b><span>${me && me.st && me.st.k === 'stud' ? '✓ ' + esc(me.st.u) : 'Freitags 5 €, Early Bird, Fachschafts-Ticket'}</span></button>
@@ -110,7 +116,7 @@
     tische() {
       const sel = store.get('hall', D.halls[0].slug); const h = D.halls.find(x => x.slug === sel) || D.halls[0];
       return `<div class="v__h"><h1>Tische</h1><small>${D.halls.reduce((a, x) => a + x.lounges.length, 0)} Bereiche</small></div>
-        <p class="lead">Wähl deinen Floor, dann deinen Tisch. Mindestverzehr gilt für den ganzen Tisch.</p>
+        <p class="lead">Wähl deinen Floor, dann deinen Tisch. Mindestverzehr gilt für den ganzen Tisch. Ein Tisch ist keine Garantie für den Einlass, die Tür entscheidet.</p>
         <div class="chips" role="tablist">${D.halls.map(x => `<button class="chip${x.slug === h.slug ? ' is-on' : ''}" role="tab" aria-selected="${x.slug === h.slug}" data-hall="${x.slug}">${esc(x.name)}</button>`).join('')}</div>
         <ul class="tl">${h.lounges.map((l, i) => `<li><button class="t" data-t="${h.slug}:${i}"><b>${esc(l.n)}</b><span class="t__eur">${l.eur} €<small>min.</small></span><small>bis ${l.p} Personen · ca. ${Math.ceil(l.eur / l.p)} € p. P.</small></button></li>`).join('')}</ul>
         ${mine('book', 'Deine Anfragen')}`;
@@ -204,7 +210,7 @@
       const ev = D.events.find(e => e.iso === iso);
       return `${ev.fly ? `<img class="det__fly" src="${ev.fly}" alt="Flyer ${esc(ev.t)}">` : ''}<p class="kick">${ev.wd} ${ev.d} · Einlass ${ev.time}</p><h2 class="sh__t">${esc(ev.t)}</h2>
         ${ev.lu.length ? `<ul class="lu">${ev.lu.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join('')}</ul>` : ''}${ev.note ? `<p class="sh__p">${esc(ev.note)}</p>` : ''}
-        <p class="sh__p">Ab 18 · Abendkasse oder Ticket in der App · ${esc(D.addr)}</p>
+        <p class="sh__p">Ab 18 · Abendkasse oder Ticket in der App · ${esc(D.addr)}<br>Ticket, Gästeliste und Einladung sind keine Garantie für den Einlass. Hausrecht haben die Türsteher.</p>
         ${tags(ev).length ? `<p class="kick" style="margin-top:14px">Reihe folgen: nur dazu Meldungen</p><div class="fw">${tags(ev).map(x => { const on = follows().includes(x); return `<button class="b${on ? ' b--ink' : ''}" aria-pressed="${on}" data-follow="${x}">${on ? '✓ ' : '+ '}${sName(x)}</button>`; }).join('')}</div>` : ''}
         <button class="b b--red b--wide" data-ticket="${ev.iso}">Ticket sichern ${ARROW}</button><button class="b b--wide" style="margin-top:10px" data-go="tische">Tisch dazu buchen</button>
         <p class="fine">Demo: Das Ticket wird nur auf diesem Gerät angelegt.</p>`;
@@ -216,6 +222,8 @@
         <form class="f" data-form="book" data-k="${key}"><label>Nacht<select name="ev" required>${D.events.map(ev => `<option value="${ev.iso}">${ev.wd} ${ev.d} · ${esc(ev.t)}</option>`).join('')}</select></label>
         <label>Personen<div class="step" data-step="${Math.min(4, l.p)}" data-min="2" data-max="${l.p}"><button type="button" data-d="-1" aria-label="Weniger">−</button><b>${Math.min(4, l.p)}</b><button type="button" data-d="1" aria-label="Mehr">+</button></div></label>
         <label>Anlass (optional)<select name="why"><option value="">Einfach feiern</option><option>Geburtstag</option><option>JGA</option><option>Firmenfeier</option></select></label>
+        <h3 class="kick rul__h">Bevor du anfragst</h3>${rules()}
+        <label class="ok"><input type="checkbox" name="ok" required><span>Verstanden. Ich sage es auch meiner Gruppe.</span></label>
         <button class="b b--red b--wide" type="submit">Anfrage senden ${ARROW}</button>
         <p class="fine">Das Team bestätigt per Meldung. Geburtstag mit Membercard: Flasche aufs Haus ab 4 Freunden.</p></form>`;
     },
@@ -224,7 +232,7 @@
       return `<p class="kick">Membercard</p><div class="mc"><div class="mc__logo">${$('.top__logo').innerHTML}</div><i class="mc__tri"></i><p class="mc__n">${esc(me ? me.n : 'Gast')}</p><p class="mc__no">${no}${me && me.st ? ` · ${me.st.k === 'stud' ? 'STUDI' : 'ABI 27'}` : ''}</p></div>
         <div style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:18px 0">${qr(no).replace('class="qr"', 'class="qr" style="width:110px;height:110px"')}<p class="sh__p" style="margin:0">Beim Einlass scannen lassen. Damit sammelst du Besuche, löst Gutscheine ein und bist im Gewinnspiel.</p></div>
         ${loyal()}<h3 class="kick" style="color:var(--ink)">Geburtstag mit Freunden</h3><ul class="stf">${D.bday.map(b => `<li><b>${b.n}</b><span>Freunde dabei: ${esc(b.gift)} aufs Haus</span></li>`).join('')}</ul>
-        <p class="fine">Travel-Bonus ab 50 km Anreise. Gilt mit gültiger Membercard.</p>`;
+        <p class="fine">Travel-Bonus ab 50 km Anreise. Gilt mit gültiger Membercard. Keine Aktion garantiert den Einlass, Hausrecht haben die Türsteher.</p>`;
     },
     lost() {
       return `<p class="kick">Fundbüro</p><h2 class="sh__t">Lost &amp; Found</h2><p class="sh__p">Handy, Jacke, Schlüssel weg? Melde es hier, wir gleichen mit der Fundliste ab.</p>
@@ -266,8 +274,8 @@
     const t = e.target;
     const g = t.closest('[data-go]'); if (g) { e.preventDefault(); const n = g.dataset.go; if (g.dataset.k) store.set('stk', g.dataset.k); if (V[n]) { close(); location.hash = n; } else go(n); return; }
     const sk = t.closest('[data-stk]'); if (sk) { store.set('stk', sk.dataset.stk); $('#sheet-body').innerHTML = S.status(sk.dataset.stk); return; }
-    if (t.closest('[data-invite]')) { const url = location.href.split('#')[0]; const txt = 'Hol dir die Rush Hour App, dann bekommen wir beide ein Los mehr.'; if (!me) return gate(true);
-      (navigator.share ? navigator.share({ title: 'Rush Hour', text: txt, url }) : navigator.clipboard.writeText(txt + ' ' + url)).then(() => { store.set('inv', store.get('inv', 0) + 1); toast('Einladung raus. Ein Los mehr für dich.'); go('heute'); }).catch(() => {}); return; }
+    if (t.closest('[data-invite]')) { const url = location.href.split('#')[0]; const txt = 'Hol dir die Rush Hour App, dann bekomme ich ein Los mehr, sobald du das erste Mal da bist. Ob du reinkommst, entscheidet die Tür.'; if (!me) return gate(true);
+      (navigator.share ? navigator.share({ title: 'Rush Hour', text: txt, url }) : navigator.clipboard.writeText(txt + ' ' + url)).then(() => { toast('Einladung raus. Dein Los kommt, wenn dein Freund das erste Mal an der Tür gescannt wird.'); go('heute'); }).catch(() => {}); return; }
     const fo = t.closest('[data-follow]'); if (fo) { const id = fo.dataset.follow; let l = follows(); l = l.includes(id) ? l.filter(x => x !== id) : [...l, id]; store.set('follow', l);
       toast(l.includes(id) ? `Du folgst ${sName(id)}. Meldungen nur dazu.` : `${sName(id)} entfernt.`);
       document.querySelectorAll(`[data-follow="${id}"]`).forEach(b => { const on = l.includes(id); b.setAttribute('aria-pressed', on); b.classList.toggle('is-on', on); if (b.classList.contains('b')) { b.classList.toggle('b--ink', on); b.textContent = (on ? '✓ ' : '+ ') + sName(id); } else b.querySelector('i').textContent = on ? '✓' : '+'; });
@@ -287,7 +295,7 @@
     const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
     const k = f.dataset.form, fd = new FormData(f), step = f.querySelector('.step');
     if (k === 'book') { const [slug, i] = f.dataset.k.split(':'); const h = D.halls.find(x => x.slug === slug); const l = h.lounges[+i]; const ev = D.events.find(x => x.iso === fd.get('ev'));
-      add('book', { t: l.n, s: `${h.name} · ${ev.wd} ${ev.d} · ${step.dataset.step} Pers. · min. ${l.eur} €`, st: 'Angefragt' }); close(); toast('Anfrage ist raus. Bestätigung kommt als Meldung.'); return go('tische'); }
+      add('book', { t: l.n, s: `${h.name} · ${ev.wd} ${ev.d} · ${step.dataset.step} Pers. · min. ${l.eur} €`, st: 'Angefragt' }); close(); toast('Anfrage ist raus. Kommt zusammen, die Tür entscheidet über den Einlass.'); return go('tische'); }
     if (k === 'bus') { const ev = D.events.find(x => x.iso === fd.get('ev')); if (!store.get('ticket', []).some(x => x.iso === ev.iso)) { toast('Erst für diesen Samstag anmelden, dann gibt es den Bus-Platz.'); return go('events'); } add('bus', { t: 'Gratis-Bus', s: `${ev.d} · ab ${fd.get('city')} · ${step.dataset.step} Platz${step.dataset.step > 1 ? 'e' : ''}`, st: 'Angemeldet' }); toast('Bus-Platz gesichert.'); return go('bus'); }
     if (k === 'status') { me.st = { k: f.dataset.k, u: String(fd.get('u')).trim(), ok: false }; store.set('me', me); $('#sheet-body').innerHTML = S.status(f.dataset.k); toast(f.dataset.k === 'stud' ? 'Ausweis hinterlegt. Am Memberstand zeigen.' : 'Jahrgang freigeschaltet.'); return; }
     close(); toast(k === 'lost' ? 'Verlustmeldung angelegt (Demo).' : 'Anfrage angelegt (Demo).');
@@ -297,10 +305,12 @@
   const gateEl = $('#gate');
   function gate(show) { gateEl.hidden = !show; if (show) setTimeout(() => gateEl.querySelector('input').focus(), 50); }
   $('#gate-f').addEventListener('submit', e => {
-    e.preventDefault(); const fd = new FormData(e.target); const y = +fd.get('y');
-    if (new Date().getFullYear() - y < 18) { toast('Rush Hour ist ab 18.'); return; }
+    e.preventDefault(); const fd = new FormData(e.target); const geb = String(fd.get('geb')); const lim = new Date(); lim.setFullYear(lim.getFullYear() - 18);
+    if (!geb || new Date(geb) > lim) { toast('Rush Hour ist ab 18.'); return; }
+    const acc = { name: norm.name(fd.get('n') + ' ' + fd.get('nn')), geb, tel: norm.tel(fd.get('tel')), mail: norm.mail(fd.get('mail')) }; const hit = known(acc);
+    if (hit) { me = hit[1].me; store.set('me', me); gate(false); $('#ini').textContent = me.n.slice(0, 2).toUpperCase(); toast(`${hit[0]} schon bekannt. Du bist wieder in deinem alten Konto.`); go(location.hash.slice(1) || 'heute'); return; }
     me = { since: new Date().toISOString().slice(0, 10), v: 0, n: String(fd.get('n')).trim(), no: 'RH-' + Math.floor(1000 + Math.random() * 9000) + '-' + Math.floor(1000 + Math.random() * 9000) };
-    store.set('me', me); gate(false); $('#ini').textContent = me.n.slice(0, 2).toUpperCase(); toast(`Willkommen, ${me.n}. Deine Membercard ist aktiv.`); go(location.hash.slice(1) || 'heute'); if (!follows().length) setTimeout(() => open(S.reihen()), 400);
+    store.set('konten', [...store.get('konten', []), { ...acc, me }]); store.set('me', me); gate(false); $('#ini').textContent = me.n.slice(0, 2).toUpperCase(); toast(`Willkommen, ${me.n}. Deine Membercard ist aktiv.`); go(location.hash.slice(1) || 'heute'); if (!follows().length) setTimeout(() => open(S.reihen()), 400);
   });
   const guest = document.createElement('button'); guest.type = 'button'; guest.className = 'b'; guest.style.cssText = 'border-color:rgb(241 238 232 / .3);color:var(--bg)'; guest.textContent = 'Erst umschauen';
   guest.addEventListener('click', () => { gate(false); if (MEMBERS.includes(location.hash.slice(1))) location.hash = 'heute'; });

@@ -1,5 +1,6 @@
 /* Matte Sieben · Seitenlogik */
 (() => {
+  const SKRIPT = (document.currentScript && document.currentScript.src) || new URL('assets/app.js', document.baseURI).href;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const ATEM = 10000; // ein Atemzug = 10 s (4 ein, 1,5 halten, 4,5 aus)
@@ -107,9 +108,15 @@
     [5,'08:30','vinyasa','lena',75,14],[5,'10:15','hatha','jonas',90,13],[5,'12:15','einsteiger','mira',75,10],[5,'16:00','yin','ida',90,9],
     [6,'09:00','hatha','ida',90,11],[6,'11:00','vinyasa','mira',75,12],[6,'16:30','yin','hanne',90,13]
   ];
+  const TAGLANG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+  const ZEIT = { frueh: h => h < 11, mittag: h => h >= 11 && h < 16, abend: h => h >= 16 };
   const svgW = $('[data-welle-svg]'), info = $('[data-info]'), tageEl = $('[data-tage]'), liste = $('[data-liste]');
   TAGE.forEach(t => { const s = document.createElement('span'); s.textContent = t; tageEl.append(s); });
-  let filter = 'alle', aktiv = null;
+  let filter = 'alle', zeitF = null, aktiv = null, w3 = null;
+  const std = k => { const [h, m] = k[1].split(':').map(Number); return h + m / 60; };
+  const passt = i => { const k = PLAN[i]; return (filter === 'alle' || k[2] === filter) && (!zeitF || ZEIT[zeitF](std(k))); };
+  const frei = k => 14 - k[5];
+  const buchLink = k => frei(k) ? `probestunde.html?stunde=${k[0]}-${k[1]}` : `probestunde.html?warteliste=${k[0]}-${k[1]}`;
   const zeichneWelle = () => {
     const W = svgW.clientWidth || 1000, H = svgW.clientHeight || 300, unten = H - 34, oben = 30;
     const xVon = (tag, zeit) => { const [h, m] = zeit.split(':').map(Number); return (tag + (h + m / 60 - 6) / 16.5) * (W / 7); };
@@ -130,26 +137,73 @@
     b.style.setProperty('--l', l);
     filtere();
   };
-  const filtere = () => $$('.punkt', svgW).forEach(p => p.classList.toggle('aus', filter !== 'alle' && PLAN[p.dataset.i][2] !== filter));
   const zeige = i => {
-    const k = PLAN[i]; aktiv = i;
+    aktiv = i;
     $$('.punkt', svgW).forEach(p => p.classList.toggle('aktiv', +p.dataset.i === i));
-    const frei = 14 - k[5];
-    info.innerHTML = `<div><p class="kicker">${['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'][k[0]]} · ${k[1]} · ${k[4]} Min.</p><h3>${STIL[k[2]][0]} mit ${LEHR[k[3]]}</h3><div class="belegt" aria-label="${frei} von 14 Matten frei">${Array.from({ length: 14 }, (_, j) => `<i class="${j < k[5] ? '' : 'frei'}"></i>`).join('')}</div></div>` +
-      (frei ? `<a class="knopf" href="probestunde.html?stunde=${k[0]}-${k[1]}">Matte reservieren · ${frei} frei</a>` : `<a class="knopf knopf--hell" href="probestunde.html?warteliste=${k[0]}-${k[1]}">Warteliste</a>`);
+    if (i === null) { info.classList.remove('offen'); info.innerHTML = '<p class="stunde-info__leer">Tippe eine Perle an.</p>'; return; }
+    const k = PLAN[i], f = frei(k);
+    info.classList.add('offen');
+    info.innerHTML = `<div class="stunde-info__text"><p class="kicker">${TAGLANG[k[0]]} · ${k[1]} · ${k[4]} Min.</p><h3>${STIL[k[2]][0]} mit ${LEHR[k[3]]}</h3><div class="belegt" role="img" aria-label="${f} von 14 Matten frei">${Array.from({ length: 14 }, (_, j) => `<i class="${j < k[5] ? '' : 'frei'}"></i>`).join('')}</div><p class="stunde-info__frei">${f ? `${f} von 14 Matten frei` : 'Ausgebucht. Die Warteliste rückt meist bis zum Vortag nach.'}</p></div>` +
+      (f ? `<a class="knopf" href="${buchLink(k)}">Probestunde buchen</a>` : `<a class="knopf knopf--hell" href="${buchLink(k)}">Auf die Warteliste</a>`) +
+      `<button class="stunde-info__zu" type="button" aria-label="Karte schließen" data-info-zu></button>`;
   };
+  const filtere = () => {
+    $$('.punkt', svgW).forEach(p => p.classList.toggle('aus', !passt(+p.dataset.i)));
+    $$('[data-zeile]', liste).forEach(z => { z.hidden = !passt(+z.dataset.zeile); });
+    $$('.stundenliste__tag', liste).forEach(t => { t.hidden = !$$('[data-zeile]', t).some(z => !z.hidden); });
+    if (aktiv !== null && !passt(aktiv)) zeige(null);
+  };
+  info.addEventListener('click', e => { if (e.target.closest('[data-info-zu]')) zeige(null); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && aktiv !== null) zeige(null); });
   svgW.addEventListener('click', e => { const p = e.target.closest('.punkt'); if (p) zeige(+p.dataset.i); });
   svgW.addEventListener('keydown', e => { const p = e.target.closest('.punkt'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); zeige(+p.dataset.i); } });
   $$('[data-filter] button').forEach(b => b.addEventListener('click', () => {
-    filter = b.dataset.stil;
-    $$('[data-filter] button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (b.dataset.stil) {
+      filter = b.dataset.stil;
+      $$('[data-stil]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    } else {
+      zeitF = zeitF === b.dataset.zeit ? null : b.dataset.zeit;
+      $$('[data-zeit]').forEach(x => x.setAttribute('aria-pressed', x.dataset.zeit === zeitF));
+    }
     filtere();
   }));
-  liste.innerHTML = PLAN.map(k => `<li>${TAGE[k[0]]} ${k[1]} · ${STIL[k[2]][0]} · ${LEHR[k[3]]}</li>`).join('');
+  // Zugängliche Liste: jede Stunde mit Link, nach Tagen gruppiert
+  liste.innerHTML = TAGLANG.map((t, d) => `<section class="stundenliste__tag"><h3>${t}</h3><ul>${PLAN.map((k, i) => k[0] !== d ? '' :
+    `<li data-zeile="${i}"><span class="stundenliste__zeit">${k[1]}</span><span>${STIL[k[2]][0]} · ${LEHR[k[3]]} · ${k[4]}\u00a0Min.</span><a href="${buchLink(k)}" aria-label="${frei(k) ? `${frei(k)} frei · buchen` : 'Warteliste'}: ${t} ${k[1]} ${STIL[k[2]][0]}">${frei(k) ? `${frei(k)} frei · buchen` : 'Warteliste'}</a></li>`).join('')}</ul></section>`).join('');
   zeichneWelle();
   const wio = new IntersectionObserver(es => { if (es[0].isIntersecting) { $('.bahn', svgW)?.classList.add('bahn--zeichnen'); wio.disconnect(); } }, { threshold: 0.3 });
   wio.observe(svgW);
-  let wr; new ResizeObserver(() => { clearTimeout(wr); wr = setTimeout(() => { const war = $('.bahn--zeichnen', svgW); zeichneWelle(); if (war) $('.bahn', svgW).style.strokeDasharray = 'none'; if (aktiv !== null) zeige(aktiv); }, 150); }).observe(svgW);
+  let wr; new ResizeObserver(() => { if (!svgW.clientWidth) return; clearTimeout(wr); wr = setTimeout(() => { const war = $('.bahn--zeichnen', svgW); zeichneWelle(); if (war) $('.bahn', svgW).style.strokeDasharray = 'none'; if (aktiv !== null) zeige(aktiv); }, 150); }).observe(svgW);
+
+  /* Stundenplan in Echtzeit-3D: lädt erst kurz vor dem Kapitel, ohne WebGL bleibt die SVG-Welle */
+  const html = document.documentElement, bahnEl = $('[data-bahn]');
+  const kannGL = (() => {
+    if (navigator.connection && navigator.connection.saveData) return false;
+    try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; } catch (e) { return false; }
+  })();
+  if (kannGL) {
+    html.classList.add('welle-3d');
+    const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const modul = new URL(`welle3d.js?v=${window.MS_V || 1}`, SKRIPT).href;
+    const zurueck = () => { html.classList.remove('welle-3d', 'welle-3d-bereit'); requestAnimationFrame(zeichneWelle); };
+    const lade = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return; lade.disconnect();
+      import(modul).then(m => {
+        tageEl.innerHTML = TAGE.map((t, j) => `<button type="button" aria-label="${TAGLANG[j]} anfahren">${t}</button>`).join('');
+        w3 = m.starte({
+          huelle: $('[data-welle-3d]'), bahn: bahnEl, marken: $('[data-marken]'), oben: tageEl, unten: $('[data-filter]'), plan: PLAN, ruhig,
+          stufe: i => STIL[PLAN[i][2]][1], passt, aktiv: () => aktiv, filterAktiv: () => filter !== 'alle' || !!zeitF,
+          waehle: i => zeige(i),
+          schild: i => `${PLAN[i][1]} ${STIL[PLAN[i][2]][0]}`,
+          tipp: i => { const k = PLAN[i]; return `${TAGE[k[0]]} ${k[1]} · ${STIL[k[2]][0]} · ${LEHR[k[3]]} · ${frei(k) ? frei(k) + ' frei' : 'ausgebucht'}`; },
+          tag: t => $$('button', tageEl).forEach((b, j) => { b.classList.toggle('jetzt', j === t); b.setAttribute('aria-current', j === t ? 'true' : 'false'); }),
+        });
+        $$('button', tageEl).forEach((b, j) => b.addEventListener('click', () => w3.zuTag(j)));
+        html.classList.add('welle-3d-bereit');
+      }).catch(zurueck);
+    }, { rootMargin: '120% 0px' });
+    lade.observe(bahnEl);
+  }
 
   /* Krankenkassen-Rechner */
   const anteil = $('[data-anteil]');

@@ -1,0 +1,92 @@
+/* Kapitel Rücken · Schwangerschaft · Reha: eine gepinnte Fahrt mit Lamellen-Wechsel */
+.fahrt{position:relative}
+.fahrt--koerper{height:calc(1070svh + var(--innen,0) * 100svh);margin-top:-200svh}
+.fahrt--platz{height:420svh}
+.fahrt--team{height:785svh}
+.marke{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+.marke--ruecken{top:105svh}.marke--schwanger{top:calc(375svh + var(--innen,0) * 100svh)}.marke--reha{top:calc(665svh + var(--innen,0) * 100svh)}
+.marke--ausbildung{top:382svh}
+.fahrt__buehne{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bg)}
+.lage{position:absolute;inset:0;isolation:isolate;background:var(--bg)}
+.lage__bild{position:absolute;inset:0;overflow:hidden}
+.lage__bild::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--bg-rgb),.96) 0%,rgba(var(--bg-rgb),.86) 28%,rgba(var(--bg-rgb),0) 52%)}
+.kamera{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.kamera img,.kamera svg{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.kamera path{fill:none;stroke:var(--or);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 1.1;stroke-dashoffset:calc(1.02 - var(--z,0) * 1.02);opacity:var(--da,0)}
+.hinweis{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;white-space:nowrap;font:500 .95rem/1 var(--sans);color:var(--bone);background:var(--or);padding:.6rem .8rem;border-radius:2px;opacity:0;will-change:transform}
+.hinweis::before{content:"";position:absolute;left:0;bottom:100%;width:1px;height:22px;background:var(--or)}
+.lage__txt{position:absolute;z-index:3;left:calc(var(--pad) + var(--rail) * .6);top:50%;transform:translateY(-46%);width:min(27rem,29vw)}
+.lage__txt h2{margin:.5rem 0 var(--s4);font-size:clamp(2.6rem,5vw,5.25rem)}
+.schritte{list-style:none;margin:0 0 var(--s3);padding:0;border-left:1px solid rgba(var(--ink-rgb),.22);position:relative}
+.schritte::before{content:"";position:absolute;left:-2px;top:0;width:3px;height:100%;background:var(--or);transform-origin:0 0;transform:scaleY(var(--lauf,0))}
+.schritte li{padding:.3rem 0 .3rem 1.6rem}
+.schritte b{display:block;font:350 clamp(1.5rem,2.1vw,2.1rem)/1.25 var(--serif);color:rgba(var(--ink-rgb),.62);transition:color .4s}
+.schritte li>div{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s var(--ease),opacity .35s}
+.schritte p{overflow:hidden;min-height:0;margin:0;font-size:1.0625rem}
+.schritte li.ist b{color:var(--ink)}
+.schritte li.ist>div{grid-template-rows:1fr;opacity:1}
+.lage__txt h2 br+em{font-style:italic}
+/* Nächster Block schiebt sich über die noch stehende Bühne */
+.ueber{z-index:3;margin-top:-100svh;background:var(--bg);max-width:none}
+.ueber.block--bone{background:var(--bone)}
+.ueber:not(.block--bone)>*{max-width:var(--maxw);margin-left:auto;margin-right:auto}
+
+/* Team: Wand nach links gespiegelt verlängert, damit auch die erste Person frei neben dem Text steht */
+@media (min-width:901px),(orientation:landscape){.lage--team .kamera::before{content:"";position:absolute;top:0;right:99.95%;width:20%;height:100%;background:url("../img/team.webp") 0 0/500% 100%;transform:scaleX(-1)}}
+.lage--team .lage__bild::after{background:linear-gradient(90deg,rgba(var(--bg-rgb),.985) 0%,rgba(var(--bg-rgb),.97) 35%,rgba(var(--bg-rgb),0) 53%)}
+.lage--team .lage__txt h2{font-size:clamp(2.3rem,4vw,4.2rem)}
+
+/* Kurse: Text steht unten auf dem freien Holzboden, wie im Storyboard der Plan */
+@media (min-width:901px){
+  .lage--kurse .lage__bild::after{background:linear-gradient(20deg,rgba(var(--bg-rgb),.97) 0%,rgba(var(--bg-rgb),.9) 26%,rgba(var(--bg-rgb),0) 50%)}
+  .lage--kurse .lage__txt{top:auto;bottom:clamp(2rem,7svh,5rem);transform:none}
+  .lage--kurse .lage__txt h2{margin-bottom:var(--s3);font-size:clamp(2.2rem,3.4vw,3.6rem);white-space:nowrap}
+}
+
+@media (max-width:900px) and (orientation:portrait){
+  .lage__bild{bottom:auto;height:55svh}
+  .lage__bild::after{background:linear-gradient(0deg,rgb(var(--bg-rgb)) 0%,rgba(var(--bg-rgb),0) 26%)}
+  .lage__txt{left:var(--pad);right:calc(var(--pad) + 14px);width:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:none;height:calc(45svh - 66px)}
+  .lage__txt h2 br{display:none}
+  .lage--team .lage__txt h2{font-size:clamp(1.6rem,7.6vw,2.2rem);white-space:nowrap}
+  .lage--team .lage__bild::after{background:linear-gradient(0deg,rgb(var(--bg-rgb)) 0%,rgba(var(--bg-rgb),0) 26%)}
+  .lage__txt h2{font-size:clamp(2.2rem,10.5vw,3rem);margin:.25rem 0 .7rem}
+  .schritte{margin-bottom:.4rem}
+  .schritte li{padding:.05rem 0 .05rem 1rem}
+  .schritte b{font-size:1.3rem}
+  .schritte p{font-size:1rem;line-height:1.45}
+  .hinweis{font-size:.9rem;padding:.5rem .65rem}
+}
+@media (max-height:520px){
+  .lage__bild::after,.lage--team .lage__bild::after{background:linear-gradient(90deg,rgba(var(--bg-rgb),.985) 0%,rgba(var(--bg-rgb),.96) 38%,rgba(var(--bg-rgb),0) 56%)}
+  .lage__txt{top:66px;transform:none;width:37vw}
+  .lage__txt h2 br{display:none}
+  .lage--team .lage__txt h2{font-size:1.6rem;white-space:nowrap}
+  .lage__txt .num{display:none}
+  .lage__txt h2{font-size:1.9rem;margin:0 0 .4rem}
+  .schritte{margin-bottom:.1rem}
+  .schritte li{padding:0 0 0 1rem}
+  .schritte b{font-size:1.15rem}
+  .schritte p{font-size:.9rem;line-height:1.32}
+  .hd::before{bottom:0}
+}
+.no-js .fahrt{height:auto;margin-top:0}
+.no-js .marke{position:relative;top:auto}
+.no-js .fahrt__buehne{position:static;height:auto}
+.no-js .lage{position:relative;min-height:100svh}
+.no-js .schritte li>div{grid-template-rows:1fr;opacity:1}
+.no-js .kamera{width:100%;height:100%}
+.no-js .maske{clip-path:none;transform:none}
+.no-js .kamera img{object-fit:cover}
+.no-js .ueber{margin-top:0}
+
+/* Überschriften aus der Maske */
+.maske{clip-path:inset(-.1em -1em 100% -.1em);transform:translateY(.45em);transition:clip-path 1.1s var(--ease),transform 1.1s var(--ease)}
+.maske.da{clip-path:inset(-.1em -1em -.25em -.1em);transform:none}
+@media (prefers-reduced-motion:reduce){.maske{clip-path:none;transform:none;transition:none}}
+@media (max-width:900px) and (orientation:portrait) and (max-height:780px){
+  .lage__bild{height:50svh}
+  .lage__txt{height:calc(50svh - 72px)}
+  .lage__txt h2{font-size:2.1rem;margin:.1rem 0 .5rem}
+  .schritte p{line-height:1.36}
+}

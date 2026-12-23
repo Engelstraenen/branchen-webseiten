@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lademeter Spedition · Land, See und Luft</title>
+<meta name="description" content="Spedition für Teil- und Komplettladungen, Seefracht und Luftfracht. Preisrahmen sofort, Sendungsstand jederzeit.">
+<meta name="theme-color" content="#f0efec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e0452b' d='M0 8h32v16H0z'/%3E%3Cpath stroke='%23a92c18' stroke-width='2' d='M5 8v16M11 8v16M16 8v16M21 8v16M27 8v16'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/schrift/sofia-eng.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/stil.css?v=2">
+<link rel="modulepreload" href="assets/schwarm.js?v=2">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf">
+  <a class="marke" href="#inhalt">Lademeter</a>
+  <nav aria-label="Hauptmenü"><a href="land.html">Land</a><a href="see.html">See</a><a href="luft.html">Luft</a><a href="lager.html">Lager</a><a href="karriere.html">Karriere</a><a href="#stimmen">Stimmen</a></nav>
+  <a class="knopf" href="#rechner">Fracht anfragen</a>
+  <button class="kopf__knopf" type="button" aria-expanded="false" aria-controls="menue">Menü</button>
+</header>
+<nav class="menue" id="menue" aria-label="Menü" hidden><a href="land.html">Land</a><a href="see.html">See</a><a href="luft.html">Luft</a><a href="lager.html">Lager</a><a href="karriere.html">Karriere</a><a href="#sendung">Sendung</a><a href="#stimmen">Stimmen</a><a href="#rechner">Fracht anfragen</a></nav>
+<main id="inhalt">
+
+<div class="strecke">
+ <div class="buehne">
+  <canvas class="buehne__bild" aria-hidden="true"></canvas>
+  <section class="szene szene--auftakt an"><div class="szene__text oben"><h1>Alles <span>kommt an.</span></h1><p>Lkw, Schiff, Flugzeug. Eine Disposition für die ganze Strecke.</p><a class="knopf" href="#rechner">Fracht anfragen</a></div></section>
+  <section class="szene"><div class="szene__text oben"><h2>Heute geladen, morgen in Lyon.</h2><p>Eigene Sattelzüge, 13,6 Lademeter, 33 Europaletten. Teilladungen fahren mit, sobald Platz ist.</p><a class="mehr" href="land.html">Landverkehr ansehen</a></div></section>
+  <section class="szene"><div class="szene__text oben"><h2>Vier Arten zu laden.</h2></div>
+   <div class="lage"><p><strong>Teilladung</strong><span>Sie zahlen nur die Lademeter, die Ihre Ware belegt.</span></p></div>
+   <div class="lage"><p><strong>Komplettladung</strong><span>33 Paletten, ein Ziel, kein Umschlag.</span></p></div>
+   <div class="lage"><p><strong>Kühlgut</strong><span>Tiefkühl bis −20 °C, Temperatur wird aufgezeichnet.</span></p></div>
+   <div class="lage"><p><strong>Gefahrgut</strong><span>ADR-Fahrer, Tankcontainer, geprüfte Papiere.</span></p></div></section>
+  <section class="szene"><div class="szene__text oben rechts"><h2>Am Kai geht es weiter.</h2><p>Der Fahrer stellt ab, der Kran hebt an. Ihr Ansprechpartner bleibt derselbe.</p></div></section>
+  <section class="szene"><div class="szene__text oben"><h2>Dann übernimmt das Meer.</h2><p>Voller Container oder ein paar Kubikmeter in der Sammelladung, mit Zoll auf beiden Seiten.</p><a class="mehr" href="see.html">Seefracht ansehen</a></div></section>
+  <section class="szene szene--dunkel"><div class="szene__text oben"><h2>Zehnmal so viel an Deck.</h2><p>Das größte Containerschiff seiner Zeit, in Standardcontainern (TEU).</p><p class="quelle">Quelle: Notteboom, Pallis, Rodrigue: Port Economics, Management and Policy, 2026</p></div>
+   <p class="saeule">2.400<small>1972</small></p><p class="saeule">3.430<small>1981</small></p><p class="saeule">4.500<small>1988</small></p><p class="saeule">6.000<small>1996</small></p><p class="saeule">8.000<small>1997</small></p><p class="saeule">12.500<small>2006</small></p><p class="saeule">14.100<small>2011</small></p><p class="saeule">18.000<small>2013</small></p><p class="saeule">24.000<small>2019</small></p></section>
+  <section class="szene"><div class="szene__text oben rechts"><h2>Zu eilig fürs Schiff?</h2><p>Dann teilen wir die Sendung: was drängt, fliegt. Der Rest fährt günstig hinterher.</p></div></section>
+  <section class="szene"><div class="szene__text unten"><h2>In zwei Tagen über den Atlantik.</h2><p>Abgerechnet wird nach Gewicht oder Volumen. Wir packen so, dass Sie keine Luft bezahlen.</p><a class="mehr" href="luft.html">Luftfracht ansehen</a></div></section>
+  <section class="szene">
+   <form class="fracht-kurz"><h2>Fracht anfragen</h2><label>Von<select id="k-von" data-orte="Dortmund"></select></label><label>Nach<select id="k-nach" data-orte="Lyon"></select></label><label>Paletten<input id="k-paletten" type="number" min="1" max="33" value="6" inputmode="numeric"></label><button class="knopf">Preisrahmen zeigen</button></form>
+   <a class="platz-frei" href="#karriere"><strong>Fahrer gesucht</strong><span>Platz nehmen</span></a>
+   <div class="szene__text oben nur-schmal"><h2>Jetzt fehlt nur Ihre Fracht.</h2><a class="knopf" href="#rechner">Fracht anfragen</a> <a class="mehr" href="#karriere">Fahrer gesucht</a></div></section>
+  <div class="weg" aria-hidden="true"><span class="weg__stueck" data-ab="1" data-bis="4">Land</span><span class="weg__stueck" data-ab="4" data-bis="7">See</span><span class="weg__stueck" data-ab="7" data-bis="8">Luft</span></div>
+ </div>
+</div>
+
+<section class="band band--papier" id="rechner">
+ <h2>Was kostet das?</h2>
+ <form class="rechner" novalidate>
+  <div class="felder">
+   <label class="feld" for="von">Von<select id="von" data-orte="Dortmund"></select></label><label class="feld" for="nach">Nach<select id="nach" data-orte="Lyon"></select></label>
+   <label class="feld" for="paletten">Europaletten <output id="paletten-wert"></output><input id="paletten" type="range" min="1" max="33" value="6"></label>
+   <label class="feld" for="gewicht">Gewicht <output id="gewicht-wert"></output><input id="gewicht" type="range" min="50" max="26000" step="50" value="2100"></label>
+   <div class="ladeplan"><p><span>Ihr Platz auf dem Auflieger</span><span class="ladeplan__mass"></span></p><div class="ladeplan__flaeche"></div></div>
+  </div>
+  <div>
+   <div class="ergebnis" aria-live="polite"></div>
+   <div class="rechner__ab"><label class="feld" for="mail">E-Mail für das Angebot<input id="mail" type="email" autocomplete="email" required placeholder="name@firma.de"></label><button class="knopf">Angebot anfordern</button><p class="rechner__danke" role="status"></p>
+   <p class="klein">Beispielrechnung dieser Demo aus Entfernung, Lademetern und Gewicht. Kein echter Tarif und kein Angebot.</p></div>
+  </div>
+ </form>
+</section>
+
+<section class="band band--rot" id="sendung"><div class="zwei spur">
+ <div><h2>Wo ist meine Ware?</h2><form><input id="nummer" aria-label="Sendungsnummer" value="LM-4711" autocomplete="off"><button class="knopf">Suchen</button></form>
+ <div class="spur__proben"><button type="button" data-nr="LM-4711">LM-4711 See</button><button type="button" data-nr="LM-2033">LM-2033 Land</button><button type="button" data-nr="LM-0815">LM-0815 Luft</button></div><p class="klein">Drei Beispielsendungen zum Ausprobieren.</p></div>
+ <div class="spur__aus" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="karriere"><div class="zwei">
+ <div><h2>Der Sitz ist frei.</h2><p style="margin-top:20px">Fünf Fragen, kein Lebenslauf, kein Anschreiben.</p>
+ <ul class="fakten"><li>Feste Zugmaschine statt Wechsel jede Woche</li><li>Touren, die freitags bekannt sind</li><li>Weiterbildung nach Schlüsselzahl 95 in der Arbeitszeit</li></ul><a class="mehr" href="karriere.html">Mehr zur Arbeit bei uns</a></div>
+ <form class="bewerbung" aria-label="Kurzbewerbung"><p class="bewerbung__zeile"><span class="bewerbung__stand"></span><span class="bewerbung__uhr">0 s</span></p><fieldset><legend>Welchen Führerschein haben Sie?</legend><label class="wahl"><input type="radio" name="klasse" value="CE">CE</label><label class="wahl"><input type="radio" name="klasse" value="C">C</label><label class="wahl"><input type="radio" name="klasse" value="Noch keinen, ich will ihn machen">Noch keinen, ich will ihn machen</label></fieldset><fieldset><legend>Schlüsselzahl 95 eingetragen?</legend><label class="wahl"><input type="radio" name="sz95" value="Ja">Ja</label><label class="wahl"><input type="radio" name="sz95" value="Nein">Nein</label><label class="wahl"><input type="radio" name="sz95" value="Läuft bald ab">Läuft bald ab</label></fieldset><fieldset><legend>Wie möchten Sie fahren?</legend><label class="wahl"><input type="radio" name="tour" value="Nahverkehr, abends daheim">Nahverkehr, abends daheim</label><label class="wahl"><input type="radio" name="tour" value="Fernverkehr, Wochenende daheim">Fernverkehr, Wochenende daheim</label><label class="wahl"><input type="radio" name="tour" value="Beides ist in Ordnung">Beides ist in Ordnung</label></fieldset><fieldset><legend>Wann können Sie anfangen?</legend><label class="wahl"><input type="radio" name="start" value="Sofort">Sofort</label><label class="wahl"><input type="radio" name="start" value="In ein bis drei Monaten">In ein bis drei Monaten</label><label class="wahl"><input type="radio" name="start" value="Ich will erst reden">Ich will erst reden</label></fieldset><fieldset><legend>Wohin rufen wir zurück?</legend><label class="feld">Name<input name="name" autocomplete="name" required></label><label class="feld">Telefon<input name="telefon" type="tel" autocomplete="tel" required></label><button class="knopf">Abschicken</button></fieldset><button class="textknopf" type="button" data-zurueck>Eine Frage zurück</button></form>
+</div></section>
+
+<section class="band band--papier" id="stimmen"><h2>Was Kunden sagen würden.</h2>
+ <div class="stimmen"><blockquote class="stimme">Drei Paletten nach Lyon, freitags angefragt, montags im Regal. Den Preisrahmen hatte ich schon, bevor ich telefoniert habe.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Einkauf, Maschinenbau</footer></blockquote><blockquote class="stimme">Früher habe ich zweimal am Tag angerufen, wo der Container steckt. Jetzt schaue ich nach und lasse es.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Logistikleitung, Möbelimport</footer></blockquote><blockquote class="stimme">Ein Ersatzteil musste nach New York. Die Disposition hat uns Luftfracht empfohlen und beim Rest zur See geraten.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Service, Medizintechnik</footer></blockquote></div>
+ <div class="schalter"><button type="button" data-stimme="-1">Zurück</button><button type="button" data-stimme="1">Weiter</button></div>
+</section>
+</main>
+<footer class="fuss">
+  <span class="blech" aria-hidden="true"></span>
+  <div class="fuss__oben">
+    <p class="gross">Alles<br>kommt an.</p>
+    <div><h3>Disposition</h3><address>Lademeter Spedition<br>Hafenstraße 136, Dortmund<br><a href="tel:+4923100000">0231 / 000 00</a><br>Beispielnummer</address></div>
+    <div><h3>Bewertungen</h3><p>Google und Trustpilot: noch keine Bewertungen, weil dieser Betrieb erfunden ist.</p><a href="#stimmen">Beispielstimmen lesen</a></div>
+    <div><h3>Kanäle</h3><p>LinkedIn, Instagram, YouTube: @lademeter<br>In der Demo nicht verlinkt.</p></div>
+  </div>
+  <div class="fuss__unten"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="minimal/">Ruhige Fassung</a><a href="#rechner">Fracht anfragen</a><span>Fiktive Demo-Spedition</span></div>
+</footer>
+<script type="module" src="assets/schwarm.js?v=2"></script>
+</body>
+</html>
