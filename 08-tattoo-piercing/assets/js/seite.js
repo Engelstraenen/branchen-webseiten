@@ -182,6 +182,26 @@ if (form) {
   melde();
 }
 
+/* ---------- Preisrahmen ---------- */
+const rcm = $('#rcm');
+if (rcm) {
+  const f = { 'Nur Linien': .085, 'Linien und Punkte': .125, 'Mit Schatten': .19 };
+  const rechne = () => { const cm = +rcm.value, std = Math.max(1, Math.round((.5 + cm * f[$('[name=dichte]:checked').value] * (1 + cm / 60)) * 2) / 2), a = Math.round(std * 120 / 10) * 10, b = Math.round(a * 1.25 / 10) * 10;
+    $('#rcmo').textContent = cm + ' cm'; $('#rstd').textContent = std.toLocaleString('de-DE') + ' Std.'; $('#reur').textContent = `${a.toLocaleString('de-DE')} bis ${b.toLocaleString('de-DE')} €`; $('#rsit').textContent = Math.ceil(std / 4); };
+  $$('#rcm,[name=dichte]').forEach(e => e.addEventListener('input', rechne)); rechne();
+}
+/* ---------- Ring in echter Größe: 1 Einheit = 1/2 mm, Stärke 1,2 mm ---------- */
+const ring = $('#ring');
+if (ring) {
+  const male = () => { const d = +$('#rd').value, r = d + 1.2, v = $('[name=vs]:checked').value, k = +$('#eich').value / 100, ti = 'url(#ti)';
+    const bogen = (a, b) => { const p = w => `${(r * Math.sin(w)).toFixed(2)} ${(r * Math.cos(w)).toFixed(2)}`; return `M${p(a)}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 0 ${p(b)}`; };
+    const kugel = (w, q) => `<circle cx="${r * Math.sin(w)}" cy="${r * Math.cos(w)}" r="${q}" fill="url(#ku)"/>`, l = v === 'huf' ? .75 : v === 'kugel' ? .22 : .012;
+    ring.innerHTML = `<defs><linearGradient id="ti" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f6f6"/><stop offset=".45" stop-color="#7f8a8d"/><stop offset=".7" stop-color="#dfe5e6"/><stop offset="1" stop-color="#566063"/></linearGradient><radialGradient id="ku" cx=".35" cy=".3"><stop stop-color="#fff"/><stop offset=".5" stop-color="#a3adb0"/><stop offset="1" stop-color="#3f484b"/></radialGradient></defs><path d="${bogen(l, 2 * Math.PI - l)}" fill="none" stroke="${ti}" stroke-width="2.4"/>${v === 'segment' ? `<path d="M${r - 1.4} 0h2.8" stroke="#222b2c" stroke-width=".35"/>` : v === 'kugel' ? kugel(0, 3) : kugel(l, 3) + kugel(-l, 3)}<path d="M${-d} 0H${d}M${-d} -2v4M${d} -2v4" stroke="#c2703d" stroke-width=".4"/>`;
+    const g = 40 * k; ring.style.width = g * 3.7795 + 'px'; ring.setAttribute('viewBox', '-40 -40 80 80'); $('.eichkarte').style.width = 85.6 * 3.7795 * k + 'px';
+    $('#rdo').textContent = d + ' mm'; $('#eicho').textContent = $('#eich').value + ' %'; };
+  $$('.pult input').forEach(e => e.addEventListener('input', male)); male();
+}
+
 /* ---------- Leises Erscheinen, nur wo es führt ---------- */
 wurzel.classList.add('js');
 const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('da'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
