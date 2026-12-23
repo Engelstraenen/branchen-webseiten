@@ -55,7 +55,7 @@
   }, { passive: true });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => {
     buehne.classList.remove('schiebt'); if (!griff) return; const g = griff; griff = null; if (!g.zog) return;
-    const von = Math.round(g.s), ziel = klemm(rasten(s + klemm(g.v, -6, 6) * .38), Math.max(0, von - 2), Math.min(ENDE, von + 2)); drehe(ziel === 1 ? 2 : ziel, g.v);
+    const von = Math.round(g.s), weit = von < 2 || Math.abs(g.v) > 4.5 ? 2 : 1, ziel = klemm(rasten(s + klemm(g.v, -6, 6) * .38), Math.max(0, von - weit), Math.min(ENDE, von + weit)); drehe(ziel === 1 ? 2 : ziel, g.v);
   });
   const drehe = (ziel, v = 0) => { if (ruhig.matches || Math.abs(ziel - s) < .001) return rolle(ziel); schwung = { ziel, x: s, v }; };
   for (const n of ['wheel', 'touchstart', 'keydown']) addEventListener(n, () => schwung = null, { passive: true });
@@ -126,5 +126,13 @@
   $$('.tische button').forEach(b => b.onclick = () => { wahl.tisch = wahl.tisch === b.value ? null : b.value; druecke($('.tische'), wahl.tisch); melden(); });
   const zeigeSaal = o => { druecke($('.wahl', saal), wahl.saal); $('.masse', saal).innerHTML = `<span>${o.art}</span>`; $('.s-text').textContent = o.text; dispatchEvent(new CustomEvent('saal', { detail: o })); };
   $$('.saal button').forEach(b => b.onclick = () => { wahl.saal = +b.value; zeigeSaal(I.saal.find(o => o.gaeste === wahl.saal)); melden(); }); zeigeSaal(I.saal[1]);
+
+  /* Ballsaal umstellen: Das Modell lädt beim ersten Annähern, nach der Wahl löst es das Foto ab */
+  let modell = null, holt = false; const saalCanvas = $('.saal3d', saal);
+  const saalLaden = () => { if (holt) return; holt = true; const j = document.createElement('script'); j.src = I.saal3d; j.onload = () => { try { modell = Saal3D(saalCanvas, { handy: innerWidth <= 900 }); if (wahl.saal) modell.stelle(wahl.saal, true); saalZeigen(); } catch { saalCanvas.remove(); } }; document.head.append(j); };
+  const saalZeigen = () => { if (!modell) return; const hier = document.body.dataset.welt === 'ballsaal'; saal.classList.toggle('umgestellt', !!wahl.saal); modell.zeige(hier && !!wahl.saal); };
+  addEventListener('saal', () => { saalLaden(); if (modell) { modell.zeige(true); modell.stelle(wahl.saal); } saalZeigen(); });
+  addEventListener('resize', () => modell && modell.messen()); addEventListener('pointermove', () => modell && wahl.saal && modell.maus(maus), { passive: true });
+  new MutationObserver(() => { const w = document.body.dataset.welt; if (w === 'suite' || w === 'ballsaal') saalLaden(); saalZeigen(); }).observe(document.body, { attributes: true, attributeFilter: ['data-welt'] });
   requestAnimationFrame(bild);
 })();
