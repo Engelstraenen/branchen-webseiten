@@ -94,9 +94,15 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .alltag{padding:clamp(90px,12vw,190px) var(--rand);background:var(--hell);display:grid;grid-template-columns:5fr 7fr;gap:clamp(30px,7vw,130px);align-items:start}
 .alltag header{position:sticky;top:110px}
 .alltag header p{margin:22px 0 28px;max-width:30rem}
-.orte{position:relative;padding-left:52px}
-.faden{position:absolute;left:0;top:0;width:36px;height:100%;overflow:visible}
-.faden path{fill:none;stroke:var(--cognac);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.alltag{position:relative;overflow:clip}.alltag>header,.orte{z-index:1}
+.orte{position:relative;padding-left:64px}
+.faden{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.faden path{fill:none;stroke-linecap:round;stroke:var(--cognac);stroke-width:7}
+.faden path:first-child{stroke:rgb(43 47 45/.16);stroke-width:8;translate:2px 5px}
+.faden path:last-child{stroke:#c98a57;stroke-width:2.4;stroke-linecap:butt}
+.orte li{position:relative}
+.orte li::before{content:"";position:absolute;left:-50px;top:clamp(26px,3vw,46px);width:22px;height:22px;border-radius:50%;background:var(--hell);border:3px solid var(--stein);transition:background .3s,border-color .3s}
+.orte li.erreicht::before{background:var(--cognac);border-color:var(--cognac)}
 .orte li a{display:block;padding:clamp(22px,2.6vw,40px) 0;text-decoration:none;border-bottom:1px solid var(--stein)}
 .orte li a:hover h3{color:var(--cognac)}
 .orte h3{font-size:clamp(1.5rem,2.5vw,2.375rem);letter-spacing:-.02em;transition:color .2s}
@@ -116,9 +122,18 @@ form textarea{min-height:120px;resize:vertical}
 .stimmen ul{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,56px);margin-top:44px}
 .stimmen li{border-top:2px solid var(--cognac);padding-top:18px}
 .stimmen small{display:block;font-size:.9375rem;color:var(--leise);margin-top:14px}
-.fuss{background:var(--text);color:var(--kiesel);padding:56px var(--rand) max(40px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:26px 70px;align-items:flex-start}
-.fuss .marke{color:#d99a6b}
-.fuss a:not(.marke){display:block;line-height:44px}
+.fuss{background:var(--text);color:var(--kiesel);padding:clamp(56px,6vw,96px) var(--rand) max(32px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1.5fr .8fr 1.2fr 1.4fr;gap:36px clamp(28px,4vw,72px);align-items:start}
+.fuss .marke{grid-column:1/-1;color:#d99a6b;font-size:clamp(2.6rem,6vw,5.5rem);line-height:1}
+.fuss h2{font-size:1.0625rem;font-weight:700;letter-spacing:0;line-height:1.4;color:var(--weiss);margin-bottom:8px}
+.fuss p{max-width:24rem}
+.fuss a:not(.marke){display:block;width:fit-content;line-height:44px}
+.fuss .recht{grid-column:1/-1;border-top:1px solid rgb(220 223 221/.25);padding-top:14px}
+.recht-text{padding:clamp(120px,18vh,190px) var(--rand) clamp(70px,9vw,140px);max-width:calc(46rem + 2*var(--rand))}
+.recht-text h1{font-size:clamp(2.1rem,5vw,4rem);line-height:1.02;letter-spacing:-.035em;font-weight:750}
+.recht-text h2{font-size:1.5rem;margin:44px 0 10px}
+.recht-text p+p{margin-top:16px}
+.recht-text .knopf{margin-top:14px}
+@view-transition{navigation:auto}
 
 @media(max-width:900px){
  :root{--auge:calc(100svh - 58px)}
@@ -137,7 +152,19 @@ form textarea{min-height:120px;resize:vertical}
  .sicht{grid-template:1fr 1fr/1fr}
  .szene.sicht .wort{top:76px;bottom:auto}.szene.sicht>div+div .wort{top:20px}
  .karten,.alltag,.buchen,.stimmen ul,form{grid-template-columns:1fr}
- .alltag header{position:static}
+ .alltag header{position:relative;top:0}
+ .orte{padding-left:48px}.orte li::before{left:-46px}
+ .fuss{grid-template-columns:1fr}
 }
 @media(max-height:500px){.szene .wort{top:64px!important;bottom:auto!important}.start h1{font-size:3rem}.start .unter{font-size:1.4rem;margin-top:8px}.start .knopf{margin-top:12px}.start p:not(.unter){display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-height:500px) and (max-width:1080px){
+ .szene:has(.wort:not(.dunkel)) .bild::after,.szene:has(.wort.rechts:not(.dunkel)) .bild::after{scale:1;background:linear-gradient(180deg,rgb(30 34 32/.82),rgb(30 34 32/.62) 55%,rgb(30 34 32/.12))}
+ .sicht{grid-template:1fr/1fr 1fr}
+ .szene.sicht .wort,.szene.sicht>div+div .wort{top:64px!important;right:20px}
+ .szene.sicht .knopf{margin-top:12px}
+ .kopf nav{display:none;align-content:center;grid-template-columns:1fr 1fr;padding:70px var(--rand) 24px;column-gap:40px}
+ .kopf.offen nav{display:grid}
+ .kopf nav a{font-size:1.75rem;padding:10px 0}
+ .fuss{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}html{scroll-behavior:auto}}

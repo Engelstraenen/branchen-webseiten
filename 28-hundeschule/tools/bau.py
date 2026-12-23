@@ -1,7 +1,7 @@
 """Baut index.html und das-viertel/index.html. Bilder erscheinen erst, wenn assets/img/<ID>.webp existiert (Handy: <ID>-m.webp)."""
 from pathlib import Path
 W = Path(__file__).resolve().parent.parent
-V = '2'
+V = '4'
 
 def bild(id, alt, tief='', eilig=False):
     if not (W/f'assets/img/{id}.webp').exists(): return '<div class="bild"></div>'
@@ -25,8 +25,11 @@ def leiste(h='', viertel='das-viertel/'):
 
 def fuss(h='', viertel='das-viertel/'):
     return f'''<footer class="fuss"><a class="marke" href="{h or '#start'}">Leinenlos</a>
-<p>Hundeschule in Hannover-Linden<br>Fiktiver Betrieb, Demo-Webseite</p>
-<div><a href="{h}#kurse">Kurse</a><a href="{viertel}">Das Viertel</a></div><div><a href="{h}#buchen">Anfrage</a><a href="{h}#stimmen">Stimmen</a></div></footer></body></html>'''
+<div class="wo"><h2>Hundeschule in Hannover-Linden</h2><p>Leinenlos ist ein erfundener Betrieb für eine Demo-Webseite.</p></div>
+<div><h2>Seiten</h2><a href="{h}#kurse">Kurse</a><a href="{viertel}">Das Viertel</a><a href="{h}#buchen">Anfrage</a></div>
+<div><h2>Bewertungen</h2><p>Google und ProvenExpert: noch keine, weil es den Betrieb nicht gibt.</p><a href="{h}#stimmen">Beispielstimmen lesen</a></div>
+<div><h2>Kanäle</h2><p>Instagram, TikTok, YouTube und Facebook: @leinenlos.linden<br>In der Demo nicht verlinkt.</p></div>
+<div class="recht"><a href="{h or './'}rechtliches/">Impressum und Datenschutz</a></div></footer></body></html>'''
 
 def szene(id, bilder, seite, titel, text, extra='', dunkel=''):
     return f'<section class="szene" id="{id}">{bilder}<div class="wort {seite} {dunkel}"><h2>{titel}</h2><p>{text}</p>{extra}</div></section>'
@@ -54,7 +57,7 @@ seite = kopf('Leinenlos · Hundetraining auf Augenhöhe','Hundeschule in Hannove
 <div class="strecke" style="--n:4"><div class="buehne">{start}
 {szene('welpen',bild('LA2','Welpe schnuppert an einer offenen Hand'),'links','Kleine Schritte. Große Verbindung.','Bis zur 14. Woche speichert ein Welpe, was normal ist. In der Gruppe trifft er Gullydeckel, Regenschirme und fünf andere Welpen, dazwischen schläft er.')}
 {szene('cafe',bild('LA3','Hund liegt ruhig unter einem Cafétisch'),'rechts','Entspannt. Überall.','Eine Stunde unter dem Tisch liegen ist Arbeit. Wir bauen sie in Fünf-Minuten-Schritten auf.')}
-{szene('bahnsteig',bild('LA4','Hund sitzt am Bahnsteig, ein Zug fährt ein'),'links','Gemeinsam neue Wege.','Der Zug fährt ein, dein Hund bleibt sitzen. Dafür stehen wir erst dreißig Meter weg, dann zehn, dann am Blindenstreifen.')}
+{szene('bahnsteig',bild('LA4','Hund sitzt am Bahnsteig, ein Zug fährt ein'),'links','Gemeinsam neue Wege.','Der Zug fährt ein, dein Hund bleibt sitzen. Dafür stehen wir erst dreißig Meter weg, dann zehn, dann am Blindenleitstreifen.')}
 </div></div>
 <section class="kurse" id="kurse"><h2>Welcher Kurs passt zu euch?</h2>
 <div class="regler"><label for="alter">Alter deines Hundes <output for="alter"></output></label><input id="alter" type="range" min="2" max="24" value="6"><div class="skala" aria-hidden="true">{''.join(f'<span style="--w:{w}">{w}{"+" if w==24 else ""}</span>' for w in (2,6,12,18,24))}</div></div>
@@ -65,8 +68,8 @@ seite = kopf('Leinenlos · Hundetraining auf Augenhöhe','Hundeschule in Hannove
 <section class="szene sicht" id="sicht"><div>{bild('LA7a','Hundebegegnung im Park aus Menschensicht')}<div class="wort links dunkel"><h2>Was du siehst.</h2><p>Zwei nette Hunde auf dem Weg.</p></div></div><div>{bild('LA7b','Dieselbe Begegnung über den Kopf des Hundes gesehen')}<div class="wort links"><h2>Was dein Hund sieht.</h2><p>Frontal, eng, kein Ausweg. Im Einzeltraining lernst du, das früher zu merken.</p><a class="knopf" href="#buchen" data-kurs="einzel">Einzeltraining anfragen</a></div></div></section>
 {szene('team',bild('LA8','Trainerin liegt im Gras, Nase an Nase mit einem Schäferhund'),'rechts','Vertrauen entsteht auf Augenhöhe.','Werde Teil unseres Trainer-Teams. Du bringst Geduld und eigene Trainingserfahrung mit, die Vorbereitung auf die Erlaubnis nach § 11 Tierschutzgesetz machen wir zusammen.','<a class="knopf" href="#buchen" data-kurs="bewerbung">Kurz bewerben</a>','dunkel')}
 </div></div>
-<section class="alltag" id="alltag"><header><h2>Sechs Orte, an denen es zählt.</h2><p>Hier geht ihr jeden Tag lang, also üben wir hier.</p><a class="knopf" href="das-viertel/">Durch das Viertel gehen</a></header>
-<div class="orte"><svg class="faden" viewBox="0 0 36 600" preserveAspectRatio="none" aria-hidden="true"><path d="M8 0C40 0 34 60 18 100S2 180 20 220s14 80-2 120-10 90 4 120 8 90-4 140"/></svg><ol>{''.join(f'<li><a href="das-viertel/#{o[0]}"><h3>{o[2]}</h3><p>{o[8]}</p></a></li>' for o in ORTE)}</ol></div></section>
+<section class="alltag" id="alltag"><svg class="faden" aria-hidden="true"><path/><path/><path/></svg><header><h2>Sechs Orte, an denen ihr sowieso vorbeikommt.</h2><p>Wir treffen uns gleich dort. Einen Hundeplatz haben wir nicht.</p><a class="knopf" href="das-viertel/">Durch das Viertel gehen</a></header>
+<div class="orte"><ol>{''.join(f'<li><a href="das-viertel/#{o[0]}"><h3>{o[2]}</h3><p>{o[8]}</p></a></li>' for o in ORTE)}</ol></div></section>
 <section class="buchen" id="buchen"><header><h2>Sag uns, wo es hakt.</h2><p>Zwei, drei Sätze reichen. Wir schlagen dir einen Kurs vor oder sagen ehrlich, wenn etwas anderes besser passt.</p></header>
 <form id="anfrage"><label class="breit">Worum geht es?<select name="thema"><option value="bewerbung">Bewerbung als Trainer:in</option></select></label>
 <label>Dein Name<input name="name" autocomplete="name" required></label><label>E-Mail<input name="mail" type="email" autocomplete="email" required></label>
@@ -74,8 +77,8 @@ seite = kopf('Leinenlos · Hundetraining auf Augenhöhe','Hundeschule in Hannove
 <button class="knopf breit" type="submit">Anfrage senden</button><p class="meldung" role="status"></p></form></section>
 <section class="stimmen" id="stimmen"><h2>So könnten Stimmen hier stehen.</h2><ul>
 <li><p>Nach vier Wochen haben wir zum ersten Mal zu zweit im Café gesessen. Zu dritt, genau genommen.</p><small>Beispiel · noch keine echte Bewertung</small></li>
-<li><p>Mir hat geholfen, dass wir direkt an unserer Haustür geübt haben und nicht auf irgendeiner Wiese.</p><small>Beispiel · noch keine echte Bewertung</small></li>
-<li><p>Uns wurde erst mal zum Tierarztbesuch geraten. Es war die Hüfte, nicht die Erziehung.</p><small>Beispiel · noch keine echte Bewertung</small></li></ul></section></main>''' + fuss()
+<li><p>Wir haben an unserer eigenen Haustür geübt, mit Straßenbahn und Lieferdienst.</p><small>Beispiel · noch keine echte Bewertung</small></li>
+<li><p>Sie haben uns erst mal in die Tierarztpraxis geschickt. Es war die Hüfte, nicht die Erziehung.</p><small>Beispiel · noch keine echte Bewertung</small></li></ul></section></main>''' + fuss()
 (W/'index.html').write_text(seite)
 
 def foto(id, alt):
@@ -100,3 +103,12 @@ unter = kopf('Das Viertel · Leinenlos','Sechs Trainingsorte in einem Viertel: H
 <section class="halt schluss" id="verstaerkung"><div class="haft"><div class="blatt"><div class="innen"><h2>Ein Haus fehlt noch.</h2><p>Wir suchen Verstärkung für den siebten Trainingsort. Welcher das wird, entscheidest du mit.</p><a class="knopf" href="../?kurs=bewerbung#buchen">Kurz bewerben</a></div></div></div></section>
 </div></main>''' + fuss('../','./')
 (W/'das-viertel/index.html').write_text(unter)
+
+recht = kopf('Impressum und Datenschutz · Leinenlos','Rechtliche Hinweise zur Demo-Webseite Leinenlos.','../') + '<body>' + leiste('../','../das-viertel/') + '''
+<main id="inhalt" class="recht-text"><h1>Impressum und Datenschutz</h1>
+<h2>Impressum</h2><p>Die Hundeschule Leinenlos gibt es nicht. Diese Webseite zeigt, wie eine Hundeschule im Netz aussehen kann. Kurse, Preise, Termine und Stimmen sind Beispiele. Ein echter Betrieb trägt hier Name, Anschrift, Kontakt und die Behörde ein, die ihm die Erlaubnis nach § 11 Tierschutzgesetz erteilt hat.</p>
+<h2>Datenschutz</h2><p>Die Seite setzt keine Cookies und bindet keine Dienste von Dritten ein. Schriften, Bilder und das 3D-Modell liegen auf demselben Server. Das Anfrageformular verschickt und speichert nichts.</p>
+<p>Die Seite liegt bei GitHub Pages. GitHub verarbeitet beim Aufruf deine IP-Adresse, um die Seite auszuliefern.</p>
+<p><a class="knopf" href="../">Zur Startseite</a></p></main>''' + fuss('../','../das-viertel/')
+(W/'rechtliches').mkdir(exist_ok=True)
+(W/'rechtliches/index.html').write_text(recht)

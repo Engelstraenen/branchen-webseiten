@@ -59,6 +59,47 @@ auf.addEventListener('click', () => menue(!kopf.classList.contains('offen')));
 $$('.kopf nav a').forEach(a => a.addEventListener('click', () => menue(false)));
 addEventListener('keydown', e => { if (e.key === 'Escape') menue(false); });
 
+/* Faden: kommt als Augenlinie von links herein und läuft die sechs Orte ab */
+const alltag = $('.alltag');
+const faden = alltag && { svg: $('.faden', alltag), halte: $$('.orte li', alltag), laenge: 0, stufen: [] };
+const fadenLegen = () => {
+  const breit = innerWidth > 900;
+  const a = alltag.getBoundingClientRect(), b = $('.orte', alltag).getBoundingClientRect();
+  const x = Math.round(faden.halte[0].getBoundingClientRect().left - a.left) - (breit ? 39 : 35);
+  const ys = faden.halte.map(li => li.getBoundingClientRect().top - a.top + Math.min(46, Math.max(26, innerWidth * .03)) + 11);
+  const oben = breit ? 48 : Math.max(30, b.top - a.top - 34), w = breit ? 26 : 13;
+  const r = Math.min(70, ys[0] - oben, x + 20);
+  let d = `M-20 ${oben}H${x - r}Q${x} ${oben} ${x} ${oben + r}`;
+  if (ys[0] > oben + r) d += `L${x} ${ys[0]}`;
+  const stufen = [d];
+  ys.slice(1).forEach((y, i) => {
+    const y0 = ys[i], s = i % 2 ? -1 : 1, h = y - y0;
+    d += `C${x + s * w} ${y0 + h * .3} ${x + s * w} ${y0 + h * .7} ${x} ${y}`;
+    stufen.push(d);
+  });
+  const ende = a.height + 20, letzter = ys[ys.length - 1];
+  d += `C${x} ${letzter + (ende - letzter) * .5} ${x + 10} ${ende - 30} ${x + 10} ${ende}`;
+  const wege = $$('path', faden.svg);
+  faden.stufen = stufen.map(t => { wege[0].setAttribute('d', t); return wege[0].getTotalLength(); });
+  wege.forEach(p => p.setAttribute('d', d));
+  Object.assign(faden, { laenge: wege[0].getTotalLength(), oben, ys, ende });
+};
+const fadenZiehen = () => {
+  const y = innerHeight * .72 - alltag.getBoundingClientRect().top;
+  /* Scrollhöhe in Fadenlänge: erst quer herein, dann von Halt zu Halt */
+  const marken = [[faden.oben - innerHeight * .28, 0], ...faden.ys.map((h, i) => [h, faden.stufen[i]]), [faden.ende, faden.laenge]];
+  let l = 0;
+  for (let i = 1; i < marken.length; i++) {
+    const [y0, l0] = marken[i - 1], [y1, l1] = marken[i];
+    if (y >= y0) l = l0 + (l1 - l0) * Math.min(1, (y - y0) / (y1 - y0));
+  }
+  const rest = faden.laenge + 20, [schatten, wolle, drall] = $$('path', faden.svg);
+  [schatten, wolle].forEach(p => { p.style.strokeDasharray = `${l} ${rest}`; p.style.visibility = l > 1 ? 'visible' : 'hidden'; });
+  drall.style.strokeDasharray = '5 6 '.repeat(Math.floor(l / 11)) + `0 ${rest}`;
+  faden.halte.forEach((li, i) => li.classList.toggle('erreicht', l >= faden.stufen[i] - 1));
+};
+if (faden) new ResizeObserver(() => { fadenLegen(); fadenZiehen(); }).observe(alltag);
+
 /* Scroll: Szenen öffnen sich aus der Augenlinie */
 const strecken = $$('.strecke').map(el => ({ el, szenen: $$('.szene', el) }));
 const linie = $('.augenlinie');
@@ -76,6 +117,7 @@ let wartet = false;
 const malen = () => {
   wartet = false;
   kopf.classList.toggle('fest', scrollY > 40);
+  if (faden?.laenge) fadenZiehen();
   for (const { el, szenen } of strecken) {
     const r = el.getBoundingClientRect(), n = szenen.length;
     const t = klemm(-r.top / (r.height - innerHeight)) * n;
