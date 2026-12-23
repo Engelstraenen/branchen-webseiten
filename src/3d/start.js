@@ -87,10 +87,11 @@ export async function haus(leinwand, { etagen, halt, basis }) {
 
   /* Foto hinter dem Portal: gleiche Perspektive als CSS-Matrix, dazu der Ausschnitt */
   const pv = new Matrix4(), lokal = new Matrix4(), schirm = new Matrix4(), inv = new Matrix4(), ecke = new Vector4();
-  const foto = i => { const c = kam.position, yc = aug(i), zp = zEnd - TIEF, t = (zp - c.z) / (ENDE - c.z), b0 = TIEF * tanH, rand = Math.min(PH * t + Math.abs(c.x) * (t - 1), (c.z - zp) * Math.tan(Math.min(1.4, Math.atan(tanH) + Math.abs(gier) * GRAD)) + Math.abs(c.x)), gr = Math.max(1, Math.min(1.9, rand / b0 / 1.03)), bw = 2 * b0 * gr, bh = 2 * TIEF * tanV * gr; pv.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse);
-    lokal.set(bw / W, 0, 0, -bw / 2, 0, -bh / H, 0, yc + bh / 2, 0, 0, 1, zp, 0, 0, 0, 1); schirm.set(W / 2, 0, 0, W / 2, 0, -H / 2, 0, H / 2, 0, 0, 1, 0, 0, 0, 0, 1); const m = schirm.multiply(pv).multiply(lokal), e = m.elements;
+  const foto = i => { const c = kam.position, yc = aug(i), zp = zEnd - TIEF, t = (zp - c.z) / (ENDE - c.z), b0 = TIEF * tanH, rand = Math.min(PH * t + Math.abs(c.x) * (t - 1), (c.z - zp) * Math.tan(Math.min(1.4, Math.atan(tanH) + Math.abs(gier) * GRAD)) + Math.abs(c.x)), gr = Math.max(1, Math.min(1.9, rand / b0 / 1.03)), bw = 2 * b0 * gr, bh = 2 * TIEF * tanV * gr, my = (yc - c.y) * (t - 1), luft = Math.max(0, bh / 2 - PO / 2 * t - .1), fy = yc + Math.sign(my) * Math.max(0, Math.abs(my) - luft);   // fy: Foto wandert mit, wenn man es steil von oben oder unten sieht
+    pv.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse);
+    lokal.set(bw / W, 0, 0, -bw / 2, 0, -bh / H, 0, fy + bh / 2, 0, 0, 1, zp, 0, 0, 0, 1); schirm.set(W / 2, 0, 0, W / 2, 0, -H / 2, 0, H / 2, 0, 0, 1, 0, 0, 0, 0, 1); const m = schirm.multiply(pv).multiply(lokal), e = m.elements;
     /* Tiefe spielt keine Rolle: dritte Zeile und Spalte auf Eins */ e[2] = e[6] = e[14] = 0; e[8] = e[9] = e[11] = 0; e[10] = 1; const w = e[15]; const css = `matrix3d(${e.map(v => (v / w).toFixed(8)).join(',')})`;
-    /* Ecken des Portals entlang der Sehstrahlen auf die Fotofläche */ const r = .12, pk = [[-PH - r, yc + PO / 2 + r], [PH + r, yc + PO / 2 + r], [PH + r, yc - PO / 2 - r], [-PH - r, yc - PO / 2 - r]].map(([a, b]) => { const X = c.x + (a - c.x) * t, Y = c.y + (b - c.y) * t; return `${((X + bw / 2) / bw * W).toFixed(1)}px ${((yc + bh / 2 - Y) / bh * H).toFixed(1)}px`; });
+    /* Ecken des Portals entlang der Sehstrahlen auf die Fotofläche */ const r = .12, pk = [[-PH - r, yc + PO / 2 + r], [PH + r, yc + PO / 2 + r], [PH + r, yc - PO / 2 - r], [-PH - r, yc - PO / 2 - r]].map(([a, b]) => { const X = c.x + (a - c.x) * t, Y = c.y + (b - c.y) * t; return `${((X + bw / 2) / bw * W).toFixed(1)}px ${((fy + bh / 2 - Y) / bh * H).toFixed(1)}px`; });
     return { css, clip: `polygon(${pk.join(',')})` }; };
 
   let zuletzt = 0, schnitt = 16, bilder = 0, zaeh = 0; const messe = () => { const j = performance.now(), d = j - zuletzt; zuletzt = j; if (d > 5 && d < 500) zaeh = klemm(zaeh + (d > 60 ? 1 : -2), 0, 60); if (d > 5 && d < 90) { schnitt += (d - schnitt) * .06; if (++bilder > 50 && schnitt > 24 && dichte > 1.05) { dichte = Math.max(1, dichte - .25); bilder = 0; schnitt = 16; groesse(); } } };
@@ -103,10 +104,13 @@ export async function haus(leinwand, { etagen, halt, basis }) {
     gl.render(szene, kam); return erg;
   };
 
+  /* Erstes Zeichnen auf viele kurze Schritte verteilen (Safari baut dabei je Stoff seine Pipeline) */
+  const waerme = async () => { const alle = szene.children.filter(o => o.visible); for (const o of alle) o.visible = false; for (const o of alle) { o.visible = true; gl.render(szene, kam); o.visible = false; await pause(); } for (const o of alle) o.visible = true; };
   /* Spiegelbilder aus dem Haus selbst, einmal beim Start */
   groesse(); belege(0, 13, true); loecher.forEach(o => o.visible = false); tueren.forEach(t => t.visible = false); kabine.visible = glas.visible = false; U.uRoh.value = 1; const cc = new CubeCamera(.1, 140, wuerfel); cc.position.set(0, hoehe(9), 0); szene.add(cc);
-  const ersatz = new WebGLCubeRenderTarget(4); U.tUm.value = ersatz.texture; await gl.compileAsync(szene, kam); await pause(); const alt = U.uKam.value; U.uKam.value = cc.position; cc.update(gl, szene); szene.remove(cc); U.uKam.value = alt; U.uRoh.value = 0; U.tUm.value = wuerfel.texture; U.uUm.value = 1; glas.visible = true;
-  loecher.forEach(o => o.visible = true); tueren.forEach(t => t.visible = true); kabine.visible = true; await gl.compileAsync(szene, kam); await pause();
+  const ersatz = new WebGLCubeRenderTarget(4); U.tUm.value = ersatz.texture; await gl.compileAsync(szene, kam); await pause(); await waerme(); const alt = U.uKam.value; U.uKam.value = cc.position; cc.updateMatrixWorld();
+  { const ziele = cc.children; if (cc.coordinateSystem === null) { cc.coordinateSystem = gl.coordinateSystem; cc.updateCoordinateSystem(); cc.updateMatrixWorld(true); } for (let f = 0; f < 6; f++) { wuerfel.texture.generateMipmaps = f === 5; gl.setRenderTarget(wuerfel, f); gl.render(szene, ziele[f]); gl.setRenderTarget(null); await pause(); } } szene.remove(cc); U.uKam.value = alt; U.uRoh.value = 0; U.tUm.value = wuerfel.texture; U.uUm.value = 1; glas.visible = true;
+  loecher.forEach(o => o.visible = true); tueren.forEach(t => t.visible = true); kabine.visible = true; await gl.compileAsync(szene, kam); await pause(); await waerme();
   leinwand.addEventListener('webglcontextlost', e => { e.preventDefault(); dispatchEvent(new CustomEvent('haus-weg')); });
   return { zeichne, info: () => ({ dreiecke: gl.info.render.triangles, aufrufe: gl.info.render.calls, dichte, schnitt: +schnitt.toFixed(1) }) };
 }
