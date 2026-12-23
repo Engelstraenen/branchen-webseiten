@@ -25,10 +25,11 @@ BEDIENUNG = {
     'suite': wahl('zimmer', 'Blick wählen', [(z['id'], z['blick']) for z in I['zimmer']]) + '<div class="karte" aria-live="polite"><p class="masse"></p><p class="z-text"></p></div>',
     'ballsaal': wahl('saal', 'Zahl der Gäste', [(s['gaeste'], f'{s["gaeste"]} Gäste') for s in I['saal']]) + '<div class="karte" aria-live="polite"><p class="masse"></p><p class="s-text"></p></div>',
 }
+LINK = {'halle': ('anreise', 'Anreise planen'), 'bad': ('badehalle', 'Zeiten und Anwendungen'), 'restaurant': ('restaurant', 'Die Karte ansehen'), 'suite': ('zimmer', 'Grundrisse vergleichen'), 'ballsaal': ('feiern', 'Feiern und Tagen')}
 def welt(k):
     q, m = pfad(k['img'])
     return f'''<section class="welt" id="{k['id']}" aria-label="{k['nav']}"><picture><source media="{HOCH}" data-srcset="{m}"><img data-src="{q}" alt="" draggable="false"></picture>{'<canvas class="saal3d" aria-hidden="true"></canvas>' if k['id'] == 'ballsaal' else ''}
-<div class="wort"><div class="text"><h2>{e(k['titel'])}</h2>{f"<p>{e(k['text'])}</p>" if k['text'] else ''}</div><div class="bedien">{BEDIENUNG.get(k['id'], '')}</div></div></section>'''
+<div class="wort"><div class="text"><h2>{e(k['titel'])}</h2>{f"<p>{e(k['text'])}</p>" if k['text'] else ''}<a class="mehr" href="{LINK[k['id']][0]}.html">{LINK[k['id']][1]}</a></div><div class="bedien">{BEDIENUNG.get(k['id'], '')}</div></div></section>'''
 
 BAR = '''<div class="leiste" aria-label="Zimmer buchen"><p class="l-zimmer"><b></b><span></span></p><p class="l-zeit"><b></b><span></span></p><p class="l-preis"><b></b><span></span></p><a class="knopf" href="#buchen">Buchen</a></div>'''
 W = I['welten']
@@ -64,6 +65,6 @@ akz = f['akzent'][1:]
 <button class="knopf" type="submit">Zimmer anfragen</button><p class="meldung" role="status"></p><p class="klein">Preise pro Zimmer mit Frühstück. Bis 18 Uhr am Vortag kostenfrei stornierbar.</p></form></div>
 <div class="stimmen"><p>Beispiele, noch keine echten Bewertungen</p><div class="band">{''.join(f'<blockquote>{e(b)}</blockquote>' for b in I['beispiele'])}</div></div></section></main>
 <footer class="fuss"><p class="marke">{e(I['name'])}</p><address><a href="mailto:{ko['mail']}">{ko['mail']}</a><br>{ko['ort']}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p></footer>
-<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I['name'])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{''.join(f'<li><a href="#{k["id"]}">{k["nav"]}</a></li>' for k in W)}</ol><a class="knopf" href="#buchen">Buchen</a></dialog>
+<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I['name'])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{''.join(f'<li><a href="#{k["id"]}">{k["nav"]}</a></li>' for k in W)}<li><a href="anreise.html">Anreise</a></li></ol><a class="knopf" href="#buchen">Buchen</a></dialog>
 <script type="application/json" id="inhalt">{json.dumps(daten, ensure_ascii=False).replace('</', '<\\/')}</script>{drei}<script defer src="assets/js/tuer.js?v={V}"></script><script defer src="assets/js/buchung.js?v={V}"></script></body></html>''')
 print('ok')

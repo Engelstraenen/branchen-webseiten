@@ -123,6 +123,7 @@
   const zeigeZimmer = z => { wahl.zimmer = z; druecke($('.wahl', suite), z.id); $('.masse', suite).innerHTML = `<span>${z.name}</span><span>${z.qm} m²</span><span>Bett ${z.bett}</span>`; $('.z-text').textContent = z.text; fx[3].z = z.fx; };
   window.ZIMMER = id => { wahl.fest = true; zeigeZimmer(I.zimmer.find(z => z.id === id)); melden(); };
   $$('.zimmer button').forEach(b => b.onclick = () => ZIMMER(b.value)); zeigeZimmer(wahl.zimmer);
+  const ausLink = new URLSearchParams(location.search).get('zimmer'); if (I.zimmer.some(z => z.id === ausLink)) addEventListener('load', () => ZIMMER(ausLink), { once: true });
   $$('.tische button').forEach(b => b.onclick = () => { wahl.tisch = wahl.tisch === b.value ? null : b.value; druecke($('.tische'), wahl.tisch); melden(); });
   const zeigeSaal = o => { druecke($('.wahl', saal), wahl.saal); $('.masse', saal).innerHTML = `<span>${o.art}</span>`; $('.s-text').textContent = o.text; dispatchEvent(new CustomEvent('saal', { detail: o })); };
   $$('.saal button').forEach(b => b.onclick = () => { wahl.saal = +b.value; zeigeSaal(I.saal.find(o => o.gaeste === wahl.saal)); melden(); }); zeigeSaal(I.saal[1]);
