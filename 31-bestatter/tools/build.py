@@ -3,7 +3,7 @@
 <name>.webp (quer) und <name>-m.webp (hochkant)."""
 import json, pathlib, html
 W = pathlib.Path(__file__).resolve().parent.parent
-V = '4'
+V='6'
 TEL, TELZ = '+492214710240', '0221 4710 240'   # Nummernblock der Bundesnetzagentur fuer Medien (0221 4710 000-999)
 
 ARTEN = {
@@ -96,9 +96,12 @@ WEGTEXT = {
  'anonym': 'Die Urne kommt in eine Rasenfläche auf dem Friedhof, ohne Namen. Den genauen Platz erfahren Angehörige nicht. Sprechen Sie deshalb vorher mit der Familie.',
 }
 ALT = {'erd': 'Kiesweg an einer alten Steinmauer unter Linden', 'feuer': 'Sandfarbene Urne auf einer Kalksteinkante', 'see': 'Weiße Rosenblüten auf der Nordsee, gesehen von der Reling', 'baum': 'Alter Baum mit kleiner Namenstafel im Morgenlicht', 'anonym': 'Rasenfläche mit Tau und Morgennebel'}
+# Kapitel 02 ist ein Echtzeit-Raum (quelle/urne.js). Das Standbild steht, bis er geladen ist, und bleibt ohne WebGL stehen.
+RAUM = f'<div class="bild raum"><picture><source media="(max-width:767px) and (orientation:portrait)" srcset="assets/3d/stand-m.webp?v={V}"><img src="assets/3d/stand.webp?v={V}" alt="{ALT["feuer"]}" loading="lazy" decoding="async"></picture><canvas aria-hidden="true"></canvas></div>'
+WOCHEN = '<div class="wochen" aria-hidden="true"><span>Woche <b>1</b> von 6</span><i></i></div>'
 wege = ''.join(f'''
-<article class="weg w-{k}" id="{k}" data-station="0{i} {a['name']}" data-wert="ab {eur(a['ab'])}">{bild(a['foto'], ALT[k])}
-  <div class="weg-text"><h3>{a['name'].replace('Anonyme Bestattung', 'Anonyme Bestattung')}</h3><p>{WEGTEXT[k]}</p><strong class="ab">ab {eur(a['ab'])}</strong><a class="mehr" href="{a['datei']}.html">Ablauf und Kosten</a></div>
+<article class="weg w-{k}" id="{k}" data-station="0{i} {a['name']}" data-wert="ab {eur(a['ab'])}">{RAUM if k == 'feuer' else bild(a['foto'], ALT[k])}
+  <div class="weg-text"><h3>{a['name'].replace('Anonyme Bestattung', 'Anonyme Bestattung')}</h3><p>{WEGTEXT[k]}</p>{WOCHEN if k == 'feuer' else ''}<div class="weg-fuss"><strong class="ab">ab {eur(a['ab'])}</strong><a class="mehr" href="{a['datei']}.html">Ablauf und Kosten</a></div></div>
 </article>''' for i, (k, a) in enumerate(ARTEN.items(), 1))
 
 maxi = max(a['ab'] + max(g[1] for g in a['gefaess']) for a in ARTEN.values()) + UMFANG[-1][1] + ORT[-1][1] + FEIER

@@ -1,0 +1,157 @@
+/* Kapitel 02 Feuerbestattung: Urne auf Muschelkalk. Licht und Kamera haengen allein am Scrollstand. */
+import {
+  WebGLRenderer, Scene, PerspectiveCamera, Color, Mesh, Group, InstancedMesh, Object3D, Vector2, Vector3, CatmullRomCurve3,
+  LatheGeometry, PlaneGeometry, TubeGeometry, BufferGeometry, BufferAttribute, SphereGeometry,
+  MeshStandardMaterial, MeshBasicMaterial, DirectionalLight, HemisphereLight, TextureLoader, CanvasTexture,
+  PMREMGenerator, RepeatWrapping, SRGBColorSpace, ACESFilmicToneMapping, VSMShadowMap, DoubleSide, BackSide, MathUtils
+} from 'three';
+
+const { lerp, clamp, degToRad: rad, smoothstep } = MathUtils;
+const zufall = s => () => { s |= 0; s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+/* Umriss aus Stuetzpunkten, unten und an der Lippe eng gesetzt */
+const umriss = p => new CatmullRomCurve3(p.map(([x, y]) => new Vector3(x, y, 0)), false, 'centripetal').getPoints(120).map(v => new Vector2(Math.max(0, v.x), v.y));
+
+function urne(stoff, metall) {
+  const g = new Group();
+  const koerper = new LatheGeometry(umriss([[0, .004], [.196, .004], [.211, .008], [.220, .022], [.234, .07], [.276, .22], [.316, .40], [.343, .56], [.355, .69], [.357, .755], [.354, .776], [.342, .782], [.30, .782]]), 128);
+  const deckel = new LatheGeometry(umriss([[.30, .7905], [.350, .7905], [.3585, .794], [.361, .803], [.359, .826], [.344, .872], [.308, .918], [.248, .957], [.168, .982], [.084, .993], [0, .996]]), 128);
+  const ring = new LatheGeometry([[.33, .780], [.3525, .7805], [.3545, .787], [.3525, .7935], [.33, .794]].map(a => new Vector2(...a)), 128);
+  [[koerper, stoff], [deckel, stoff], [ring, metall]].forEach(([geo, m]) => { const n = new Mesh(geo, m); n.castShadow = true; g.add(n); }); /* ohne Laubflecken auf der Urne */
+  return g;
+}
+
+/* Steinbank: abgewickelter Querschnitt mit bestossener Vorderkante */
+function bank(stoff) {
+  const B = 9, T = 1.55, R = .035, H = 3.2, geo = new PlaneGeometry(1, 1, 420, 150), pos = geo.attributes.position, uv = geo.attributes.uv;
+  const w = (x, y) => Math.sin(x * 3.1 + y * 1.7) * .5 + Math.sin(x * 7.3 - y * 4.1 + 1.3) * .3 + Math.sin(x * 17.7 + y * 9.2) * .16 + Math.sin(x * 41.3 - y * 23.1) * .1;
+  const lang = T + R * Math.PI / 2 + H;
+  for (let i = 0; i < pos.count; i++) {
+    const x = (uv.getX(i) - .5) * B, v = 1 - uv.getY(i);
+    const s = v < .3 ? v / .3 * (T - .1) : v < .75 ? T - .1 + (v - .3) / .45 * (.2 + R * Math.PI / 2) : T + .1 + R * Math.PI / 2 + (v - .75) / .25 * (H - .1);
+    let y, z, ny = 0, nz = 0;
+    if (s < T) { y = 0; z = s - T + .62; ny = 1; }
+    else if (s < T + R * Math.PI / 2) { const a = (s - T) / R; y = -R + R * Math.cos(a); z = .62 + R * Math.sin(a); ny = Math.cos(a); nz = Math.sin(a); }
+    else { y = -R - (s - T - R * Math.PI / 2); z = .62 + R; nz = 1; }
+    const kante = Math.exp(-(((s - T) / .06) ** 2)), nah = Math.hypot(x, z) < .3 ? 0 : 1;
+    const d = w(x * 1.4, s * 2) * .004 * nah - kante * Math.max(0, w(x * 2.3, 4) + .15) * .034;
+    pos.setXYZ(i, x, y + ny * d, z + nz * d); uv.setXY(i, x / 1.5, s / 1.5);
+  }
+  geo.computeVertexNormals();
+  const m = new Mesh(geo, stoff); m.receiveShadow = true; m.castShadow = true; return m;
+}
+
+/* Blatt: spitz-oval, laengs gefaltet, leicht nach unten gebogen */
+function blattform() {
+  const g = new PlaneGeometry(1, 1, 6, 9), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i) * 2, t = p.getY(i) + .5, b = .34 * Math.sin(Math.PI * Math.pow(t, .72)) * (1 + .06 * Math.sin(t * 38));
+    p.setXYZ(i, u * b, t, Math.abs(u) * b * .42 - t * t * .24);
+  }
+  g.computeVertexNormals(); return g;
+}
+function zweige(liste, blatt, holz, laub, seed, dicke = .0045) {
+  const g = new Group(), r = zufall(seed), h = new Object3D(), stellen = [];
+  liste.forEach(({ punkte, blaetter, gross }) => {
+    const k = new CatmullRomCurve3(punkte.map(p => new Vector3(...p)));
+    const s = new Mesh(new TubeGeometry(k, 40, dicke, 7), holz); s.castShadow = true; g.add(s);
+    for (let i = 0; i < blaetter; i++) {
+      const t = lerp(.12, 1, i / (blaetter - 1)), o = k.getPointAt(t), d = k.getTangentAt(t), a = i * 2.4 + r() * .7;
+      h.position.copy(o); h.up.set(0, 1, 0);
+      const seit = new Vector3(Math.cos(a), .25 + r() * .5, Math.sin(a)).addScaledVector(d, .55).normalize();
+      h.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), seit); h.rotateY(r() * 6.28);
+      h.scale.setScalar(gross * lerp(1.1, .5, t) * lerp(.75, 1.2, r())); h.updateMatrix();
+      stellen.push([h.matrix.clone(), r()]);
+    }
+  });
+  const n = new InstancedMesh(blatt, laub, stellen.length), c = new Color();
+  stellen.forEach(([m, z], i) => { n.setMatrixAt(i, m); n.setColorAt(i, c.setHSL(lerp(.19, .27, z), lerp(.14, .23, z), lerp(.17, .29, 1 - z))); });
+  n.castShadow = true; n.frustumCulled = false; g.add(n); return g;
+}
+
+/* Laub in Bueschel gestreut, damit Lichtflecken wie unter einem Baum entstehen */
+function streu(blatt, stoff, n) {
+  const r = zufall(23), m = new InstancedMesh(blatt, stoff, n), h = new Object3D(), mitten = [];
+  for (let i = 0; i < 26; i++) mitten.push([lerp(-3.6, 3.6, r()), lerp(1.75, 3.3, r()), lerp(2.0, 3.4, r())]);
+  for (let i = 0; i < n; i++) {
+    const c = mitten[i % 26], g = () => (r() + r() + r() - 1.5) * .62;
+    h.position.set(c[0] + g(), c[1] + g() * .7, c[2] + g()); h.rotation.set(r() * 6.3, r() * 6.3, r() * 6.3);
+    h.scale.setScalar(lerp(.12, .25, r())); h.updateMatrix(); m.setMatrixAt(i, h.matrix);
+  }
+  m.castShadow = true; m.frustumCulled = false; return m;
+}
+
+/* Weiche Umgebung: heller Himmel links, warmer Boden, ein Fenster als Glanzkante */
+function umgebung(renderer) {
+  const s = new Scene(), flaeche = (f, w, h, p) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(f[0], f[1], f[2]), side: DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
+  s.add(new Mesh(new SphereGeometry(20, 32, 16), new MeshBasicMaterial({ color: new Color(.27, .235, .195), side: BackSide })));
+  flaeche([4.2, 4.0, 3.75], 9, 10, [-12, 6, 5]); flaeche([.62, .54, .46], 8, 7, [12, 4, 6]); flaeche([.24, .2, .16], 26, 26, [0, -8, 0]);
+  const p = new PMREMGenerator(renderer), t = p.fromScene(s, .05).texture; p.dispose(); return t;
+}
+
+export async function starten(canvas, pfad, version = '', platz = null) {
+  const handy = matchMedia('(max-width:767px),(max-height:500px)').matches;
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = VSMShadowMap;
+  const lader = new TextureLoader(), max = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const lade = async (n, farbig, x = 1, y = 1) => { const t = await lader.loadAsync(pfad + n + '.webp' + version); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(x, y); t.anisotropy = max; if (farbig) t.colorSpace = SRGBColorSpace; return t; };
+  const [pu, puh, ka, kah, st, sth] = await Promise.all([lade('putz', 1, 2.4, 1.6), lade('putz-h', 0, 2.4, 1.6), lade('kalk', 1), lade('kalk-h', 0), lade('steinzeug', 1, 3, 1.4), lade('steinzeug-h', 0, 3, 1.4)]);
+
+  const welt = new Scene(); welt.environment = umgebung(renderer); welt.environmentIntensity = .62; welt.background = new Color('#d9ccb8');
+  const steinzeug = new MeshStandardMaterial({ map: st, bumpMap: sth, bumpScale: .9, roughness: .8 });
+  const bronze = new MeshStandardMaterial({ color: '#8d6b41', metalness: 1, roughness: .38 });
+  const u = urne(steinzeug, bronze); u.rotation.y = 1.1; welt.add(u);
+  welt.add(bank(new MeshStandardMaterial({ map: ka, bumpMap: kah, bumpScale: 3.2, roughness: .95 })));
+  const wand = new Mesh(new PlaneGeometry(9, 6), new MeshStandardMaterial({ map: pu, bumpMap: puh, bumpScale: 1.1, roughness: 1 }));
+  wand.position.set(0, 1.4, -.93); wand.receiveShadow = true; welt.add(wand);
+
+  /* Kontaktschatten unter der Urne und in der Wandkehle */
+  const c = document.createElement('canvas'); c.width = c.height = 256; const k = c.getContext('2d'), v = k.createRadialGradient(128, 128, 48, 128, 128, 128);
+  v.addColorStop(0, 'rgba(58,40,22,.85)'); v.addColorStop(.22, 'rgba(58,40,22,.42)'); v.addColorStop(.55, 'rgba(58,40,22,.12)'); v.addColorStop(1, 'rgba(58,40,22,0)'); k.fillStyle = v; k.fillRect(0, 0, 256, 256);
+  const fleck = new Mesh(new PlaneGeometry(1.05, 1.05), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+  fleck.rotation.x = -Math.PI / 2; fleck.position.y = .004; welt.add(fleck);
+
+  const blatt = blattform(), holz = new MeshStandardMaterial({ color: '#6b5443', roughness: .9 }), laub = new MeshStandardMaterial({ roughness: .72, side: DoubleSide });
+  const strauch = zweige([
+    { punkte: [[1.25, -.3, .1], [1.1, .15, .12], [.98, .5, .06], [1.0, .86, .02]], blaetter: 34, gross: .115 },
+    { punkte: [[1.3, -.3, .0], [1.28, .2, -.1], [1.36, .6, -.16], [1.3, 1.05, -.2]], blaetter: 38, gross: .12 },
+    { punkte: [[1.2, -.3, -.2], [1.05, .1, -.25], [.9, .42, -.3], [.86, .68, -.34]], blaetter: 26, gross: .1 },
+    { punkte: [[1.4, -.3, .15], [1.5, .2, .2], [1.62, .55, .16], [1.6, .9, .1]], blaetter: 34, gross: .125 }], blatt, holz, laub, 5);
+  strauch.position.set(-.16, 0, -.1); welt.add(strauch);
+  /* Krone ausserhalb des Bildes: nur ihr Schatten wandert ueber den Putz */
+  const nurSchatten = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide });
+  const krone = streu(blatt, nurSchatten, handy ? 260 : 420);
+  welt.add(krone);
+
+  welt.add(new HemisphereLight('#f3ece2', '#8d755b', .28));
+  const sonne = new DirectionalLight('#fff', 3); sonne.castShadow = true; sonne.shadow.intensity = .66;
+  sonne.shadow.mapSize.setScalar(handy ? 1024 : 2048); sonne.shadow.radius = handy ? 7 : 13; sonne.shadow.blurSamples = handy ? 12 : 22; sonne.shadow.bias = -.0004; sonne.shadow.normalBias = .012;
+  Object.assign(sonne.shadow.camera, { left: -2.6, right: 2.6, top: 3.2, bottom: -1.8, near: .5, far: 12 }); sonne.target.position.set(0, .5, 0); welt.add(sonne, sonne.target);
+  const morgen = new Color('#ffe3c8'), mittag = new Color('#fff3e2'), abend = new Color('#ffd5b2');
+
+  const kamera = new PerspectiveCamera(24, 1, .1, 30), blick = new Vector3();
+  let B = 0, H = 0, fern = 0;
+  const groesse = () => {
+    const b = canvas.clientWidth, h = canvas.clientHeight; if (!b || !h || (b === B && h === H)) return; B = b; H = h;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, handy ? 1.75 : 2)); renderer.setSize(b, h, false); kamera.aspect = b / h;
+    const hoch = b < h; kamera.fov = hoch ? 31 : 24;
+    if (hoch) { /* Urne passt sich in den freien Platz zwischen Kopfzeile und Textkarte ein */
+      const [o, un] = platz ? platz() : [h * .08, h * .54], frei = Math.max(120, un - o);
+      fern = h / (2 * Math.tan(rad(kamera.fov / 2)) * Math.min(frei * .8, b * .98)); kamera.setViewOffset(b, h, 0, h / 2 - (o + frei * .5), b, h);
+    } else kamera.setViewOffset(b, h, -b * (h < 500 ? .27 : .19), h * .045, b, h);
+  };
+  /* x: -1 kommt, 0 steht, 1 geht; h: 0..1 Verweilen (sechs Wochen) */
+  const zeichne = (x, h, ruhig) => {
+    groesse(); if (!B) return;
+    const hoch = B < H, s = smoothstep(h, 0, 1), w = ruhig ? 0 : rad(lerp(-17, 17, s) + x * 9), a = ruhig ? (hoch ? fern : 4.3) : lerp(hoch ? fern * 1.08 : 4.5, hoch ? fern : 3.75, s) + Math.abs(x) * .35;
+    kamera.position.set(Math.sin(w) * a, lerp(.70, .98, ruhig ? .5 : s), Math.cos(w) * a); kamera.lookAt(blick.set(0, .5, 0));
+    const t = ruhig ? .3 : clamp(h * .92 + .04 + x * .04, 0, 1), az = rad(lerp(-58, 56, t)), hub = Math.sin(Math.PI * t), el = rad(lerp(24, 44, hub));
+    sonne.position.set(Math.sin(az) * Math.cos(el) * 6, Math.sin(el) * 6 + .5, Math.cos(az) * Math.cos(el) * 6);
+    sonne.color.copy(t < .5 ? morgen : abend).lerp(mittag, smoothstep(hub, .2, .95)); sonne.intensity = lerp(3.0, 4.1, hub);
+    welt.environmentIntensity = lerp(.52, .66, hub);
+    renderer.render(welt, kamera);
+  };
+  await renderer.compileAsync(welt, kamera);
+  return { zeichne, info: renderer.info };
+}

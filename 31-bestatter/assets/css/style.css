@@ -98,7 +98,7 @@ p+p{margin-top:.9em}
 #todesfall .karte{width:min(620px,100%)}
 
 /* Fuenf Wege */
-.wege{position:relative;height:600svh}
+.wege{--ruhe:2.3;position:relative;height:calc(600svh + var(--ruhe)*100svh)}
 .wege-fenster{position:sticky;top:0;height:100svh;overflow:hidden}
 .wege-zug{display:flex;height:100%;width:500vw;will-change:transform}
 .weg{position:relative;width:100vw;height:100%;overflow:hidden;isolation:isolate}
@@ -107,6 +107,13 @@ p+p{margin-top:.9em}
 .weg:nth-child(even) .weg-text{left:auto;right:var(--rand)}
 .weg-text h3{font-size:clamp(32px,3.6vw,56px);color:var(--er-tief);margin-bottom:.35em;line-height:1.05}
 .weg-text .ab{display:block;font:400 22px/1.3 var(--titel);margin-top:16px}
+.raum canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
+.raum.da canvas{opacity:1}
+.weg .raum img{transform:none}
+.w-feuer .weg-text,.weg.w-feuer:nth-child(even) .weg-text{right:auto;left:var(--rand)}
+.wochen{display:flex;align-items:center;gap:18px;margin-top:18px;font-size:16px;color:var(--leise);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wochen b{display:inline-block;min-width:1ch;font-weight:600;color:var(--er-tief)}
+.wochen i{flex:1;height:10px;background:linear-gradient(var(--er),var(--er)) 0 50%/calc(var(--h,0)*100%) 2.5px no-repeat,linear-gradient(var(--haar),var(--haar)) 0 50%/100% 1.5px no-repeat,repeating-linear-gradient(90deg,var(--er) 0 1.5px,transparent 1.5px calc((100% - 1.5px)/6))}
 .w-erd{--ton:linear-gradient(170deg,#e7e6d4,#aeb291 60%,#c9bda2)}.w-feuer{--ton:linear-gradient(170deg,#f0e6d6,#d9c9b0)}
 .w-see{--ton:linear-gradient(180deg,#dfe4e6 0 44%,#8fa3ad 45%,#6d8593)}.w-baum{--ton:linear-gradient(170deg,#e4e2c4,#8f9566 70%,#7a6b52)}
 .w-anonym{--ton:linear-gradient(180deg,#f1e9db 0 46%,#b7b597 47%,#8f9474)}
@@ -208,11 +215,13 @@ p+p{margin-top:.9em}
   .lage{align-items:flex-end;padding-bottom:calc(var(--leiste) + 20px);padding-top:calc(var(--kopf) + 30svh)}
   .karte{padding:26px 22px}
   .auftakt .lage{padding-top:calc(var(--kopf) + 7svh);align-items:flex-start}
-  .wege{height:auto}.wege-fenster{position:static;height:auto;overflow:visible}
+  .wege{--ruhe:1.7;height:auto}.w-feuer{margin-bottom:calc(var(--ruhe)*100svh)}.wege-fenster{position:static;height:auto;overflow:visible}
   .wege-zug{display:block;width:auto;height:auto;transform:none!important}
   .weg{width:auto;height:100svh;position:sticky;top:0}
   .weg .bild img{transform:scale(calc(1.09 - .09*var(--p,0)))}
   .weg-text,.weg:nth-child(even) .weg-text{left:20px;right:20px;width:auto;bottom:calc(var(--leiste) + 20px + env(safe-area-inset-bottom))}
+  .weg.w-feuer:nth-child(even) .weg-text{left:20px;right:20px;padding:20px 22px}
+  .weg-fuss{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px}.weg-fuss .ab,.weg-fuss .mehr{margin-top:0}.wochen{margin-top:12px;gap:14px}
   .arten{grid-template-columns:repeat(6,1fr);gap:18px 8px}.arten label{grid-column:span 2}.arten label:nth-child(4){grid-column:2/span 2}
   .arten i{width:72px}
   .schalter.drei{flex-direction:column}.schalter.drei label+label{border-left:0;border-top:1px solid var(--er)}
@@ -226,6 +235,7 @@ p+p{margin-top:.9em}
   .lage{align-items:flex-start;padding-top:calc(var(--kopf) + 18px)}
   .auftakt .lage{padding-top:calc(var(--kopf) + 14px)}.auftakt h1{font-size:50px}.auftakt p{margin-top:14px}
   .weg-text{padding:18px 22px;bottom:calc(var(--leiste) + 14px)}.weg-text h3{font-size:30px}.weg-text .ab{margin-top:6px}.weg-text .mehr{margin-top:4px}
+  .weg-text{width:min(430px,56vw)}.weg-text p{font-size:16px;line-height:1.45}.wochen{margin-top:8px}.weg-fuss{display:flex;align-items:center;justify-content:space-between;gap:16px}.weg-fuss .ab,.weg-fuss .mehr{margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){.auftakt h1 span,.auftakt p{animation:none}.bild img{transform:none!important}}
 @media print{.kopf,.linie,.menue,.bild,.fuss,.weiter{display:none}.szene,.blatt{position:static;min-height:0;padding:0}}

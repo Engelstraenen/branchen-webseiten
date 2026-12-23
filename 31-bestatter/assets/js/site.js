@@ -20,10 +20,24 @@
   const szenen = $$('.szene'), wege = $('.wege'), zug = $('.wege-zug'), einzeln = $$('.weg');
   const stationen = $$('[data-station]');
   const schmal = matchMedia('(max-width:767px)');
-  let orte = [], hoehe = 0;
+  /* Die Fahrt haelt an der Urne an: RUHE Bildschirmhoehen fuer die sechs Wochen bis zur Beisetzung */
+  const feuer = $('.w-feuer'), F = einzeln.indexOf(feuer), SCHRITT = 1.25;
+  const ruhe = () => wege ? parseFloat(getComputedStyle(wege).getPropertyValue('--ruhe')) || 0 : 0;
+  const wochen = $('.wochen'), woche = $('.wochen b');
+  let orte = [], hoehe = 0, R = 0, raum = null, laedt = false, stand3d = [-1, 0];
+  const holeRaum = async () => {
+    if (laedt) return; laedt = true;
+    const feld = $('.raum', feuer), v = new URL(document.currentScript?.src || $('script[src*="site.js"]').src).search;
+    try {
+      const { starten } = await import(new URL('assets/js/urne.js' + v, document.baseURI));
+      raum = await starten($('canvas', feld), 'assets/3d/', v, () => [kopf.offsetHeight, $('.weg-text', feuer).offsetTop]); male(); feld.classList.add('da');
+    } catch (e) { $('canvas', feld).remove(); }
+  };
+  const wenig = matchMedia('(prefers-reduced-motion:reduce)');
+  const male = () => { if (raum && Math.abs(stand3d[0]) < 1) raum.zeichne(...stand3d, wenig.matches); };
 
   const messen = () => {
-    hoehe = innerHeight;
+    hoehe = innerHeight; R = ruhe();
     szenen.forEach(s => {
       if (!s.classList.contains('frei')) s.style.setProperty('--halt', Math.min(0, hoehe - s.offsetHeight) + 'px');
     });
@@ -38,7 +52,7 @@
     if (!o) return 0;
     if (el.classList.contains('weg')) {
       const i = einzeln.indexOf(el);
-      return schmal.matches ? o.y + i * hoehe : o.y + (o.h - hoehe) * i / (einzeln.length - 1);
+      return o.y + hoehe * (i * (schmal.matches ? 1 : SCHRITT) + (i > F ? R : 0));
     }
     return o.y;
   };
@@ -51,10 +65,19 @@
     if (wege && zug) {
       const o = orte.find(o => o.k === wege);
       if (!schmal.matches) {
-        const t = klemme((y - o.y) / (o.h - hoehe)) * (einzeln.length - 1);
+        const d = klemme((y - o.y) / hoehe, 0, (einzeln.length - 1) * SCHRITT + R), an = F * SCHRITT;
+        const t = d < an ? d / SCHRITT : d < an + R ? F : (d - R) / SCHRITT;
+        stand3d = [klemme((d < an ? d - an : d > an + R ? d - an - R : 0) / SCHRITT, -1, 1), klemme((d - an) / R)];
         zug.style.transform = `translate3d(${-t * innerWidth}px,0,0)`;
         einzeln.forEach((w, i) => w.style.setProperty('--x', klemme(t - i, -1, 1).toFixed(3)));
-      } else einzeln.forEach((w, i) => w.style.setProperty('--p', klemme((y - o.y - i * hoehe + hoehe) / hoehe).toFixed(3)));
+      } else {
+        einzeln.forEach((w, i) => w.style.setProperty('--p', klemme((y - o.y) / hoehe - i - (i > F ? R : 0) + 1).toFixed(3)));
+        const d = (y - o.y) / hoehe - F;
+        stand3d = [klemme(d < 0 ? d : d > R ? d - R : 0, -1, 1), klemme(d / R)];
+      }
+      if (y > o.y - 2.5 * hoehe && y < o.y + o.h) holeRaum();
+      wochen.style.setProperty('--h', stand3d[1].toFixed(4)); woche.textContent = Math.min(6, 1 + Math.floor(stand3d[1] * 6));
+      male();
     }
     let jetzt = stationen[0];
     stationen.forEach(s => { if (ortVon(s) <= y + hoehe * .5) jetzt = s; });
