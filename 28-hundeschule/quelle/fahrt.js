@@ -28,23 +28,24 @@ function stetig(x, y) {
 
 /* lagen: je Kapitel { halt: Anteil der Haltestrecke 0..1, text: Rechteck des Textes in px (Endlage) | null } */
 export function kurve(lagen, { B, H, weg, punkt }) {
-  const quer = B > H * 1.05, w = B / H, flach = quer && H < 520, namen = Object.keys(BLICKE), st = [];
+  const quer = B > H * 1.05, w = B / H, flach = quer && H < 520, namen = Object.keys(BLICKE), st = [], dunst = [];
   const kopf = B <= 900 ? 56 : 78, FOV = quer ? 30 : 34, tan = Math.tan(FOV * Math.PI / 360);
   const voll = { l: 0, r: B, o: kopf, u: H };
   // Bildfeld, das der Text frei lässt
   const frei = (t) => !t ? voll : quer ? { l: Math.min(t.right + B * .015, B * .6), r: B - B * .02, o: kopf, u: H } : { l: 0, r: B, o: kopf, u: Math.max(t.top, H * .3) };
   const setze = (T, b, t, extra = {}) => {
     const f = frei(t), fb = (f.r - f.l) / H, fh = (f.u - f.o) / H, platz = Math.min(fb, fh * (quer ? 1 : 1.12)) / 2, dist = b.r / (tan * 2 * platz) * 1.0;
-    st.push({ T, x: b.ziel[0], y: b.ziel[1], z: b.ziel[2], az: b.az, el: b.el, dist: Math.max(dist, 3.2), fov: FOV, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: ((f.o + f.u) / 2 - H / 2) / H * -1, raum: .25, dunst: .55, tiefe: 1.5, fokus: 1, hub: .12, ...schl(t), ...extra });
+    st.push({ T, x: b.ziel[0], y: b.ziel[1], z: b.ziel[2], az: b.az, el: b.el, dist: Math.max(dist, 3.2), fov: FOV, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: ((f.o + f.u) / 2 - H / 2) / H * -1, raum: .25, dunst: .55, tiefe: 1.5, fokus: 1, hub: .12, ...extra });
+    if (t) dunst.push({ T, ...schl(t) });
   };
-  const schl = (t) => { if (!t) return { v0: quer ? .0 : 1.05, v1: quer ? .25 : 1.3, vb: 0, vd: .0 }; if (quer) { const k = t.right / B; return { v0: k * .80, v1: k + .16, vb: 1, vd: .9 }; } const o = t.top / H; return { v0: o - .075, v1: o + .045, vb: 1, vd: .94 }; };
+  const schl = (t) => { if (quer) { const k = t.right / B; return { v0: k * .80, v1: k + .16, vb: 1, vd: .9 }; } const o = t.top / H; return { v0: o - .075, v1: o + .045, vb: 1, vd: .94 }; };
   const nimm = (n, ab) => { const b = BLICKE[n], g = { ...b, ...(quer ? {} : b.hoch) }; return ab ? { ...g, az: b.ab.az, el: g.el + (b.ab.el - b.el), r: g.r * b.ab.r } : g; };
 
   // Einstieg: fester Bezugsrahmen, damit Standbild und 3D deckungsgleich liegen
   const bezug = quer ? 16 / 9 : 390 / 844, zoom = Math.max(1, w / bezug);
   const s0 = quer ? { x: -2.2, y: .9, z: 1.6, az: -39, el: 10.5, dist: 25, fov: 34, sx: .16, sy: -.13 } : { x: -3.4, y: 1.0, z: 2.2, az: -33, el: 13, dist: 33, fov: 36, sx: .01, sy: -.13 };
   s0.fov = 2 * Math.atan(Math.tan(s0.fov * Math.PI / 360) / zoom) * 180 / Math.PI;
-  const anfang = { raum: 0, dunst: .12, tiefe: quer ? 2.3 : 2.1, fokus: .82, hub: 1, v0: quer ? 0 : 1.05, v1: quer ? .25 : 1.3, vb: 0, vd: 0 };
+  const anfang = { raum: 0, dunst: .12, tiefe: quer ? 2.3 : 2.1, fokus: .82, hub: 1 };
   st.push({ T: 0, ...s0, ...anfang });
   st.push({ T: .45, ...s0, x: -6.8, y: .7, z: 4.4, az: -30, el: 15, dist: s0.dist * (quer ? .60 : .56), sx: s0.sx * .8, sy: -.05, ...anfang, raum: .08, dunst: .25, tiefe: 1.9, fokus: .95 });
 
@@ -53,16 +54,19 @@ export function kurve(lagen, { B, H, weg, punkt }) {
     const l = lagen[i + 1], T = i + 1; setze(T, nimm(n), l.text); setze(T + l.halt, nimm(n, true), l.text);
     fadenT.push([T - .04, weg.halte[n]], [T + l.halt * .9, weg.halte[n] + .02]);
     if (i < 5) {
-      const m = namen[i + 1], s = (weg.halte[n] + weg.halte[m]) / 2, p = punkt(s), A = nimm(n, true), Z = nimm(m), Tm = T + (1 + l.halt) / 2;
-      setze(Tm, { ziel: [p[0] * .82, .5, p[2] * .82], az: (A.az + Z.az) / 2, el: 35, r: quer ? 3.6 : 2.7 }, null, { hub: 1, tiefe: 1.25, dunst: .4, raum: .3 }); fadenT.push([Tm, s]);
+      const m = namen[i + 1], A = nimm(n, true), Z = nimm(m);
+      for (const u of [.36, .68]) {   // Flug: die Kamera hängt am laufenden Fadenende
+        const s = mix(weg.halte[n], weg.halte[m], u), p = punkt(s), Tm = mix(T + l.halt, T + 1, u);
+        setze(Tm, { ziel: [p[0] * .95, .35, p[2] * .95], az: mix(A.az, Z.az, u), el: 43, r: quer ? 2.9 : 2.3 }, null, { hub: 1, tiefe: 1.25, dunst: .4, raum: .3 }); fadenT.push([Tm, s]);
+      }
     }
   });
   // Übersicht (Panel 5): Text links oben, Karte rechts bzw. unten
   const k = lagen[7], kr = k.karte, kt = k.text; let f;
-  if (quer) f = { l: flach ? B * .02 : B * .05, r: (kr ? kr.left : B) - B * .01, o: kopf + (flach ? 0 : H * .07), u: H * .99 }; else f = { l: 0, r: B, o: (kt ? kt.bottom : kopf) + 6, u: kr ? kr.top - 4 : H };
+  if (quer) f = { l: flach ? B * .02 : B * .05, r: (kr ? kr.left : B) - B * .01, o: kopf + (flach ? 62 : H * .13), u: H * .99 }; else f = { l: 0, r: B, o: (kt ? kt.bottom : kopf) + 24, u: kr ? kr.top - 4 : H };
   const fb = (f.r - f.l) / H, fh = (f.u - f.o) / H, el = quer ? 47 : 56, tief = Math.sin(el * Math.PI / 180), azU = quer ? -382 : -290;
-  const halbB = quer ? 14.6 : 11.2, halbH = quer ? (11.2 * tief + 2.4) : (13.6 * tief + 1.6), F = 24, tF = Math.tan(F * Math.PI / 360), dU = Math.max(halbB / (fb / 2), halbH / (fh / 2)) / (2 * tF);
-  const ueber = { x: 0, y: .3, z: 0, el, dist: dU, fov: F, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: -((f.o + f.u) / 2 - H / 2) / H, raum: 1, dunst: 1, tiefe: .55, fokus: 1, hub: .12, v0: quer ? 0 : 1.05, v1: quer ? .25 : 1.3, vb: 0, vd: 0 };
+  const halbB = quer ? 15.4 : 11.4, halbH = quer ? (11.2 * tief + 2.4) : (13.6 * tief + 1.6), F = 24, tF = Math.tan(F * Math.PI / 360), dU = Math.max(halbB / (fb / 2), halbH / (fh / 2)) / (2 * tF);
+  const ueber = { x: 0, y: .3, z: 0, el, dist: dU, fov: F, sx: ((f.l + f.r) / 2 - B / 2) / H, sy: -((f.o + f.u) / 2 - H / 2) / H, raum: 1, dunst: 1, tiefe: .55, fokus: 1, hub: .12 };
   setze(6 + (1 + lagen[6].halt) / 2, { ziel: [7, .4, 4.2], az: -322, el: 42, r: 7 }, null, { raum: .7, dunst: .85, tiefe: .8, hub: .3 });
   st.push({ T: 7, ...ueber, az: azU }, { T: 7 + k.halt, ...ueber, az: azU + (quer ? 7 : -5), dist: dU * .97 });
   fadenT.push([7, weg.halte.schulraum + .05], [7 + k.halt, weg.halte.schulraum + .3]);
@@ -75,12 +79,16 @@ export function kurve(lagen, { B, H, weg, punkt }) {
 
   st.sort((a, b) => a.T - b.T); fadenT.sort((a, b) => a[0] - b[0]);
   const X = st.map((q) => q.T), K = Object.keys(st[0]).filter((q) => q !== 'T'), kur = {}; for (const q of K) kur[q] = stetig(X, st.map((v) => q === 'dist' ? Math.log(v[q]) : v[q]));
+  const nebel = lagen.flatMap((l, i) => { const d = dunst.find((q) => q.T === i); return d ? [{ ...d, a: i - .29, b: i === 8 ? 99 : i + l.halt - .01 }] : []; });
   const fd = stetig(fadenT.map((q) => q[0]), fadenT.map((q) => q[1]));
   return {
     quer, bei(T, an = 0) {
       const s = {}; for (const q of K) s[q] = kur[q](T); s.dist = Math.exp(s.dist); s.faden = fd(T);
+      // Dunst hinter dem Text: steht, bevor der Text erscheint, und bleibt, bis er weg ist
+      s.v0 = quer ? 0 : 1.05; s.v1 = quer ? .25 : 1.3; s.vb = s.vd = 0;
+      for (const d of nebel) { const k = weich((T - d.a) / .15) * (1 - weich((T - d.b) / .14)); if (k > s.vb) { s.vb = k; s.vd = d.vd * k; s.v0 = d.v0; s.v1 = d.v1; } }
       if (an) { s.az += an * 3.2; s.el += an * .8; s.dist *= 1 - an * .035; s.faden += an * 1.1; }       // ruhige Anfangsbewegung
-      s.nadeln = klemm((T - 6.72) / .3) * (1 - weich((T - 7 - k.halt * .92) / .1)); s.nadel = dU / (quer ? 32 : 36) * (quer ? 1.12 : 1.1) * klemm(700 / H, .85, 1.7);
+      s.nadeln = klemm((T - 6.72) / .3) * (1 - weich((T - 7 - k.halt * .92) / .1)); s.nadel = dU / (quer ? 32 : 36) * (quer ? 1.12 : .98) * klemm(700 / H, .85, flach ? 1.45 : 1.2);
       const h = klemm((T - 7.55) / 1.12); s.haus = T < 7.6 ? 1 : 1 - weich(h); if (s.haus > .999) s.haus = 1; return s;
     },
   };

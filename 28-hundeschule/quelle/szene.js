@@ -103,7 +103,7 @@ export async function szene(leinwand, { basis, v, klein, ruhig, dichte: dVor }) 
 
     zimmer.material.uniforms.uDunst.value = s.raum;
     for (const m of [mStadt, mHaus]) { m.uniforms.uDunst.value = s.dunst; m.uniforms.uHell.value = 1.0; }
-    const E = s.faden; const dick = klemm(.42 + (s.dist - 6) * .032, .5, 1); for (const m of [mF, mS]) { m.uniforms.uDick.value = dick; m.uniforms.uEnde.value = E; m.uniforms.uHub.value = s.hub; }
+    const E = s.faden; const dick = klemm(.42 + (s.dist - 6) * .030, .5, 1.45); for (const m of [mF, mS]) { m.uniforms.uDick.value = dick; m.uniforms.uEnde.value = E; m.uniforms.uHub.value = s.hub; }
     const ringe = Math.min(f.n - 1, Math.ceil(E / f.schritt)); f.geo.setDrawRange(0, ringe * f.proRing); f.sch.setDrawRange(0, ringe * f.proSch);
 
     // siebtes Haus

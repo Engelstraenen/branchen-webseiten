@@ -4,7 +4,7 @@ import numpy as np
 from bau import Bau, dreh, rahmen, HOLZ, STIRN, RASEN, LAUB, GLATT
 
 AHORN, BIRKE, BUCHE, HELL = (236, 212, 172), (241, 224, 192), (226, 193, 148), (245, 231, 204)
-TISCH = (216, 176, 126)
+TISCH = (214, 184, 144)
 GRUEN, MOOS = (150, 160, 116), (124, 138, 92)
 COGNAC, LEINEN, SCHIEFER = (154, 90, 43), (238, 229, 210), (62, 70, 66)
 BX, BZ, DICK = 13.0, 9.0, 0.62      # halbe Plattenmaße, Plattendicke
@@ -233,7 +233,7 @@ class Stadt(Bau):
         m = M @ dreh(-.42, .3, Z + .012); self.kasten(m, .34, .2, .02, LEINEN, .004, unten=True, art=GLATT)
         if self.font: self.schrift(m @ dreh(0, .085, .0112), 'Leinenlos', .072, COGNAC, self.font)
         self.dach(M @ dreh(0, h + .03), w + .06, d + .06, 'walm', .75, BIRKE)
-        self.hoehen.append((x, z, w, d, 0, h + .6)); self.topf(x - .62, z + Z + .2, h=.42, r=.085); self.topf(x + .6, z + Z + .2, h=.36, r=.08)
+        self.hoehen.append((x, z, w, d, 0, h + .6)); self.topf(x - .84, z + Z + .22, h=.40, r=.08); self.topf(x + .55, z + Z + .2, h=.36, r=.08)
         self.dichte = 1.0
 
     def treppenhaus(self):
@@ -486,7 +486,7 @@ class Stadt(Bau):
         P = F[(5, 3)]; self.schule(); self.busch(9.7, 7.98, .1); self.busch(11.4, 7.98, .1); self.busch(11.75, 7.98, .08)
         # Feld (2,3): Lücke für das siebte Haus, links und rechts Nachbarn
         P = F[(2, 3)]; a, b, c, d = P; self.zeile(a, b, .95); self.haus(-3.42, 7.35, 0, .82, 1.25, 1.25, 'quer', 3, .9); self.luecke(-1.55, 7.17)
-        for (x, z, h) in ((-12.35, 1.9, .9), (-6.9, 8.72, .9), (4.4, 8.74, .85), (7.4, 8.74, .95), (-4.4, 8.74, .8), (9.6, 8.74, .85)): self.baum(x, z, h, y=G if False else 0.0)
+        for (x, z, h) in ((-12.35, 1.9, .9), (-6.9, 8.72, .9), (-4.4, 8.74, .8)): self.baum(x, z, h, y=G if False else 0.0)
 
     def luecke(self, x, z):
         """Ausgesparte Grundfläche: flach eingelassenes Feld mit Rahmen aus feinen Leisten."""

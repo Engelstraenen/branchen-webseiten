@@ -2,6 +2,7 @@
 .fahrt{position:relative}
 .tisch{position:sticky;top:0;height:100svh;height:100lvh;margin-bottom:-100svh;margin-bottom:-100lvh;overflow:hidden;background:var(--kiesel)}
 .tisch picture,.tisch canvas,.halt-bild{position:absolute;inset:0;width:100%;height:100%}
+.tisch img,.halt-bild,.foto-auf img{width:100%;height:100%;object-fit:cover;display:block}
 .tisch canvas{opacity:0;transition:opacity .45s linear}
 .mit-3d .tisch canvas{opacity:1}
 .halt-bild{opacity:0;transition:opacity .5s}.halt-bild.auf{opacity:1}
@@ -56,19 +57,19 @@
  .ort h2{font-size:clamp(2rem,9.4vw,3.6rem);margin:2px 0 8px}.ort .innen>p:not(.nr){font-size:1rem;line-height:1.42}
  .ort ol{margin:12px 0 14px}.ort ol li{padding:7px 0;font-size:1rem;line-height:1.3;grid-template-columns:4.9rem 1fr}
  .tun{flex-wrap:nowrap;justify-content:space-between;gap:12px}.tun .knopf{padding:0 22px;white-space:nowrap}.zurueck,.hin{white-space:nowrap}
- .uebersicht h2{top:72px;font-size:clamp(1.45rem,6.4vw,2.6rem)}
+ .uebersicht h2{top:70px;right:var(--rand);font-size:clamp(1.3rem,5.9vw,2.4rem);max-width:15.5em}.uebersicht h2 br{display:none}
  .kurskarte{top:auto;translate:0;left:14px;right:14px;width:auto;bottom:max(14px,env(safe-area-inset-bottom));padding:14px 18px 16px}
  .kurskarte h3{font-size:1.4rem;margin-top:6px}.wo b{width:28px;height:28px}.was{display:none}
- .kurskarte dl{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:8px 0 12px;padding-top:5px}.kurskarte dl div{padding:3px 0;display:block}.kurskarte dt{font-size:.9375rem;line-height:1.25}.kurskarte dd{text-align:left;line-height:1.3}
+ .kurskarte dl{display:flex;justify-content:space-between;gap:8px;margin:8px 0 12px;padding-top:8px}.kurskarte dl div{padding:0;display:block;font-size:.9375rem;white-space:nowrap}.kurskarte dt{line-height:1.25}.kurskarte dd{text-align:left;line-height:1.35}
  .schluss h2{font-size:clamp(2.3rem,10.4vw,4.4rem)}.schluss p{margin:12px 0 18px;font-size:1.0625rem}
 }
 @media(min-aspect-ratio:21/20) and (max-height:520px){
- .anfang .innen{top:66px;max-width:40vw}.viertel h1{font-size:3.3rem}.anfang p{margin-top:10px;font-size:1rem;line-height:1.4}
+ .anfang .innen{top:64px;max-width:47vw}.viertel h1{font-size:3.3rem}.anfang p{margin-top:10px;font-size:1rem;line-height:1.4}
  .ort .innen{top:calc(50svh + 26px);width:43vw}.ort h2{font-size:1.7rem;margin:0 0 4px}.nr{font-size:.9375rem;line-height:1.2}
  .ort .innen>p:not(.nr){font-size:.9375rem;line-height:1.35}.ort ol{margin:7px 0 9px}.ort ol li{padding:4px 0;font-size:.9375rem;line-height:1.25;grid-template-columns:4.6rem 1fr}
- .tun{flex-wrap:nowrap;gap:16px}.tun .knopf{min-height:44px;padding:0 18px}.zurueck,.hin{line-height:44px;white-space:nowrap}
- .uebersicht h2{top:66px;font-size:1.2rem}
- .kurskarte{top:calc(50svh + 26px);width:16.5rem;padding:12px 16px}.kurskarte h3{font-size:1.2rem;margin-top:4px}.wo b{width:26px;height:26px}.was{display:none}
+ .tun{flex-wrap:nowrap;gap:16px}.tun .knopf{min-height:44px;padding:0 18px;white-space:nowrap}.zurueck,.hin{line-height:44px;white-space:nowrap}
+ .uebersicht h2{top:68px;font-size:1.1875rem}.uebersicht h2 br{display:none}
+ .kurskarte{top:calc(50svh + 26px);width:17.5rem;padding:12px 16px}.kurskarte h3{font-size:1.2rem;margin-top:4px}.wo b{width:26px;height:26px}.was{display:none}
  .kurskarte dl{margin:6px 0 8px;padding-top:4px}.kurskarte dl div{padding:2px 0;line-height:1.35}
  .schluss .innen{top:calc(50svh + 20px);width:38vw}.schluss h2{font-size:2.3rem}.schluss p{margin:10px 0 14px;font-size:1rem}
 }

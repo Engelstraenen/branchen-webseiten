@@ -1,4 +1,5 @@
 """Aufruf: blender -b --factory-startup -P quelle/modell/backen.py -- <zwischenordner> [--karte 4096] [--proben 512] [--vorschau]
+Mehrere Blender gleichzeitig? CYCLES_METAL_DISABLE_BINARY_ARCHIVES=1 setzen, sonst warten sie aufeinander.
 Baut das Modell, rechnet Licht (Cycles) in eine Lichtkarte und legt Rohdaten für packen.py ab."""
 import bpy, sys, os, math, json, time
 import numpy as np
@@ -44,10 +45,10 @@ def licht():
     w = bpy.data.worlds.new('w'); sz.world = w; w.use_nodes = True; n = w.node_tree.nodes; l = w.node_tree.links; bg = n['Background']
     tc = n.new('ShaderNodeTexCoord'); se = n.new('ShaderNodeSeparateXYZ'); ra = n.new('ShaderNodeValToRGB')
     l.new(tc.outputs['Generated'], se.inputs[0]); mr = n.new('ShaderNodeMapRange'); mr.inputs[1].default_value = -1; l.new(se.outputs[2], mr.inputs[0]); l.new(mr.outputs[0], ra.inputs[0])
-    e = ra.color_ramp.elements; e[0].position = .45; e[0].color = (.30, .27, .23, 1); e[1].position = .62; e[1].color = (.62, .64, .65, 1); x = e.new(1.0); x.color = (.80, .81, .82, 1)
+    e = ra.color_ramp.elements; e[0].position = .45; e[0].color = (.21, .20, .18, 1); e[1].position = .62; e[1].color = (.42, .435, .445, 1); x = e.new(1.0); x.color = (.55, .56, .57, 1)
     l.new(ra.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.0
     # Fenster rechts hinten: große weiche Lichtfläche, dazu ein schmalerer heller Kern
-    for (az, hoch, weit, gr, kraft, farbe) in ((118, 33, 60, 30, 46000, (1, .955, .88)), (124, 40, 60, 9, 26000, (1, .94, .84)), (-60, 40, 70, 40, 7000, (.86, .93, 1))):
+    for (az, hoch, weit, gr, kraft, farbe) in ((118, 33, 60, 24, 24000, (1, .955, .88)), (124, 38, 60, 8, 17000, (1, .94, .84)), (-60, 40, 70, 40, 8500, (.86, .93, 1))):
         a, h = math.radians(az), math.radians(hoch); p = np.array([math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h)]) * weit
         d = bpy.data.lights.new('fenster', 'AREA'); d.size = gr; d.energy = kraft; d.color = farbe; o = bpy.data.objects.new('fenster', d); o.location = p
         from mathutils import Vector
