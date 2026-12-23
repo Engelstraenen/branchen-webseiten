@@ -138,7 +138,10 @@ em{font-style:normal;color:var(--or-hell)}
 .feld input:focus,.feld textarea:focus{outline:0;border-color:var(--or-hell)}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 .hinweis{color:var(--matt)}.fehler{color:#ffb68c}
-.haken{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;min-height:44px;cursor:pointer}.haken input{width:26px;height:26px;appearance:none;border:1px solid var(--matt);margin:2px 0;cursor:pointer;display:grid;place-items:center}.haken input::after{content:"";width:14px;height:14px;background:var(--or-hell);transform:scale(0);transition:.2s}.haken input:checked::after{transform:none}
+.haken{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.haken input{appearance:none;width:44px;height:44px;margin:0 0 0 -9px;cursor:pointer;display:grid;place-items:center}
+.haken input::before,.haken input::after{content:"";grid-area:1/1;width:26px;height:26px;border:1px solid var(--matt)}
+.haken input::after{width:14px;height:14px;border:0;background:var(--or-hell);transform:scale(0);transition:.2s}.haken input:checked::after{transform:none}
 .fertig{border:1px solid var(--or);padding:clamp(24px,3vw,48px)}
 
 /* Bewertungen + Fuß */
@@ -201,6 +204,10 @@ em{font-style:normal;color:var(--or-hell)}
  h1{font-size:40px}h2{font-size:32px}.licht .halt{min-height:0}
  .wort,.wort.erst{bottom:22px;max-width:56vw}.wort p{margin-top:8px}
  .marke small{display:none}
+ .heil .links,.heil .rechts{top:64px}.heil .links p,.heil .rechts p{display:none}.heil .rat{left:calc(50% + 2.2vw);bottom:auto;top:112px;width:25vw}.zeit{bottom:6px}.zeit button{min-height:66px}
+ .karte{top:10px;bottom:auto;transform:none;padding:14px;gap:4px;width:270px}.karte canvas#motiv{height:34svh}.karte .knopf{min-height:44px;padding:6px}.reihe button{height:46px}.reihe button canvas{height:36px}
+ .schmuckwahl{bottom:14px;gap:4px;width:27vw}.schmuckwahl .daten div{grid-template-columns:1fr;padding:6px 0}.schmuckwahl .daten dt{display:none}
+ .bewerb p{margin:8px 0 12px}.bewerb{width:52vw;top:54%}.bewerb .stand{display:none}
 }
 @media(prefers-reduced-motion:reduce){.auf,.wort.erst h1 span,.wort.erst p{animation:none;transition:none}.band{animation-duration:160s}}
 
