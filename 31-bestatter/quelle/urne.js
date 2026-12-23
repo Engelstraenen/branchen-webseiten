@@ -1,6 +1,6 @@
 /* Kapitel 02 Feuerbestattung: Urne auf Muschelkalk. Licht und Kamera haengen allein am Scrollstand. */
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Color, Mesh, Group, InstancedMesh, Object3D, Vector2, Vector3, CatmullRomCurve3,
+  WebGLRenderer, Scene, PerspectiveCamera, Color, Mesh, Group, InstancedMesh, Object3D, Matrix4, Vector2, Vector3, CatmullRomCurve3,
   LatheGeometry, PlaneGeometry, TubeGeometry, BufferGeometry, BufferAttribute, SphereGeometry,
   MeshStandardMaterial, MeshBasicMaterial, DirectionalLight, HemisphereLight, TextureLoader, CanvasTexture,
   PMREMGenerator, RepeatWrapping, SRGBColorSpace, ACESFilmicToneMapping, VSMShadowMap, DoubleSide, BackSide, MathUtils
@@ -43,16 +43,27 @@ function bank(stoff) {
 
 /* Blatt: spitz-oval, laengs gefaltet, leicht nach unten gebogen */
 function blattform() {
-  const g = new PlaneGeometry(1, 1, 6, 9), p = g.attributes.position;
+  const g = new PlaneGeometry(1, 1, 8, 14), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) * 2, t = p.getY(i) + .5, b = .34 * Math.sin(Math.PI * Math.pow(t, .72)) * (1 + .06 * Math.sin(t * 38));
-    p.setXYZ(i, u * b, t, Math.abs(u) * b * .42 - t * t * .24);
+    const u = p.getX(i) * 2, t = p.getY(i) + .5, b = .34 * Math.sin(Math.PI * Math.pow(t, .72));
+    p.setXYZ(i, u * b, t, Math.pow(Math.abs(u), 1.5) * b * .34 - t * t * .24);
   }
   g.computeVertexNormals(); return g;
 }
+/* Bluetenblatt: breit, rund, leicht geschuesselt */
+function petalform() {
+  const g = new PlaneGeometry(1, 1, 8, 10), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i) * 2, t = p.getY(i) + .5, b = .46 * Math.pow(Math.sin(Math.PI * Math.pow(t * .94 + .03, 1.5)), .55);
+    p.setXYZ(i, u * b, t * (1 - .07 * (1 - Math.abs(u)) * t), .30 * t * t + .22 * u * u * b);
+  }
+  g.computeVertexNormals(); return g;
+}
+const petal = petalform(), dolde = new SphereGeometry(1, 10, 8);
 function zweige(liste, blatt, holz, laub, seed, dicke = .0045) {
   const g = new Group(), r = zufall(seed), h = new Object3D(), stellen = [];
-  liste.forEach(({ punkte, blaetter, gross }) => {
+  const petale = [];
+  liste.forEach(({ punkte, blaetter, gross, blueten = 0 }) => {
     const k = new CatmullRomCurve3(punkte.map(p => new Vector3(...p)));
     const s = new Mesh(new TubeGeometry(k, 40, dicke, 7), holz); s.castShadow = true; g.add(s);
     for (let i = 0; i < blaetter; i++) {
@@ -63,7 +74,22 @@ function zweige(liste, blatt, holz, laub, seed, dicke = .0045) {
       h.scale.setScalar(gross * lerp(1.1, .5, t) * lerp(.75, 1.2, r())); h.updateMatrix();
       stellen.push([h.matrix.clone(), r()]);
     }
+    /* Blueten: fuenf Blaetter um eine zur Kamera geneigte Achse */
+    for (let i = 0; i < blueten; i++) {
+      const o = k.getPointAt(lerp(.5, .99, i / Math.max(1, blueten - 1))), achse = new Vector3(r() * 1.4 - .9, r() * .9, 1).normalize(), mitte = o.clone().addScaledVector(achse, .035);
+      const q = new Object3D(); q.position.copy(mitte); q.lookAt(mitte.clone().add(achse)); const s0 = lerp(.024, .037, r());
+      for (let j = 0; j < 5; j++) {
+        const b = new Object3D(); q.add(b); b.rotation.z = j * Math.PI * .4 + r() * .15; b.scale.set(s0 * 1.05, s0, s0); b.position.z = .002 * j;
+        q.updateMatrixWorld(true); petale.push(b.matrixWorld.clone()); q.remove(b);
+      }
+    }
   });
+  if (petale.length) {
+    const m = new InstancedMesh(petal, new MeshStandardMaterial({ color: '#f1e4de', roughness: .8, side: DoubleSide }), petale.length);
+    petale.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = true; m.frustumCulled = false; g.add(m);
+    const d = new InstancedMesh(dolde, new MeshStandardMaterial({ color: '#c9a65e', roughness: .9 }), petale.length / 5), e = new Matrix4();
+    for (let i = 0; i < d.count; i++) d.setMatrixAt(i, e.copy(petale[i * 5]).scale(new Vector3(.12, .16, .16))); d.frustumCulled = false; g.add(d);
+  }
   const n = new InstancedMesh(blatt, laub, stellen.length), c = new Color();
   stellen.forEach(([m, z], i) => { n.setMatrixAt(i, m); n.setColorAt(i, c.setHSL(lerp(.19, .27, z), lerp(.14, .23, z), lerp(.17, .29, 1 - z))); });
   n.castShadow = true; n.frustumCulled = false; g.add(n); return g;
@@ -103,11 +129,10 @@ export async function starten(canvas, pfad, version = '', platz = null) {
   const blatt = blattform(), holz = new MeshStandardMaterial({ color: '#6b5443', roughness: .9 }), laub = new MeshStandardMaterial({ roughness: .72, side: DoubleSide });
   /* Zweige haengen von rechts ausserhalb ins Bild, nichts waechst aus dem Stein */
   const strauch = zweige([
-    { punkte: [[3.0, .25, .0], [2.2, .62, -.02], [1.5, .84, -.08], [.98, .88, -.14]], blaetter: 62, gross: .115 },
-    { punkte: [[3.0, .1, .15], [2.3, .38, .16], [1.7, .52, .12], [1.12, .50, .06]], blaetter: 58, gross: .115 },
-    { punkte: [[3.0, .6, -.2], [2.3, 1.0, -.25], [1.7, 1.2, -.3], [1.2, 1.24, -.34]], blaetter: 56, gross: .12 },
-    { punkte: [[2.2, .62, -.02], [1.8, .62, .1], [1.45, .66, .16], [1.2, .72, .18]], blaetter: 24, gross: .1 }], blatt, holz, laub, 5);
-    welt.add(strauch);
+    { punkte: [[2.5, -.1, -.1], [1.75, .06, -.12], [1.24, .36, -.16], [1.0, .74, -.2], [.93, 1.0, -.24]], blaetter: 66, gross: .105, blueten: 7 },
+    { punkte: [[2.6, .1, .05], [1.9, .3, .02], [1.45, .62, -.04], [1.26, .98, -.1], [1.24, 1.2, -.14]], blaetter: 66, gross: .11, blueten: 8 },
+    { punkte: [[2.4, -.08, .2], [1.7, .1, .2], [1.3, .24, .18], [1.06, .46, .14]], blaetter: 46, gross: .09, blueten: 4 }], blatt, holz, laub, 5);
+  welt.add(strauch);
   /* Krone ausserhalb des Bildes: nur ihr Schatten wandert ueber den Putz */
   const nurSchatten = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide });
   const r = zufall(31), aeste = [];
@@ -133,7 +158,8 @@ export async function starten(canvas, pfad, version = '', platz = null) {
     if (hoch) { /* Urne passt sich in den freien Platz zwischen Kopfzeile und Textkarte ein */
       const [o, un] = platz ? platz() : [h * .08, h * .54], frei = Math.max(120, un - o);
       fern = h / (2 * Math.tan(rad(kamera.fov / 2)) * Math.min(frei * .8, b * .98)); kamera.setViewOffset(b, h, 0, h / 2 - (o + frei * .5), b, h);
-    } else kamera.setViewOffset(b, h, -b * (h < 500 ? .27 : .19), h * .045, b, h);
+      strauch.position.x = Math.tan(rad(kamera.fov / 2)) * fern * kamera.aspect * .74 - .93;
+    } else { strauch.position.x = -.27; kamera.setViewOffset(b, h, -b * (h < 500 ? .27 : .19), h * .045, b, h); }
   };
   /* x: -1 kommt, 0 steht, 1 geht; h: 0..1 Verweilen (sechs Wochen) */
   const zeichne = (x, h, ruhig) => {

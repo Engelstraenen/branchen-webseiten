@@ -3,7 +3,7 @@
 <name>.webp (quer) und <name>-m.webp (hochkant)."""
 import json, pathlib, html
 W = pathlib.Path(__file__).resolve().parent.parent
-V='9'
+V='12'
 TEL, TELZ = '+492214710240', '0221 4710 240'   # Nummernblock der Bundesnetzagentur fuer Medien (0221 4710 000-999)
 
 ARTEN = {

@@ -76,7 +76,7 @@
         stand3d = [klemme(d < 0 ? d : d > R ? d - R : 0, -1, 1), klemme(d / R)];
       }
       if (y > o.y - 2.5 * hoehe && y < o.y + o.h) holeRaum();
-      wochen.style.setProperty('--h', stand3d[1].toFixed(4)); woche.textContent = Math.min(6, 1 + Math.floor(stand3d[1] * 6));
+      wochen.style.setProperty('--h', stand3d[1].toFixed(4)); woche.textContent = Math.min(6, 1 + Math.floor(stand3d[1] * 6 + .01));
       male();
     }
     let jetzt = stationen[0];
