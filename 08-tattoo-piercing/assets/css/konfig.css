@@ -1,5 +1,5 @@
 .konfig{position:relative;padding:0;display:block;max-width:none;height:100svh;min-height:680px;background:var(--tief);overflow:hidden;z-index:1}
-.licht+.konfig{margin-top:0}
+.licht+.konfig{margin-top:-46svh;z-index:2;background:none}
 /* Quer: Figur links, Bedienung rechts, nie übereinander */
 @media(min-width:821px),(orientation:landscape){.konfig .kbuehne{right:calc(var(--rand) + min(31vw,500px));-webkit-mask:linear-gradient(transparent,#000 9%,#000 91%,transparent),linear-gradient(90deg,#000 80%,transparent 98%);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 9%,#000 91%,transparent),linear-gradient(90deg,#000 80%,transparent 98%);mask-composite:intersect}}
 @media(max-height:500px){.konfig .kbuehne{right:calc(44vw + var(--rand))}}
