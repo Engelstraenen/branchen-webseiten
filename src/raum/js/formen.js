@@ -45,7 +45,7 @@ void main(){
  }else u+=vec2(ton*5.3,ton*2.1);
  vec3 c=textureGrad(uTex,vec3(u*S.y,S.x),ux*S.y,uy*S.y).rgb;vec3 q=textureGrad(uNor,vec3(u*S.y,S.x),ux*S.y,uy*S.y).rgb;
  if(S.x==1.||S.x==5.){vec3 c2=textureGrad(uTex,vec3(u.yx*S.y*.23+.37,S.x),ux.yx*S.y*.23,uy.yx*S.y*.23).rgb;c*=mix(vec3(1.),c2/vec3(.79,.72,.62),.55);}
- if(S.x==0.){vec3 c3=textureGrad(uTex,vec3(u.yx*S.y*.31+.61,0.),ux.yx*S.y*.31,uy.yx*S.y*.31).rgb;c=max(mix(STEINM,c,2.4),.1)*pow(c3/STEINM,vec3(2.4));} // Adern kräftiger, dazu große Wolken im Stein
+ if(S.x==0.){vec3 c3=textureGrad(uTex,vec3(u.yx*S.y*.31+.61,0.),ux.yx*S.y*.31,uy.yx*S.y*.31).rgb;c=max(mix(STEINM,c,mix(1.5,2.3,smoothstep(1.5,5.,weit))),.1)*pow(c3/STEINM,vec3(2.2));} // Adern kräftiger, dazu große Wolken im Stein
  c=c*c*(.7+.3*c); // Anzeige -> linear, genähert
  c*=uT[m]*hell*(1.-fuge*.45);
  // Normale aus Bild, Achsen aus den Ableitungen
