@@ -12,7 +12,7 @@ import LICHT from './licht.json';
 const G = Math.PI / 180, V3 = THREE.Vector3, v2 = (x, y) => ({ value: new THREE.Vector2(x, y) }), v3 = (...a) => ({ value: new V3(...a) }), f = x => ({ value: x });
 /* Was je Raum anders ist: Höhe über dem Meer, Wasserflächen, Schattenkasten, Pflanzen */
 const RAEUME = {
-  halle: { hoehe: 121, meer: 90 * G, wasser: [[-1, 1, -20, 14]], art: 0, streu: [.012, .040, .085], hell: .55, unruhe: .55, fliess: [0, -1], kasten: [-10, 10, -1, 7, -22, 15], fuell: .80, bel: 1.32, laub: [.17, .20, .085], laubH: .5 },
+  halle: { hoehe: 121, meer: 90 * G, wasser: [[-1, 1, -20, 14]], art: 0, streu: [.012, .040, .085], hell: .55, unruhe: .55, fliess: [0, -1], kasten: [-10, 10, -1, 7, -22, 15], fuell: .62, bel: 1.42, laub: [.20, .195, .055], laubH: .5 },
   t5: { hoehe: 96, meer: 0, wasser: [[0, 2.7, -12.5, -2.5], [-1.05, 0, -9, -2.5]], art: 1, streu: [.006, .085, .135], hell: .85, unruhe: .85, fliess: [.25, .6], kasten: [-12.5, 5, -2, 6, -14, 5], fuell: .72, bel: .96, fall: [[.40, .92, 3.1, WY, -12.5]], ring: 1, laub: [.22, .27, .15], laubH: .8 },
   t2: { hoehe: 31, meer: 0, wasser: [], art: 1, fliess: [0, 0], kasten: [-9.5, 7.5, -3.5, 5, -14, 5], fuell: .72, bel: .96 },
   t8: { hoehe: 139, meer: 0, wasser: [[1, 2, -21, 4.5]], art: 2, wand: [1, 2], streu: [.020, .105, .125], hell: .9, unruhe: .7, fliess: [0, 1], kasten: [-9.5, 5.5, -1, 8, -27.5, 5], fuell: .72, bel: .96, fall: [[1.06, 1.94, 4.42, .95, -24.02], [1.0, 2.0, .93, .42, -22.46], [1.0, 2.0, .40, WY, -20.96]] }
@@ -61,7 +61,7 @@ class Raum3D {
     if (W === this.bild.width && H === this.bild.height) return; this.bild.setSize(W, H); const s = this.klein ? .42 : .5; this.spiegel.setSize(Math.max(2, W * s | 0), Math.max(2, H * s | 0)); this.g.uAufl.value.set(W, H);
   }
   setzeSuite(id) { // sichtbar an der Küste entlang nach oben oder unten
-    if (id === this.suite && !this.wechsel) return; if (!RAEUME[id]) return; this.hole(id); const von = this.wechsel ? this.wechsel.jetzt : this.suite;
+    if (id === this.suite && !this.wechsel) return; if (!RAEUME[id]) return; this.hole(id).catch(() => { delete this.raeume[id]; if (this.wechsel?.nach === id) { this.suite = this.wechsel.von; this.wechsel = null; } }); const von = this.wechsel ? this.wechsel.jetzt : this.suite;
     this.wechsel = { von, nach: id, jetzt: von, t: this.wechsel ? Math.min(this.wechsel.t, .40) : 0, h0: this.hoehe }; if (id === this.wechsel.von && this.wechsel.t < .4) { this.wechsel.zurueck = true; }
   }
   kamera(k, b) {

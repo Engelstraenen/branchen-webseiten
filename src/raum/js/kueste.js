@@ -40,9 +40,9 @@ export async function baueKueste(klein) {
       if (y > gipfel) x -= (y - gipfel) * 6;                              // Kuppe
       x += st(7, 0, y) * (2 + 6 * fern) * (1 + rausch(z / 7, 1, 2));      // Blockfuß am Wasser
       for (const [h, tf, za, zb, hh] of TERRASSEN) {                      // Platz für die Häuser
-        const u = st(za - .1, za + .5, z) * st(zb + 6, zb, z) * st(h - 1.15, h - .85, y) * st(h + hh + 4, h + hh, y), v = st(za - 1.5, za, z) * st(zb + 3, zb, z), gr = (96 - h) * HANG;
+        const u = st(za - .1, za + .5, z) * st(zb + 6, zb, z) * st(h - 2.9, h - 2.3, y) * st(h + hh + 4, h + hh, y), v = st(za - 1.5, za, z) * st(zb + 3, zb, z), gr = (96 - h) * HANG;
         if (u > 0) x += (Math.min(x, gr - (tf || 16)) - x) * u;
-        if (y < h - .85 && y > h - 26) x += (Math.min(x, gr + 3.6 + (h - 1 - y) * .42 + Math.max(-.2, g * .22)) - x) * v * st(h - 26, h - 14, y);
+        if (y < h - 2.3 && y > h - 26) x += (Math.min(x, gr + 3.6 + (h - 2.4 - y) * .42 + Math.max(-.2, g * .22)) - x) * v * st(h - 26, h - 14, y);
       }
       X[i * NZ + j] = x;
     }
@@ -86,7 +86,7 @@ void main(){KLIPP(vW.y) vec3 V=normalize(cameraPosition-vW);float d=distance(cam
  vec3 t=normalize(cross(vec3(0.,1.,0.),N)+1e-4),bt=cross(N,t);vec2 nn=n1.xy*.55+n2.xy*.60;vec3 M=normalize(N+t*nn.x+bt*nn.y);
  float hohl=clamp(.10+hell*.95,0.,1.);
  float g=vQ.b;g=smoothstep(.30,.52,g*.8+(c2.r-.6)*.8+(gross-.5)*.5);
- vec3 gr=mix(vec3(.030,.042,.016),vec3(.105,.105,.050),c1.g*c1.g)*(.6+.6*c1.r);c=mix(c,gr,g*.9);M=normalize(mix(M,normalize(N+vec3(n1.x,.4,n1.y)),g*.8));
+ vec4 gw=texture(uWelle,vO.xz*.21),gv=texture(uWelle,vO.xz*1.3);vec3 gr=mix(vec3(.022,.032,.013),vec3(.082,.078,.040),smoothstep(.3,.7,gw.b*.55+gv.b*.45))*(.55+.9*gv.b);c=mix(c*.88,gr,g*.92);M=normalize(mix(M,normalize(N+vec3(gw.x+gv.x-1.,.35,gw.y+gv.y-1.)*.8),g*.85));
  float sv=dot(vS,uGewicht)+vQ.g*uGewicht2.x,nl=max(dot(M,uSonne),0.);sv=smoothstep(.25,.75,sv);
  vec3 E=uHimF*vQ.r*hohl*(.60+.40*M.y)+uSonneF*(sv*nl+.05*vQ.r*vQ.r*smoothstep(-.05,.2,uSonne.y));
  float nass=smoothstep(3.2,.4,vO.y+c1.r*1.5);c*=1.-.6*nass;
@@ -132,8 +132,8 @@ void main(){vec3 d=normalize(vD);vec3 c=himmel(d,0.);float s=dot(d,uSonne);c+=uS
 export function macchia(gemein, k, tex, klein) {
   const { X, Y, NZ, NS, zs, geometrie: g } = k, Q = g.attributes.q4.array, S = g.attributes.s4.array, N = g.attributes.nor.array, ort = [], art = [], li = [], li2 = []; let s = 5; const zuf = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 1; i < NS - 1; i++) { const z = zs[i], d = Math.abs(z), sp = Math.abs(zs[i + 1] - zs[i - 1]) / 2; if (d > (klein ? 420 : 900)) continue;
-    for (let j = 6; j < NZ - 2; j++) { const q = i * NZ + j, gr = Q[q * 4 + 2] / 255, dy = Y[1] - Y[0]; const gruppe = st(-.05, .45, rausch(z / 8 + 3, Y[j] / 6, 2.2) + rausch(z / 25, Y[j] / 19, 8.8) * .7); let w = (gr * .10 + (N[q * 4 + 1] > 12 ? .10 : .012) * gruppe) * 9 * sp * dy / Math.max(.16, N[q * 4] / 127) * (d < 45 ? 1 : 45 / d) * (d > 60 ? .22 : 1); if (z < -13 && z > -36 && Y[j] > 82 && Y[j] < 95.4) w *= 2.5; if (Y[j] < 7) w *= .15; w *= klein ? .55 : 1;
-      while (w > 0 && zuf() < w) { w -= 1; const f = zuf() - .5, e = zuf() - .5, x = X[q], fern = Math.max(1, d / 130), kf = z > 14 && zuf() < .35, gro = (kf ? 5 + 5 * zuf() : .8 + 2.0 * zuf() * zuf() + .5 * zuf()) * Math.min(3.2, fern); const yy = Y[j] + e * dy, zz = z + f * sp, xx = k.bei(yy, zz); if (xx < -1e8 || Math.abs(xx - x) > 6) continue; ort.push(xx - .12 * gro, yy - .10 * gro, zz, gro); art.push(kf ? 6 + (zuf() * 2 | 0) : zuf() * 6 | 0, zuf(), Q[q * 4] / 255, zuf() < .5 ? -1 : 1); li.push(S[q * 4], S[q * 4 + 1], S[q * 4 + 2], S[q * 4 + 3]); li2.push(Q[q * 4 + 1]); } } }
+    for (let j = 6; j < NZ - 2; j++) { const q = i * NZ + j, gr = Q[q * 4 + 2] / 255, dy = Y[1] - Y[0]; const gruppe = st(-.05, .45, rausch(z / 8 + 3, Y[j] / 6, 2.2) + rausch(z / 25, Y[j] / 19, 8.8) * .7); let w = (gr * .10 + (N[q * 4 + 1] > 12 ? .10 : .012) * gruppe) * 9 * sp * dy / Math.max(.16, N[q * 4] / 127) * (d < 45 ? 1 : 45 / d) * (d > 60 ? .22 : 1); if (z < -13 && z > -36 && Y[j] > 82 && Y[j] < 95.4) w *= 2.5; if (Y[j] < 7) w *= .15; w *= klein ? .8 : 1;
+      while (w > 0 && zuf() < w) { w -= 1; const f = zuf() - .5, e = zuf() - .5, x = X[q], fern = Math.max(1, d / 130), kf = z > 14 && zuf() < .35, gro = (kf ? 5 + 5 * zuf() : .8 + 2.0 * zuf() * zuf() + .5 * zuf()) * Math.min(3.2, fern); const yy = Y[j] + e * dy, zz = z + f * sp, xx = k.bei(yy, zz); if (xx < -1e8 || Math.abs(xx - x) > 6 || TERRASSEN.some(([h, , a, b, hh]) => zz > a - .6 - gro * .5 && zz < b + gro * .3 && yy > h - 1.2 - gro && yy < h + hh)) continue; ort.push(xx - .12 * gro, yy - .10 * gro, zz, gro); art.push(kf ? 6 + (zuf() * 2 | 0) : zuf() * 6 | 0, zuf(), Q[q * 4] / 255, zuf() < .5 ? -1 : 1); li.push(S[q * 4], S[q * 4 + 1], S[q * 4 + 2], S[q * 4 + 3]); li2.push(Q[q * 4 + 1]); } } }
   const b = new THREE.InstancedBufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); b.setIndex([0, 1, 2, 0, 2, 3]); b.setAttribute('ort', new THREE.InstancedBufferAttribute(new Float32Array(ort), 4)); b.setAttribute('art', new THREE.InstancedBufferAttribute(new Float32Array(art), 4)); b.setAttribute('li', new THREE.InstancedBufferAttribute(new Uint8Array(li), 4, true)); b.setAttribute('li2', new THREE.InstancedBufferAttribute(new Uint8Array(li2), 1, true)); b.instanceCount = art.length / 4;
   const m = new THREE.Mesh(b, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...gemein, uBusch: { value: tex } },
     vertexShader: TIEFE + 'in vec4 ort,art,li;in float li2;uniform float uZeit;uniform vec4 uGewicht;uniform vec2 uGewicht2;out vec2 vU;out vec3 vW,vR,vV;out vec3 vA;void main(){vec4 o=modelMatrix*vec4(ort.xyz,1.);vec3 a=cameraPosition-o.xyz;vec3 r=normalize(cross(vec3(0.,1.,0.),a)),h=normalize(mix(vec3(0.,1.,0.),cross(normalize(a),r),.55));vec3 w=o.xyz+(r*position.x*art.w+h*position.y)*ort.w+r*sin(uZeit*.9+ort.z)*.012*position.y*ort.w;vW=w;vR=r;vV=h;float n=art.x;vU=vec2((mod(n,4.)+.5+position.x*.985)/4.,(floor(n/4.)+1.-position.y*.985-.006)/2.);vA=vec3(art.y,art.z,smoothstep(.2,.7,dot(li,uGewicht)+li2*uGewicht2.x));gl_Position=fern(projectionMatrix*viewMatrix*vec4(w,1.));}',

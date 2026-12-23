@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLSL, TIEFE } from './himmel.js';
 /* Reihenfolge wie STOFFE in blender/bausatz.py: Lage, Kachel (1/m), Rauheit, Spiegelung · Tönung · Normalenstärke, Bodenspiegel */
 const L = { boden: [0, 1 / 1.6, .13, 1, .70, .73, .78, .8, 1], kante: [0, 1 / 1.6, .42, .8, .84, .875, .93, 1.6, .55], putz: [1, 1 / 2.5, .80, .35, 1.02, 1.0, .965, 1, 0], decke: [1, 1 / 2.5, .85, .3, 1.07, 1.05, 1.02, .7, 0],
-  fels: [2, 1 / 4, .9, .3, 1, 1, 1, 1, 0], creme: [3, 1 / .32, .95, .25, .93, .89, .80, 1, 0], weiss: [3, 1 / .32, .95, .25, 1.05, 1.05, 1.05, .6, 0], dunkel: [3, 1 / .32, .95, .25, .105, .10, .095, 1, 0], blau: [3, 1 / .32, .95, .25, .30, .42, .58, 1, 0],
+  fels: [2, 1 / 4, .9, .3, .74, .715, .67, 1.3, 0], creme: [3, 1 / .32, .95, .25, .93, .89, .80, 1, 0], weiss: [3, 1 / .32, .95, .25, 1.05, 1.05, 1.05, .6, 0], dunkel: [3, 1 / .32, .95, .25, .105, .10, .095, 1, 0], blau: [3, 1 / .32, .95, .25, .30, .42, .58, 1, 0],
   eiche: [4, 1 / .9, .46, .7, .40, .43, .48, 1, 0], nuss: [4, 1 / .9, .42, .7, .25, .27, .285, 1, 0], schwarz: [1, 1 / 2.5, .10, 1, .022, .022, .024, .15, 0], topf: [1, 1 / .8, .52, .8, .075, .07, .062, 2.2, 0], metall: [1, 1 / 2.5, .32, 6, .42, .42, .42, .1, 0],
   naturstein: [5, 1 / 2, .9, .3, .74, .715, .67, 1.5, 0], erde: [2, 1 / .5, 1, .1, .16, .10, .065, 1, 0], rinde: [4, 1 / .42, .95, .2, .24, .30, .36, 2.2, 0], terrasse: [0, 1 / 1.6, .60, .6, .80, .83, .87, 2.6, 0], nass: [0, 1 / 1.6, .09, 1, .66, .64, .60, .5, 1],
   figur: [1, 1 / .5, .75, .5, .135, .118, .095, 2.4, 0], leuchte: [3, 1 / .32, .9, .2, 1, .93, .80, .5, 0], rinne: [1, 1 / 2.5, .3, .5, .10, .16, .24, .3, 0], bast: [3, 1 / .22, .95, .25, .36, .31, .255, 1.3, 0] };
@@ -61,7 +61,7 @@ void main(){
  // Glanz
  vec3 hv=normalize(uSonne+V);float nv=max(dot(N,V),1e-3),nh=max(dot(N,hv),0.),a2=pow(rau,4.)+1e-5,F0=.04*min(S.w,1.),ds=a2/(3.1416*pow(nh*nh*(a2-1.)+1.,2.));
  float F=F0+(1.-F0)*pow(1.-nv,5.)*(1.-rau*.85)*min(S.w,1.);bool met=m==${NR('metall')};
- float k=(rau+1.)*(rau+1.)/8.;L+=uSonneF*sch*max(nl,0.)*min(ds*(F0+(1.-F0)*pow(1.-max(dot(V,hv),0.),5.))/(4.*(nv*(1.-k)+k)*(max(nl,.05)*(1.-k)+k)),40.)*3.1416*min(S.w,1.);
+ float k=(rau+1.)*(rau+1.)/8.;L+=uSonneF*sch*max(nl,0.)*min(ds*(F0+(1.-F0)*pow(1.-max(dot(V,hv),0.),5.))/(4.*(nv*(1.-k)+k)*(max(nl,.05)*(1.-k)+k)),7.)*3.1416*min(S.w,1.);
  vec3 r=reflect(-V,N);vec3 sp=himmel(vec3(r.x,abs(r.y),r.z),clamp(rau*1.6,0.,1.))*smoothstep(-.25,.3,r.y)*clamp(H*1.4,0.,1.)+uSonneF*R*.45+uLampe*Lp*.4;
  if(X.y>0.&&uSpiegelAn>.5&&Ng.y>.9){
   vec2 st=gl_FragCoord.xy/uAufl;vec3 nn=N;

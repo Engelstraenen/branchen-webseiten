@@ -111,6 +111,7 @@
         if (raumNeu < 1) { raumNeu = Math.min(1, raumNeu + dt / 1.1); if (szenen[a].tex && drinA) { B = A; A = szenen[a]; T = raumNeu; } } // kam er zu spät, löst er das Bild durch Wasser ab
       }
     }
+    if (raum) document.documentElement.classList.toggle('raum', raumAn);
     if (!A.tex) return;
     if (Math.random() < dt * 1.3) wasser.tropfen(Math.random(), .35 + Math.random() * .6, .7, 2);
     const pa = klemm((sy - tops[a]) / (tops[a + 1] - tops[a]));
@@ -124,7 +125,7 @@
   const suite = $('#suite');
   const zeigeSuite = s => {
     wahl.suite = s; if (raum) raum.setzeSuite(s.id); $$('.wahl button', suite).forEach(b => b.setAttribute('aria-pressed', b.value === s.id));
-    $('h3', suite).textContent = s.name; $('.masse', suite).innerHTML = `<span>${s.qm} m²</span><span>Bett ${s.bett}</span><span>${s.hoehe} m über dem Meer</span>`;
+    $('h3', suite).textContent = s.name; $('.lauf a[href="#suite"] span').textContent = `Suite, ${s.hoehe} m`; $('.masse', suite).innerHTML = `<span>${s.qm} m²</span><span>Bett ${s.bett}</span><span>${s.hoehe} m über dem Meer</span>`;
     $('.suite-text', suite).textContent = s.text; $('.suite-preis', suite).textContent = `ab ${euro(Math.round(s.preis * Math.min(...I.saison) / 10) * 10)} pro Nacht`;
   };
   $$('.wahl button', suite).forEach(b => b.onclick = () => { wahl.fest = true; zeigeSuite(I.suiten.find(s => s.id === b.value)); melden(); });
