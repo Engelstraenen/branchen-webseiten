@@ -3,10 +3,16 @@
  "beschreibung":"Klippenresort am Mittelmeer. Eine Quelle läuft durch das ganze Haus, vom Fels auf 148 Metern bis in die Bucht. Terrasse wählen und direkt buchen.",
  "farben":{"papier":"#fbf7ef","stein":"#ece4d6","tinte":"#1b1f2a","akzent":"#2347c5"},
  "kontakt":{"tel":"+39 000 000000","mail":"aufenthalt@sorgiva.example","ort":"Fiktiver Betrieb, Demo-Webseite"},
+ "social":[
+  {"netz":"Instagram","konto":"@ihr-haus","url":""},{"netz":"Facebook","konto":"Ihr Haus","url":""},{"netz":"TikTok","konto":"@ihr-haus","url":""},{"netz":"YouTube","konto":"@ihr-haus","url":""},{"netz":"WhatsApp","konto":"Ihre Nummer","url":""}
+ ],
+ "portale":[
+  {"name":"Google","note":"","anzahl":"","stand":"","url":""},{"name":"Tripadvisor","note":"","anzahl":"","stand":"","url":""},{"name":"Booking.com","note":"","anzahl":"","stand":"","url":""},{"name":"HolidayCheck","note":"","anzahl":"","stand":"","url":""}
+ ],
  "suiten":[
-  {"id":"t2","terrasse":"Terrasse 2","hoehe":31,"name":"Kammer am Wasser","qm":64,"aussen":24,"gaeste":"2 Personen","dabei":"Regendusche, Kühlfach, Schreibtisch","bett":"180 cm","preis":1180,"text":"Nah an der Bucht. Nachts hören Sie die Brandung, die Treppe zum Steg beginnt vor Ihrer Tür."},
-  {"id":"t5","terrasse":"Terrasse 5","hoehe":96,"name":"Suite mit Becken","qm":120,"aussen":57,"gaeste":"2 Personen, Kinderbett möglich","dabei":"eigenes Becken, freistehende Wanne, Ankleide","bett":"200 cm","preis":2950,"text":"Das Quellwasser fällt in Ihr eigenes Becken, elf Meter lang. Die Glaswand lässt sich ganz zur Seite schieben."},
-  {"id":"t8","terrasse":"Terrasse 8","hoehe":139,"name":"Haus an der Quelle","qm":210,"aussen":85,"gaeste":"bis 5 Personen","dabei":"zwei Bäder, Küche, Bachlauf auf der Terrasse","bett":"2 × 200 cm","preis":4600,"text":"Das oberste Haus am Hang, zwei Schlafzimmer. Der Bogen, aus dem das Wasser kommt, ist zwanzig Schritte entfernt."}
+  {"id":"t2","terrasse":"Terrasse 2","hoehe":31,"name":"Kammer am Wasser","qm":64,"aussen":40,"gaeste":"2 Personen","dabei":"Regendusche, Kühlfach, Schreibtisch","bett":"180 cm","preis":1180,"text":"Nachts hören Sie die Brandung. Die Treppe zum Steg beginnt vor Ihrer Tür."},
+  {"id":"t5","terrasse":"Terrasse 5","hoehe":96,"name":"Suite mit Becken","qm":90,"aussen":105,"gaeste":"2 Personen, Kinderbett möglich","dabei":"eigenes Becken, freistehende Wanne, Ankleide","bett":"200 cm","preis":2950,"text":"Vor dem Bett liegt Ihr eigenes Becken, zehn Meter lang und auf 28 Grad geheizt. Die Glaswand schieben Sie ganz zur Seite."},
+  {"id":"t8","terrasse":"Terrasse 8","hoehe":139,"name":"Haus an der Quelle","qm":200,"aussen":106,"gaeste":"bis 5 Personen","dabei":"zwei Bäder, Küche, Bachlauf auf der Terrasse","bett":"2 × 200 cm","preis":4600,"text":"Das oberste Haus am Hang hat zwei Schlafzimmer. Bis zum Bogen, aus dem das Wasser kommt, sind es zwanzig Schritte."}
  ],
  "meer":[15.5,14.5,14.5,15.8,19,23.2,26.2,26.8,25,22.2,19.6,17.2],
  "saison":[0.6,0.6,0.7,0.85,1,1.2,1.4,1.4,1.2,0.9,0.65,0.75],
@@ -14,12 +20,12 @@
  "kapitel":[
   {"id":"klippe","nav":"Klippe","hoehe":148,"img":"p1","h":0.50,"quad":[0.56,0.24,0.64,0.24,0.66,0.84,0.60,0.84],"aus":[0.60,0.30],"ein":[0.6,0.6],"fx":0.46,"titel":"Folgen Sie dem Wasser.","text":"Oben am Fels entspringt eine Quelle. Sie läuft durch unser ganzes Haus und fällt 148 Meter tiefer ins Meer."},
   {"id":"quelle","nav":"Quelle","hoehe":148,"img":"p2","h":0.44,"quad":[0.395,0.32,0.425,0.32,0.70,1.0,0.39,1.0],"aus":[0.50,0.85],"ein":[0.41,0.28],"fx":0.42,"titel":"14 Grad, das ganze Jahr.","text":"Das Wasser kommt kalt aus dem Kalkstein. Halten Sie die Hand hinein. Von hier braucht es elf Minuten bis zur Bucht."},
-  {"id":"halle","nav":"Halle","hoehe":121,"img":"p3","h":0.43,"quad":[0.475,0.57,0.55,0.57,0.68,1.0,0.34,1.0],"aus":[0.51,0.56],"ein":[0.51,0.9],"fx":0.5,"titel":"Hier gibt es keine Theke.","text":"Die Rinne läuft quer durch die Halle. Jemand vom Haus geht mit Ihnen am Wasser entlang bis zur Tür, das Gepäck ist schon dort."},
+  {"id":"halle","nav":"Halle","hoehe":121,"img":"p3","h":0.43,"quad":[0.475,0.57,0.55,0.57,0.68,1.0,0.34,1.0],"aus":[0.51,0.56],"ein":[0.51,0.9],"fx":0.5,"titel":"Einchecken im Gehen.","text":"Jemand vom Haus geht mit Ihnen an der Rinne entlang bis zur Zimmertür. Ihr Gepäck steht dann schon dort."},
   {"id":"suite","mehr":["suiten","Grundrisse ansehen"],"nav":"Suite","hoehe":96,"img":"p4","h":0.42,"quad":[0.54,0.50,0.64,0.50,1.0,0.92,0.55,1.0],"aus":[0.80,0.78],"ein":[0.6,0.5],"fx":0.62,"titel":"Welche Terrasse ist Ihre?","text":""},
-  {"id":"hoehle","mehr":["hoehle","So läuft die Stunde ab"],"nav":"Höhle","hoehe":54,"img":"p5","h":0.10,"quad":[0.41,0.14,0.53,0.14,0.55,0.80,0.40,0.80],"aus":[0.48,0.80],"ein":[0.48,0.05],"fx":0.48,"titel":"Unter dem Fels wird es still.","text":"Das Wasser fällt durch die Decke in ein rundes Becken. Höchstens acht Gäste zur gleichen Zeit, darum reservieren Sie eine Stunde."},
-  {"id":"tafel","mehr":["tafel","Was es zu essen gibt"],"nav":"Tafel","hoehe":38,"img":"p6","h":0.0,"quad":[0.47,0.05,0.56,0.05,0.71,1.0,0.27,1.0],"aus":[0.51,0.2],"ein":[0.5,0.85],"fx":0.49,"titel":"Dreißig Meter, ein Tisch.","text":"Mittags kommt der Fisch vom Grill, das Wasser läuft zwischen den Tellern durch. Wo möchten Sie sitzen?"},
+  {"id":"hoehle","mehr":["hoehle","So läuft die Stunde ab"],"nav":"Höhle","hoehe":54,"img":"p5","h":0.10,"quad":[0.41,0.14,0.53,0.14,0.55,0.80,0.40,0.80],"aus":[0.48,0.80],"ein":[0.48,0.05],"fx":0.48,"titel":"Baden unter dem Fels.","text":"Das Wasser fällt durch die Decke in ein rundes Becken. Es passen acht Gäste hinein, darum reservieren Sie eine Stunde."},
+  {"id":"tafel","mehr":["tafel","Was es zu essen gibt"],"nav":"Tafel","hoehe":38,"img":"p6","h":0.0,"quad":[0.47,0.05,0.56,0.05,0.71,1.0,0.27,1.0],"aus":[0.51,0.2],"ein":[0.5,0.85],"fx":0.49,"titel":"Dreißig Meter, ein Tisch.","text":"Mittags gibt es Fisch vom Grill, und zwischen den Tellern läuft das Wasser durch. Wo möchten Sie sitzen?"},
   {"id":"becken","nav":"Becken","hoehe":17,"img":"p7","h":0.0,"quad":[0.40,0.24,0.66,0.32,0.70,0.90,0.42,0.76],"aus":[0.62,0.88],"ein":[0.55,0.45],"fx":0.52,"titel":"Hier wird gespritzt.","text":"Das große Becken gehört allen, Kinder ausdrücklich eingeschlossen. Tippen Sie aufs Wasser."},
-  {"id":"bucht","mehr":["anreise","Wege in die Bucht"],"nav":"Bucht","hoehe":0,"img":"p8","h":0.12,"quad":[0.18,0.0,0.24,0.0,0.36,0.70,0.24,0.70],"aus":[0.52,0.55],"ein":[0.24,0.2],"fx":0.36,"titel":"Der letzte Meter ist Meer.","text":""}
+  {"id":"bucht","mehr":["anreise","Wege in die Bucht"],"nav":"Bucht","hoehe":0,"img":"p8","h":0.12,"quad":[0.18,0.0,0.24,0.0,0.36,0.70,0.24,0.70],"aus":[0.52,0.55],"ein":[0.24,0.2],"fx":0.36,"titel":"Zwei Minuten bis ins Meer.","text":""}
  ],
- "beispiele":["Am zweiten Tag haben wir die Uhr weggelegt und nur noch auf das Wasser gehört.","Unser Sohn ist dem Bach dreimal am Tag hinterhergelaufen, von ganz oben bis zum Steg.","An der langen Tafel saßen wir neben einem Paar aus Lissabon. Wir schreiben uns noch."]
+ "beispiele":["Wir hatten Terrasse 2. Vor dem Frühstück die Treppe runter, und die Bucht war noch leer.","Unser Sohn ist dem Bach dreimal am Tag hinterhergelaufen, von ganz oben bis zum Steg.","An der langen Tafel saßen wir neben einem Paar aus Lissabon. Wir schreiben uns noch."]
 }

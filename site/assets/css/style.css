@@ -158,3 +158,10 @@ table{width:100%;border-collapse:collapse}caption{text-align:left;padding-bottom
 @media(max-width:900px){.haus,.spalten{grid-template-columns:minmax(0,1fr)}.haus:nth-of-type(even)>div{order:0}.auftakt>p{margin-left:0}.liste div{grid-template-columns:104px minmax(0,1fr);gap:14px}.plan text{font-size:17px}#t8 .plan text{font-size:20px}.grade{gap:8px}.grade li{height:320px}.grade span{min-height:104px;font-size:15px;hyphens:auto}.fuss-innen{flex-direction:column}#suite .mehr{display:none}}
 @media(max-height:560px){.kap .mehr{margin:0}#bucht .quelle,#bucht .grad{display:none}}
 @media(min-width:901px){.haus:nth-of-type(even){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+/* Footer: Bewertungsportale und Kanäle. Ohne Link sind es Beispiele, kein Klickziel. */
+.fuss-netz{margin-top:44px;padding-top:32px;border-top:1px solid rgba(255,255,255,.35)}
+.fuss-netz section{flex:1 1 420px;max-width:700px}.fuss-netz h2{font:400 28px/1.1 var(--titel)}
+.fuss .fuss-netz ul{display:flex;flex-wrap:wrap;gap:16px 34px;margin-top:18px;padding:0;list-style:none}
+.fuss-netz li>*{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:10px;font-weight:600}
+.fuss-netz small{grid-column:1/-1;font-size:15px;font-weight:400}.fuss-netz svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){.fuss-netz section{flex:none}.fuss .fuss-netz ul{display:grid;grid-template-columns:1fr 1fr}}

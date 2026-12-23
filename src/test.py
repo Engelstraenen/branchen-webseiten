@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-out='/private/tmp/claude-501/s/443735418413/scratchpad/'
+import tempfile;out=tempfile.gettempdir()+'/'
 async def filmtest(p):
     for name,eng,o in (('chromium',p.chromium,{}),('webkit',p.webkit,p.devices['iPhone 14'])):
         b=await eng.launch(args=['--use-angle=metal'] if name=='chromium' else []);c=await b.new_context(**o);g=await c.new_page();g.on('pageerror',lambda x:print('FEHLER',name,x))
