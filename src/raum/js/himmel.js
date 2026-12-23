@@ -29,7 +29,7 @@ export function stundengewicht(h) { const g = [0, 0, 0, 0, 0]; if (h <= 8) g[0] 
 
 export const GLSL = /* glsl */`
 uniform vec3 uSonne,uSonneF,uZenit,uHorizont,uDunst;uniform float uBelicht,uAus,uZeit;
-#define KLIPP(y) if(uAus<.5&&(y)<-.052)discard;
+#define KLIPP(y) if(uAus<.5&&(y)<.004)discard;
 vec3 himmel(vec3 d,float rau){
  float y=max(d.y,0.),s=max(dot(normalize(vec3(d.x,d.y*.7,d.z)),normalize(vec3(uSonne.x,max(uSonne.y,0.)*.7,uSonne.z))),0.);
  float h=1.-exp(-y*mix(4.6,2.6,rau));

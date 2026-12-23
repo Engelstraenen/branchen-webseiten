@@ -12,10 +12,10 @@ import LICHT from './licht.json';
 const G = Math.PI / 180, V3 = THREE.Vector3, v2 = (x, y) => ({ value: new THREE.Vector2(x, y) }), v3 = (...a) => ({ value: new V3(...a) }), f = x => ({ value: x });
 /* Was je Raum anders ist: Höhe über dem Meer, Wasserflächen, Schattenkasten, Pflanzen */
 const RAEUME = {
-  halle: { hoehe: 121, meer: 90 * G, wasser: [[-1, 1, -20, 14]], art: 0, streu: [.012, .040, .085], hell: .55, unruhe: .55, fliess: [0, -1], kasten: [-10, 10, -1, 7, -22, 15], fuell: 1.5, laub: [.30, .33, .20], laubH: .5 },
-  t5: { hoehe: 96, meer: 0, wasser: [[0, 2.7, -12.5, -2.5], [-1.05, 0, -9, -2.5]], art: 1, streu: [.012, .120, .165], hell: .85, unruhe: .85, fliess: [.25, .6], kasten: [-12.5, 5, -2, 6, -14, 5], fuell: 1.35, fall: [[.40, .92, 3.1, WY, -12.5]], ring: 1, laub: [.22, .27, .15], laubH: .8 },
-  t2: { hoehe: 31, meer: 0, wasser: [], art: 1, fliess: [0, 0], kasten: [-9.5, 7.5, -3.5, 5, -14, 5], fuell: 1.35 },
-  t8: { hoehe: 139, meer: 0, wasser: [[1, 2, -21, 4.5]], art: 2, wand: [1, 2], streu: [.020, .105, .125], hell: .9, unruhe: .7, fliess: [0, 1], kasten: [-9.5, 5.5, -1, 8, -27.5, 5], fuell: 1.35, fall: [[1.06, 1.94, 4.42, .95, -24.02], [1.0, 2.0, .93, .42, -22.46], [1.0, 2.0, .40, WY, -20.96]] }
+  halle: { hoehe: 121, meer: 90 * G, wasser: [[-1, 1, -20, 14]], art: 0, streu: [.012, .040, .085], hell: .55, unruhe: .55, fliess: [0, -1], kasten: [-10, 10, -1, 7, -22, 15], fuell: .80, bel: 1.32, laub: [.17, .20, .085], laubH: .5 },
+  t5: { hoehe: 96, meer: 0, wasser: [[0, 2.7, -12.5, -2.5], [-1.05, 0, -9, -2.5]], art: 1, streu: [.006, .085, .135], hell: .85, unruhe: .85, fliess: [.25, .6], kasten: [-12.5, 5, -2, 6, -14, 5], fuell: .72, bel: .96, fall: [[.40, .92, 3.1, WY, -12.5]], ring: 1, laub: [.22, .27, .15], laubH: .8 },
+  t2: { hoehe: 31, meer: 0, wasser: [], art: 1, fliess: [0, 0], kasten: [-9.5, 7.5, -3.5, 5, -14, 5], fuell: .72, bel: .96 },
+  t8: { hoehe: 139, meer: 0, wasser: [[1, 2, -21, 4.5]], art: 2, wand: [1, 2], streu: [.020, .105, .125], hell: .9, unruhe: .7, fliess: [0, 1], kasten: [-9.5, 5.5, -1, 8, -27.5, 5], fuell: .72, bel: .96, fall: [[1.06, 1.94, 4.42, .95, -24.02], [1.0, 2.0, .93, .42, -22.46], [1.0, 2.0, .40, WY, -20.96]] }
 };
 const leer = (() => { const a = new THREE.DataTexture(new Uint8Array([140]), 1, 1, THREE.RedFormat), b = new THREE.DataArrayTexture(new Uint8Array(6).fill(90), 1, 1, 6); b.format = THREE.RedFormat; a.needsUpdate = b.needsUpdate = true; return { himmel: a, klein: b }; })();
 
@@ -68,10 +68,10 @@ class Raum3D {
     const [x, y, z, gi, ne, fo, sx, sy] = k, c = this.kam, e = c.projectionMatrix.elements, n = .05, F = 220, p0 = 1 / Math.tan(fo * G / 2), as = this.w / this.h;
     c.matrixWorld.makeRotationFromEuler(new THREE.Euler(ne * G, gi * G, 0, 'YXZ')).setPosition(x, y, z); if (b) c.matrixWorld.multiply(b); c.matrixWorldInverse.copy(c.matrixWorld).invert();
     e.fill(0); e[0] = p0; e[5] = p0 * as; e[8] = 1 - 2 * sx; e[9] = 2 * sy - 1; e[10] = -(F + n) / (F - n); e[11] = -1; e[14] = -2 * F * n / (F - n); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    const s = this.spk, M = new THREE.Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * WY, 0, 0, 1, 0, 0, 0, 0, 1); s.matrixWorld.copy(M).multiply(c.matrixWorld); s.matrixWorldInverse.copy(c.matrixWorldInverse).multiply(M); s.projectionMatrix.copy(c.projectionMatrix); s.projectionMatrixInverse.copy(c.projectionMatrixInverse);
+    const s = this.spk, M = new THREE.Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * (this.jetzt?.name === 'halle' ? -.006 : WY), 0, 0, 1, 0, 0, 0, 0, 1); s.matrixWorld.copy(M).multiply(c.matrixWorld); s.matrixWorldInverse.copy(c.matrixWorldInverse).multiply(M); s.projectionMatrix.copy(c.projectionMatrix); s.projectionMatrixInverse.copy(c.projectionMatrixInverse);
   }
   licht(h, raum) {
-    const g = this.g, T = tageslicht(h), S = sonnenstand(h, raum.d.meer), c = x => [x.r, x.g, x.b]; g.uSonne.value.copy(S); g.uSonneF.value.set(...c(T.sonne)); g.uZenit.value.set(...c(T.zenit)); g.uHorizont.value.set(...c(T.horizont)); g.uDunst.value.set(...c(T.dunst)); g.uBelicht.value = T.belichtung;
+    const g = this.g, T = tageslicht(h), S = sonnenstand(h, raum.d.meer), c = x => [x.r, x.g, x.b]; g.uSonne.value.copy(S); g.uSonneF.value.set(...c(T.sonne)); g.uZenit.value.set(...c(T.zenit)); g.uHorizont.value.set(...c(T.horizont)); g.uDunst.value.set(...c(T.dunst)); g.uBelicht.value = T.belichtung * (raum.d.bel || 1);
     g.uHimF.value.set(T.zenit.r * .34 + T.horizont.r * .29 + T.dunst.r * .06, T.zenit.g * .34 + T.horizont.g * .29 + T.dunst.g * .06, T.zenit.b * .34 + T.horizont.b * .29 + T.dunst.b * .06); g.uLampe.value.set(1, .60, .30).multiplyScalar(T.lampe * .75);
     const w = stundengewicht(h); g.uGewicht.value.set(...w); g.uGewicht2.value.set(w[4], 0);
     // Schattenkarte nur neu, wenn sich Sonne, Raum oder Höhe geändert haben

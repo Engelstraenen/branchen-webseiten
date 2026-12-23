@@ -40,14 +40,18 @@ def putz():
     g=fbm(21,2.7); m=fbm(22,1.8,1,1,4); f=fbm(23,.9,1,1,40); c=farbe(222,214,200); c=mix(c,farbe(236,230,219),stufe(-1.2,1.4,g)); c=mix(c,farbe(203,192,174),stufe(.5,2.6,m)*.42)
     zug=fbm(24,1.4,.35,1.,8); c+=(zug*.008+f*.007)[...,None]; lunker=stufe(3.0,3.6,fbm(25,.6,1,1,30,150)); c=mix(c,farbe(160,148,128),lunker*.5)
     h=m*.00045+f*.00010+zug*.00012-lunker*.0016; return c,normal(h,N/2.5),.78+.05*m-.05*stufe(0,2,g)
+def bruch(n,seed,streck=1.,neig=1.):
+    "Gebrochener Stein: jede Zelle eine eigene, schräge Fläche. Höhe (Streuung 1) und Abstand zur Bruchkante"
+    r=np.random.default_rng(seed);p=r.random((n,2))*N;q=np.concatenate([p+[i*N,j*N] for i in(-1,0,1) for j in(-1,0,1)]);from scipy.spatial import cKDTree
+    y,x=np.mgrid[0:N,0:N];v=np.stack([x.ravel(),y.ravel()],1)*[1,streck];d,i=cKDTree(q*[1,streck]).query(v,k=2,workers=-1);m=q[i[:,0]];k=i[:,0]%n;w=N/np.sqrt(n);g=r.normal(0,neig,(n,2));g[:,1]+=.5*neig
+    h=r.normal(0,.7,n)[k]+((np.stack([x.ravel(),y.ravel()],1)-m)/w*g[k]).sum(1);h=h.reshape(N,N);return (h-h.mean())/h.std(),(d[:,1]-d[:,0]).reshape(N,N)
 def fels():
-    a=fbm(31,2.5); k1,i1=zellen(26,32,1.5); k2,i2=zellen(150,33,1.6); r=np.random.default_rng(34)
-    d=fbm(35,2.6)*30; k1=warp(k1,d,np.roll(d,300,0)); k2=warp(k2,d*.6,np.roll(d,130,1)*.6)
-    grat=-np.abs(fbm(36,2.1,1,1.3,2)); block=r.random(26)[warp(i1.astype(float),d,np.roll(d,300,0)).round().astype(int)%26]
-    h=a*.055+grat*.085+stufe(0,60,k1)*.034+stufe(0,16,k2)*.014+fbm(37,1.7,1,1,24)*.0075+weich(block,3)*.05
-    hohl=h-weich(h,16); offen=h-weich(h,60)
-    c=farbe(196,188,174); c=mix(c,farbe(226,220,208),stufe(-.06,.08,offen)); c=mix(c,farbe(178,150,112),stufe(.4,2.0,fbm(38,2.4,1.4,.7))*.40); c=mix(c,farbe(122,116,106),stufe(.3,1.9,fbm(39,1.6,1,.8,3))*.35)
-    c*=(np.clip(1+hohl*5,.62,1.08))[...,None]; c+=(fbm(40,.7,1,1,50)*.018)[...,None]; return c,normal(weich(h,.6),N/4.),.9+0*h
+    # Kalkfels: große Bruchflächen, darin kleinere, Risse, senkrechte Wasserspuren
+    d=fbm(35,2.4)*16;e=np.roll(d,300,0);wa=lambda x,f:warp(x,d*f,e*f);h1,k1=bruch(34,31,.62);h2,k2=bruch(230,32,.8);h3,k3=bruch(1700,33,.9)
+    h1,k1=wa(h1,1),wa(k1,1);h2,k2=wa(h2,.8),wa(k2,.8);h3,k3=wa(h3,.4),wa(k3,.4);zone=stufe(-.8,.9,fbm(42,2.4))
+    h=weich(h1,1.2)*.085+weich(h2,.8)*.040*(.45+.8*zone)+h3*.0115*(.4+zone)+fbm(31,2.5)*.03+fbm(37,1.5,1,1,24)*.0045-np.exp(-(k1/2.2)**2)*.03-np.exp(-(k2/1.4)**2)*.010*zone
+    hohl=h-weich(h,14);offen=h-weich(h,70);c=farbe(186,179,166);c=mix(c,farbe(216,210,198),stufe(-.08,.12,offen));c=mix(c,farbe(176,150,116),stufe(.7,2.2,fbm(38,2.4,1.4,.7))*.35);c=mix(c,farbe(128,123,114),stufe(.3,1.9,fbm(39,2.,.35,2.6,2))*.45)
+    c*=(1+.05*h2*zone+.02*h3)[...,None];c*=(np.clip(1+hohl*4.2,.50,1.08))[...,None];c+=(fbm(40,.7,1,1,50)*.012)[...,None];return c,normal(weich(h,.6),N/4.),.9+0*h
 def leinen():
     y,x=np.mgrid[0:N,0:N]/N; n=128; sx=fbm(51,1.4,1,.12)*.18; sy=fbm(52,1.4,.12,1)*.18
     a=np.sin(np.pi*(x*n*2+sx)); b=np.sin(np.pi*(y*n*2+sy)); schach=np.sign(np.sin(np.pi*x*n)*np.sin(np.pi*y*n)); kette=(np.abs(a)**.6)*(schach>0)+(np.abs(b)**.6)*(schach<=0)

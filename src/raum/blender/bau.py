@@ -30,8 +30,12 @@ s=math.sqrt(ar[~E].sum()/max(au(X[~E]).sum(),1e-9)) # smart_project auf Meter br
 X[~E]*=s;X*=np.sqrt(G)[:,None,None]
 X[E]+=np.stack([I[E]*37.,np.zeros(E.sum())],1)[:,None,:]+[500,0]   # eigene Inseln auseinanderlegen
 uv.data.foreach_set('uv',X.astype('f').ravel());me.uv_layers.active=uv
-bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');GR=1024;bpy.ops.uv.pack_islands(rotate=True,scale=True,margin_method='FRACTION',margin=2.2/GR,shape_method='AABB');bpy.ops.object.mode_set(mode='OBJECT')
-uv=me.uv_layers['licht'];x=np.empty(len(F)*6,'f');uv.data.foreach_get('uv',x);X=x.reshape(-1,3,2);print('Lichtbild belegt',round(au(X.astype(float)).sum(),3),'Bereich',X.min(),X.max(),round(time.time()-t0),'s')
+GR=1024
+for rand in(2.2,1.4,.8): # sehr viele Inseln: schmalerer Abstand, bis alles hineinpasst
+    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(rotate=True,scale=True,margin_method='FRACTION',margin=rand/GR,shape_method='AABB');bpy.ops.object.mode_set(mode='OBJECT')
+    uv=me.uv_layers['licht'];x=np.empty(len(F)*6,'f');uv.data.foreach_get('uv',x);X=x.reshape(-1,3,2)
+    if X.max()<=1.001:break
+print('Lichtbild belegt',round(au(X.astype(float)).sum(),3),'Bereich',X.min(),X.max(),round(time.time()-t0),'s')
 V=np.concatenate([P[F].reshape(-1,3),N[F].reshape(-1,3),U[F].reshape(-1,2),X.reshape(-1,2),np.repeat(M,3)[:,None]],1).astype('f4');np.save(f'{AUS}/{RAUM}_fest.npy',V)
 def glasnetz():
     p,n,f=[],[],[];o=0

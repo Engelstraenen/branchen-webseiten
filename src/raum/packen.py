@@ -32,8 +32,8 @@ def licht(r):
     for i,g in enumerate(G):
         m=max(float(np.percentile(g,99.7)),1e-3);mx.append(m);b=(np.sqrt(np.clip(g/m,0,1))*255).round().astype('u1')
         if i==0:o[:1024]=b
-        else:k=i-1;o[1024+(k//2)*512:1536+(k//2)*512,(k%2)*512:(k%2)*512+512]=b
-    Image.fromarray(o).save(Z/f'{r}-licht.webp',quality=90,method=6);Image.fromarray(o).resize((512,1280),Image.LANCZOS).save(Z/f'{r}-licht-m.webp',quality=90,method=6)
+        else:k=i-1;b=b if b.shape[0]==512 else np.asarray(Image.fromarray(b).resize((512,512),Image.BOX));o[1024+(k//2)*512:1536+(k//2)*512,(k%2)*512:(k%2)*512+512]=b
+    Image.fromarray(o).save(Z/f'{r}-licht.webp',quality=80,method=6);Image.fromarray(o).resize((512,1280),Image.LANCZOS).save(Z/f'{r}-licht-m.webp',quality=82,method=6)
     p=W/'src/raum/js/licht.json';d=json.loads(p.read_text()) if p.exists() else {};d[r]=[round(x,4) for x in mx];p.write_text(json.dumps(d));print(r,'Licht',mx,(Z/f'{r}-licht.webp').stat().st_size//1024,'KB')
 for r in sys.argv[1:]:
     netz(r)

@@ -37,7 +37,7 @@ float kaustik(vec2 p,float t){vec2 q=mod(p*5.2,6.28318)-250.,i=q;float c=1.;for(
 #if ART==0
 const vec3 SIG=vec3(.95,.30,.17);
 #else
-const vec3 SIG=vec3(1.05,.165,.080);
+const vec3 SIG=vec3(1.15,.19,.075);
 #endif
 // Boden und Wände unter Wasser: nächster Treffer entlang d ab o
 void treffer(vec3 o,vec3 d,out float t,out vec3 n){t=1e5;n=vec3(0.,1.,0.);float k;vec3 q;
@@ -66,13 +66,13 @@ void main(){vec3 A=cameraPosition-vW;float weit=length(A);vec3 V=A/weit;vec2 p=v
  vec2 st=gl_FragCoord.xy/uAufl;vec4 vn=viewMatrix*vec4(N.x,0.,N.z,0.);vec2 ver=vec2(vn.x,-abs(vn.z)*.9+N.x*.0)*.62/(1.+weit*.09);
  vec3 r=reflect(-V,N);r.y=abs(r.y);vec3 sp=uSpiegelAn>.5?textureLod(uSpiegel,clamp(st+ver,.002,.998),uMip+min(2.2,weit*.10)).rgb:himmel(r,.1);
  vec3 R=refract(-V,N,.7502);float t;vec3 bn;vec3 o=vec3(vW.x,vW.y,vW.z);treffer(o,R,t,bn);t=clamp(t,0.,12.);vec3 H=o+R*t;float tief=WY_-H.y;
- vec3 sw=-refract(-uSonne,vec3(0.,1.,0.),.7502);vec3 e=H+sw*(tief/max(sw.y,.2));float sh=sonnenschatten(vec3(e.x,WY_,e.z),vec3(0.,1.,0.));
+ vec3 sw=-refract(-uSonne,vec3(0.,1.,0.),.7502);vec3 e=H+sw*(tief/max(sw.y,.2));vec2 sa=vec2(.10,.04)*min(1.,tief+.2);float sh=(sonnenschatten(vec3(e.x+sa.x,WY_,e.z+sa.y),vec3(0.,1.,0.))+sonnenschatten(vec3(e.x-sa.y,WY_,e.z+sa.x),vec3(0.,1.,0.))+sonnenschatten(vec3(e.x-sa.x*.7,WY_,e.z-sa.x*.8),vec3(0.,1.,0.)))/3.;
  vec2 uv=abs(bn.y)>.5?H.xz:(abs(bn.x)>.5?H.zy:H.xy);vec2 pl=vec2(.6,1.2);vec2 fu=abs(fract(uv/pl)-.5)*pl;float fg=smoothstep(.006,.002,min(pl.x*.5-fu.x,pl.y*.5-fu.y))*exp(-weit*.12);
- vec3 a=texture(uTex,vec3(uv*.6+floor(uv.x/pl.x)*.37,0.)).rgb;a=a*a*vec3(.70,.76,.80);a*=1.-fg*.35;
+ vec3 a=texture(uTex,vec3(uv*.6+floor(uv.x/pl.x)*.37,0.)).rgb;a=a*a*vec3(.42,.50,.56);a*=1.-fg*.35;
 #if ART==0
  a*=vec3(.105,.155,.205);
 #endif
- float ks=kaustik(e.xz*.9+n*.06*tief,uZeit*.55);float kk=mix(1.,.50+ks*1.5,smoothstep(.02,.35,tief)*exp(-weit*.02));
+ float ks=kaustik(e.xz*.9+n*.06*tief,uZeit*.55);float kk=mix(1.,.34+ks*2.3,smoothstep(.02,.35,tief)*exp(-weit*.02));
  float nl=abs(bn.y)>.5?max(sw.y,0.):max(dot(bn,sw),0.);float ein=1.-(.02+.98*pow(1.-max(uSonne.y,0.),5.));
  vec3 licht=uSonneF*sh*nl*ein*kk*exp(-SIG*tief/max(sw.y,.3))*smoothstep(0.,.08,uSonne.y)+uHimF*uHell*(abs(bn.y)>.5?.80:.5)*exp(-SIG*tief*1.25)+uLampe*vec3(.9,.75,.5)*uHell*.25;
  float shO=sonnenschatten(vec3(vW.x,WY_,vW.z),vec3(0.,1.,0.));
