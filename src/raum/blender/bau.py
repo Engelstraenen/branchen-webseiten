@@ -1,9 +1,9 @@
-"""Blender ohne Fenster: baut einen Raum, wickelt das Lichtbild ab, rechnet Himmel, Rückstrahlung der Sonne und Lampen mit Cycles.
-Blender -b -P src/raum/blender/bau.py -- <raum> <ordner> [form|licht|foto] [--proben n]"""
+"""Blender ohne Fenster: baut einen Raum, wickelt das Lichtbild ab, schreibt Netz, Glas und Blätter für licht.py und packen.py.
+Blender -b -P src/raum/blender/bau.py -- <raum> <ordner> [form|foto] [--proben n]"""
 import bpy, sys, os, math, json, time, numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from bausatz import *; import raeume
-A=sys.argv[sys.argv.index('--')+1:];RAUM,AUS,ART=A[0],A[1],A[2] if len(A)>2 else 'licht';PROBEN=int(A[A.index('--proben')+1]) if '--proben' in A else 512;os.makedirs(AUS,exist_ok=True)
+A=sys.argv[sys.argv.index('--')+1:];RAUM,AUS,ART=A[0],A[1],A[2] if len(A)>2 else 'form';PROBEN=int(A[A.index('--proben')+1]) if '--proben' in A else 512;os.makedirs(AUS,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;t0=time.time()
 R=raeume.RAEUME[RAUM]();print('Formen',len(R['L']),round(time.time()-t0),'s')
 P,N,U,F,M,G,E,I=[],[],[],[],[],[],[],[];o=0;ui=0
@@ -37,7 +37,7 @@ def glasnetz():
     p,n,f=[],[],[];o=0
     for g in R['glas']:p.append(g['P']);n.append(g['N']);f.append(g['F']+o);o+=len(g['P'])
     return (np.concatenate(p),np.concatenate(n),np.concatenate(f)) if p else (np.zeros((0,3)),np.zeros((0,3)),np.zeros((0,3),int))
-gp,gn,gf=glasnetz();np.savez(f'{AUS}/{RAUM}_rest.npz',gp=gp,gn=gn,gf=gf,blatt=R['blatt'])
+gp,gn,gf=glasnetz();np.savez(f'{AUS}/{RAUM}_rest.npz',gp=gp,gn=gn,gf=gf,blatt=R['blatt'],wasserflaeche=json.dumps(R.get('flaechen',[])),lampen=json.dumps(R['lampen']))
 if ART=='form':sys.exit()
 # --- Stoffe und Umgebung ---
 def stoff(name,a,emit=None):
@@ -73,22 +73,4 @@ if ART=='foto': # Kontrollbild mit Cycles, Kamera wie im Storyboard
     richte(16.2 if RAUM=='halle' else 13);li.energy=9;bg.inputs[1].default_value=1.;
     for q in la:q.hide_render=True
     sc.render.resolution_x=1200;sc.render.resolution_y=664;cy.use_denoising=True;sc.view_settings.view_transform='AgX';sc.render.filepath=f'{AUS}/{RAUM}_foto.png';bpy.ops.render.render(write_still=True);sys.exit()
-# --- Lichtbilder ---
-nt_=[]
-def ziel(n):
-    im=bpy.data.images.new('b',n,n,float_buffer=True,alpha=False);im.colorspace_settings.name='Non-Color'
-    for m in me.materials:
-        nd=m.node_tree.nodes.get('ziel') or m.node_tree.nodes.new('ShaderNodeTexImage');nd.name='ziel';nd.image=im;m.node_tree.nodes.active=nd
-    return im
-for q in bpy.context.selected_objects:q.select_set(False)
-ob.select_set(True);bpy.context.view_layer.objects.active=ob
-def backe(name,n,direkt,indirekt,proben):
-    im=ziel(n);cy.samples=proben;f={'COLOR'};bpy.ops.object.bake(type='DIFFUSE',pass_filter=({'DIRECT'} if direkt else set())|({'INDIRECT'} if indirekt else set()),margin=6,margin_type='EXTEND',use_clear=True)
-    a=np.empty(n*n*4,'f');im.pixels.foreach_get(a);a=a.reshape(n,n,4)[:,:,:3];np.save(f'{AUS}/{RAUM}_{name}.npy',a.astype('f2'));print('Licht',name,'Mittel',a.mean((0,1)).round(3),'max',np.percentile(a,99.8).round(2),round(time.time()-t0),'s',flush=True)
-def nur(himmel,h,lampen):
-    bg.inputs[1].default_value=1. if himmel else 0;so.hide_render=h is None
-    if h is not None:richte(h)
-    for q in la:q.hide_render=not lampen
-nur(True,None,False);backe('himmel',1024,True,True,PROBEN)
-for h in(8,10.5,13,15.5,18):nur(False,h,False);backe(f'sonne{h}',512,False,True,PROBEN)
-nur(False,None,True);backe('lampe',512,True,True,PROBEN*2)
+# Lichtbilder rechnet licht.py auf der Grafikkarte

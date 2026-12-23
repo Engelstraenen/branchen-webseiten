@@ -37,7 +37,7 @@ float kaustik(vec2 p,float t){vec2 q=mod(p*5.2,6.28318)-250.,i=q;float c=1.;for(
 #if ART==0
 const vec3 SIG=vec3(.95,.30,.17);
 #else
-const vec3 SIG=vec3(.92,.115,.058);
+const vec3 SIG=vec3(1.05,.165,.080);
 #endif
 // Boden und Wände unter Wasser: nächster Treffer entlang d ab o
 void treffer(vec3 o,vec3 d,out float t,out vec3 n){t=1e5;n=vec3(0.,1.,0.);float k;vec3 q;
@@ -68,7 +68,7 @@ void main(){vec3 A=cameraPosition-vW;float weit=length(A);vec3 V=A/weit;vec2 p=v
  vec3 R=refract(-V,N,.7502);float t;vec3 bn;vec3 o=vec3(vW.x,vW.y,vW.z);treffer(o,R,t,bn);t=clamp(t,0.,12.);vec3 H=o+R*t;float tief=WY_-H.y;
  vec3 sw=-refract(-uSonne,vec3(0.,1.,0.),.7502);vec3 e=H+sw*(tief/max(sw.y,.2));float sh=sonnenschatten(vec3(e.x,WY_,e.z),vec3(0.,1.,0.));
  vec2 uv=abs(bn.y)>.5?H.xz:(abs(bn.x)>.5?H.zy:H.xy);vec2 pl=vec2(.6,1.2);vec2 fu=abs(fract(uv/pl)-.5)*pl;float fg=smoothstep(.006,.002,min(pl.x*.5-fu.x,pl.y*.5-fu.y))*exp(-weit*.12);
- vec3 a=texture(uTex,vec3(uv*.6+floor(uv.x/pl.x)*.37,0.)).rgb;a=a*a*vec3(1.05,1.08,1.1);a*=1.-fg*.35;
+ vec3 a=texture(uTex,vec3(uv*.6+floor(uv.x/pl.x)*.37,0.)).rgb;a=a*a*vec3(.70,.76,.80);a*=1.-fg*.35;
 #if ART==0
  a*=vec3(.105,.155,.205);
 #endif

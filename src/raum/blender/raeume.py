@@ -168,4 +168,54 @@ def suite5():
     # Fels hinter dem Fenster
     L.append(felsblock([(-7.5,-2.7,-.5,4.2,-15.2,-13.4)],ziel=1500,aufl=.09,seed=7,rau=.09,rund=.2,m='naturstein',gew=.4))
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[(0,XR,-1.4,ZF,ZN)],lampen=[(-7.4,H-.04,-10.25,8.,.06,5.),(-6.48,.72,-9.18,.14,.14,26.),(-6.48,.72,-6.32,.14,.14,26.),(-9.5,H-.04,-6.7,.3,5.5,2.2)])
-RAEUME=dict(halle=halle,t5=suite5)
+def zimmer(L,glas,x0,z0,z1,H=3.5,fenster=False,decke=True):
+    "Rohbau eines Zimmers zur Terrasse: Vorderkante x=-2,95, offene Glaswand, Flügel nach hinten geschoben (z0 hinten, z1 vorn)"
+    L+=[Q(x0+.1,-2.95,-.3,0,z0,z1,'boden',.003,1.3),Q(x0,x0+.2,0,H,z0-.2,z1+.2,'putz',.01),Q(-11.8 if x0<-11 else x0,-2.95,0,H,z1,z1+.2,'putz',.01),Q(x0,-2.55,0,H,z0-.25,z0,'putz',.01),Q(-2.95,-2.52,-.3,-.012,z0+.3,z1,'metall',.002),Q(-2.98,-2.50,H-.03,H+.001,z0+.3,z1,'metall',.002),Q(-2.62,-1.85,0,H+.5,z0-.35,z0+.35,'putz',.014)]
+    for i in range(4):L.append(Q(-2.95+i*.137,-2.95+i*.137+.018,-.05,.0,z0+.3,z1,'metall',.002))
+    for i in range(3):glasfeld(-2.87+i*.137,-2.87+i*.137,.004,H-.02,z0+.35+i*.07,z0+2.15+i*.07,glas,L,.05)
+def bruestung(L,x,z0,z1,y=.92):
+    z=z1
+    while z>z0+.05:
+        e=max(z0,z-1.9);L+=[Q(x,x+.38,-.6,y-.06,e+.0015,z-.0015,'terrasse',.006,1.1,faser=2),Q(x-.03,x+.41,y-.06,y,e+.0015,z-.0015,'kante',.008,1.2,faser=2)];z=e
+def platten(L,x0,x1,z0,z1,bx,bz):
+    nx=max(1,round((x1-x0)/bx));nz=max(1,round((z1-z0)/bz))
+    for i in range(nx):
+        for j in range(nz):L.append(Q(x0+(x1-x0)*i/nx+.002,x0+(x1-x0)*(i+1)/nx-.002,-.08,0,z0+(z1-z0)*j/nz+.002,z0+(z1-z0)*(j+1)/nz-.002,'terrasse',.005,1.2,faser=2))
+    L.append(Q(x0,x1,-.5,-.085,z0,z1,'putz',.004,.3))
+def nacht(L,x,zz):
+    for z in zz:L+=[Q(x-.22,x+.22,.12,.46,z-.22,z+.22,'nuss',.006),Q(x-.18,x+.18,.0,.12,z-.18,z+.18,'nuss',.004)]+lampe(x,.46,z)
+setze=lambda n,w,x,z:[schieben(drehen(k,w),x,0,z) for k in n]
+def suite2():
+    "Terrasse 2 (S2): kleines Zimmer, trockene Terrasse, Brüstung mit Lücke, Treppe mit Geländer hinunter zum Steg"
+    L,glas=[],[];H=3.2;platten(L,-2.52,3.0,-10.9,4.5,1.38,1.54);zimmer(L,glas,-8.5,-10.6,-3.,H);L+=[Q(-8.7,-2.42,H,H+.45,-10.95,-2.7,'decke',.012)]
+    bruestung(L,3.0,-4.6,4.5);bruestung(L,3.0,-10.9,-6.0)
+    for i in range(12):L.append(Q(3.0+i*.31,3.0+i*.31+.345,-.62-.17*i,-.0-.17*i if i else -.004,-5.98,-4.62,'terrasse',.008,1.1,faser=2))
+    L+=[Q(3.38,6.8,-3.2,-2.2,-6.4,-5.99,'putz',.01,.4)]
+    # Handlauf aus Eisen
+    a=np.array([3.10,.98,-4.74]);b=np.array([6.6,.98-.17/.31*3.5,-4.74]);L+=[rohr(np.array([a+[-.25,0,0],a,a+(b-a)*.5,b]),.017,'schwarz',10)]
+    for t in(.02,.32,.64,.97):q=a+(b-a)*t;L.append(rohr(np.array([q,q-[0,.98,0]]),.012,'schwarz',8))
+    L+=bett(-7.35,-7.4,b=1.8);nacht(L,-7.2,(-8.75,-6.05))
+    L+=[Q(-5.0,-3.5,.71,.745,-10.42,-9.85,'eiche',.006),Q(-4.96,-4.91,0,.71,-10.38,-9.9,'eiche',.005),Q(-3.59,-3.54,0,.71,-10.38,-9.9,'eiche',.005),Q(-4.91,-3.59,.60,.71,-10.38,-10.35,'eiche',.004)]+stuhl(-4.25,-9.6,168)
+    L.append(Q(-8.0,-3.5,.001,.013,-8.9,-5.4,'creme',.005,1.2))
+    L+=setze(sessel(b=.70,t=.78,seed=21),70,.15,-7.9)+setze(sessel(b=.70,t=.78,seed=23),104,.35,-9.6)+beistell(.75,-8.75,.27,.40)
+    L.append(felsblock([(-2.7,3.5,-1.,2.6,-13.6,-11.05),(-2.7,1.2,2.,3.9,-13.8,-11.6),(3.0,4.6,-2.,1.0,-13.4,-11.4)],ziel=6500,seed=12,rau=.10,rund=.25,aufl=.07))
+    return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[],lampen=[(-6.0,H-.04,-10.3,4.,.06,4.),(-7.2,.72,-8.75,.14,.14,24.),(-7.2,.72,-6.05,.14,.14,24.)])
+def suite8():
+    "Haus an der Quelle (S8): zwei Schlafzimmer nebeneinander, Rinne in der Terrasse, dahinter höher als das Dach der Bogen mit der Quelle"
+    L,glas=[],[];H=3.5;Z=-21.;platten(L,-2.52,.84,Z,4.5,1.68,1.6);platten(L,2.16,3.0,Z,4.5,.84,1.6)
+    zimmer(L,glas,-9.2,-10.6,-3.);zimmer(L,glas,-9.2,-18.8,-11.35);L+=[Q(-9.4,-2.42,H,H+.5,-19.3,-2.7,'decke',.012)]
+    z=4.5
+    while z>Z+.05:
+        e=max(Z,z-1.6)
+        for a,b in((.84,1.0),(2.0,2.16)):L.append(Q(a+.002,b,-.6,0,e+.0015,z-.0015,'kante',.008,1.2,faser=2))
+        z=e
+    L+=[Q(1.0,2.0,-.55,-.42,Z,4.5,'kante',.004,1.),Q(.84,2.16,-.6,0,4.5,4.7,'kante',.01)]
+    bruestung(L,3.0,Z-1.5,4.5)
+    for z in(-6.8,-15.1):L+=bett(-6.9,z,seed=int(-z));nacht(L,-6.76,(z-1.43,z+1.43));L.append(Q(-8.6,-3.4,.001,.013,z-1.9,z+1.9,'creme',.005,1.1))
+    L+=setze(sessel(b=.74,t=.80,seed=31),82,-.35,-6.1)+setze(sessel(b=.74,t=.80,seed=33),98,-.35,-7.7)
+    # Schwellen der Rinne zum Bogen hinauf
+    for y,z0,z1 in((.42,Z-1.5,Z),(.95,Z-3.1,Z-1.5)):L+=[Q(1.0,2.0,-.6,y-.05,z0,z1,'nass',.02,1.),Q(.72,1.0,-.6,y+.12,z0,z1,'kante',.02,1.),Q(2.0,2.28,-.6,y+.12,z0,z1,'kante',.02,1.)]
+    a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.12,5.45,5.9,b,a),(1.88,2.1,5.45,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=13000,seed=21,rau=.10,rund=.10,aufl=.075,gew=.5))
+    L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=3000,seed=25,rau=.16,rund=.75,aufl=.07),felsblock([(2.3,4.6,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=3000,seed=27,rau=.13,rund=.35,aufl=.07)]
+    return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[(1.0,2.0,Z,4.5)],lampen=[(-6.0,H-.04,-10.35,5.,.06,4.),(-6.0,H-.04,-18.5,5.,.06,4.)]+[(-6.76,.72,z+d,.14,.14,24.) for z in(-6.8,-15.1) for d in(-1.43,1.43)])
+RAEUME=dict(halle=halle,t5=suite5,t2=suite2,t8=suite8)

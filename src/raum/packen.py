@@ -24,7 +24,7 @@ def netz(r):
         teile.append(np.concatenate([o.view('u1').reshape(-1,8),d.view('u1').reshape(-1,8)],1).tobytes());kopf.update(blattM=mi.tolist(),blattH=ha.tolist())
     j=json.dumps(kopf).encode();j+=b' '*(-len(j)%4);(A/f'{r}.roh').write_bytes(np.array([len(j)],'u4').tobytes()+j+b''.join(teile));print(r,kopf['punkte'],'Punkte',kopf['dreiecke'],'Dreiecke')
 def licht(r):
-    f=lambda n:np.load(A/f'{r}_{n}.npy').astype(float).mean(2)[::-1]
+    f=lambda n:np.load(A/f'{r}_{n}.npy').astype(float)[::-1]
     def glatt(a,s): # kantentreu entrauschen
         m=nd.median_filter(a,3);b=nd.gaussian_filter(m,s);k=np.exp(-((m-b)/(.10*b+.01))**2);return m*(1-k)+b*k
     G=[glatt(f('himmel'),1.1)]+[glatt(f(f'sonne{h}'),.8) for h in STUNDEN]+[glatt(f('lampe'),.8)];mx=[]

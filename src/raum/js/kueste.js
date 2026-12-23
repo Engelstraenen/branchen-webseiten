@@ -17,7 +17,7 @@ function block(z, y, w, h) { // nächste Zelle → Vorsprung mit eigener Neigung
 const LINIE = [[80, 22], [45, 15], [22, 7], [8, 3.4], [-12, 2.2], [-20, .4], [-32, .6], [-46, 5], [-62, 13], [-84, 21], [-105, 18], [-135, 6], [-200, -40], [-330, -50], [-480, 25], [-640, 175], [-800, 330], [-900, 352], [-1010, 300], [-1250, 60], [-1800, -200], [-2600, 200], [-3600, 1150], [-4400, 1750], [-5000, 1650], [-6000, 300]];
 const linie = z => { for (let i = 1; i < LINIE.length; i++) if (z >= LINIE[i][0]) { const [a, x] = LINIE[i - 1], [b, y] = LINIE[i], t = (z - a) / (b - a); return x + (y - x) * (t * t * (3 - 2 * t) * .6 + t * .4); } return LINIE.at(-1)[1]; };
 export const HANG = .66; // Meter landeinwärts je Meter Höhe
-const TERRASSEN = [[96, 0, -12.95, 7, 9], [31, 0, -12.95, 7, 9], [139, 0, -14, 7, 9], [121, 46, -11.5, 62, 34]];
+const TERRASSEN = [[96, 0, -12.95, 7, 9], [31, 0, -12.95, 7, 9], [139, 0, -30, 7, 10], [121, 46, -11.5, 62, 34]];
 export const versatz = h => (96 - h) * HANG;   // so weit steht eine Terrasse vor der Grundlinie
 const spaltung = z => Math.max(.45, Math.abs(z) * .0165);
 
@@ -104,14 +104,14 @@ float ufer(float z){float s=z>-12.?(75.-z)/87.*uZV:uZV+log(max(1.,-z/12.))/6.214
 vec2 w2(vec2 p){return texture(uWelle,p).xy-.5;}
 void main(){vec3 A=vW-cameraPosition;float d=length(A);vec3 V=-A/d;vec2 p=vK;float h=cameraPosition.y-vW.y;
  float land=vK.x-ufer(vK.y);
- vec2 n=w2(p*.047+uZeit*vec2(.006,.011))*.62*exp(-d*.0011)+w2(p.yx*.0132+uZeit*vec2(-.0024,.0041))*.50*exp(-d*.00038)+w2(p*.19+uZeit*vec2(.021,.03))*.42*exp(-d*.0055)+w2(p*.0031+.3+uZeit*.0006)*.16*exp(-d*.00012);
+ vec2 n=w2(p*.047+uZeit*vec2(.006,.011))*.40*exp(-d*.0011)+w2(p.yx*.0132+uZeit*vec2(-.0024,.0041))*.34*exp(-d*.00038)+w2(p*.19+uZeit*vec2(.021,.03))*.34*exp(-d*.0045)+w2(p*.0031+.3+uZeit*.0006)*.16*exp(-d*.00012);
  float flaute=texture(uWelle,p*.00055+.2).b*.6+texture(uWelle,p.yx*.0017+.7).b*.4;n*=.62+.75*flaute;
  vec3 N=normalize(vec3(n.x,1.,n.y));float sg=.10+.10*flaute;float nv=max(V.y,.004);
  float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);F=min(F,.62);F*=1./(1.+sg*2.2);
  vec3 r=reflect(-V,N);r.y=abs(r.y)+sg*.55;vec3 spg=himmel(normalize(r),.45);
  float licht=smoothstep(-.02,.5,uSonne.y);vec3 kern=uHimF*vec3(.010,.052,.118)+uSonneF*licht*vec3(.0022,.0125,.0245);
  float seicht=smoothstep(34.,1.,land+flaute*14.-6.)*exp(-d*.0009);float grund=smoothstep(.45,.62,texture(uWelle,p*.021).b);kern=mix(kern,(uHimF*.35+uSonneF*licht*.55)*mix(vec3(.035,.20,.215),vec3(.03,.085,.085),grund),seicht*.85);
- vec3 L=kern*(.86+.28*flaute)*(1.+n.x*.6)*(1.-F)+spg*F;
+ vec3 L=kern*(.86+.28*flaute)*(1.+n.x*.35)*(1.-F)+spg*F;
  vec3 hv=normalize(uSonne+V);float a2=mix(.0016,.022,clamp(d*.00035,0.,1.)+.1);vec3 Ng=normalize(vec3(n.x*1.2,1.,n.y*1.2));float nh=max(dot(Ng,hv),0.);float D=a2/(3.1416*pow(nh*nh*(a2-1.)+1.,2.));
  L+=uSonneF*smoothstep(0.,.03,uSonne.y)*min(D,60.)*(.02+.98*pow(1.-max(dot(V,hv),0.),5.))*.20/max(.12,nv+.15);
  float br=smoothstep(4.5,.0,land+(texture(uWelle,p*.05+uZeit*.012).b-.5)*9.+sin(uZeit*.5+p.y*.09)*1.2);float sch=br*smoothstep(.45,.75,texture(uWelle,p*.13-uZeit*.01).b+br*.2)*step(0.,d);
