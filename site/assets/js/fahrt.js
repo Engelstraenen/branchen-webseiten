@@ -109,6 +109,8 @@
   const B = 2 * Math.PI * (tag - 81) / 364, glei = (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)) / 60;
   const halb = Math.acos((Math.sin(-.01454) - Math.sin(br) * Math.sin(dek)) / (Math.cos(br) * Math.cos(dek))) * 12 / Math.PI, sommer = -new Date().getTimezoneOffset() / 60 > 1 ? 1 : 0;
   const unter = 12 + (15 - 13.7) / 15 - glei + halb + sommer, uhr = h => `${Math.floor(h + 1e-6)}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
+  /* Verlässt die Bühne oben das Bild, blendet der Dachtext aus, bevor er das Logo erreicht */
+  { const s = $('.schacht'), w = $('#dach .wort'); addEventListener('scroll', () => { const weg = scrollY - (s.offsetTop + s.offsetHeight - innerHeight), m = weg > 1 ? `linear-gradient(180deg, transparent ${Math.round(weg) + 74}px, #000 ${Math.round(weg) + 124}px)` : ''; if (w.style.maskImage !== m) w.style.maskImage = m; }, { passive: true }); }
   const st = $('#stunde'), dach = $('#dach'), licht = () => {
     const h = +st.value, d = h - unter; $('.uhr').textContent = uhr(h); st.setAttribute('aria-valuetext', `${uhr(h)} Uhr`); wahl._pool = uhr(h);
     $('.sonne-text').textContent = d < -.5 ? `Sonnenuntergang heute um ${uhr(unter)}, ${uhr(-d)} Stunden vorher` : d <= .5 ? 'Die Sonne geht gerade unter.' : 'Es ist dunkel, das Becken ist beleuchtet.';
