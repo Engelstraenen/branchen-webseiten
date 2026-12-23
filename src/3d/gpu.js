@@ -1,0 +1,6 @@
+(async()=>{const R=h._.R,gl=R.getContext(),x=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!x)return'kein Zeitmesser';const aus={},warte=()=>new Promise(r=>setTimeout(r,16));
+const mess=async(z,vor)=>{vor&&vor();const t=[],c=[];for(let i=0;i<9;i++){const q=gl.createQuery();gl.beginQuery(x.TIME_ELAPSED_EXT,q);const a=performance.now();h._.zeichne({maus:[0,0],...z,zeit:i*.02+Math.random()});c.push(performance.now()-a);gl.endQuery(x.TIME_ELAPSED_EXT);gl.flush();for(let k=0;k<60&&!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE);k++)await warte();t.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6)}t.sort((a,b)=>a-b);c.sort((a,b)=>a-b);return t[1].toFixed(1)+' / '+t[4].toFixed(1)+' ms GPU, '+c[4].toFixed(1)+' CPU'}
+const M=[];h._.szene&&h._.szene.traverse(m=>m.isMesh&&M.push(m));
+for(const[n,z]of Object.entries({leer:{s:2,auf:0,ziel:'512'},tag:{s:0,auf:0,tief:0,nacht:0},nacht:{s:0,nacht:1},nah:{s:1,nacht:0},s15:{s:1.5},auf5:{s:1,auf:.5},auf1:{s:1,auf:1},tief1:{auf:1,tief:1}}))aus[n]=await mess(z)
+if(window.EINZEL){aus.teile=[];for(const m of M){const g=m.geometry,l=(g.index?g.index.count/3:0)*(g.instanceCount||1);aus.teile.push(Math.round(l/1000)+'k')}aus.teile=aus.teile.join(' ')}
+return aus})()

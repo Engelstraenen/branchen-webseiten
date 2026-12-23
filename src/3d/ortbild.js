@@ -1,0 +1,2 @@
+(async()=>{const mal=(z,l,farbe)=>{h._.zeichne(z);document.querySelectorAll('.k').forEach(e=>e.remove());for(const a of l){const o=h.ort(...a);const d=document.createElement('div');d.className='k';d.style.cssText=`position:fixed;box-sizing:border-box;border:2px solid ${a[1]?'#f0f':'#0ff'};left:${o.x}px;top:${o.y}px;width:${o.b}px;height:${o.h}px`;document.body.append(d)}};window.mal=mal;
+mal({s:0,auf:0,tief:0,nacht:0,ziel:'512',maus:[.4,-.3],zeit:1},[['512'],['512','mitte'],['308'],['308','mitte'],['101'],['101','mitte'],['bogen']])})()

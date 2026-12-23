@@ -1,0 +1,7 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Haus-Test</title><style>html,body{margin:0;height:100%;background:#999}canvas{width:100vw;height:100vh;display:block}#r{position:fixed;border:1px solid red;pointer-events:none}</style><canvas id="c"></canvas><div id="r" hidden></div>
+<script src="../../site/assets/js/haus3d.js"></script><script>
+let z={s:0,nacht:0,auf:0,tief:0,ziel:'512',maus:[0,0],zeit:3},h;const p=new URLSearchParams(location.search)
+fetch('../inhalt.json').then(r=>r.json()).then(async j=>{const raeume=[],t=['gruen','creme','rose'];for(const e in j.etagen){let a=1;j.etagen[e].forEach((b,i)=>{raeume.push({nr:e+String(a).padStart(2,'0'),etage:+e,achse:a,breite:b,art:b==2?'zimmer':b==5?'seesuite':e==5?'suite':'salon',ton:t[(i+ +e)%3]});a+=b})}
+window.raeume=raeume;const t0=performance.now();window.h=h=Haus3D(document.getElementById('c'),{raeume,farben:j.farben,handy:innerWidth<800,pruefen:true});await h.bereit;window.zeitBereit=performance.now()-t0;h.setze(z);window.fertig=1;await h.zimmer;window.zimmerDa=1
+if(p.has('lauf')){const f=t=>{h.setze({...z,zeit:t/1000});requestAnimationFrame(f)};requestAnimationFrame(f)}})
+</script></html>
