@@ -22,17 +22,26 @@ export const versatz = h => (96 - h) * HANG;   // so weit steht eine Terrasse vo
 const spaltung = z => Math.max(.45, Math.abs(z) * .0165);
 
 export async function baueKueste(klein) {
-  const NS = klein ? 290 : 430, NZ = klein ? 210 : 340, YM = 236, ZV = klein ? 44 : 64;
+  const NS = klein ? 290 : 430, NZ = klein ? 230 : 390, YM = 236, ZV = klein ? 44 : 64;
   const zs = new Float32Array(NS); for (let i = 0; i < NS; i++) zs[i] = i < ZV ? 75 - i / ZV * 87 : -12 * Math.pow(500, (i - ZV) / (NS - 1 - ZV));
   const spalte = z => z > -12 ? (75 - z) / 87 * ZV : ZV + Math.log(Math.max(1, z / -12)) / Math.log(500) * (NS - 1 - ZV);
-  const X = new Float32Array(NS * NZ), Y = new Float32Array(NZ); for (let j = 0; j < NZ; j++) Y[j] = -2 + (YM + 2) * j / (NZ - 1);
+  const X = new Float32Array(NS * NZ), Y = new Float32Array(NZ);
+  // Höhenzeilen: dicht, wo die Terrassen stehen, sonst weiter
+  const LU = new Float32Array(2049); { let s = 0; for (let e = 0; e < 2048; e++) { const y = -2 + (YM + 2) * (e + .5) / 2048, b = (m, r) => st(r + 7, r, Math.abs(y - m)); s += 1 + 3 * b(99, 11) + 1.2 * b(35, 9) + 1.2 * b(145, 10); LU[e + 1] = s; } for (let e = 0; e < 2049; e++) LU[e] /= s; }
+  const zeile = y => { const c = Math.min(2047.999, Math.max(0, (y + 2) / (YM + 2) * 2048)), e = c | 0; return (LU[e] + (LU[e + 1] - LU[e]) * (c - e)) * (NZ - 1); };
+  for (let j = 0, e = 0; j < NZ; j++) { const v = j / (NZ - 1); while (e < 2047 && LU[e + 1] < v) e++; Y[j] = -2 + (YM + 2) * (e + (v - LU[e]) / (LU[e + 1] - LU[e])) / 2048; }
+  const grat = (a, b, c) => Math.pow(1 - Math.abs(rausch(a, b, c)), 3) - .4;
   for (let i = 0; i < NS; i++) {
     const z = zs[i], d = Math.max(6, Math.abs(z)), sp = i ? Math.abs(zs[i] - zs[i - 1]) : 1, fern = st(90, 700, d), lauf = linie(z), gipfel = z < -2000 ? 120 : z < -400 ? 185 : 400;
     for (let j = 0; j < NZ; j++) {
       const y = Y[j]; let x = lauf - (y - 96) * HANG, w = 0;
       // Bänke und Wände: mal steil, mal flach
       const bn = rausch(z / 60 + 5, y / 46, 1.7) * 2; w += Math.sin((y + bn * 9) / 15 * 1.6) * (1.5 + 1.2 * fern) * (.7 + .5 * rausch(z / 34, 3.1, y / 60));
-      if (sp < 9) { const nah = 1 - fern; w += (block(z + y * .3, y, 13, 11) * 1.3 + (sp < 3 ? block(z - y * .2 + 40, y, 5, 5.6) * 1.9 + (Math.pow(1 - Math.abs(rausch(z / 5.5, y / 17, 6.3)), 3) - .4) * 3.6 : 0) + (sp < 1.6 ? block(z + 7, y + 9, 2.3, 2.6) * 1.25 + (Math.pow(1 - Math.abs(rausch(z / 2.1, y / 5.2, 8.1)), 3) - .4) * 1.5 : 0)) * (.35 + .65 * nah + fern * 1.4); }
+      if (sp < 9) { const nah = 1 - fern; w += (block(z + y * .3, y, 13, 11) * 1.3 + (sp < 3 ? block(z - y * .2 + 40, y, 4.2, 4.6) * 1.15 + grat(z / 3.4 + y * .05, y / 3.0, 3.3) * 1.5 + (Math.pow(1 - Math.abs(rausch(z / 5.5, y / 17, 6.3)), 3) - .4) * 3.6 : 0) + (sp < 1.6 ? block(z + 7, y + 9, 1.7, 1.5) * .62 + (sp < .9 ? grat(z / 1.35, y / 1.15, 5.7) * .85 + grat(z / .62, y / .55 + 3, 2.9) * .34 * st(.9, .5, sp) : 0) + (Math.pow(1 - Math.abs(rausch(z / 2.1, y / 5.2, 8.1)), 3) - .4) * 1.5 : 0)) * (.35 + .65 * nah + fern * 1.4); }
+      if (sp < 1.6) { // Klüfte: senkrechte Spalten und liegende Fugen, dazwischen gerundete Bänke
+        const u = Math.abs(rausch(z / 4.6 + y * .03, y / 15, 12.4)), v = Math.abs(rausch(z / 11, y / 2.5 + z * .02, 13.7)), s2 = Math.abs(rausch(z / 1.9 + y * .05, y / 5.5, 15.2));
+        w -= st(.13, 0, u) * 1.9 + st(.17, 0, v) * 1.05 + (sp < .9 ? st(.14, 0, s2) * .55 : 0);
+      }
       if (fern > 0) w += ((Math.pow(1 - Math.abs(rausch(z / 120, y / 150, 2.3)), 2) - .5) * 46 + (Math.pow(1 - Math.abs(rausch(z / 44, y / 60, 4.1)), 2) - .5) * 17) * fern;
       let am = 3.0 + 34 * fern, wl = 46 + 260 * fern, g = 0;
       for (let k = 0; k < 9 && wl > sp * 1.7; k++) { const n = rausch(z / wl + k * 17.3, y / (wl * (k < 2 ? 1.6 : .9)) + k * 5.1, x / wl * .5 + k); g += (k < 5 ? .55 - Math.abs(n) * 1.5 : n) * am * Math.min(1, (wl / sp - 1.7)); am *= .56; wl *= .5; }
@@ -41,6 +50,10 @@ export async function baueKueste(klein) {
       x += st(7, 0, y) * (2 + 6 * fern) * (1 + rausch(z / 7, 1, 2));      // Blockfuß am Wasser
       for (const [h, tf, za, zb, hh] of TERRASSEN) {                      // Platz für die Häuser
         const u = st(za - .1, za + .5, z) * st(zb + 6, zb, z) * st(h - 2.9, h - 2.3, y) * st(h + hh + 4, h + hh, y), v = st(za - 1.5, za, z) * st(zb + 3, zb, z), gr = (96 - h) * HANG;
+        if (!tf && z < za && z > za - 22 && y > h - 4) { // Hang hinter dem Haus: läuft schräg nach vorn statt als glatte Schnittwand
+          const t = za - z, kl = Math.abs(rausch(z / 2.4 + y * .1, y / 6, 21.3)), rn = gr - 12 + t * 1.15 - Math.max(0, y - h - 4) * .5 + rausch(z / 5, y / 4.4, 22) * 2.4 + grat(z / 1.9, y / 1.7, 23.1) * 1.5 + grat(z / .8, y / .7, 24.4) * .6 - st(.15, 0, kl) * 1.3;
+          x += (Math.min(x, rn) - x) * st(h - 4, h - 1, y) * st(za - 22, za - 12, z);
+        }
         if (u > 0) x += (Math.min(x, gr - (tf || 16)) - x) * u;
         if (y < h - 2.3 && y > h - 26) x += (Math.min(x, gr + 3.6 + (h - 2.4 - y) * .42 + Math.max(-.2, g * .22)) - x) * v * st(h - 26, h - 14, y);
       }
@@ -49,7 +62,7 @@ export async function baueKueste(klein) {
     if (i % 40 === 39) await pause();
   }
   const n = NS * NZ, P = new Float32Array(n * 3), N = new Int8Array(n * 4), S = new Uint8Array(n * 4), Q = new Uint8Array(n * 4), sonnen = STUNDEN.map(h => sonnenstand(h));
-  const bei = (y, z) => { const c = spalte(z), r = (y + 2) / (YM + 2) * (NZ - 1); if (c < 0 || c >= NS - 1 || r < 0 || r >= NZ - 1) return -1e9; const i = c | 0, j = r | 0, u = c - i, v = r - j, k = i * NZ + j; return (X[k] * (1 - v) + X[k + 1] * v) * (1 - u) + (X[k + NZ] * (1 - v) + X[k + NZ + 1] * v) * u; };
+  const bei = (y, z) => { const c = spalte(z), r = zeile(y); if (c < 0 || c >= NS - 1 || r < 0 || r >= NZ - 1) return -1e9; const i = c | 0, j = r | 0, u = c - i, v = r - j, k = i * NZ + j; return (X[k] * (1 - v) + X[k + 1] * v) * (1 - u) + (X[k + NZ] * (1 - v) + X[k + NZ + 1] * v) * u; };
   const no = new THREE.Vector3();
   for (let i = 0; i < NS; i++) {
     const a = Math.max(0, i - 1), b = Math.min(NS - 1, i + 1);
@@ -57,17 +70,18 @@ export async function baueKueste(klein) {
       const k = i * NZ + j, x = X[k], y = Y[j], z = zs[i], c = Math.max(0, j - 1), d = Math.min(NZ - 1, j + 1); P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z;
       const xz = (X[b * NZ + j] - X[a * NZ + j]) / (zs[b] - zs[a]), xy = (X[i * NZ + d] - X[i * NZ + c]) / (Y[d] - Y[c]); no.set(1, -xy, -xz).normalize(); N[k * 4] = no.x * 127; N[k * 4 + 1] = no.y * 127; N[k * 4 + 2] = no.z * 127;
       // Verdeckung: Mittel der Umgebung in drei Weiten
-      const sp = spaltung(z); let ao = 0; for (let e = 0; e < 3; e++) { const r = sp * 2.5 * Math.pow(2.6, e) + .8; let m = 0, q = 0; for (let f = 0; f < 6; f++) { const xx = bei(y + Math.sin(f * 1.047) * r, z + Math.cos(f * 1.047) * r); if (xx > -1e8) { m += Math.atan((xx + 0 - x + Math.sin(f * 1.047) * r * HANG) / r); q++; } } ao += q ? Math.max(0, m / q) : 0; }
-      Q[k * 4] = 255 * Math.max(.18, Math.min(1, 1.02 - ao * .62));
+      const sp = spaltung(z); let ao = 0; for (let e = 0; e < 3; e++) { const r = sp * 2 * Math.pow(2.6, e) + .4 + e * .4; let m = 0, q = 0; for (let f = 0; f < 6; f++) { const xx = bei(y + Math.sin(f * 1.047) * r, z + Math.cos(f * 1.047) * r); if (xx > -1e8) { m += Math.atan((xx + 0 - x + Math.sin(f * 1.047) * r * HANG) / r); q++; } } ao += q ? Math.max(0, m / q) : 0; }
+      let hohl = 0; if (sp < 2.2) { for (const r of [.45 + sp, 1.3 + sp]) { let m = 0, q = 0; for (let f = 0; f < 6; f++) { const e = Math.sin(f * 1.047) * r, xx = bei(y + e, z + Math.cos(f * 1.047) * r); if (xx > -1e8) { m += xx + e * HANG - x; q++; } } if (q) hohl += m / q / r; } }
+      Q[k * 4] = 255 * Math.max(.10, Math.min(1, (1.02 - ao * .62) * Math.max(.25, Math.min(1.12, 1.03 - hohl * .95))));
       for (let s = 0; s < 5; s++) { const D = sonnen[s]; let v = no.dot(D) > -.1 ? 1 : 0, t = sp * 1.2; for (let e = 0; e < 15 && v > 0; e++) { const xx = bei(y + D.y * t, z + D.z * t); if (xx < -1e8) break; v = Math.min(v, 1 - st(-.02, .05, (xx - x - D.x * t) / t)); t *= 1.45; } if (s < 4) S[k * 4 + s] = v * 255; else Q[k * 4 + 1] = v * 255; }
-      const flach = no.y, gr = st(.30, .62, flach + rausch(z / 9, y / 9, 4) * .28 + rausch(z / 40, y / 30, 9) * .3) * st(3, 14, y); Q[k * 4 + 2] = gr * 255; Q[k * 4 + 3] = 255;
+      const flach = no.y, gr = st(.44, .80, flach + rausch(z / 9, y / 9, 4) * .28 + rausch(z / 40, y / 30, 9) * .3) * st(3, 14, y); Q[k * 4 + 2] = gr * 255; Q[k * 4 + 3] = 255;
     }
     if (i % 12 === 11) await pause();
   }
   const I = new Uint32Array((NS - 1) * (NZ - 1) * 6); let q = 0; for (let i = 0; i < NS - 1; i++) for (let j = 0; j < NZ - 1; j++) { const a = i * NZ + j; I[q++] = a; I[q++] = a + 1; I[q++] = a + NZ; I[q++] = a + 1; I[q++] = a + NZ + 1; I[q++] = a + NZ; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('nor', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('s4', new THREE.BufferAttribute(S, 4, true)); g.setAttribute('q4', new THREE.BufferAttribute(Q, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1));
   // Wasserlinie als kleine Textur für das Meer
-  const u = new Float32Array(512); for (let i = 0; i < 512; i++) { const c = i / 511 * (NS - 1), a = Math.min(NS - 2, c | 0), j = Math.round(2 / (YM + 2) * (NZ - 1)); u[i] = X[a * NZ + j] + (X[(a + 1) * NZ + j] - X[a * NZ + j]) * (c - a); }
+  const u = new Float32Array(512); for (let i = 0; i < 512; i++) { const c = i / 511 * (NS - 1), a = Math.min(NS - 2, c | 0), j = Math.round(zeile(0)); u[i] = X[a * NZ + j] + (X[(a + 1) * NZ + j] - X[a * NZ + j]) * (c - a); }
   const ufer = new THREE.DataTexture(u, 512, 1, THREE.RedFormat, THREE.FloatType); ufer.needsUpdate = true;
   return { geometrie: g, ufer, ZV: ZV / (NS - 1), bei, spalte, zs, X, Y, NZ, NS };
 }
@@ -78,7 +92,7 @@ export function kuestenmaterial(gemein, eigen) {
     vertexShader: TIEFE + 'in vec4 nor,s4,q4;out vec3 vW,vO,vN;out vec4 vS,vQ;void main(){vO=position;vN=mat3(modelMatrix)*nor.xyz;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vS=s4;vQ=q4;gl_Position=fern(projectionMatrix*viewMatrix*w);}',
     fragmentShader: `precision highp float;precision highp sampler2DArray;in vec3 vW,vO,vN;in vec4 vS,vQ;out vec4 aus;uniform sampler2DArray uTex,uNor;uniform sampler2D uWelle;uniform vec4 uGewicht;uniform vec2 uGewicht2;uniform vec3 uHimF;
 ${GLSL}${FELS_GLSL}
-void main(){KLIPP(vW.y) vec3 V=normalize(cameraPosition-vW);float d=distance(cameraPosition,vW);vec3 N=normalize(vN),Fl=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(Fl,N)<0.)Fl=-Fl;N=normalize(mix(N,Fl,.62*smoothstep(1400.,200.,d)));vec3 b=pow(abs(N),vec3(4.));b/=b.x+b.y+b.z;
+void main(){KLIPP(vW.y) vec3 V=normalize(cameraPosition-vW);float d=distance(cameraPosition,vW);vec3 N=normalize(vN),Fl=normalize(cross(dFdx(vW),dFdy(vW)));if(dot(Fl,N)<0.)Fl=-Fl;N=normalize(mix(N,Fl,.62*smoothstep(1400.,200.,d)*smoothstep(8.,60.,d)));vec3 b=pow(abs(N),vec3(4.));b/=b.x+b.y+b.z;
  float nah=smoothstep(70.,14.,d),s1=mix(.055,.16,nah),s2=mix(.045,.0075,smoothstep(80.,600.,d));
  vec3 c1=tri(uTex,2.,vO,b,s1),c2=tri(uTex,2.,vO+3.1,b,s2),n1=tri(uNor,2.,vO,b,s1)*2.-1.,n2=tri(uNor,2.,vO+3.1,b,s2)*2.-1.;
  float gross=texture(uWelle,vec2(vO.z,vO.y*1.7)*.0061).b,streif=texture(uWelle,vec2(vO.z*.043+gross*.2,vO.y*.0052)).b,rost=texture(uWelle,vec2(vO.z*.017+.4,vO.y*.021)).b;
@@ -86,7 +100,7 @@ void main(){KLIPP(vW.y) vec3 V=normalize(cameraPosition-vW);float d=distance(cam
  vec3 t=normalize(cross(vec3(0.,1.,0.),N)+1e-4),bt=cross(N,t);vec2 nn=n1.xy*.55+n2.xy*.60;vec3 M=normalize(N+t*nn.x+bt*nn.y);
  float hohl=clamp(.10+hell*.95,0.,1.);
  float g=vQ.b;g=smoothstep(.30,.52,g*.8+(c2.r-.6)*.8+(gross-.5)*.5);
- vec4 gw=texture(uWelle,vO.xz*.21),gv=texture(uWelle,vO.xz*1.3);vec3 gr=mix(vec3(.022,.032,.013),vec3(.082,.078,.040),smoothstep(.3,.7,gw.b*.55+gv.b*.45))*(.55+.9*gv.b);c=mix(c*.88,gr,g*.92);M=normalize(mix(M,normalize(N+vec3(gw.x+gv.x-1.,.35,gw.y+gv.y-1.)*.8),g*.85));
+ vec4 gw=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*.21),gv=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*1.3);vec3 gr=mix(vec3(.020,.026,.012),vec3(.088,.076,.043),smoothstep(.3,.7,gw.b*.55+gv.b*.45))*(.55+.9*gv.b);c=mix(c*.88,gr,g*.92);M=normalize(mix(M,normalize(N+vec3(gw.x+gv.x-1.,.35,gw.y+gv.y-1.)*.8),g*.85));
  float sv=dot(vS,uGewicht)+vQ.g*uGewicht2.x,nl=max(dot(M,uSonne),0.);sv=smoothstep(.25,.75,sv);
  vec3 E=uHimF*vQ.r*hohl*(.60+.40*M.y)+uSonneF*(sv*nl+.05*vQ.r*vQ.r*smoothstep(-.05,.2,uSonne.y));
  float nass=smoothstep(3.2,.4,vO.y+c1.r*1.5);c*=1.-.6*nass;
@@ -132,7 +146,7 @@ void main(){vec3 d=normalize(vD);vec3 c=himmel(d,0.);float s=dot(d,uSonne);c+=uS
 export function macchia(gemein, k, tex, klein) {
   const { X, Y, NZ, NS, zs, geometrie: g } = k, Q = g.attributes.q4.array, S = g.attributes.s4.array, N = g.attributes.nor.array, ort = [], art = [], li = [], li2 = []; let s = 5; const zuf = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 1; i < NS - 1; i++) { const z = zs[i], d = Math.abs(z), sp = Math.abs(zs[i + 1] - zs[i - 1]) / 2; if (d > (klein ? 420 : 900)) continue;
-    for (let j = 6; j < NZ - 2; j++) { const q = i * NZ + j, gr = Q[q * 4 + 2] / 255, dy = Y[1] - Y[0]; const gruppe = st(-.05, .45, rausch(z / 8 + 3, Y[j] / 6, 2.2) + rausch(z / 25, Y[j] / 19, 8.8) * .7); let w = (gr * .10 + (N[q * 4 + 1] > 12 ? .10 : .012) * gruppe) * 9 * sp * dy / Math.max(.16, N[q * 4] / 127) * (d < 45 ? 1 : 45 / d) * (d > 60 ? .22 : 1); if (z < -13 && z > -36 && Y[j] > 82 && Y[j] < 95.4) w *= 2.5; if (Y[j] < 7) w *= .15; w *= klein ? .8 : 1;
+    for (let j = 6; j < NZ - 2; j++) { const q = i * NZ + j, gr = Q[q * 4 + 2] / 255, dy = (Y[j + 1] - Y[j - 1]) / 2; const gruppe = st(-.05, .45, rausch(z / 8 + 3, Y[j] / 6, 2.2) + rausch(z / 25, Y[j] / 19, 8.8) * .7); let w = (gr * .10 + (N[q * 4 + 1] > 12 ? .15 : .05) * gruppe) * (d < 70 ? 22 : 9) * sp * dy / Math.max(.16, N[q * 4] / 127) * (d < 45 ? 1 : 45 / d) * (d > 60 ? .22 : 1); if (z < -13 && z > -36 && Y[j] > 82 && Y[j] < 95.4) w *= 2.5; if (Y[j] < 7) w *= .15; w *= klein ? .8 : 1;
       while (w > 0 && zuf() < w) { w -= 1; const f = zuf() - .5, e = zuf() - .5, x = X[q], fern = Math.max(1, d / 130), kf = z > 14 && zuf() < .35, gro = (kf ? 5 + 5 * zuf() : .8 + 2.0 * zuf() * zuf() + .5 * zuf()) * Math.min(3.2, fern); const yy = Y[j] + e * dy, zz = z + f * sp, xx = k.bei(yy, zz); if (xx < -1e8 || Math.abs(xx - x) > 6 || TERRASSEN.some(([h, , a, b, hh]) => zz > a - .6 - gro * .5 && zz < b + gro * .3 && yy > h - 1.2 - gro && yy < h + hh)) continue; ort.push(xx - .12 * gro, yy - .10 * gro, zz, gro); art.push(kf ? 6 + (zuf() * 2 | 0) : zuf() * 6 | 0, zuf(), Q[q * 4] / 255, zuf() < .5 ? -1 : 1); li.push(S[q * 4], S[q * 4 + 1], S[q * 4 + 2], S[q * 4 + 3]); li2.push(Q[q * 4 + 1]); } } }
   const b = new THREE.InstancedBufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); b.setIndex([0, 1, 2, 0, 2, 3]); b.setAttribute('ort', new THREE.InstancedBufferAttribute(new Float32Array(ort), 4)); b.setAttribute('art', new THREE.InstancedBufferAttribute(new Float32Array(art), 4)); b.setAttribute('li', new THREE.InstancedBufferAttribute(new Uint8Array(li), 4, true)); b.setAttribute('li2', new THREE.InstancedBufferAttribute(new Uint8Array(li2), 1, true)); b.instanceCount = art.length / 4;
   const m = new THREE.Mesh(b, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...gemein, uBusch: { value: tex } },

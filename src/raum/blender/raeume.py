@@ -6,7 +6,7 @@ Q=quader
 def felsblock(kaesten,m='naturstein',aufl=.05,rau=.03,ziel=5000,seed=0,rund=.03,gew=.6,grob=1.9):
     "Grob behauene Steine: Kästen als Abstandsfeld, Rauschen darauf, Oberfläche neu vernetzt"
     import bpy
-    K=np.array([[min(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))]+[max(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))] for k in kaesten],float);lo=K[:,:3].min(0)-.2;hi=K[:,3:].max(0)+.2
+    K=np.array([[min(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))]+[max(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))] for k in kaesten],float);rnd_=.2+5*rau;lo=K[:,:3].min(0)-rnd_;hi=K[:,3:].max(0)+rnd_
     X=np.stack(np.meshgrid(*[np.arange(lo[i],hi[i],aufl) for i in range(3)],indexing='ij'),-1);D=np.full(X.shape[:3],9.)
     for k in K:
         mi=(k[:3]+k[3:])/2;h=(k[3:]-k[:3])/2-rund;q=np.abs(X-mi)-h;D=np.minimum(D,np.linalg.norm(np.maximum(q,0),axis=-1)+np.minimum(q.max(-1),0)-rund)
@@ -107,8 +107,8 @@ def bett(x0,z0,b=2.0,l=2.05,kopf=True,dunkles=True,seed=1):
     L.append(felsblock([(x0+.10,x0+l+.10,.33,.68,z0-b/2-.07,z0+b/2+.07)],m='weiss',aufl=.06,rau=.006,rund=.13,grob=2.6,ziel=99999,seed=80+seed,gew=1.3))
     if kopf:L.append(Q(x0-.12,x0-.01,.05,1.12,z0-b/2-.12,z0+b/2+.12,'bast',.022,1.2))
     for i,z in enumerate((-b/4,b/4)):
-        k=kissen(.78,.50,.07,'weiss',druck=9,seed=50+i,n=20,gew=1.6);L+=[schieben(drehen(drehen(drehen(k,90),-0),52,achse='z'),x0+.20,.90,z0+z),schieben(drehen(drehen(kissen(.72,.46,.06,'weiss',druck=9,seed=54+i,n=20,gew=1.6),90),34,achse='z'),x0+.44,.86,z0+z*1.02)]
-    if dunkles:L.append(schieben(drehen(drehen(kissen(.56,.40,.04,'dunkel',druck=9,seed=60,n=18,gew=1.5),90),48,achse='z'),x0+.66,.91,z0+.10))
+        k=kissen(.78,.50,.07,'weiss',druck=9,seed=50+i,n=32,gew=1.6);L+=[schieben(drehen(drehen(drehen(k,90),-0),52,achse='z'),x0+.20,.90,z0+z),schieben(drehen(drehen(kissen(.72,.46,.06,'weiss',druck=9,seed=54+i,n=32,gew=1.6),90),34,achse='z'),x0+.44,.86,z0+z*1.02)]
+    if dunkles:L.append(schieben(drehen(drehen(kissen(.56,.40,.04,'dunkel',druck=9,seed=60,n=28,gew=1.5),90),48,achse='z'),x0+.66,.91,z0+.10))
     return L
 def stuhl(x,z,w):
     L=[];r=.032
@@ -199,7 +199,7 @@ def suite2():
     L+=[Q(-5.0,-3.5,.71,.745,-10.42,-9.85,'eiche',.006),Q(-4.96,-4.91,0,.71,-10.38,-9.9,'eiche',.005),Q(-3.59,-3.54,0,.71,-10.38,-9.9,'eiche',.005),Q(-4.91,-3.59,.60,.71,-10.38,-10.35,'eiche',.004)]+stuhl(-4.25,-9.6,168)
     L.append(Q(-8.0,-3.5,.001,.013,-8.9,-5.4,'creme',.005,1.2))
     L+=setze(sessel(b=.70,t=.78,seed=21),70,.15,-7.9)+setze(sessel(b=.70,t=.78,seed=23),104,.35,-9.6)+beistell(.75,-8.75,.27,.40)
-    L.append(felsblock([(-2.7,3.5,-1.,2.6,-13.6,-11.05),(-2.7,1.2,2.,3.9,-13.8,-11.6),(3.0,4.6,-2.,1.0,-13.4,-11.4)],ziel=5000,seed=12,m='fels',rau=.09,rund=.25,aufl=.09))
+    L.append(felsblock([(-2.7,3.5,-1.,2.6,-13.6,-11.05),(-2.7,1.2,2.,3.9,-13.8,-11.6),(3.0,4.6,-2.,1.0,-13.4,-11.4)],ziel=9000,seed=12,m='fels',rau=.055,rund=.22,aufl=.08,grob=2.3))
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[],lampen=[(-6.0,H-.04,-10.3,4.,.06,4.),(-7.2,.72,-8.75,.14,.14,24.),(-7.2,.72,-6.05,.14,.14,24.)])
 def suite8():
     "Haus an der Quelle (S8): zwei Schlafzimmer nebeneinander, Rinne in der Terrasse, dahinter höher als das Dach der Bogen mit der Quelle"
@@ -216,7 +216,7 @@ def suite8():
     L+=setze(sessel(b=.74,t=.80,seed=31),82,-.35,-6.1)+setze(sessel(b=.74,t=.80,seed=33),98,-.35,-7.7)
     # Schwellen der Rinne zum Bogen hinauf
     for y,z0,z1 in((.42,Z-1.5,Z),(.95,Z-3.1,Z-1.5)):L+=[Q(1.0,2.0,-.6,y-.05,z0,z1,'nass',.02,1.),Q(.72,1.0,-.6,y+.12,z0,z1,'kante',.02,1.),Q(2.0,2.28,-.6,y+.12,z0,z1,'kante',.02,1.)]
-    a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.12,5.45,5.9,b,a),(1.88,2.1,5.45,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=9000,seed=21,m='fels',rau=.09,rund=.10,aufl=.10,gew=.5))
-    L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=2000,seed=25,m='fels',rau=.13,rund=.75,aufl=.10),felsblock([(2.3,4.6,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=2200,seed=27,m='fels',rau=.11,rund=.35,aufl=.10)]
+    a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.12,5.45,5.9,b,a),(1.88,2.1,5.45,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=13000,seed=21,m='fels',rau=.055,rund=.12,aufl=.10,gew=.5,grob=2.3))
+    L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=2600,seed=25,m='fels',rau=.08,rund=.75,aufl=.10,grob=2.4),felsblock([(2.3,4.6,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=2800,seed=27,m='fels',rau=.07,rund=.35,aufl=.10,grob=2.4)]
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[(1.0,2.0,Z,4.5)],lampen=[(-6.0,H-.04,-10.35,5.,.06,4.),(-6.0,H-.04,-18.5,5.,.06,4.)]+[(-6.76,.72,z+d,.14,.14,24.) for z in(-6.8,-15.1) for d in(-1.43,1.43)])
 RAEUME=dict(halle=halle,t5=suite5,t2=suite2,t8=suite8)
