@@ -29,12 +29,16 @@ def normal(h,staerke): # h in Metern je Kachelmeter, staerke = Pixel je Meter
     l=np.sqrt(dx*dx+dy*dy+1); return -dx/l,dy/l      # y nach oben (Bild steht auf dem Kopf)
 
 def travertin():
-    # Lagerfugen des Steins laufen waagerecht, leicht wellig; Poren in Reihen, gespachtelt
-    w=fbm(3,2.6,.5,1.6)*26; band=warp(fbm(1,1.5,.12,1.,2),np.zeros((N,N)),w); fein=warp(fbm(2,1.2,.10,1.,14),np.zeros((N,N)),w*.8)
-    wolke=fbm(4,2.6,.45,1.); c=farbe(214,201,178); c=mix(c,farbe(232,223,205),stufe(-1.6,1.8,band)*.62); c=mix(c,farbe(188,169,140),stufe(.7,2.8,fein)*.30); c=mix(c,farbe(225,214,194),stufe(-1.,1.6,wolke)*.55)
-    ader=np.exp(-(warp(fbm(5,2.7,.45,1.2),np.zeros((N,N)),w)/.035)**2)*stufe(.1,1.3,fbm(6)); c=mix(c,farbe(171,146,112),ader*.38)
-    p=warp(fbm(7,.5,.30,1.,30,190),np.zeros((N,N)),w*.8)+stufe(.2,1.4,band)*.8; pore=stufe(2.5,3.3,p); c=mix(c,farbe(150,130,102),pore*.55)
-    c+=(fbm(8,.4,1,1,60)*.010)[...,None]; h=-pore*.0007+fbm(9,2.4)*.00016+fein*.00002; r=.20+.05*stufe(-1,1.5,wolke)+pore*.45+.03*fbm(10,1.6)
+    # Heller Kalkstein, poliert und gegen das Lager geschnitten: unregelmäßige Wolken, verheilte Risse, wenige gespachtelte Poren. Keine Streifen.
+    w=fbm(3,2.5)*34; v=fbm(11,2.5)*34; wo=warp(fbm(4,2.5,1.,1.25),w,v); kl=warp(fbm(1,1.9,1.,1.2,3),w,v); korn=fbm(8,.55,1,1,90)
+    c=farbe(200,191,179); c=mix(c,farbe(224,218,208),stufe(-.5,1.9,wo)*.75); c=mix(c,farbe(170,157,141),stufe(.1,2.3,-wo+.35*kl)*.70); c=mix(c,farbe(213,204,190),stufe(.4,2.2,kl)*.5)
+    fleck=stufe(1.1,2.6,warp(fbm(12,1.7,1.,1.,6),w,v)); c=mix(c,farbe(158,142,122),fleck*.42)
+    ader=np.zeros((N,N))
+    for sd,br,st in((5,.030,.9),(13,.022,.7),(14,.016,.5)): # verheilte Risse, unterbrochen
+        f=warp(fbm(sd,2.2,1.,1.,2),v,w); ader=np.maximum(ader,np.exp(-(f/br)**2)*stufe(.35,1.5,fbm(sd+20,1.8,1,1,2))*st)
+    c=mix(c,farbe(146,128,106),ader*.42)
+    p=fbm(7,.35,1.,1.,26,120)+stufe(.2,2.,kl)*.9; pore=stufe(3.1,3.9,p); c=mix(c,farbe(132,116,97),pore*.60); c=mix(c,farbe(182,170,154),stufe(2.3,3.2,p)*.35)
+    c+=(korn*.011)[...,None]; h=-pore*.0007+fbm(9,2.4)*.00016-ader*.00005+korn*.000006; r=.20+.05*stufe(-1,1.5,-wo)+pore*.45+ader*.10+.03*fbm(10,1.6)
     return c,normal(h,N/1.6),r
 def putz():
     g=fbm(21,2.7); m=fbm(22,1.8,1,1,4); f=fbm(23,.9,1,1,40); c=farbe(222,214,200); c=mix(c,farbe(236,230,219),stufe(-1.2,1.4,g)); c=mix(c,farbe(203,192,174),stufe(.5,2.6,m)*.42)
@@ -45,25 +49,31 @@ def bruch(n,seed,streck=1.,neig=1.):
     r=np.random.default_rng(seed);p=r.random((n,2))*N;q=np.concatenate([p+[i*N,j*N] for i in(-1,0,1) for j in(-1,0,1)]);from scipy.spatial import cKDTree
     y,x=np.mgrid[0:N,0:N];v=np.stack([x.ravel(),y.ravel()],1)*[1,streck];d,i=cKDTree(q*[1,streck]).query(v,k=2,workers=-1);m=q[i[:,0]];k=i[:,0]%n;w=N/np.sqrt(n);g=r.normal(0,neig,(n,2));g[:,1]+=.5*neig
     h=r.normal(0,.7,n)[k]+((np.stack([x.ravel(),y.ravel()],1)-m)/w*g[k]).sum(1);h=h.reshape(N,N);return (h-h.mean())/h.std(),(d[:,1]-d[:,0]).reshape(N,N)
+def schichten(seed,n,w):
+    "Waagerechte Bänke mit unregelmäßiger Dicke: Vorsprung je Bank und Abstand zur Lagerfuge (0 an der Fuge)"
+    r=np.random.default_rng(seed); g=np.sort((np.arange(n)+r.uniform(-.32,.32,n))/n%1); y=((np.mgrid[0:N,0:N][0]+w)/N)%1; i=np.searchsorted(g,y.ravel()).reshape(N,N); u=g[(i-1)%n]; o=g[i%n]; h=(o-u)%1; t=((y-u)%1)/np.maximum(h,1e-6)
+    return r.normal(0,1,n)[(i-1)%n]+(t-.5)*r.normal(-.7,.6,n)[(i-1)%n],np.minimum(t,1-t)*h*N
 def fels():
-    # Kalkfels: große Bruchflächen, darin kleinere, Risse, senkrechte Wasserspuren
-    d=fbm(35,2.4)*16;e=np.roll(d,300,0);wa=lambda x,f:warp(x,d*f,e*f);h1,k1=bruch(34,31,.62);h2,k2=bruch(230,32,.8);h3,k3=bruch(1700,33,.9)
-    h1,k1=wa(h1,1),wa(k1,1);h2,k2=wa(h2,.8),wa(k2,.8);h3,k3=wa(h3,.4),wa(k3,.4);zone=stufe(-.8,.9,fbm(42,2.4))
-    h=weich(h1,1.2)*.085+weich(h2,.8)*.040*(.45+.8*zone)+h3*.0115*(.4+zone)+fbm(31,2.5)*.03+fbm(37,1.5,1,1,24)*.0045-np.exp(-(k1/2.2)**2)*.03-np.exp(-(k2/1.4)**2)*.010*zone
-    hohl=h-weich(h,14);offen=h-weich(h,70);c=farbe(186,179,166);c=mix(c,farbe(216,210,198),stufe(-.08,.12,offen));c=mix(c,farbe(176,150,116),stufe(.7,2.2,fbm(38,2.4,1.4,.7))*.35);c=mix(c,farbe(128,123,114),stufe(.3,1.9,fbm(39,2.,.35,2.6,2))*.45)
-    c*=(1+.05*h2*zone+.02*h3)[...,None];c*=(np.clip(1+hohl*4.2,.50,1.08))[...,None];c+=(fbm(40,.7,1,1,50)*.012)[...,None];return c,normal(weich(h,.6),N/4.),.9+0*h
+    # Kalkfels der Küste: gebankt, in Blöcke zerfallen, mit tiefen Klüften, Auswaschungen und senkrechten Wasserspuren
+    d=fbm(35,2.2)*40;e=fbm(43,2.2)*40;fe=fbm(44,1.9,1,1,5)*6;zone=stufe(-.9,.9,fbm(42,2.4));b1,f1=schichten(45,7,d+fe);b2,f2=schichten(46,23,d+fe*.8)
+    h1,k1=bruch(46,31,1.5);h2,k2=bruch(300,32,1.7);h1,k1=warp(h1,e+fe,d+fe),warp(k1,e+fe,d+fe);h2,k2=warp(h2,e*.7+fe,d*.7),warp(k2,e*.7+fe,d*.7);gr=np.abs(fbm(36,1.9,1.,1.4,2));loch=stufe(1.5,2.8,fbm(47,1.1,1,1.2,9,90))
+    h=weich(h1,1.5)*.070+b1*.040+b2*.012*(.3+zone)+weich(h2,1.)*.024*zone-gr*.030+fbm(31,2.4)*.030+fbm(37,1.5,1,1,20)*.0042-np.exp(-(k1/3.6)**2)*.05-np.exp(-(f1/2.6)**2)*.045-np.exp(-(f2/1.5)**2)*.010*zone-np.exp(-(k2/1.5)**2)*.009*zone-loch*.022
+    hohl=h-weich(h,12);offen=h-weich(h,60);c=farbe(188,183,174);c=mix(c,farbe(212,208,200),stufe(-.10,.16,weich(offen,5)));ri=np.maximum(np.exp(-(k1/3.2)**2)*.8,np.exp(-(f1/2.6)**2)*.75)*stufe(-1.4,.6,fbm(48,1.8,1,1,3));c=mix(c,farbe(182,154,116),stufe(.5,2.1,fbm(38,2.2,1.2,.8))*.48);c=mix(c,farbe(120,118,113),stufe(.2,1.9,fbm(39,2.,.35,2.6,2))*.5)
+    c*=(1+.04*h2*zone)[...,None];c*=(np.clip(1+weich(hohl,1.2)*3.0,.55,1.08)*(1-.62*ri)*(1-.35*stufe(.9,2.4,-fbm(49,1.5,1,1,4))))[...,None];c+=(fbm(40,.7,1,1,50)*.014)[...,None];return c,normal(weich(h,.6),N/4.),.9+0*h
 def leinen():
-    y,x=np.mgrid[0:N,0:N]/N; n=128; sx=fbm(51,1.4,1,.12)*.18; sy=fbm(52,1.4,.12,1)*.18
-    a=np.sin(np.pi*(x*n*2+sx)); b=np.sin(np.pi*(y*n*2+sy)); schach=np.sign(np.sin(np.pi*x*n)*np.sin(np.pi*y*n)); kette=(np.abs(a)**.6)*(schach>0)+(np.abs(b)**.6)*(schach<=0)
-    faden=weich(kette,.7); c=farbe(240,236,227)*(.90+.10*faden)[...,None]; c*=(1+.018*fbm(53,1.2,1,.10,6)+.018*fbm(54,1.2,.10,1,6))[...,None]
-    h=faden*.00020+fbm(55,2.4)*.0004; return c,normal(h,N/.32),.92+0*h
+    # Grobes Leinen: Leinwandbindung mit ungleich dicken Fäden, dazu weiche Knautschfalten in der Normale
+    y,x=np.mgrid[0:N,0:N]/N; n=96; sx=fbm(51,1.4,1,.12)*.22; sy=fbm(52,1.4,.12,1)*.22; dx=fbm(53,1.1,1,.05,5); dy=fbm(54,1.1,.05,1,5)
+    a=np.sin(np.pi*(x*n*2+sx)); b=np.sin(np.pi*(y*n*2+sy)); schach=np.sign(np.sin(np.pi*x*n)*np.sin(np.pi*y*n)); kette=(np.abs(a)**.6)*(1+.18*dx)*(schach>0)+(np.abs(b)**.6)*(1+.18*dy)*(schach<=0)
+    faden=weich(kette,.8); c=farbe(240,236,228)*(.80+.20*faden)[...,None]; c*=(1+.035*dx+.035*dy+.02*fbm(56,1.,1,1,30))[...,None]
+    h=faden*.00030+fbm(55,2.4)*.0003; return c,normal(h,N/.32),.92+0*h
 def eiche():
     w=fbm(61,2.6,2.4,.9)*20; j=warp(fbm(62,1.4,.055,1.,3),np.zeros((N,N)),w); f=warp(fbm(63,.7,.035,1.,40),np.zeros((N,N)),w); c=farbe(150,112,74); c=mix(c,farbe(182,144,102),stufe(-1.3,1.2,j)); c=mix(c,farbe(112,78,47),stufe(.9,2.6,f)*.55); c*=(1+.03*fbm(64,2.2,.3,1))[...,None]
     h=-stufe(.9,2.6,f)*.00022+j*.00005; return c,normal(h,N/1.),.50+.08*stufe(.6,2,f)
 def naturstein():
-    # gespaltener heller Kalkstein, grob abgeschlagen, für Außenmauern
-    a=fbm(71,2.2); k,i=zellen(60,72); d=fbm(73,2.4)*22; k=warp(k,d,np.roll(d,200,1)); h=a*.011-np.abs(fbm(74,2.1,1,1,2))*.018+stufe(0,40,k)*.006+fbm(75,1.3,1,1,30)*.0026
-    hohl=h-weich(h,12); c=farbe(214,206,192); c=mix(c,farbe(236,231,221),stufe(-.02,.02,h-weich(h,50))); c=mix(c,farbe(184,162,128),stufe(.5,2.1,fbm(76,2.3))*.38); c*=np.clip(1+hohl*11,.68,1.06)[...,None]; c+=(fbm(77,.6,1,1,60)*.014)[...,None]; return c,normal(weich(h,.7),N/2.),.88+0*h
+    # Mauer aus gebrochenem Kalk: große, unregelmäßige Blöcke in Lagen, Bruchkanten, tiefe Fugen, Rost- und Flechtenflecken
+    d=fbm(73,2.3)*30;e=fbm(78,2.3)*30;fe=fbm(79,1.9,1,1,5)*5;b1,f1=schichten(80,5,d+fe);h1,k1=bruch(26,72,1.6,.8);h2,k2=bruch(210,81,1.5);h1,k1=warp(h1,e+fe,d+fe),warp(k1,e+fe,d+fe);h2,k2=warp(h2,e*.8+fe,d*.8),warp(k2,e*.8+fe,d*.8);zone=stufe(-.7,1.,fbm(82,2.2));loch=stufe(1.4,2.8,fbm(83,1.2,1,1,8,80))
+    h=weich(h1,1.6)*.030+b1*.014+weich(h2,1.1)*.013*zone-np.abs(fbm(74,2.0,1,1.3,2))*.013+fbm(71,2.3)*.010+fbm(75,1.45,1,1,24)*.0019-np.exp(-(k1/3.4)**2)*.028-np.exp(-(f1/2.8)**2)*.024-np.exp(-(k2/1.5)**2)*.005*zone-loch*.013
+    hohl=h-weich(h,12); c=farbe(210,204,194); c=mix(c,farbe(226,221,213),stufe(-.03,.045,weich(h-weich(h,50),5))); ri=np.maximum(np.exp(-(k1/3.0)**2)*.8,np.exp(-(f1/2.6)**2)*.7)*stufe(-1.4,.6,fbm(85,1.8,1,1,3)); c=mix(c,farbe(178,146,104),stufe(.55,2.0,fbm(76,2.1,1.,.8))*.52); c=mix(c,farbe(138,134,126),stufe(.5,2.1,fbm(84,1.8,.7,1.5,2))*.45); c*=(np.clip(1+weich(hohl,1.2)*7,.55,1.07)*(1-.60*ri)*(1-.30*stufe(.9,2.4,-fbm(86,1.5,1,1,4))))[...,None]; c+=(fbm(77,.6,1,1,60)*.016)[...,None]; return c,normal(weich(h,.7),N/2.),.88+0*h
 def welle():
     # Gerichtetes Wellenspektrum, Fließrichtung +v
     r=np.random.default_rng(81); n=512; ky=np.fft.fftfreq(n)[:,None]*n; kx=np.fft.rfftfreq(n)[None,:]*n; k=np.hypot(kx,ky); k[0,0]=1; th=np.arctan2(ky,kx)

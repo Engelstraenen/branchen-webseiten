@@ -20,7 +20,7 @@ export async function lichtbild(url) {
   return { himmel: f(new THREE.DataTexture(kipp(a, w, 1), w, w, THREE.RedFormat)), klein: f(arr) };
 }
 export async function netz(url) {
-  await MeshoptDecoder.ready; const p = await (await hole(url)).arrayBuffer(), l = new DataView(p).getUint32(0, true), k = JSON.parse(new TextDecoder().decode(new Uint8Array(p, 4, l))); let o = 4 + l; const t = k.teile.map(n => { const a = new Uint8Array(p, o, n); o += n; return a; });
+  await MeshoptDecoder.ready; let p = await (await hole(url)).arrayBuffer(); if (new DataView(p).getUint16(0) === 0x1f8b) p = await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); const l = new DataView(p).getUint32(0, true), k = JSON.parse(new TextDecoder().decode(new Uint8Array(p, 4, l))); let o = 4 + l; const t = k.teile.map(n => { const a = new Uint8Array(p, o, n); o += n; return a; });
   const D = MeshoptDecoder, V = new Uint8Array(k.punkte * 20); D.decodeVertexBuffer(V, k.punkte, 20, t[0]); const I = new Uint32Array(k.dreiecke * 3); D.decodeIndexBuffer(new Uint8Array(I.buffer), I.length, 4, t[1]);
   const g = new THREE.BufferGeometry(), u16 = new THREE.InterleavedBuffer(new Uint16Array(V.buffer), 10), i8 = new THREE.InterleavedBuffer(new Int8Array(V.buffer), 20), i16 = new THREE.InterleavedBuffer(new Int16Array(V.buffer), 10);
   g.setAttribute('ort', new THREE.InterleavedBufferAttribute(u16, 4, 0, true)); g.setAttribute('nor', new THREE.InterleavedBufferAttribute(i8, 4, 8, true)); g.setAttribute('uvs', new THREE.InterleavedBufferAttribute(i16, 4, 6, true)); g.setIndex(new THREE.BufferAttribute(k.punkte < 65536 ? new Uint16Array(I) : I, 1));

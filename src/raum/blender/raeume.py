@@ -3,17 +3,28 @@ import numpy as np, math
 from bausatz import *
 WY=-.05
 Q=quader
-def felsblock(kaesten,m='naturstein',aufl=.05,rau=.03,ziel=5000,seed=0,rund=.03,gew=.6,grob=1.9):
+def verschweisst(P,N,U,m,gew):
+    _,i,j=np.unique(np.round(np.concatenate([P*2e4,N*500,U*2e3],1)),axis=0,return_index=True,return_inverse=True);return netz(P[i],N[i],U[i],j.reshape(-1,3),m,gew)
+def felsblock(kaesten,m='naturstein',aufl=.05,rau=.03,ziel=5000,seed=0,rund=.03,gew=.6,grob=1.9,bank=0.,zelle=.62):
     "Grob behauene Steine: Kästen als Abstandsfeld, Rauschen darauf, Oberfläche neu vernetzt"
     import bpy
-    K=np.array([[min(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))]+[max(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))] for k in kaesten],float);rnd_=.2+5*rau;lo=K[:,:3].min(0)-rnd_;hi=K[:,3:].max(0)+rnd_
+    K=np.array([[min(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))]+[max(a,b) for a,b in((k[0],k[1]),(k[2],k[3]),(k[4],k[5]))] for k in kaesten],float);rnd_=.2+5*rau+3*bank;lo=K[:,:3].min(0)-rnd_;hi=K[:,3:].max(0)+rnd_
     X=np.stack(np.meshgrid(*[np.arange(lo[i],hi[i],aufl) for i in range(3)],indexing='ij'),-1);D=np.full(X.shape[:3],9.)
     for k in K:
         mi=(k[:3]+k[3:])/2;h=(k[3:]-k[:3])/2-rund;q=np.abs(X-mi)-h;D=np.minimum(D,np.linalg.norm(np.maximum(q,0),axis=-1)+np.minimum(q.max(-1),0)-rund)
     from numpy.fft import rfftn,irfftn,fftfreq,rfftfreq
     s=X.shape[:3];kk=np.sqrt(fftfreq(s[0],aufl)[:,None,None]**2+fftfreq(s[1],aufl)[None,:,None]**2+rfftfreq(s[2],aufl)[None,None,:]**2);kk[0,0,0]=1;r=np.random.default_rng(seed)
     f=lambda b,lo_:(lambda n:n/n.std())(irfftn(rfftn(r.standard_normal(s))*kk**-b*np.exp(-(lo_/kk)**2),s))
-    D=D+f(grob,.5)*rau+np.abs(f(grob+.2,.7))*rau*.9;P,F=oberflaeche(D,lo,aufl)
+    D=D+f(grob,.5)*rau+np.abs(f(grob+.2,.7))*rau*.9
+    if bank: # gebrochene Blöcke in Lagen: jeder springt anders vor, dazwischen Klüfte
+        from mathutils.kdtree import KDTree
+        v=np.stack([f(2.4,.5),f(2.4,.5),f(2.4,.5)],-1)*.07;Y=(X+v)*[1,1.55,1];g=hi-lo;n=int(np.prod(g*[1,1.55,1])/zelle**3)+8;q=lo*[1,1.55,1]+r.random((n,3))*g*[1,1.55,1];kd=KDTree(n);[kd.insert(c_,j_) for j_,c_ in enumerate(q)];kd.balance();d=np.zeros((Y[...,0].size,2));i=np.zeros((Y[...,0].size,2),int)
+        nah=np.nonzero(np.abs(D).ravel()<.35)[0];YY=Y.reshape(-1,3)
+        for e_ in nah:
+            a_=kd.find_n(YY[e_],2);d[e_]=a_[0][2],a_[1][2];i[e_]=a_[0][1],a_[1][1]
+        t=(Y.reshape(-1,3)-q[i[:,0]]);nb=np.clip(r.normal(0,1,n)[i[:,0]]*.8+(t*(r.normal(0,.45,(n,3))+[0,-1.2,0])[i[:,0]]).sum(1),-1.8,1.8).reshape(s);da=(np.abs(D)<.35);k=(d[:,1]-d[:,0]).reshape(s)
+        D=np.where(da,D+bank*nb+bank*1.1*np.exp(-(k/.075)**2),D)
+    P,F=oberflaeche(D,lo,aufl)
     me=bpy.data.meshes.new('f');me.from_pydata([(p[0],-p[2],p[1]) for p in P],[],F.tolist());o=bpy.data.objects.new('f',me);bpy.context.scene.collection.objects.link(o)
     n=2*len(F)
     for i in range(4): # mehrmals, weil raue Stellen beim ersten Mal stehen bleiben
@@ -22,7 +33,7 @@ def felsblock(kaesten,m='naturstein',aufl=.05,rau=.03,ziel=5000,seed=0,rund=.03,
     e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();e.calc_loop_triangles();v=np.array([w.co[:] for w in e.vertices]);t=np.array([q.vertices[:] for q in e.loop_triangles]);bpy.data.objects.remove(o)
     P=np.stack([v[:,0],v[:,2],-v[:,1]],1);N=normalen(P,t)
     # Kastenprojektion je Dreieck
-    g=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]);a=np.abs(g).argmax(1);PP=P[t].reshape(-1,3);NN=N[t].reshape(-1,3);aa=np.repeat(a,3);U=np.where((aa==0)[:,None],PP[:,[2,1]],np.where((aa==1)[:,None],PP[:,[0,2]],PP[:,[0,1]]));return netz(PP,NN,U,np.arange(len(PP)).reshape(-1,3),m,gew)
+    g=np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]);a=np.abs(g).argmax(1);PP=P[t].reshape(-1,3);NN=kantig(P,t) if bank else N[t].reshape(-1,3);aa=np.repeat(a,3);U=np.where((aa==0)[:,None],PP[:,[2,1]],np.where((aa==1)[:,None],PP[:,[0,2]],PP[:,[0,1]]));return netz(PP,NN,U,np.arange(len(PP)).reshape(-1,3),m,gew) if not bank else verschweisst(PP,NN,U,m,gew)
 
 def sessel(b=.78,t=.82,polster='creme',ruecken='creme',holz='eiche',sitze=1,wurf=None,seed=0):
     "Niedriger Loungesessel oder Sofa: Eichenrahmen, lose Polster. Rücken bei -z, Ursprung Mitte Boden"
@@ -32,8 +43,8 @@ def sessel(b=.78,t=.82,polster='creme',ruecken='creme',holz='eiche',sitze=1,wurf
     L+=[Q(x0+r,x1-r,.19,.255,z1-r+.006,z1-.006,holz,.006),Q(x0+r,x1-r,.19,.255,z0+.006,z0+r-.006,holz,.006),Q(x0+r,x1-r,.50,.555,z0+.006,z0+r-.012,holz,.006)]
     for i in range(int(B/.16)): x=x0+.10+i*(B-.2)/max(1,int(B/.16)-1);L.append(Q(x-.016,x+.016,.25,.505,z0+.018,z0+.036,holz,.004))
     for i in range(sitze):
-        c=-B/2+.05+b*(i+.5);k=kissen(b-.03,t-.13,.13,polster,druck=5,seed=seed+i,n=16,gew=1.3);L.append(schieben(k,c,.33,.055))
-        k=kissen(b-.05,.46,.12,ruecken,druck=6,seed=seed+20+i,n=16,gew=1.3);L.append(schieben(drehen(k,-74,achse='x'),c,.60,z0+.185))
+        c=-B/2+.05+b*(i+.5);k=kissen(b-.03,t-.13,.13,polster,druck=3.6,seed=seed+i,n=18,gew=1.3);L.append(schieben(k,c,.33,.055))
+        k=kissen(b-.05,.46,.12,ruecken,druck=4.2,seed=seed+20+i,n=18,gew=1.3);L.append(schieben(drehen(drehen(k,-74,achse='x'),(-1)**(seed+i)*2.5),c,.60,z0+.185))
         if wurf: k=kissen(.46,.46,.03,wurf,druck=9,seed=seed+40+i,n=18,gew=1.3);L.append(schieben(drehen(drehen(k,-64,achse='x'),(-1)**i*14),c+(-1)**i*.10,.60,z0+.33))
     return L
 def beistell(x,z,r=.26,h=.42,m='nuss'):
@@ -45,14 +56,33 @@ def topf(x,z,R=.67,h=.82):
     if e['N'][:,1].mean()<0:e['F']=e['F'][:,::-1];e['N']=-e['N']
     return [drehteil(p,'topf',x,0,z,56),e]
 def figur(x,y,z):
-    "Verwitterte Sitzfigur: Kopf, Rumpf, angezogene Knie, Arme um ein Gefäß. Stark abgewittert, keine Gesichtszüge"
-    s=lambda a,b,r0,r1:((x+a[0],y+a[1],z+a[2]),(x+b[0],y+b[1],z+b[2]),r0,r1)
-    K=[s((-.23,.05,-.17),(.23,.05,-.17),.06,.06),s((-.23,.05,.17),(.23,.05,.17),.06,.06),s((-.2,.06,0),(.2,.06,0),.09,.09),   # Fuß der Figur
-       s((0,.20,-.06),(0,.34,-.06),.19,.17),s((0,.36,-.05),(0,.66,-.03),.155,.165),s((-.13,.70,-.03),(.13,.70,-.03),.085,.085), # Gesäß, Rumpf, Schultern
-       s((0,.76,-.02),(.01,.84,.0),.06,.06),s((.015,.95,.02),(.0,.90,.05),.112,.085),s((-.04,1.0,-.03),(.06,1.0,-.03),.095,.09),   # Hals, Kopf, Haar
-       s((-.10,.27,.0),(-.17,.40,.20),.095,.082),s((-.17,.40,.20),(-.14,.12,.19),.078,.058),s((.10,.27,.0),(.18,.38,.20),.095,.082),s((.18,.38,.20),(.14,.12,.20),.078,.058),s((-.14,.10,.20),(-.14,.09,.28),.05,.04),s((.14,.10,.20),(.14,.09,.29),.05,.04),
-       s((-.21,.68,-.02),(-.25,.50,.06),.062,.052),s((-.25,.50,.06),(-.07,.50,.20),.05,.042),s((.21,.68,-.02),(.26,.52,.05),.062,.052),s((.26,.52,.05),(.07,.47,.21),.05,.042),s((0,.40,.20),(0,.56,.20),.075,.10)]
-    return stein_koerper(K,.016,'figur',seed=4,rau=.0085,ziel=9000)
+    "Verwitterte Sitzfigur: Lockenkopf, Krug in den Armen, Tuch über dem Schoß, auf einem Felsblock"
+    k=lambda a,b,r0,r1=None:('k',a,b,r0,r0 if r1 is None else r1);r=np.random.default_rng(4)
+    koerper=[k((-.07,.42,-.02),(.07,.42,-.02),.112),k((0,.46,.0),(0,.58,-.005),.116,.106),k((-.055,.655,-.015),(.055,.655,-.015),.106),k((-.13,.735,-.02),(.13,.735,-.02),.052),k((0,.76,-.01),(.012,.84,.0),.046,.043)]
+    kopf=[k((.018,.925,-.005),(.018,.918,.012),.094),k((.022,.866,.035),(.022,.858,.050),.056),k((-.018,.876,.066),(-.018,.876,.066),.030),k((.062,.876,.066),(.062,.876,.066),.030),k((.022,.824,.076),(.022,.824,.076),.022)]
+    zuege=[k((.022,.913,.094),(.022,.880,.113),.009,.0165),k((-.024,.929,.086),(.004,.932,.097),.010),k((.040,.932,.097),(.068,.929,.086),.010),k((.004,.853,.101),(.040,.853,.101),.0085),k((.008,.842,.097),(.036,.842,.097),.0095)]
+    locken=[]
+    for i in range(90): # Haar: Locken auf der Kopfkugel, Gesicht frei
+        h=1-2*(i+.5)/90;w=i*2.39996+.4;d=np.array([math.cos(w)*math.sqrt(1-h*h),h,math.sin(w)*math.sqrt(1-h*h)])
+        if d[2]>.52 and d[1]<.40 or d[1]<-.62:continue
+        p=np.array([.018,.925,-.002])+d*(.102+r.uniform(-.004,.008));t=np.cross(d,r.normal(size=3));t/=np.linalg.norm(t);locken.append(k(tuple(p-t*.011),tuple(p+t*.011),r.uniform(.017,.026),r.uniform(.014,.021)))
+    arme=[k((-.165,.722,-.02),(-.226,.535,.045),.049,.040),k((-.18,.655,-.01),(-.205,.60,.012),.046,.042),k((-.226,.532,.048),(-.092,.548,.176),.040,.027),k((-.075,.555,.190),(-.05,.560,.202),.027,.022),
+          k((.165,.722,-.02),(.238,.555,.030),.049,.040),k((.182,.66,-.012),(.212,.61,.008),.046,.042),k((.238,.552,.032),(.098,.585,.182),.040,.027),k((.080,.590,.196),(.056,.592,.208),.027,.022)]
+    finger=[k((-.052,.582-.0185*i,.208),(-.002,.586-.0185*i,.232-.002*i),.0105,.0085) for i in range(4)]+[k((.058,.622-.0185*i,.212),(.012,.624-.0185*i,.232-.002*i),.0105,.0085) for i in range(4)]
+    krug=[k((0,.505,.150),(0,.585,.152),.066,.058),k((0,.585,.152),(0,.665,.152),.040,.030),k((0,.668,.152),(0,.684,.152),.040,.043)]
+    beine=[k((-.085,.405,.02),(-.150,.408,.235),.088,.070),k((-.152,.400,.245),(-.152,.385,.250),.066,.062),k((-.154,.375,.245),(-.128,.165,.205),.057,.037),k((-.152,.31,.205),(-.142,.24,.196),.050,.042),
+           k((.085,.405,.02),(.158,.400,.225),.088,.070),k((.160,.392,.238),(.160,.378,.242),.066,.062),k((.162,.368,.238),(.150,.160,.245),.057,.037),k((.162,.30,.215),(.156,.23,.222),.050,.042)]
+    fuesse=[k((-.126,.135,.200),(-.146,.112,.292),.036,.027),k((.150,.132,.238),(.168,.112,.330),.036,.027)]+[k((-.170+.0125*i,.104,.302+.010*min(i,2)),(-.172+.0125*i,.102,.318+.010*min(i,2)),.0095-.0008*abs(i-3)) for i in range(5)]+[k((.142+.0125*i,.104,.348-.006*i),(.143+.0125*i,.102,.362-.006*i),.0095) for i in range(5)]
+    tuch=[]
+    for i in range(15): # Tuch: Falten laufen über beide Schenkel und fallen dazwischen herab
+        u=i/14;xx=-.215+.43*u;tief=.12+.16*math.sin(u*math.pi)**2+r.uniform(-.02,.02);ob=.475+.016*math.sin(i*2.1);vz=.265-.05*math.sin(u*math.pi)**2+.012*math.cos(i*2.6)
+        tuch+=[k((xx*.72,ob,.045),(xx*.96,.468+.006*math.sin(i*1.7),.17),.017,.020),k((xx*.96,.468+.006*math.sin(i*1.7),.17),(xx,.435,vz),.020,.018),k((xx,.435,vz),(xx*1.03+r.uniform(-.008,.008),.435-tief,vz+.004),.018,.012+.005*(i%2))]
+    tuch+=[k((-.10+.012*i,.785-.012*i,-.02+.012*i),(.10+.010*i,.555-.010*i,.085+.008*i),.014,.011) for i in range(5)]
+    sitz=[('b',(0,.235,-.085),(.205,.155,.140),.035),('b',(-.02,.13,.02),(.17,.06,.13),.03)];sockel=[('b',(0,.045,.055),(.262,.045,.300),.010)]
+    v=lambda T:[(t[0],tuple(np.add(t[1],(x,y,z))),tuple(np.add(t[2],(x,y,z))),*t[3:]) if t[0]=='k' else ('b',tuple(np.add(t[1],(x,y,z))),*t[2:]) for t in T]
+    neg=[k((-.014,.906,.106),(-.008,.906,.107),.0095),k((.052,.906,.107),(.058,.906,.106),.0095),k((.002,.8475,.114),(.042,.8475,.114),.0045),k((0,.69,.152),(0,.76,.152),.031)]
+    n=skulptur([(46,v(koerper)),(60,v(kopf)),(170,v(zuege)),(200,v(locken)),(65,v(arme)),(230,v(finger)),(90,v(krug)),(60,v(beine)),(110,v(fuesse)),(120,v(tuch)),(90,v(sitz)),(200,v(sockel))],v(neg),.0066,'figur',seed=4)
+    return drehen(n,-16,um=(x,y,z))
 def balustrade(p0,p1,glas,L,h=1.05,feld=1.6):
     "Rahmenlose Glasbrüstung mit schmalem Fußprofil"
     p0,p1=np.array(p0,float),np.array(p1,float);d=p1-p0;l=np.linalg.norm(d);n=max(1,round(l/feld));w=math.degrees(math.atan2(-d[1],d[0]))
@@ -76,14 +106,29 @@ def halle():
         L.append(Q(s*1.0,s*1.3,-.7,-.402,ZE,14,'rinne',.002,.4))
     L+=[Q(-1,1,-.7,-.6,ZE,14,'rinne',.002,.4),Q(-1,1,-.7,WY-.004,ZE-.35,ZE,'nass',.004,1.5),Q(-9,-1.0,-.4,0,ZE-.35,ZE,'kante',.012),Q(1.0,9.9,-.4,0,ZE-.35,ZE,'kante',.012),Q(-9,9.9,-2.2,-.4,ZE-.36,ZE,'putz',.01,.4)]
     # Decke, Dachkante, Wände, Pfeiler
-    L+=[Q(-9,6.2,H,H+.6,-9.0,14,'decke',.01,.8),Q(-9,10.4,H,H+.6,ZE+.1,-9.0,'decke',.01,.8),
-        Q(-9.6,-8.6,-.2,H,ZE,14,'putz',.01,.7),Q(-8.6,-4.55,0,H,-11.5,-10.0,'putz',.012),Q(-8.6,-2.85,0,H,ZE,-19.0,'putz',.012),Q(3.75,4.7,0,H,ZE,-19.0,'putz',.012),Q(8.4,9.9,0,H,ZE,-19.0,'putz',.012),Q(2.52,3.86,0,H,-10.6,-9.25,'putz',.012)]
-    for z in(-1.4,3.4,8.2):L.append(Q(2.52,3.86,0,H,z-.65,z+.65,'putz',.012,.6))
+    L+=[Q(-9,6.2,H,H+.6,ZE+.1,14,'decke',.01,.8),
+        Q(-9.6,-8.6,-.2,H,ZE,14,'putz',.01,.7),Q(-8.6,-4.55,0,H,-11.5,-10.0,'putz',.012),Q(-8.6,-2.85,0,H,ZE,-19.0,'putz',.012),Q(3.75,4.7,0,H,ZE,-19.0,'putz',.012),Q(2.52,3.86,0,H,-10.6,-9.25,'putz',.012)]
+    # Dachrand rechts: vorn geschlossen mit zwei Schlitzen, hinten schmale Pfeiler. Daraus kommen die Lichtbahnen auf dem Boden
+    for a,b in((-8.65,-1.15),(-.55,4.6),(5.2,13.7)):L.append(Q(5.72,6.12,-.2,H,a,b,'putz',.012,.6))
+    for z,t in((-12.0,.62),(-14.7,.46),(-17.2,.46)):L.append(Q(5.66,6.14,-.2,H,z-t/2,z+t/2,'putz',.012,.6))
     L+=[Q(-9,9,-.2,H,13.6,14,'putz',.01,.4)]
-    # verglaste Nische links hinten
-    for x0,x1 in((-8.6,-7.3),(-7.3,-6.0),(-6.0,-4.7)):glasfeld(x0,x1,0,3.0,-16.4,-16.4,glas,L)
-    L+=[Q(-8.6,-4.6,3.0,3.10,-16.5,-16.3,'metall',.004),Q(-4.72,-4.6,0,3.1,-19,-16.3,'putz',.01),Q(-8.6,-4.6,3.1,3.25,-19,-16.3,'putz',.01)]
-    for y in(.9,1.45,2.0):L.append(Q(-8.2,-5.0,y,y+.04,-18.95,-18.6,'eiche',.005))
+    # Glasvitrine links hinten: Türen mit schmalem Rahmen, eine steht offen, Glasböden, einzelne Stücke
+    ZV_=-16.4;L+=[Q(-8.6,-4.6,2.62,2.70,ZV_-.10,ZV_+.06,'metall',.004),Q(-8.6,-4.6,.0,.05,ZV_-.10,ZV_+.06,'metall',.004),Q(-4.72,-4.6,0,2.7,-19,ZV_+.06,'putz',.01),Q(-8.6,-4.6,2.70,2.95,-19,ZV_+.06,'putz',.01),Q(-8.5,-4.74,.05,2.6,-18.98,-18.93,'bast',.004,.8)]
+    def tuer(x0,x1,grad,um):
+        g,l=[],[];glasfeld(x0,x1,.06,2.61,ZV_,ZV_,g,l,.026);L.extend(drehen(n,grad,um=(um,0,ZV_)) for n in l);glas.extend(drehen(n,grad,um=(um,0,ZV_)) for n in g)
+    for x0,x1,w_,u in((-8.55,-7.6,0,-8.55),(-7.6,-6.65,0,-6.65),(-6.65,-5.70,-38,-6.65),(-5.70,-4.75,24,-4.75)):tuer(x0,x1,w_,u)
+    r=np.random.default_rng(17)
+    for y in(.05,.62,1.14,1.64,2.12):
+        if y>.1:glas.append(Q(-8.45,-4.78,y-.012,y,-18.9,-18.25,'metall',.001))
+        x=-8.2
+        while x<-4.95:
+            h=r.uniform(.16,.40)*(1.15 if y<.1 else 1);R_=h*r.uniform(.28,.5);z_=-18.55+r.uniform(-.1,.1);a=int(r.integers(5));m=['creme','topf','kante','nuss','putz'][int(r.integers(5))]
+            if a==0:p=[(0,0),(R_*.5,0),(R_,h*.42),(R_*.82,h*.75),(R_*.34,h*.92),(R_*.42,h),(R_*.34,h),(R_*.26,h*.9),(0,h*.86)]
+            elif a==1:p=[(0,0),(R_*.42,0),(R_*.42,h*.06),(R_*1.3,h*.42),(R_*1.45,h*.55),(R_*1.38,h*.55),(R_*1.2,h*.42),(0,h*.14)]
+            elif a==2:p=[(0,0),(R_*.7,0),(R_*.55,h*.3),(R_*.30,h*.6),(R_*.22,h*.95),(R_*.32,h),(R_*.22,h),(0,h*.9)]
+            elif a==3:p=[(0,0),(R_*.8,.0),(R_*.8,h*.10),(R_*.16,h*.12),(R_*.16,h*.35)]+[(R_*.75*math.sin(q),h*(.65-.32*math.cos(q))) for q in np.linspace(.25,math.pi,9)]
+            else:p=[(0,0),(R_*.62,0),(R_*.66,h*.9),(R_*.62,h),(R_*.54,h),(R_*.54,h*.2),(0,h*.2)]
+            L.append(drehteil(p,m,x,y,z_,20,.5));x+=r.uniform(.42,.78)
     # Balustraden
     balustrade((-8.4,ZE+.14),(-1.12,ZE+.14),glas,L);balustrade((1.12,ZE+.14),(3.72,ZE+.14),glas,L);balustrade((4.72,ZE+.14),(8.38,ZE+.14),glas,L);balustrade((9.5,-18.9),(9.5,13),glas,L)
     # Sockel mit Figur
@@ -116,6 +161,29 @@ def stuhl(x,z,w):
     L+=[Q(-.225,.225,.425,.465,-.2,.21,'bast',.014),Q(-.21,.21,.70,.79,-.215,-.19,'eiche',.008),Q(-.2,.2,.38,.42,.17,.195,'eiche',.005),Q(-.2,.2,.38,.42,-.2,-.175,'eiche',.005)]
     return [schieben(drehen(k,w),x,0,z) for k in L]
 def lampe(x,y,z): return [drehteil([(0,.0),(.07,.0),(.07,.012),(.012,.02),(.010,.20),(0,.20)],'metall',x,y,z,20),drehteil([(.085,.18),(.115,.18),(.095,.36),(.065,.36),(.085,.18)],'leuchte',x,y,z,28)]
+def schienen(L,z0,z1):
+    b=.028;x=-2.95
+    for i in range(3):
+        m=-2.861+i*.137;L.append(Q(x,m-b/2,-.3,.0,z0,z1,'kante',.002,.8));L+=[Q(m-b/2,m-b/2+.0045,-.05,.0005,z0,z1,'metall',.0008),Q(m+b/2-.0045,m+b/2,-.05,.0005,z0,z1,'metall',.0008),Q(m-b/2,m+b/2,-.3,-.014,z0,z1,'metall',.001)];x=m+b/2
+    L.append(Q(x,-2.52,-.3,.0,z0,z1,'kante',.002,.8))
+def regal(L,x0,x1,z,seed=3,h=2.95,tief=.40):
+    "Bücherwand aus Nussbaum mit Rückwand, Büchern und Gefäßen"
+    L+=[Q(x0,x0+.04,.0,h,z,z+tief,'nuss',.004),Q(x1-.04,x1,.0,h,z,z+tief,'nuss',.004),Q(x0,x1,h-.04,h,z,z+tief,'nuss',.004),Q(x0+.04,x1-.04,.02,h-.05,z,z+.03,'nuss',.002)];r=np.random.default_rng(seed)
+    n=max(1,round((x1-x0)/1.1))
+    for i in range(1,n):q=x0+(x1-x0)*i/n;L.append(Q(q-.016,q+.016,.0,h-.04,z+.03,z+tief-.01,'nuss',.003))
+    for y in(.06,.50,.95,1.42,1.90,2.38):
+        L.append(Q(x0+.04,x1-.04,y,y+.032,z+.02,z+tief-.01,'nuss',.004));x=x0+.18
+        while x<x1-.30:
+            if r.random()<.40:
+                rr=r.uniform(.06,.11);hh=r.uniform(.14,.32);L.append(drehteil([(0,0),(rr*.6,0),(rr*.9,hh*.25),(rr,hh*.45),(rr*.75,hh*.8),(rr*.4,hh*.95),(rr*.45,hh),(rr*.36,hh),(rr*.3,hh*.9),(0,hh*.85)],['creme','topf','kante'][int(r.integers(3))],x+.05,y+.032,z+.22,24))
+            elif r.random()<.75:
+                for k in range(int(r.integers(4,11))):
+                    d=r.uniform(.020,.038)
+                    if x>x1-.12:break
+                    L.append(Q(x,x+d,y+.032,y+.032+r.uniform(.20,.30),z+.10,z+.10+r.uniform(.17,.23),['creme','putz','blau','bast','creme','nuss'][int(r.integers(6))],.002,.4));x+=d+.0015
+            x+=r.uniform(.16,.42)
+def schreibtisch(L,x0,x1,z):
+    L+=[Q(x0,x1,.71,.745,z,z+.60,'eiche',.006),Q(x0+.04,x0+.09,0,.71,z+.04,z+.56,'eiche',.005),Q(x1-.09,x1-.04,0,.71,z+.04,z+.56,'eiche',.005),Q(x0+.09,x1-.09,.60,.71,z+.04,z+.07,'eiche',.004)]+stuhl((x0+x1)/2,z+.84,172)
 def suite5():
     L,glas,blatt=[],[],[];H=3.5;XR=2.7
     ZN,ZF=-2.5,-12.5
@@ -140,39 +208,29 @@ def suite5():
         Q(-11.8,-2.9,H-.34,H-.12,-10.58,-10.34,'nuss',.008)]   # Holzblende vor der Rückwand
     L+=[Q(-5.42,-3.48,.985,1.02,-10.62,-10.36,'kante',.01),Q(-5.42,-5.33,1.02,2.9,-10.64,-10.55,'kante',.008),Q(-3.57,-3.48,1.02,2.9,-10.64,-10.55,'kante',.008),Q(-5.42,-3.48,2.83,2.92,-10.64,-10.55,'kante',.008)]
     # Bodenschiene mit drei Läufen und Schiebeflügel, ganz nach hinten geschoben
-    L.append(Q(-2.95,-2.52,-.3,-.012,-10.3,-3.0,'metall',.002))
-    for i in range(4):L.append(Q(-2.95+i*.137,-2.95+i*.137+.018,-.05,.0,-10.3,-3.0,'metall',.002))
+    schienen(L,-10.3,-3.0)
     for i in range(3):glasfeld(-2.87+i*.137,-2.87+i*.137,.004,H-.02,-10.25+i*.07,-8.45+i*.07,glas,L,.05)
     L.append(Q(-2.98,-2.50,H-.03,H+.001,-10.3,-3.0,'metall',.002))
     # Regalnische links hinten
-    L+=[Q(-9.9,-9.86,.0,2.95,-10.6,-10.2,'nuss',.004),Q(-6.94,-6.9,.0,2.95,-10.6,-10.2,'nuss',.004),Q(-9.9,-6.9,2.91,2.95,-10.6,-10.2,'nuss',.004),Q(-9.86,-6.94,.02,2.9,-10.6,-10.57,'nuss',.002)]
-    r=np.random.default_rng(3)
-    for y in(.42,.95,1.45,1.95,2.45):
-        L.append(Q(-9.86,-6.94,y,y+.035,-10.58,-10.2,'nuss',.004));x=-9.7
-        while x<-7.2:
-            if r.random()<.42:
-                rr=r.uniform(.05,.10);hh=r.uniform(.12,.30);L.append(drehteil([(0,0),(rr*.6,0),(rr,hh*.45),(rr*.75,hh*.8),(rr*.4,hh*.95),(rr*.45,hh),(rr*.36,hh),(rr*.3,hh*.9),(0,hh*.85)],['creme','topf','figur'][int(r.integers(3))],x,y+.035,-10.38,22))
-            elif r.random()<.6:
-                for k in range(int(r.integers(2,5))):L.append(Q(x+k*.034,x+k*.034+.029,y+.035,y+.035+r.uniform(.22,.31),-10.5,-10.29,['creme','putz','blau','bast'][int(r.integers(4))],.003,.5))
-            x+=r.uniform(.28,.55)
+    regal(L,-10.4,-6.9,-10.6)
     L+=bett(-5.45,-7.40);nacht(L,-5.32,(-8.84,-5.96))
     # Schreibtisch am Fenster
-    L+=[Q(-5.3,-3.6,.71,.745,-10.32,-9.72,'eiche',.006),Q(-5.26,-5.21,0,.71,-10.28,-9.76,'eiche',.005),Q(-3.69,-3.64,0,.71,-10.28,-9.76,'eiche',.005),Q(-5.21,-3.69,.60,.71,-10.28,-10.25,'eiche',.004)]+stuhl(-4.45,-9.48,172)
+    schreibtisch(L,-5.3,-3.6,-10.32)
     L.append(Q(-7.0,-3.02,.001,.013,-9.3,-5.45,'creme',.005,1.2))  # Teppich unter dem Bett
     # Steinbank am Haus, Bruchsteinmauern, Mauer mit Auslauf
     L+=setze(sessel(b=.70,t=.74,sitze=2,seed=70),90,-1.50,-12.05)
-    L.append(felsblock([(-2.6,-1.35,-.3,4.6,-14.4,-13.05)],ziel=2600,seed=1,rau=.022))
-    L.append(felsblock([(-1.4,.42,-.3,3.7,-14.0,-12.85),(-.2,.42,3.6,3.85,-13.9,-12.9)],ziel=4200,seed=2,rau=.022))
-    L.append(felsblock([(.36,.96,-.3,3.05,-14.0,-13.0),(.90,1.65,-.4,2.55,-14.3,-12.95),(1.5,2.2,-.6,1.75,-14.4,-12.9),(2.05,2.75,-.8,1.05,-14.3,-13.05),(2.6,3.3,-1.2,.45,-14.4,-13.0),(1.5,3.3,-1.5,.12,-13.4,-12.75)],ziel=6500,seed=3,rau=.032,rund=.06))
+    L.append(felsblock([(-2.6,-1.35,-.3,4.6,-14.4,-13.05)],ziel=4600,seed=1,rau=.014,bank=.034,aufl=.045,zelle=1.0))
+    L.append(felsblock([(-1.4,.42,-.3,3.7,-14.0,-12.85),(-.2,.42,3.6,3.85,-13.9,-12.9)],ziel=7000,seed=2,rau=.014,bank=.040,aufl=.045,zelle=1.05))
+    L.append(felsblock([(.36,.96,-.3,3.05,-14.0,-13.0),(.90,1.65,-.4,2.55,-14.3,-12.95),(1.5,2.2,-.6,1.75,-14.4,-12.9),(2.05,2.75,-.8,1.05,-14.3,-13.05),(2.6,3.3,-1.2,.45,-14.4,-13.0),(1.5,3.3,-1.5,.12,-13.4,-12.75)],ziel=9000,seed=3,rau=.020,rund=.05,bank=.062,aufl=.045,zelle=.95))
     L+=[Q(.40,.92,3.02,3.10,-13.4,-12.52,'kante',.014),Q(.40,.47,3.10,3.2,-13.4,-12.54,'kante',.01),Q(.85,.92,3.10,3.2,-13.4,-12.54,'kante',.01)]
     L.append(Q(-.02,XR,-1.4,WY+.09,-12.8,-12.5,'kante',.01,.8))
     # Fels hinter dem Fenster
-    L.append(felsblock([(-7.5,-2.7,-.5,4.2,-15.2,-13.4)],ziel=1500,aufl=.09,seed=7,rau=.09,rund=.2,m='naturstein',gew=.4))
+    L.append(felsblock([(-7.5,-2.7,-.5,4.2,-15.2,-13.4)],ziel=2600,aufl=.08,seed=7,rau=.05,rund=.2,m='naturstein',gew=.4,bank=.09,zelle=.9))
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[(0,XR,-1.4,ZF,ZN)],lampen=[(-7.4,H-.04,-10.25,8.,.06,5.),(-5.32,.72,-8.84,.14,.14,26.),(-5.32,.72,-5.96,.14,.14,26.),(-9.5,H-.04,-6.7,.3,5.5,2.2)])
 def zimmer(L,glas,x0,z0,z1,H=3.5,fenster=False,decke=True):
     "Rohbau eines Zimmers zur Terrasse: Vorderkante x=-2,95, offene Glaswand, Flügel nach hinten geschoben (z0 hinten, z1 vorn)"
-    L+=[Q(x0+.1,-2.95,-.3,0,z0,z1,'boden',.003,1.3),Q(x0,x0+.2,0,H,z0-.2,z1+.2,'putz',.01),Q(-11.8 if x0<-11 else x0,-2.95,0,H,z1,z1+.2,'putz',.01),Q(x0,-2.55,0,H,z0-.25,z0,'putz',.01),Q(-2.95,-2.52,-.3,-.012,z0+.3,z1,'metall',.002),Q(-2.98,-2.50,H-.03,H+.001,z0+.3,z1,'metall',.002),Q(-2.62,-1.85,0,H+.5,z0-.35,z0+.35,'putz',.014)]
-    for i in range(4):L.append(Q(-2.95+i*.137,-2.95+i*.137+.018,-.05,.0,z0+.3,z1,'metall',.002))
+    L+=[Q(x0+.1,-2.95,-.3,0,z0,z1,'boden',.003,1.3),Q(x0,x0+.2,0,H,z0-.2,z1+.2,'putz',.01),Q(-11.8 if x0<-11 else x0,-2.95,0,H,z1,z1+.2,'putz',.01),Q(x0,-2.55,0,H,z0-.25,z0,'putz',.01),Q(-2.98,-2.50,H-.03,H+.001,z0+.3,z1,'metall',.002),Q(-2.62,-1.85,0,H+.5,z0-.35,z0+.35,'putz',.014)]
+    schienen(L,z0+.3,z1)
     for i in range(3):glasfeld(-2.87+i*.137,-2.87+i*.137,.004,H-.02,z0+.35+i*.07,z0+2.15+i*.07,glas,L,.05)
 def bruestung(L,x,z0,z1,y=.92):
     z=z1
@@ -197,9 +255,9 @@ def suite2():
     for t in(.02,.32,.64,.97):q=a+(b-a)*t;L.append(rohr(np.array([q,q-[0,.98,0]]),.012,'schwarz',8))
     L+=bett(-7.35,-7.4,b=1.8);nacht(L,-7.2,(-8.75,-6.05))
     L+=[Q(-5.0,-3.5,.71,.745,-10.42,-9.85,'eiche',.006),Q(-4.96,-4.91,0,.71,-10.38,-9.9,'eiche',.005),Q(-3.59,-3.54,0,.71,-10.38,-9.9,'eiche',.005),Q(-4.91,-3.59,.60,.71,-10.38,-10.35,'eiche',.004)]+stuhl(-4.25,-9.6,168)
-    L.append(Q(-8.0,-3.5,.001,.013,-8.9,-5.4,'creme',.005,1.2))
+    L.append(Q(-8.0,-3.5,.001,.013,-8.9,-5.4,'creme',.005,1.2));L.append(Q(-8.3,-2.9,H-.32,H-.12,-10.58,-10.36,'nuss',.008))
     L+=setze(sessel(b=.70,t=.78,seed=21),70,.15,-7.9)+setze(sessel(b=.70,t=.78,seed=23),104,.35,-9.6)+beistell(.75,-8.75,.27,.40)
-    L.append(felsblock([(-2.7,3.5,-1.,2.6,-13.6,-11.05),(-2.7,1.2,2.,3.9,-13.8,-11.6),(3.0,4.6,-2.,1.0,-13.4,-11.4)],ziel=9000,seed=12,m='fels',rau=.055,rund=.22,aufl=.08,grob=2.3))
+    L.append(felsblock([(-2.7,3.5,-1.,2.6,-13.6,-11.05),(-2.7,1.2,2.,3.9,-13.8,-11.6),(3.0,4.6,-2.,1.0,-13.4,-11.4)],ziel=11000,seed=12,m='fels',rau=.035,rund=.16,aufl=.07,grob=2.3,bank=.12,zelle=.85))
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[],lampen=[(-6.0,H-.04,-10.3,4.,.06,4.),(-7.2,.72,-8.75,.14,.14,24.),(-7.2,.72,-6.05,.14,.14,24.)])
 def suite8():
     "Haus an der Quelle (S8): zwei Schlafzimmer nebeneinander, Rinne in der Terrasse, dahinter höher als das Dach der Bogen mit der Quelle"
@@ -213,10 +271,11 @@ def suite8():
     L+=[Q(1.0,2.0,-.55,-.42,Z,4.5,'kante',.004,1.),Q(.84,2.16,-.6,0,4.5,4.7,'kante',.01)]
     bruestung(L,3.0,Z-1.5,4.5)
     for z in(-6.8,-15.1):L+=bett(-6.9,z,seed=int(-z));nacht(L,-6.76,(z-1.43,z+1.43));L.append(Q(-8.6,-3.4,.001,.013,z-1.9,z+1.9,'creme',.005,1.1))
+    regal(L,-8.9,-5.35,-10.6,seed=8);schreibtisch(L,-5.05,-3.45,-10.34);L.append(Q(-9.0,-2.9,H-.34,H-.12,-10.58,-10.34,'nuss',.008))
     L+=setze(sessel(b=.74,t=.80,seed=31),82,-.35,-6.1)+setze(sessel(b=.74,t=.80,seed=33),98,-.35,-7.7)
     # Schwellen der Rinne zum Bogen hinauf
     for y,z0,z1 in((.42,Z-1.5,Z),(.95,Z-3.1,Z-1.5)):L+=[Q(1.0,2.0,-.6,y-.05,z0,z1,'nass',.02,1.),Q(.72,1.0,-.6,y+.12,z0,z1,'kante',.02,1.),Q(2.0,2.28,-.6,y+.12,z0,z1,'kante',.02,1.)]
-    a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.12,5.45,5.9,b,a),(1.88,2.1,5.45,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=13000,seed=21,m='fels',rau=.055,rund=.12,aufl=.10,gew=.5,grob=2.3))
-    L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=2600,seed=25,m='fels',rau=.08,rund=.75,aufl=.10,grob=2.4),felsblock([(2.3,4.6,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=2800,seed=27,m='fels',rau=.07,rund=.35,aufl=.10,grob=2.4)]
+    a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.12,5.45,5.9,b,a),(1.88,2.1,5.45,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=16000,seed=21,m='fels',rau=.035,rund=.10,aufl=.085,gew=.5,grob=2.3,bank=.12,zelle=.95))
+    L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=3000,seed=25,m='fels',rau=.05,rund=.5,aufl=.08,grob=2.4,bank=.11,zelle=.7),felsblock([(2.3,4.6,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=3000,seed=27,m='fels',rau=.05,rund=.3,aufl=.08,grob=2.4,bank=.11,zelle=.7)]
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[(1.0,2.0,Z,4.5)],lampen=[(-6.0,H-.04,-10.35,5.,.06,4.),(-6.0,H-.04,-18.5,5.,.06,4.)]+[(-6.76,.72,z+d,.14,.14,24.) for z in(-6.8,-15.1) for d in(-1.43,1.43)])
 RAEUME=dict(halle=halle,t5=suite5,t2=suite2,t8=suite8)

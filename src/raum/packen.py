@@ -3,6 +3,7 @@ import numpy as np, sys, json, pathlib
 from PIL import Image
 from scipy import ndimage as nd
 W=pathlib.Path(__file__).parents[2];A=W/'src/raum/aus';Z=W/'site/assets/raum'
+FIGUR=19 # Platz in STOFFE
 STUNDEN=['8','10.5','13','15.5','18']
 def netz(r):
     V=np.load(A/f'{r}_fest.npy').astype(float);R=np.load(A/f'{r}_rest.npz');P=V[:,:3];lo,hi=P.min(0),P.max(0);sk=hi-lo
@@ -10,6 +11,14 @@ def netz(r):
     n=len(V);q=np.round(P*2000).astype(int);_,pid=np.unique(q,axis=0,return_inverse=True);pid=pid.ravel();T=pid.reshape(-1,3)
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
     k=pid.max()+1;m=coo_matrix((np.ones(len(T)*2),(np.r_[T[:,0],T[:,1]],np.r_[T[:,1],T[:,2]])),shape=(k,k));c=connected_components(m,directed=False)[1];ton=(np.sin(c*12.9898)*43758.5453%1*255).astype(int)[pid]
+    fi=V[:,10].astype(int)==FIGUR
+    if fi.any(): # Figur: statt Ton die Vertiefungen, in zwei Weiten
+        E=np.unique(np.sort(np.concatenate([T[fi[::3]][:,[0,1]],T[fi[::3]][:,[1,2]],T[fi[::3]][:,[2,0]]]),1),axis=0);PU=np.zeros((k,3));PU[pid]=P;NU=np.zeros((k,3));NU[pid]=V[:,3:6];A_=coo_matrix((np.ones(len(E)*2),(np.r_[E[:,0],E[:,1]],np.r_[E[:,1],E[:,0]])),shape=(k,k)).tocsr();g=np.maximum(np.asarray(A_.sum(1)).ravel(),1);h=np.zeros(k);Q_=PU.copy()
+        for i in range(12):
+            Q_=(A_@Q_)/g[:,None]
+            if i in(1,4,11):h+=((Q_-PU)*NU).sum(1)/{1:.0035,4:.007,11:.014}[i]
+        for i in range(1):h=.5*h+.5*(A_@h)/g
+        f_=np.unique(pid[fi]);print('Figur Vertiefung',np.percentile(h[f_],[5,25,50,75,95]).round(2));to=ton.copy();to[fi]=np.clip(150-h[pid[fi]]*75,0,255).astype(int);ton=to
     ort=np.zeros((n,4),'u2');ort[:,:3]=np.round((P-lo)/sk*65535);ort[:,3]=V[:,10].astype(int)|(ton<<8)
     nor=np.zeros((n,4),'i1');nor[:,:3]=np.round(V[:,3:6]/np.maximum(np.linalg.norm(V[:,3:6],axis=1,keepdims=True),1e-9)*127)
     uv=np.zeros((n,4),'i2');U=V[:,6:8];um=max(np.abs(U).max(),1);uv[:,:2]=np.round(U/um*32767);uv[:,2:]=np.round((V[:,8:10]*2-1)*32767)

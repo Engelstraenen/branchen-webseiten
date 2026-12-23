@@ -96,16 +96,16 @@ void main(){KLIPP(vW.y) vec3 V=normalize(cameraPosition-vW);float d=distance(cam
  float nah=smoothstep(70.,14.,d),s1=mix(.055,.16,nah),s2=mix(.045,.0075,smoothstep(80.,600.,d));
  vec3 c1=tri(uTex,2.,vO,b,s1),c2=tri(uTex,2.,vO+3.1,b,s2),n1=tri(uNor,2.,vO,b,s1)*2.-1.,n2=tri(uNor,2.,vO+3.1,b,s2)*2.-1.;
  float gross=texture(uWelle,vec2(vO.z,vO.y*1.7)*.0061).b,streif=texture(uWelle,vec2(vO.z*.043+gross*.2,vO.y*.0052)).b,rost=texture(uWelle,vec2(vO.z*.017+.4,vO.y*.021)).b;
- float hell=c1.g*.62+c2.g*.55;vec3 c=mix(vec3(.30,.285,.265),vec3(.46,.40,.315),smoothstep(.45,.70,rost));c=mix(c,vec3(.56,.54,.50),smoothstep(.50,.72,gross)*.6);c*=.20+hell*hell*1.12;c*=mix(1.,.52,smoothstep(.54,.40,streif)*.8);
+ float hell=c1.g*.62+c2.g*.55,bank=texture(uWelle,vec2(vO.z*.0031+.2,vO.y*.031+gross*.22)).b;vec3 c=mix(vec3(.30,.285,.265),vec3(.46,.40,.315),smoothstep(.45,.70,rost));c=mix(c,vec3(.50,.485,.455),smoothstep(.50,.72,gross)*.55);c*=.05+pow(hell,3.4)*1.5;c*=mix(1.,.55,smoothstep(.54,.40,streif)*.75);c*=mix(1.,.60,smoothstep(.50,.36,bank)*smoothstep(60.,260.,d));
  vec3 t=normalize(cross(vec3(0.,1.,0.),N)+1e-4),bt=cross(N,t);vec2 nn=n1.xy*.55+n2.xy*.60;vec3 M=normalize(N+t*nn.x+bt*nn.y);
  float hohl=clamp(.10+hell*.95,0.,1.);
- float g=vQ.b;g=smoothstep(.30,.52,g*.8+(c2.r-.6)*.8+(gross-.5)*.5);
- vec4 gw=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*.21),gv=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*1.3);vec3 gr=mix(vec3(.020,.026,.012),vec3(.088,.076,.043),smoothstep(.3,.7,gw.b*.55+gv.b*.45))*(.55+.9*gv.b);c=mix(c*.88,gr,g*.92);M=normalize(mix(M,normalize(N+vec3(gw.x+gv.x-1.,.35,gw.y+gv.y-1.)*.8),g*.85));
+ float g=vQ.b;g=smoothstep(.46,.72,g*.8+(c2.r-.6)*.8+(gross-.5)*.9);
+ vec4 gw=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*.21),gv=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*1.3);vec3 gr=mix(vec3(.040,.040,.022),vec3(.135,.115,.074),smoothstep(.3,.7,gw.b*.55+gv.b*.45))*(.55+.9*gv.b);c=mix(c*.88,gr,g*.92);M=normalize(mix(M,normalize(N+vec3(gw.x+gv.x-1.,.35,gw.y+gv.y-1.)*.8),g*.85));
  float sv=dot(vS,uGewicht)+vQ.g*uGewicht2.x,nl=max(dot(M,uSonne),0.);sv=smoothstep(.25,.75,sv);
- vec3 E=uHimF*vQ.r*hohl*(.60+.40*M.y)+uSonneF*(sv*nl+.05*vQ.r*vQ.r*smoothstep(-.05,.2,uSonne.y));
+ float ao=vQ.r*sqrt(vQ.r);vec3 E=uHimF*ao*hohl*(.60+.40*M.y)+uSonneF*(sv*nl+.05*vQ.r*vQ.r*smoothstep(-.05,.2,uSonne.y));
  float nass=smoothstep(3.2,.4,vO.y+c1.r*1.5);c*=1.-.6*nass;
  vec3 L=c*E;
- vec3 r=normalize(vW-cameraPosition);float dn=1.-exp(-d*.00019);L=mix(L,dunstfarbe(r)*vec3(.72,.88,1.04),dn*.9);
+ vec3 r=normalize(vW-cameraPosition);float dn=1.-exp(-d*.00050);L=mix(L,dunstfarbe(r)*vec3(.60,.80,1.02),dn*.88);
  aus=ausgabe(L,1.);}` });
 }
 export function meer(gemein, eigen) {
@@ -122,7 +122,7 @@ void main(){vec3 A=vW-cameraPosition;float d=length(A);vec3 V=-A/d;vec2 p=vK;flo
  vec2 n=w2(p*.047+uZeit*vec2(.006,.011))*.40*exp(-d*.0011)+w2(p.yx*.0132+uZeit*vec2(-.0024,.0041))*.34*exp(-d*.00038)+w2(p*.19+uZeit*vec2(.021,.03))*.34*exp(-d*.0045)+w2(p*.0031+.3+uZeit*.0006)*.16*exp(-d*.00012);
  float flaute=texture(uWelle,p*.00055+.2).b*.6+texture(uWelle,p.yx*.0017+.7).b*.4;n*=.62+.75*flaute;
  vec3 N=normalize(vec3(n.x,1.,n.y));float sg=.10+.10*flaute;float nv=max(V.y,.004);
- float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);F=min(F,.62);F*=1./(1.+sg*2.2);
+ float F=.02+.98*pow(1.-max(dot(N,V),0.),5.);F=min(F,.44);F*=1./(1.+sg*2.2);
  vec3 r=reflect(-V,N);r.y=abs(r.y)+sg*.55;vec3 spg=himmel(normalize(r),.45);
  float licht=smoothstep(-.02,.5,uSonne.y);vec3 kern=uHimF*vec3(.010,.052,.118)+uSonneF*licht*vec3(.0022,.0125,.0245);
  float seicht=smoothstep(34.,1.,land+flaute*14.-6.)*exp(-d*.0009);float grund=smoothstep(.45,.62,texture(uWelle,p*.021).b);kern=mix(kern,(uHimF*.35+uSonneF*licht*.55)*mix(vec3(.035,.20,.215),vec3(.03,.085,.085),grund),seicht*.85);
@@ -131,14 +131,14 @@ void main(){vec3 A=vW-cameraPosition;float d=length(A);vec3 V=-A/d;vec2 p=vK;flo
  L+=uSonneF*smoothstep(0.,.03,uSonne.y)*min(D,60.)*(.02+.98*pow(1.-max(dot(V,hv),0.),5.))*.20/max(.12,nv+.15);
  float br=smoothstep(4.5,.0,land+(texture(uWelle,p*.05+uZeit*.012).b-.5)*9.+sin(uZeit*.5+p.y*.09)*1.2);float sch=br*smoothstep(.45,.75,texture(uWelle,p*.13-uZeit*.01).b+br*.2)*step(0.,d);
  L=mix(L,(uHimF*.6+uSonneF*licht*.55)*.75,sch*.8*exp(-d*.0006));
- float dn=1.-exp(-d*.000052);L=mix(L,dunstfarbe(-V),clamp(dn*.97,0.,1.));L=mix(L,dunstfarbe(-V),smoothstep(.0045,.0,V.y)*.8);
+ float dn=1.-exp(-d*.000017);L=mix(L,dunstfarbe(-V)*vec3(.80,.93,1.05),clamp(dn*.8,0.,1.));L=mix(L,dunstfarbe(-V),smoothstep(.0016,.0,V.y)*.45);
  aus=ausgabe(L,1.);}` })); m.frustumCulled = false; return m;
 }
 export function kuppel(gemein) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 1, 3, -1, 1, -1, 3, 1], 3));
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, depthWrite: false, side: THREE.DoubleSide, uniforms: gemein, vertexShader: 'out vec3 vD;void main(){vec3 d=vec3((position.x+projectionMatrix[2][0])/projectionMatrix[0][0],(position.y+projectionMatrix[2][1])/projectionMatrix[1][1],-1.);vD=transpose(mat3(viewMatrix))*d;gl_Position=vec4(position.xy,.999995,1.);}',
-    fragmentShader: `precision highp float;in vec3 vD;out vec4 aus;${GLSL}
-void main(){vec3 d=normalize(vD);vec3 c=himmel(d,0.);float s=dot(d,uSonne);c+=uSonneF*smoothstep(.99995,.99999,s)*3.;aus=ausgabe(c,1.);}` }));
+    fragmentShader: `precision highp float;in vec3 vD;out vec4 aus;uniform float uKup;${GLSL}
+void main(){vec3 d=normalize(vD);vec3 c=himmel(d,0.)*uKup;float s=dot(d,uSonne);c+=uSonneF*smoothstep(.99995,.99999,s)*3.;aus=ausgabe(c,1.);}` }));
   m.frustumCulled = false; m.renderOrder = 9; return m;
 }
 
@@ -146,7 +146,7 @@ void main(){vec3 d=normalize(vD);vec3 c=himmel(d,0.);float s=dot(d,uSonne);c+=uS
 export function macchia(gemein, k, tex, klein) {
   const { X, Y, NZ, NS, zs, geometrie: g } = k, Q = g.attributes.q4.array, S = g.attributes.s4.array, N = g.attributes.nor.array, ort = [], art = [], li = [], li2 = []; let s = 5; const zuf = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 1; i < NS - 1; i++) { const z = zs[i], d = Math.abs(z), sp = Math.abs(zs[i + 1] - zs[i - 1]) / 2; if (d > (klein ? 420 : 900)) continue;
-    for (let j = 6; j < NZ - 2; j++) { const q = i * NZ + j, gr = Q[q * 4 + 2] / 255, dy = (Y[j + 1] - Y[j - 1]) / 2; const gruppe = st(-.05, .45, rausch(z / 8 + 3, Y[j] / 6, 2.2) + rausch(z / 25, Y[j] / 19, 8.8) * .7); let w = (gr * .10 + (N[q * 4 + 1] > 12 ? .15 : .05) * gruppe) * (d < 70 ? 17 : 9) * sp * dy / Math.max(.16, N[q * 4] / 127) * (d < 45 ? 1 : 45 / d) * (d > 60 ? .22 : 1); if (z < -13 && z > -36 && Y[j] > 82 && Y[j] < 95.4) w *= 2.5; if (Y[j] < 7) w *= .15; if (z < -10 && z > -14 && Y[j] > 117 && Y[j] < 150 && N[q * 4] < 60) w = Math.max(w, 5); w *= klein ? .8 : 1;
+    for (let j = 6; j < NZ - 2; j++) { const q = i * NZ + j, gr = Q[q * 4 + 2] / 255, dy = (Y[j + 1] - Y[j - 1]) / 2; const gruppe = st(.12, .50, rausch(z / 8 + 3, Y[j] / 6, 2.2) + rausch(z / 25, Y[j] / 19, 8.8) * .7); let w = (gr * .035 + (N[q * 4 + 1] > 12 ? .15 : .05) * gruppe) * (d < 70 ? 8 : 6) * sp * dy / Math.max(.16, N[q * 4] / 127) * (d < 45 ? 1 : 45 / d) * (d > 60 ? .22 : 1); if (z < -13 && z > -36 && Y[j] > 82 && Y[j] < 95.4) w *= 1.6; if (Y[j] < 7) w *= .15; if (z < -10 && z > -14 && Y[j] > 117 && Y[j] < 150 && N[q * 4] < 60) w = Math.max(w, 5); w *= klein ? .8 : 1;
       while (w > 0 && zuf() < w) { w -= 1; const f = zuf() - .5, e = zuf() - .5, x = X[q], fern = Math.max(1, d / 130), kf = z > 14 && zuf() < .35, gro = (kf ? 5 + 5 * zuf() : .8 + 2.0 * zuf() * zuf() + .5 * zuf()) * Math.min(3.2, fern); const yy = Y[j] + e * dy, zz = z + f * sp, xx = k.bei(yy, zz); if (xx < -1e8 || Math.abs(xx - x) > (z < -9 && z > -14 && yy > 117 ? 40 : 6) || TERRASSEN.some(([h, tf, a, b, hh]) => zz > (tf ? a + .1 - Math.max(0, gro - 2) * .4 : a - .6 - gro * .5) && zz < b + gro * .3 && yy > h - 1.7 - gro * 1.45 && yy < h + (hh > 30 ? hh : 6))) continue; ort.push(xx - .12 * gro, yy - .10 * gro, zz, gro); art.push(kf ? 6 + (zuf() * 2 | 0) : zuf() * 6 | 0, zuf(), Q[q * 4] / 255, zuf() < .5 ? -1 : 1); li.push(S[q * 4], S[q * 4 + 1], S[q * 4 + 2], S[q * 4 + 3]); li2.push(Q[q * 4 + 1]); } } }
   const b = new THREE.InstancedBufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); b.setIndex([0, 1, 2, 0, 2, 3]); b.setAttribute('ort', new THREE.InstancedBufferAttribute(new Float32Array(ort), 4)); b.setAttribute('art', new THREE.InstancedBufferAttribute(new Float32Array(art), 4)); b.setAttribute('li', new THREE.InstancedBufferAttribute(new Uint8Array(li), 4, true)); b.setAttribute('li2', new THREE.InstancedBufferAttribute(new Uint8Array(li2), 1, true)); b.instanceCount = art.length / 4;
   const m = new THREE.Mesh(b, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...gemein, uBusch: { value: tex } },
@@ -154,5 +154,5 @@ export function macchia(gemein, k, tex, klein) {
     fragmentShader: `precision highp float;in vec2 vU;in vec3 vW,vR,vV,vA;out vec4 aus;uniform sampler2D uBusch;uniform vec3 uHimF;${GLSL}
 void main(){KLIPP(vW.y) vec4 t=texture(uBusch,vU);float a=smoothstep(.25,.62,t.a);if(a<.05||(uAus<.5&&a<.5))discard;vec3 V=normalize(cameraPosition-vW);vec2 n=t.xy*2.-1.;vec3 N=normalize(vR*n.x+vV*n.y+V*sqrt(max(.05,1.-dot(n,n))));float nl=dot(N,uSonne);
  vec3 c=mix(vec3(.040,.062,.022),vec3(.105,.112,.045),vA.x)*(.35+1.1*t.b);vec3 L=c*(uHimF*vA.y*(.55+.45*N.y)*t.b*1.5+uSonneF*vA.z*(max(nl*.85+.15,0.)*t.b*.85+.02));
- float d=distance(cameraPosition,vW),dn=1.-exp(-d*.00019);L=mix(L,dunstfarbe(-V)*vec3(.72,.88,1.04),dn*.9);aus=ausgabe(L,a);}` })); m.frustumCulled = false; return m;
+ float d=distance(cameraPosition,vW),dn=1.-exp(-d*.00050);L=mix(L,dunstfarbe(-V)*vec3(.60,.80,1.02),dn*.88);aus=ausgabe(L,a);}` })); m.frustumCulled = false; return m;
 }

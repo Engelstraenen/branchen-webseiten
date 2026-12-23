@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { sonnenstand, tageslicht, stundengewicht } from './himmel.js';
 import { stoffmaterial, schattenmaterial, laub, glasmaterial, toene } from './formen.js';
-import { Wellen, wasserflaeche, wasserfall, WY } from './becken.js';
+import { Wellen, wasserflaeche, wasserfall, gischt, WY } from './becken.js';
 import { baueKueste, kuestenmaterial, macchia, meer, kuppel, versatz } from './kueste.js';
 import { bahnen, stand, mische, weich, WECHSEL } from './fahrt.js';
 import { netz, lichtbild, lagenbild, bild } from './laden.js';
@@ -12,10 +12,10 @@ import LICHT from './licht.json';
 const G = Math.PI / 180, V3 = THREE.Vector3, v2 = (x, y) => ({ value: new THREE.Vector2(x, y) }), v3 = (...a) => ({ value: new V3(...a) }), f = x => ({ value: x });
 /* Was je Raum anders ist: Höhe über dem Meer, Wasserflächen, Schattenkasten, Pflanzen */
 const RAEUME = {
-  halle: { hoehe: 121, meer: 90 * G, wasser: [[-1, 1, -20, 14]], art: 0, streu: [.012, .040, .085], hell: .55, unruhe: .55, fliess: [0, -1], kasten: [-10, 10, -1, 7, -22, 15], fuell: .50, bel: 1.46, laub: [.16, .165, .05], laubH: .5, ton: { boden: [.50, .545, .62], kante: [.60, .65, .73], putz: [.90, .905, .905], decke: [.93, .935, .935], figur: [.085, .082, .074], topf: [.042, .040, .037], creme: [.82, .80, .745], rinde: [.27, .39, .52] } },
-  t5: { hoehe: 96, meer: 0, wasser: [[0, 2.7, -12.5, -2.5], [-1.05, 0, -9, -2.5]], art: 1, streu: [.006, .085, .135], hell: .85, unruhe: .85, fliess: [.25, .6], kasten: [-12.5, 5, -2, 6, -14, 5], fuell: .72, bel: .96, fall: [[.40, .92, 3.1, WY, -12.5]], nass: [.66, .46, 3.1, -11.6], ton: { fels: [.61, .595, .565] }, ring: 1, laub: [.22, .27, .15], laubH: .8 },
-  t2: { hoehe: 31, meer: 0, wasser: [], art: 1, fliess: [0, 0], kasten: [-9.5, 7.5, -3.5, 5, -14, 5], fuell: .72, bel: .96 },
-  t8: { hoehe: 139, meer: 0, wasser: [[1, 2, -21, 4.5]], art: 2, wand: [1, 2], streu: [.020, .105, .125], hell: .9, unruhe: .7, fliess: [0, 1], kasten: [-9.5, 5.5, -1, 8, -27.5, 5], fuell: .72, bel: .96, nass: [1.5, .62, 4.42, -23.4], fall: [[1.06, 1.94, 4.42, .95, -24.02], [1.0, 2.0, .93, .42, -22.46], [1.0, 2.0, .40, WY, -20.96]] }
+  halle: { hoehe: 121, meer: 121 * G, glas: [.95, 1.6, .7], pol: .038, wasser: [[-1, 1, -20, 14]], art: 0, streu: [.012, .038, .066], hell: .55, unruhe: .55, fliess: [0, -1], kasten: [-10, 10, -1, 7, -22, 15], fuell: .66, bel: 1.5, kon: 1.5, kup: 1.6, weiss: [.93, 1, 1.09], laub: [.155, .165, .048], laubH: .36, ton: { boden: [.61, .59, .562], kante: [.67, .65, .62], putz: [.92, .90, .865], decke: [.93, .92, .90], figur: [.085, .082, .074], topf: [.042, .040, .037], creme: [.82, .80, .745], rinde: [.27, .39, .52] } },
+  t5: { hoehe: 96, meer: 0, wasser: [[0, 2.7, -12.5, -2.5], [-1.05, 0, -9, -2.5]], art: 1, streu: [.006, .085, .135], hell: .85, unruhe: .85, fliess: [.25, .6], kasten: [-12.5, 5, -2, 6, -14, 5], fuell: .48, bel: .96, fall: [[.34, .98, 3.1, WY, -12.5]], gischt: [.66, -12.22, 1.7, .70], nass: [.66, .46, 3.1, -11.6], ton: { fels: [.61, .605, .59], decke: [.74, .735, .72], putz: [.90, .895, .88], boden: [.70, .72, .75], creme: [.80, .79, .76] }, ring: 1, laub: [.22, .27, .15], laubH: .8 },
+  t2: { hoehe: 31, meer: 0, wasser: [], art: 1, fliess: [0, 0], kasten: [-9.5, 7.5, -3.5, 5, -14, 5], fuell: .48, bel: .96, ton: { decke: [.74, .735, .72], putz: [.90, .895, .88], boden: [.70, .72, .75], creme: [.80, .79, .76] } },
+  t8: { hoehe: 139, meer: 0, wasser: [[1, 2, -21, 4.5]], art: 2, wand: [1, 2], streu: [.020, .105, .125], hell: .9, unruhe: .7, fliess: [0, 1], kasten: [-9.5, 5.5, -1, 8, -27.5, 5], fuell: .48, bel: .96, ton: { decke: [.74, .735, .72], putz: [.90, .895, .88], boden: [.70, .72, .75], creme: [.80, .79, .76] }, nass: [1.5, .62, 4.42, -23.4], fall: [[1.06, 1.94, 4.42, .95, -24.02], [1.0, 2.0, .93, .42, -22.46], [1.0, 2.0, .40, WY, -20.96]] }
 };
 const leer = (() => { const a = new THREE.DataTexture(new Uint8Array([140]), 1, 1, THREE.RedFormat), b = new THREE.DataArrayTexture(new Uint8Array(6).fill(90), 1, 1, 6); b.format = THREE.RedFormat; a.needsUpdate = b.needsUpdate = true; return { himmel: a, klein: b }; })();
 
@@ -29,7 +29,7 @@ class Raum3D {
     this.bild = new THREE.WebGLRenderTarget(4, 4, { samples: 4, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter });
     this.spiegel = new THREE.WebGLRenderTarget(4, 4, { type: halb ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: true, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
     const n = this.klein ? 1024 : 2048; this.sch = new THREE.WebGLRenderTarget(n, n, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); const t = this.sch.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter;
-    this.g = { uSonne: v3(0, 1, 0), uSonneF: v3(), uZenit: v3(), uHorizont: v3(), uDunst: v3(), uBelicht: f(1), uAus: f(1), uZeit: f(0), uHimF: v3(), uLampe: v3(), uGewicht: { value: new THREE.Vector4() }, uGewicht2: v2(0, 0), uSchatten: { value: t }, uSM: { value: new THREE.Matrix4() }, uSP: v2(1 / n, .03), uAufl: v2(4, 4), uSpiegel: { value: this.spiegel.texture }, uSpiegelAn: f(1), uMip: f(0), uTex: { value: null }, uNor: { value: null }, uWelle: { value: null }, uFuell: f(1) };
+    this.g = { uSonne: v3(0, 1, 0), uSonneF: v3(), uZenit: v3(), uHorizont: v3(), uDunst: v3(), uBelicht: f(1), uKontrast: f(1.32), uWeiss: v3(1, 1, 1), uKup: f(1), uAus: f(1), uZeit: f(0), uHimF: v3(), uLampe: v3(), uGewicht: { value: new THREE.Vector4() }, uGewicht2: v2(0, 0), uSchatten: { value: t }, uSM: { value: new THREE.Matrix4() }, uSP: v2(1 / n, .03), uAufl: v2(4, 4), uSpiegel: { value: this.spiegel.texture }, uSpiegelAn: f(1), uMip: f(0), uTex: { value: null }, uNor: { value: null }, uWelle: { value: null }, uFuell: f(1) };
     this.schMat = {}; this.drehung = new THREE.Matrix4(); this.sonnenHash = '';
   }
   async start() {
@@ -44,15 +44,15 @@ class Raum3D {
     this.bereit = true;
   }
   hole(name) { const R = this.raeume; return R[name] ||= (async () => {
-    const d = RAEUME[name], u = n => `${this.basis}${n}${this.version}`, li = LICHT[name]; const [n, l] = await Promise.all([netz(u(`${name}.bin`)), li ? lichtbild(u(`${name}-licht${this.klein ? '-m' : ''}.webp`)) : leer]);
-    const sz = new THREE.Scene(), eig = { uSk: v3(...n.k.sk), uOf: v3(...n.k.lo), uUV: f(n.k.uv), uLH: { value: l.himmel }, uLS: { value: l.klein }, uMax: { value: li || [.8, .3, .3, .3, .3, .3, .3] }, uFliess: v2(...d.fliess), uFuell: f(d.fuell), uNass: { value: new THREE.Vector4(...(d.nass || [0, 0, 0, 0])) } }; if (d.ton) eig.uT = toene(d.ton);
+    const d = RAEUME[name], u = n => `${this.basis}${n}${this.version}`, li = LICHT[name]; const [n, l] = await Promise.all([netz(u(`${name}${this.klein && LICHT[name] ? '-m' : ''}.bin`)), li ? lichtbild(u(`${name}-licht${this.klein ? '-m' : ''}.webp`)) : leer]);
+    const sz = new THREE.Scene(), eig = { uSk: v3(...n.k.sk), uOf: v3(...n.k.lo), uUV: f(n.k.uv), uLH: { value: l.himmel }, uLS: { value: l.klein }, uMax: { value: li || [.8, .3, .3, .3, .3, .3, .3] }, uFliess: v2(...d.fliess), uFuell: f(d.fuell), uPol: f(d.pol ?? .02), uNass: { value: new THREE.Vector4(...(d.nass || [0, 0, 0, 0])) } }; if (d.ton) eig.uT = toene(d.ton);
     const add = (o, dir) => { o.frustumCulled = false; o.nurDirekt = !!dir; sz.add(o); return o; };
     const fest = add(new THREE.Mesh(n.geometrie, stoffmaterial(this.g, eig))); fest.schatten = schattenmaterial(eig);
     const we = d.wasser.length ? new Wellen(Math.min(...d.wasser.map(w => w[0])), Math.max(...d.wasser.map(w => w[1])), Math.min(...d.wasser.map(w => w[2])), Math.max(...d.wasser.map(w => w[3])), this.klein ? .10 : .075) : null; let wfl = null;
     if (we) { wfl = { uWellen: { value: we.tex }, uWL: { value: we.lage }, uFliess: v2(...d.fliess), uStreu: v3(...d.streu), uHell: f(d.hell), uFall: f(d.ring ? 1 : 0), uUnruhe: f(d.unruhe), ...(d.wand ? { uWand: v2(...d.wand) } : {}) }; add(wasserflaeche(this.g, wfl, d.wasser, d.art), true).renderOrder = 1; }
-    for (const x of d.fall || []) add(wasserfall(this.g, {}, ...x)).renderOrder = 6;
-    if (n.blatt) { const b = add(laub(this.g, n.blatt, d.laub, d.laubH)); if (this.klein) b.geometry.instanceCount = n.blatt.n * .78 | 0; const m = b.material; b.schatten = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, colorWrite: false, uniforms: m.uniforms, vertexShader: m.vertexShader.replace('gl_Position=nah(', 'gl_Position=('), fragmentShader: 'precision mediump float;out vec4 a;void main(){a=vec4(1.);}' }); }
-    if (n.k.glasP) { const g = add(new THREE.Mesh(n.glas, glasmaterial(this.g)), true); g.renderOrder = 7; }
+    for (const x of d.fall || []) add(wasserfall(this.g, {}, ...x)).renderOrder = 6; if (d.gischt) add(gischt(this.g, ...d.gischt), true).renderOrder = 6.5;
+    if (n.blatt) { const b = add(laub(this.g, n.blatt, d.laub, d.laubH)); const m = b.material; b.schatten = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, colorWrite: false, uniforms: m.uniforms, vertexShader: m.vertexShader.replace('gl_Position=nah(', 'gl_Position=('), fragmentShader: 'precision mediump float;out vec4 a;void main(){a=vec4(1.);}' }); }
+    if (n.k.glasP) { const g = add(new THREE.Mesh(n.glas, glasmaterial(this.g, { uGlas: v3(...(d.glas || [.62, .34, .20])) })), true); g.renderOrder = 7; }
     return R[name] = { name, d, sz, we, k: n.k, geo: n };
   })(); }
   weg(name) { const r = this.raeume[name]; if (!r || !r.sz) return; r.sz.traverse(o => { o.geometry?.dispose(); if (o.material) { for (const k of ['uLH', 'uLS', 'uWellen']) o.material.uniforms[k]?.value?.dispose?.(); o.material.dispose(); } o.schatten?.dispose(); }); delete this.raeume[name]; }
@@ -71,7 +71,7 @@ class Raum3D {
     const s = this.spk, M = new THREE.Matrix4().set(1, 0, 0, 0, 0, -1, 0, 2 * (this.jetzt?.name === 'halle' ? -.006 : WY), 0, 0, 1, 0, 0, 0, 0, 1); s.matrixWorld.copy(M).multiply(c.matrixWorld); s.matrixWorldInverse.copy(c.matrixWorldInverse).multiply(M); s.projectionMatrix.copy(c.projectionMatrix); s.projectionMatrixInverse.copy(c.projectionMatrixInverse);
   }
   licht(h, raum) {
-    const g = this.g, T = tageslicht(h), S = sonnenstand(h, raum.d.meer), c = x => [x.r, x.g, x.b]; g.uSonne.value.copy(S); g.uSonneF.value.set(...c(T.sonne)); g.uZenit.value.set(...c(T.zenit)); g.uHorizont.value.set(...c(T.horizont)); g.uDunst.value.set(...c(T.dunst)); g.uBelicht.value = T.belichtung * (raum.d.bel || 1);
+    const g = this.g, T = tageslicht(h), S = sonnenstand(h, raum.d.meer), c = x => [x.r, x.g, x.b]; g.uSonne.value.copy(S); g.uSonneF.value.set(...c(T.sonne)); g.uZenit.value.set(...c(T.zenit)); g.uHorizont.value.set(...c(T.horizont)); g.uDunst.value.set(...c(T.dunst)); g.uBelicht.value = T.belichtung * (raum.d.bel || 1); const tag = Math.min(1, Math.max(0, (S.y - .05) / .25)); g.uKontrast.value = 1.32 + ((raum.d.kon || 1.45) - 1.32) * tag; g.uWeiss.value.set(...(raum.d.weiss || [.965, 1, 1.05]).map(x => 1 + (x - 1) * tag)); g.uKup.value = 1 + ((raum.d.kup || 1.05) - 1) * tag;
     g.uHimF.value.set(T.zenit.r * .34 + T.horizont.r * .29 + T.dunst.r * .06, T.zenit.g * .34 + T.horizont.g * .29 + T.dunst.g * .06, T.zenit.b * .34 + T.horizont.b * .29 + T.dunst.b * .06); g.uLampe.value.set(1, .60, .30).multiplyScalar(T.lampe * .75);
     const w = stundengewicht(h); g.uGewicht.value.set(...w); g.uGewicht2.value.set(w[4], 0);
     // Schattenkarte nur neu, wenn sich Sonne, Raum oder Höhe geändert haben
@@ -95,7 +95,7 @@ class Raum3D {
     else if (S.raum === 'suite') this.hoehe = h; else this.hoehe = RAEUME[this.suite].hoehe;
     const raum = this.raeume[name]; if (!raum?.sz) return null; this.jetzt = raum;
     // Uhr: ohne Wahl steht die Sonne in der Halle am Nachmittag, in der Suite am Mittag
-    const hs = stunde ?? 13, hh = stunde == null ? 16.2 : Math.min(20, stunde + Math.max(0, Math.min(3, (17 - stunde) * .8))), fz = weich(Math.min(1, Math.max(0, (p - .8) / 1.7))), zielH = hh + (hs - hh) * fz; this.uhr = this.uhr == null || this.ruhig ? zielH : this.uhr + (zielH - this.uhr) * (1 - Math.exp(-dt * 6)); if (Math.abs(this.uhr - zielH) < .004) this.uhr = zielH;
+    const hs = stunde ?? 13, hh = stunde == null ? 16.6 : Math.min(20, stunde + Math.max(0, Math.min(3, (17 - stunde) * .8))), fz = weich(Math.min(1, Math.max(0, (p - .8) / 1.7))), zielH = hh + (hs - hh) * fz; this.uhr = this.uhr == null || this.ruhig ? zielH : this.uhr + (zielH - this.uhr) * (1 - Math.exp(-dt * 6)); if (Math.abs(this.uhr - zielH) < .004) this.uhr = zielH;
     g.uZeit.value = zeit; const m = this.kueste.matrix; if (name === 'halle') m.makeRotationY(90 * G).setPosition(0, -h, -17.3 + versatz(h)); else m.makeTranslation(-versatz(h), -h, 0); this.kueste.matrixWorld.copy(m); this.busch.matrix.copy(m); this.busch.matrixWorld.copy(m); this.kInv.value.copy(m).invert(); this.see.position.set(0, -h, 0);
     const z = zeiger && !this.ruhig ? zeiger : [.5, .5]; k = k.slice(); k[0] += (z[0] - .5) * .10; k[1] += (.5 - z[1]) * .05; k[3] -= (z[0] - .5) * 1.4; this.kamera(k);
     const alt = this.r.getRenderTarget(); this.see.updateMatrixWorld(true); this.licht(this.uhr, raum); raum.we?.schritt();

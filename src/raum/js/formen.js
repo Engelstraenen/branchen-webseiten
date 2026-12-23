@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLSL, TIEFE } from './himmel.js';
 /* Reihenfolge wie STOFFE in blender/bausatz.py: Lage, Kachel (1/m), Rauheit, Spiegelung · Tönung · Normalenstärke, Bodenspiegel */
-const L = { boden: [0, 1 / 1.6, .13, 1, .70, .73, .78, .8, 1], kante: [0, 1 / 1.6, .42, .8, .84, .875, .93, 1.6, .55], putz: [1, 1 / 2.5, .80, .35, 1.02, 1.0, .965, 1, 0], decke: [1, 1 / 2.5, .85, .3, 1.07, 1.05, 1.02, .7, 0],
+const L = { boden: [0, 1 / 1.6, .19, 1, .70, .73, .78, .8, 1], kante: [0, 1 / 1.6, .55, .35, .84, .875, .93, 1.6, .32], putz: [1, 1 / 2.5, .80, .35, 1.02, 1.0, .965, 1, 0], decke: [1, 1 / 2.5, .85, .3, 1.07, 1.05, 1.02, .7, 0],
   fels: [2, 1 / 4, .9, .3, .74, .715, .67, 1.3, 0], creme: [3, 1 / .32, .95, .25, .93, .89, .80, 1, 0], weiss: [3, 1 / .32, .95, .25, 1.05, 1.05, 1.05, .6, 0], dunkel: [3, 1 / .32, .95, .25, .105, .10, .095, 1, 0], blau: [3, 1 / .32, .95, .25, .30, .42, .58, 1, 0],
   eiche: [4, 1 / .9, .46, .7, .40, .43, .48, 1, 0], nuss: [4, 1 / .9, .42, .7, .25, .27, .285, 1, 0], schwarz: [1, 1 / 2.5, .10, 1, .022, .022, .024, .15, 0], topf: [1, 1 / .8, .52, .8, .075, .07, .062, 2.2, 0], metall: [1, 1 / 2.5, .32, 6, .42, .42, .42, .1, 0],
   naturstein: [5, 1 / 2, .9, .3, .74, .715, .67, 1.5, 0], erde: [2, 1 / .5, 1, .1, .16, .10, .065, 1, 0], rinde: [4, 1 / .42, .95, .2, .24, .30, .36, 2.2, 0], terrasse: [0, 1 / 1.6, .60, .6, .80, .83, .87, 2.6, 0], nass: [0, 1 / 1.6, .09, 1, .66, .64, .60, .5, 1],
@@ -28,9 +28,9 @@ void main(){vW=ort.xyz*uSk+uOf;vN=nor.xyz;vU=uvs.xy*uUV;vL=uvs.zw*.5+.5;int m=in
 const FS = /* glsl */`precision highp float;precision highp int;precision highp sampler2DArray;
 in vec3 vW,vN;in vec2 vU,vL;flat in ivec2 vM;out vec4 aus;
 uniform sampler2DArray uTex,uNor,uLS;uniform sampler2D uLH,uSpiegel,uWelle;uniform vec2 uAufl;uniform vec4 uS[${NAMEN.length}];uniform vec3 uT[${NAMEN.length}];uniform vec2 uX[${NAMEN.length}];
-uniform vec4 uGewicht;uniform vec2 uGewicht2;uniform vec4 uNass;uniform vec3 uLampe,uHimF;uniform float uMax[7];uniform float uSpiegelAn,uMip,uFuell;uniform vec2 uFliess;
+uniform vec4 uGewicht;uniform vec2 uGewicht2;uniform vec4 uNass;uniform vec3 uLampe,uHimF;uniform float uMax[7];uniform float uSpiegelAn,uMip,uFuell,uPol;uniform vec2 uFliess;
 ${GLSL}
-#define STEINM vec3(.86,.814,.728)
+#define STEINM vec3(.792,.757,.710)
 #define WEITE 2
 ${SCHATTEN}
 float quad(float x){return x*x;}
@@ -44,20 +44,21 @@ void main(){
   fuge=1.-smoothstep(.0012,.0012+w,d);fuge*=clamp(.004/w,.12,1.);float z=hash(id.x*3.1+id.y*17.7);u=(hash(id.x+id.y*7.3)>.5?u:-u)+vec2(z*7.,z*3.3);hell*=.965+.07*hash(z*91.);
  }else u+=vec2(ton*5.3,ton*2.1);
  vec3 c=textureGrad(uTex,vec3(u*S.y,S.x),ux*S.y,uy*S.y).rgb;vec3 q=textureGrad(uNor,vec3(u*S.y,S.x),ux*S.y,uy*S.y).rgb;
- if(S.x==1.||S.x==5.){vec3 c2=textureGrad(uTex,vec3(u.yx*S.y*.23+.37,S.x),ux.yx*S.y*.23,uy.yx*S.y*.23).rgb;c*=mix(vec3(1.),c2/vec3(.79,.72,.62),.55);}
- if(S.x==0.){vec3 c3=textureGrad(uTex,vec3(u.yx*S.y*.31+.61,0.),ux.yx*S.y*.31,uy.yx*S.y*.31).rgb;c=max(mix(STEINM,c,mix(1.5,2.3,smoothstep(1.5,5.,weit))),.1)*pow(c3/STEINM,vec3(2.2));} // Adern kräftiger, dazu große Wolken im Stein
+ if(S.x==1.||S.x==5.){vec3 c2=textureGrad(uTex,vec3(u.yx*S.y*.23+.37,S.x),ux.yx*S.y*.23,uy.yx*S.y*.23).rgb;c*=mix(vec3(1.),c2/vec3(.79,.75,.70),.55);}
+ if(S.x==2.||S.x==5.){float g1=textureLod(uWelle,u*.043+.13,0.).b,g2=textureLod(uWelle,u.yx*.017+.6,0.).b;c=mix(vec3(dot(c,vec3(.3,.59,.11)))*vec3(1.015,1.,.965),c,.52);c*=mix(vec3(1.),vec3(1.05,.95,.82),smoothstep(.54,.74,g1)*.45)*mix(vec3(1.),vec3(.74,.75,.77),smoothstep(.50,.30,g2)*.8);}
+ if(S.x==0.){vec3 c3=textureGrad(uTex,vec3(u.yx*S.y*.31+.61,0.),ux.yx*S.y*.31,uy.yx*S.y*.31).rgb;vec3 c4=textureGrad(uTex,vec3(mat2(.8,.6,-.6,.8)*u*S.y*.115+.2,0.),mat2(.8,.6,-.6,.8)*ux*S.y*.115,mat2(.8,.6,-.6,.8)*uy*S.y*.115).rgb;const vec3 LU=vec3(.3,.59,.11);float l0=dot(STEINM,LU),l1=dot(c,LU),l2=max(mix(l0,l1,mix(1.25,1.7,smoothstep(1.5,6.,weit))),.1);c=mix(vec3(l1),c,.82)*l2/max(l1,.05)*pow(c3/STEINM,vec3(1.0))*pow(c4/STEINM,vec3(.65));} // Adern kräftiger, dazu große Wolken im Stein
  c=c*c*(.7+.3*c); // Anzeige -> linear, genähert
  c*=uT[m]*hell*(1.-fuge*.45);float feucht=0.;
  if(uNass.y>0.&&(S.x==2.||S.x==5.)&&N.z>.05){float v=uNass.z-vW.y,z=textureLod(uWelle,vW.xy*vec2(.55,.16),1.).b-.5,z2=textureLod(uWelle,vW.xy*vec2(2.1,.5)+.3,0.).b-.5;feucht=smoothstep(uNass.y*(1.+.30*max(v,0.)),uNass.y*.45,abs(vW.x-uNass.x)+z*.9+z2*.25)*smoothstep(-.02,.30,v)*step(vW.z,uNass.w);c*=mix(vec3(1.),vec3(.23,.24,.22),feucht);} // nasser Fels hinter dem Fall
  // Normale aus Bild, Achsen aus den Ableitungen
  vec3 dx=dFdx(vW),dy=dFdy(vW);vec3 t=dx*uy.y-dy*ux.y,b=-dx*uy.x+dy*ux.x;float inv=inversesqrt(max(max(dot(t,t),dot(b,b)),1e-20));float vz=dot(cross(dx,dy),N)<0.?-1.:1.;
- vec2 nb=(q.xy*2.-1.)*X.x;vec3 Ng=N;N=normalize(N+(t*inv*nb.x+b*inv*nb.y)*sign(ux.x*uy.y-ux.y*uy.x+1e-20));if(!gl_FrontFacing&&dot(Ng,V)<0.){}
- float rau=clamp(S.z*mix(.7,1.3,q.b),.04,1.)+fuge*.4;rau=mix(rau,.30,feucht);
+ vec2 nb=(q.xy*2.-1.)*X.x;if(S.x==3.&&m!=${NR('bast')}){vec2 kn=textureLod(uWelle,u*vec2(.62,.34)+ton*3.,2.2).xy-.5,k2=textureLod(uWelle,u.yx*vec2(1.7,.8)+ton*7.,2.).xy-.5;nb+=(kn*.80+k2*.30)*X.x;c*=1.+(kn.y+k2.x)*.16;}vec3 Ng=N;N=normalize(N+(t*inv*nb.x+b*inv*nb.y)*sign(ux.x*uy.y-ux.y*uy.x+1e-20));if(!gl_FrontFacing&&dot(Ng,V)<0.){}
+ if(m==${NR('figur')}){c*=mix(.16,1.55,smoothstep(.10,.85,ton))/hell;}float rau=clamp(S.z*mix(.7,1.3,q.b),.04,1.)+fuge*.4;rau=mix(rau,.30,feucht);
  // Licht: Himmel, Rückstrahlung der Sonne, Lampen aus dem Lichtbild
  float H=quad(texture(uLH,vL).r)*uMax[0];vec4 B4=vec4(texture(uLS,vec3(vL,0.)).r,texture(uLS,vec3(vL,1.)).r,texture(uLS,vec3(vL,2.)).r,texture(uLS,vec3(vL,3.)).r);vec2 B2=vec2(texture(uLS,vec3(vL,4.)).r,texture(uLS,vec3(vL,5.)).r);B4*=B4;B2*=B2;
- float R=dot(B4*vec4(uMax[1],uMax[2],uMax[3],uMax[4]),uGewicht)+B2.x*uMax[5]*uGewicht2.x;float Lp=B2.y*uMax[6];H=pow(H,.82)*uFuell;R=pow(R,.9)*uFuell;
+ float R=dot(B4*vec4(uMax[1],uMax[2],uMax[3],uMax[4]),uGewicht)+B2.x*uMax[5]*uGewicht2.x;float Lp=B2.y*uMax[6];H=pow(H,.74)*uFuell;R=pow(R,.86)*uFuell;
  float form=clamp(.72+.28*dot(N,Ng)+.9*(N.y-Ng.y)*.5,.5,1.25);
- vec3 E=(uHimF*H*mix(vec3(1.10,.98,.84),vec3(1.),clamp(H*1.5,0.,1.))+uSonneF*R*vec3(1.06,.98,.86)+uLampe*Lp)*form;
+ vec3 E=(uHimF*H*mix(vec3(1.05,.99,.93),vec3(1.),clamp(H*1.5,0.,1.))+uSonneF*R*vec3(1.02,.99,.93)+uLampe*Lp)*form;
  float nl=dot(N,uSonne),ng=dot(Ng,uSonne);float sch=(ng>0.&&nl>0.)?sonnenschatten(vW,Ng):0.;
  float stoffig=S.x==3.?1.:0.;vec3 D=uSonneF*sch*mix(nl,pow(max(nl,0.),.8)*.92,stoffig);
  if(m==${NR('leuchte')})E+=uLampe*3.2;
@@ -71,9 +72,9 @@ void main(){
   vec2 st=gl_FragCoord.xy/uAufl;vec3 nn=N;
   if(m==${NR('nass')}){vec2 w=texture(uWelle,vW.xz*.9+uFliess*uZeit*.35).xy+texture(uWelle,vW.xz*2.3+uFliess*uZeit*.6+.4).xy-1.;nn=normalize(vec3(w.x*.35,1.,w.y*.35));F=.02+.98*pow(1.-max(dot(nn,V),0.),5.);rau=.05;}
   st+=nn.xz*vec2(.55,.30)*vec2(1.,-1.)*(viewMatrix[0][0]>=0.?1.:1.)/(1.+weit*.12);
-  float lod=uMip+rau*rau*46.*smoothstep(0.,5.,weit)/(1.+weit*.04);sp=textureLod(uSpiegel,st,lod).rgb;F*=mix(1.,X.y,.5);if(m==${NR('boden')})F=F*.95+.035;
+  float lod=uMip+rau*rau*46.*smoothstep(0.,5.,weit)/(1.+weit*.04);sp=textureLod(uSpiegel,st,lod).rgb;F*=mix(1.,X.y,.5);if(m==${NR('boden')}){float z=.016+.03/(1.+weit*.25);sp=sp*.4+(textureLod(uSpiegel,st+vec2(0.,z),lod+.7).rgb+textureLod(uSpiegel,st-vec2(0.,z),lod+.7).rgb)*.3;float gb=dot(sp,vec3(.3,.5,.2));sp=mix(vec3(gb)*vec3(1.02,1.,.97),sp,.45);F=(F*.98+uPol)*(1.-fuge*.6);}
  }
- if(met){L=sp*uT[m]*1.1+c*(E*.4+D*.25);}else L=L*(1.-F)+sp*F;
+ if(met){float gs=dot(sp,vec3(.3,.5,.2));L=mix(vec3(gs),sp,.25)*uT[m]*.62+c*(E*.75+D*.55);}else L=L*(1.-F)+sp*F;
  aus=ausgabe(L,1.);}`;
 export function stoffmaterial(gemein, raum) {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: FS, uniforms: { ...gemein, ...lagen, ...raum }, side: THREE.DoubleSide });
@@ -106,11 +107,11 @@ export function laub(gemein, daten, farbe, licht) {
   const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: 'uniform mat4 viewMatrix,projectionMatrix;\n' + LV, fragmentShader: 'precision highp float;uniform mat4 viewMatrix;uniform vec3 cameraPosition;\n' + LF, uniforms: { ...gemein, ...eigen } })); m.frustumCulled = false; return m;
 }
 /* Glas: spiegelt den Himmel, tönt kaum */
-export function glasmaterial(gemein) {
+export function glasmaterial(gemein, eigen) {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: gemein, vertexShader: TIEFE + 'out vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=nah(projectionMatrix*viewMatrix*vec4(position,1.));}',
-    fragmentShader: `precision highp float;in vec3 vW,vN;out vec4 aus;${GLSL}
+    uniforms: { ...gemein, ...eigen }, vertexShader: TIEFE + 'out vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=nah(projectionMatrix*viewMatrix*vec4(position,1.));}',
+    fragmentShader: `precision highp float;uniform vec3 uGlas;in vec3 vW,vN;out vec4 aus;${GLSL}
 void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;float nv=dot(N,V),F=.04+.96*pow(1.-nv,5.);bool rand=abs(N.y)>.5;vec3 r=reflect(-V,N);vec3 h=himmel(vec3(r.x,abs(r.y),r.z),.1)*smoothstep(-.3,.1,r.y+.1);
- vec3 c=h*.8;float a=F*.7+.018;if(rand){c=mix(uHorizont*vec3(.5,.75,.68),uSonneF*.12,.3);a=.75;}vec4 o=ausgabe(c,1.);aus=vec4(o.rgb*a,a);}` });
+ float g=dot(h,vec3(.3,.45,.25));vec3 c=mix(vec3(g),h,.45)*uGlas.x;float a=min(F*uGlas.y,uGlas.z)+.016;if(rand){c=uHorizont*vec3(.20,.27,.25);a=.6;}vec4 o=ausgabe(c,1.);aus=vec4(o.rgb*a,a);}` });
 }
 export { NR };

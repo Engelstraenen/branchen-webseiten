@@ -4,18 +4,28 @@ import numpy as np, math
 STOFFE=['boden','kante','putz','decke','fels','creme','weiss','dunkel','blau','eiche','nuss','schwarz','topf','metall','naturstein','erde','rinde','terrasse','nass','figur','leuchte','rinne','bast']
 S={n:i for i,n in enumerate(STOFFE)}
 # mittlere Rückstrahlung je Stoff (linear) fürs Lichtbild
-ALBEDO=dict(boden=(.66,.58,.46),kante=(.70,.63,.52),putz=(.74,.68,.59),decke=(.80,.76,.69),fels=(.50,.46,.38),creme=(.66,.60,.50),weiss=(.84,.83,.80),dunkel=(.05,.05,.05),blau=(.13,.21,.32),eiche=(.36,.22,.11),nuss=(.12,.07,.04),schwarz=(.02,.02,.02),topf=(.05,.05,.045),metall=(.55,.55,.55),naturstein=(.70,.65,.56),erde=(.10,.06,.04),rinde=(.22,.17,.12),terrasse=(.70,.63,.52),nass=(.40,.37,.31),figur=(.34,.30,.24),leuchte=(.8,.7,.55),rinne=(.05,.09,.14),bast=(.45,.33,.20))
-def netz(P,N,U,F,m,gew=1.,uv1=None):
-    F=np.asarray(F,int); return dict(P=np.asarray(P,float),N=np.asarray(N,float),U=np.asarray(U,float),F=F,M=np.full(len(F),S[m] if isinstance(m,str) else m),gew=gew,uv1=uv1)
+ALBEDO=dict(boden=(.50,.46,.40),kante=(.70,.63,.52),putz=(.74,.68,.59),decke=(.80,.76,.69),fels=(.50,.46,.38),creme=(.66,.60,.50),weiss=(.84,.83,.80),dunkel=(.05,.05,.05),blau=(.13,.21,.32),eiche=(.36,.22,.11),nuss=(.12,.07,.04),schwarz=(.02,.02,.02),topf=(.05,.05,.045),metall=(.55,.55,.55),naturstein=(.70,.65,.56),erde=(.10,.06,.04),rinde=(.22,.17,.12),terrasse=(.70,.63,.52),nass=(.40,.37,.31),figur=(.34,.30,.24),leuchte=(.8,.7,.55),rinne=(.05,.09,.14),bast=(.45,.33,.20))
+def netz(P,N,U,F,m,gew=1.,uv1=None,LP=None):
+    F=np.asarray(F,int); return dict(LP=F if LP is None else np.asarray(LP,int),P=np.asarray(P,float),N=np.asarray(N,float),U=np.asarray(U,float),F=F,M=np.full(len(F),S[m] if isinstance(m,str) else m),gew=gew,uv1=uv1)
 def normalen(P,F):
     a=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); n=np.zeros_like(P)
     for k in range(3): np.add.at(n,F[:,k],a)
     return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
+def kantig(P,F,grad=36):
+    "Normalen je Dreiecksecke: weich nur zwischen Flächen, die weniger als grad gegeneinander kippen. Ergebnis (F*3,3)"
+    g=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);l=np.maximum(np.linalg.norm(g,axis=1),1e-12);n=g/l[:,None];c=math.cos(math.radians(grad));A=np.zeros((len(F)*3,3));v=F.reshape(-1);o=np.argsort(v,kind='stable');gr=np.r_[0,np.nonzero(np.diff(v[o]))[0]+1,len(o)]
+    for i in range(len(gr)-1):
+        e=list(o[gr[i]:gr[i+1]])
+        while e: # Gruppen bilden, vom größten Dreieck aus
+            s=max(e,key=lambda k:l[k//3]);m=[k for k in e if n[k//3]@n[s//3]>c];w=sum(g[k//3] for k in m);w=w/max(np.linalg.norm(w),1e-12);
+            for k in m:A[k]=w
+            e=[k for k in e if k not in m]
+    return A
 def quader(x0,x1,y0,y1,z0,z1,m,fase=.006,gew=1.,faser=None):
     "Kasten mit gebrochenen Kanten, Flächen eben, Kanten weich schattiert. faser: Achse der Maserung (0,1,2)"
     lo=np.array([min(x0,x1),min(y0,y1),min(z0,z1)],float);hi=np.array([max(x0,x1),max(y0,y1),max(z0,z1)],float);g=hi-lo;f=min(fase,g.min()*.45)
     if faser is None: faser=int(np.argmax(g))
-    P,N,U,F=[],[],[],[];idx={}
+    P,N,U,F,LP=[],[],[],[],[];idx={} # LP: Fasen holen ihr Licht von der Nachbarfläche
     for a in range(3):
         for s in(0,1):
             b,c=(a+1)%3,(a+2)%3
@@ -28,24 +38,24 @@ def quader(x0,x1,y0,y1,z0,z1,m,fase=.006,gew=1.,faser=None):
                     U.append([p[q[0]]+(hi[a]*.37 if a!=1 else 0),p[q[1]]])
             q=[idx[(a,s,0,0)],idx[(a,s,1,0)],idx[(a,s,1,1)],idx[(a,s,0,1)]]
             if not s:q=q[::-1]
-            F+=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]]
+            F+=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]];LP+=F[-2:]
     def ecke(a,s,v): # v: Vorzeichen (0/1) je Achse
         b,c=(a+1)%3,(a+2)%3;return idx[(a,s,v[b],v[c])]
     for a in range(3): # Kanten entlang Achse a
         b,c=(a+1)%3,(a+2)%3
         for sb in(0,1):
             for sc in(0,1):
-                v0={a:0,b:sb,c:sc};v1={a:1,b:sb,c:sc};q=[ecke(b,sb,v0),ecke(b,sb,v1),ecke(c,sc,v1),ecke(c,sc,v0)]
+                v0={a:0,b:sb,c:sc};v1={a:1,b:sb,c:sc};q=[ecke(b,sb,v0),ecke(b,sb,v1),ecke(c,sc,v1),ecke(c,sc,v0)];zu={q[0]:q[0],q[1]:q[1],q[2]:q[1],q[3]:q[0]}
                 n=np.cross(P[q[1]]-P[q[0]],P[q[2]]-P[q[0]]);r=np.zeros(3);r[b]=sb*2-1;r[c]=sc*2-1
                 if n@r<0:q=q[::-1]
-                F+=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]]
+                F+=[[q[0],q[1],q[2]],[q[0],q[2],q[3]]];LP+=[[zu[w] for w in t] for t in F[-2:]]
     for x in(0,1):
         for y in(0,1):
             for z in(0,1):
-                v={0:x,1:y,2:z};q=[ecke(0,x,v),ecke(1,y,v),ecke(2,z,v)];n=np.cross(P[q[1]]-P[q[0]],P[q[2]]-P[q[0]])
+                v={0:x,1:y,2:z};q=[ecke(0,x,v),ecke(1,y,v),ecke(2,z,v)];LP.append([q[1]]*3);n=np.cross(P[q[1]]-P[q[0]],P[q[2]]-P[q[0]])
                 if n@np.array([x*2-1,y*2-1,z*2-1])<0:q=q[::-1]
                 F.append(q)
-    return netz(P,N,U,F,m,gew)
+    return netz(P,N,U,F,m,gew,LP=LP)
 def drehen(n,grad,um=(0,0,0),achse='y'):
     w=math.radians(grad);c,s=math.cos(w),math.sin(w);R={'y':np.array([[c,0,s],[0,1,0],[-s,0,c]]),'x':np.array([[1,0,0],[0,c,-s],[0,s,c]]),'z':np.array([[c,-s,0],[s,c,0],[0,0,1]])}[achse]
     um=np.array(um,float);return dict(n,P=(n['P']-um)@R.T+um,N=n['N']@R.T)
@@ -165,6 +175,34 @@ def stein_koerper(kugeln,aufl,m,seed=0,rau=.012,glatt=2,ziel=6000,gew=1.6):
         mo=o.modifiers.new('d','DECIMATE');mo.ratio=ziel/len(F)
     d=bpy.context.evaluated_depsgraph_get();me=o.evaluated_get(d).to_mesh();me.calc_loop_triangles();v=np.array([w.co[:] for w in me.vertices]);f=np.array([t.vertices[:] for t in me.loop_triangles]);bpy.data.objects.remove(o)
     P=np.stack([v[:,0],v[:,2],-v[:,1]],1);N=normalen(P,f);U=np.stack([P[:,0]+P[:,2]*.7,P[:,1]],1);return netz(P,N,U,f,m,gew)
+def skulptur(gruppen,abzug,aufl,m,seed=0,ziel=14000,gew=2.2,rau=.0026):
+    "Fein modellierte Steinfigur: Gruppen von (Verschmelzung k, [Teile]); Teile ('k',a,b,ra,rb) Kapsel oder ('b',mitte,halb,rundung) Block. abzug wird herausgenommen. Voxelnetz, verwittert"
+    import bpy
+    from numpy.fft import rfftn,irfftn,fftfreq,rfftfreq
+    pk=[];
+    for k,T in gruppen:
+        for t in T:pk+=[np.minimum(t[1],t[2])-max(t[3:]),np.maximum(t[1],t[2])+max(t[3:])] if t[0]=='k' else [np.subtract(t[1],t[2])-t[3],np.add(t[1],t[2])+t[3]]
+    pk=np.array(pk);lo=pk.min(0)-.04;hi=pk.max(0)+.04;X=np.stack(np.meshgrid(*[np.arange(lo[i],hi[i],aufl) for i in range(3)],indexing='ij'),-1).astype('f4')
+    def d(t):
+        if t[0]=='k':a,c=np.array(t[1],'f4'),np.array(t[2],'f4');ab=c-a;w=np.clip(((X-a)@ab)/max(ab@ab,1e-9),0,1);return np.linalg.norm(X-a-w[...,None]*ab,axis=-1)-(t[3]+(t[4]-t[3])*w)
+        q=np.abs(X-np.array(t[1],'f4'))-np.array(t[2],'f4')+t[3];return np.linalg.norm(np.maximum(q,0),axis=-1)+np.minimum(q.max(-1),0)-t[3]
+    F0=[]
+    for k,T in gruppen:
+        e=np.zeros(X.shape[:3]);
+        for t in T:e+=np.exp(-k*np.clip(d(t),-1,1.2))
+        F0.append(-np.log(np.maximum(e,1e-300))/k)
+    e=sum(np.exp(-150*np.clip(f,-1,1.2)) for f in F0);D=-np.log(np.maximum(e,1e-300))/150
+    for t in abzug:
+        a=-d(t);h=np.clip(.5+.5*(a-D)/.006,0,1);D=D*(1-h)+a*h+.006*h*(1-h)
+    s=X.shape[:3];kk=np.sqrt(fftfreq(s[0],aufl)[:,None,None]**2+fftfreq(s[1],aufl)[None,:,None]**2+rfftfreq(s[2],aufl)[None,None,:]**2);kk[0,0,0]=1;r=np.random.default_rng(seed)
+    f=lambda b,tief,hoch:(lambda n:n/n.std())(irfftn(rfftn(r.standard_normal(s))*kk**-b*np.exp(-(tief/kk)**2)*np.exp(-(kk/hoch)**2),s))
+    D=D+f(2.0,3,60)*rau+np.maximum(f(1.2,14,55)-1.5,0)*.0042+np.abs(f(2.,5,40))*rau*.9
+    P,F=oberflaeche(D,lo,aufl);o=_bpy_netz('figur',P,F);n=len(F)*2//len(F[0])*1 if len(F[0])==4 else len(F)
+    for i in range(3):
+        if n<ziel*1.1:break
+        mo=o.modifiers.new('d','DECIMATE');mo.ratio=max(.02,ziel/n);n=len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh().polygons)
+    me=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();me.calc_loop_triangles();v=np.array([w.co[:] for w in me.vertices]);g=np.array([t.vertices[:] for t in me.loop_triangles]);bpy.data.objects.remove(o);print('Skulptur',s,len(g))
+    P=np.stack([v[:,0],v[:,2],-v[:,1]],1);return netz(P,normalen(P,g),np.stack([P[:,0]+P[:,2]*.7,P[:,1]],1),g,m,gew)
 def oberflaeche(D,lo,a):
     "Surface Nets: Nullfläche eines Abstandsfelds (ohne Fremdpaket)"
     s=np.array(D.shape);innen=D<0;c=np.zeros(s-1);from itertools import product

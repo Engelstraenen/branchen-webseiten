@@ -31,7 +31,7 @@ la=[]
 for x,y,z,b_,t_,w in LA:
     klein=b_*t_<.05;la.append([x,y,z,w*(.06 if klein else max(b_*t_,.05)*.5),b_,t_,1. if klein else 0.,.14 if klein else 0.])
 def sonne(h):
-    w=(h-13)*15;ho=math.radians(46);el=math.asin(max(-.3,min(1,math.sin(ho)*math.cos(math.radians(w))+.02)));a=math.radians(50+w)-(math.pi/2 if r=='halle' else 0);return [math.cos(el)*math.cos(a),math.sin(el),math.cos(el)*math.sin(a),0]
+    w=(h-13)*15;ho=math.radians(46);el=math.asin(max(-.3,min(1,math.sin(ho)*math.cos(math.radians(w))+.02)));a=math.radians(50+w-(121 if r=='halle' else 0));return [math.cos(el)*math.cos(a),math.sin(el),math.cos(el)*math.sin(a),0]
 ST=[8,10.5,13,15.5,18];f4=lambda x:np.asarray(x,'f4').tobytes()
 (A/f'{r}.szene').write_bytes(np.array([len(t),len(T),len(la),5]+[0]*12,'i4').tobytes()+f4(ort)+f4(n)+f4(T)+f4(FN)+f4(al)+f4(la)+f4([sonne(h) for h in ST]))
 subprocess.run([A/'lichtbild',A/f'{r}.szene',A/f'{r}.f32',str(pr)],check=True)

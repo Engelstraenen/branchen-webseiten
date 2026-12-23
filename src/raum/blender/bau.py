@@ -6,18 +6,21 @@ from bausatz import *; import raeume
 A=sys.argv[sys.argv.index('--')+1:];RAUM,AUS,ART=A[0],A[1],A[2] if len(A)>2 else 'form';PROBEN=int(A[A.index('--proben')+1]) if '--proben' in A else 512;os.makedirs(AUS,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;t0=time.time()
 R=raeume.RAEUME[RAUM]();print('Formen',len(R['L']),round(time.time()-t0),'s')
-P,N,U,F,M,G,E,I=[],[],[],[],[],[],[],[];o=0;ui=0
+P,N,U,F,M,G,E,I,LP=[],[],[],[],[],[],[],[],[];o=0;ui=0
 for n in R['L']:
-    k=len(n['P']);P.append(n['P']);N.append(n['N']);U.append(n['U']);F.append(n['F']+o);M.append(n['M']);G.append(np.full(len(n['F']),n['gew']));I.append(np.full(len(n['F']),ui));E.append(np.full(len(n['F']),n['uv1'] is not None));o+=k;ui+=1
-P,N,U,F,M,G,E,I=map(np.concatenate,(P,N,U,F,M,G,E,I));print('Dreiecke',len(F),'Punkte',len(P))
+    k=len(n['P']);P.append(n['P']);N.append(n['N']);U.append(n['U']);F.append(n['F']+o);LP.append(n['LP']+o);M.append(n['M']);G.append(np.full(len(n['F']),n['gew']));I.append(np.full(len(n['F']),ui));E.append(np.full(len(n['F']),n['uv1'] is not None));o+=k;ui+=1
+P,N,U,F,M,G,E,I,LP=map(np.concatenate,(P,N,U,F,M,G,E,I,LP));print('Dreiecke',len(F),'Punkte',len(P))
 def nach(p):return np.stack([p[:,0],-p[:,2],p[:,1]],1)
 def lege(name,P,F,N=None):
     me=bpy.data.meshes.new(name);me.vertices.add(len(P));me.vertices.foreach_set('co',nach(P).ravel());me.loops.add(len(F)*3);me.loops.foreach_set('vertex_index',F.ravel().astype('i'));me.polygons.add(len(F));me.polygons.foreach_set('loop_start',np.arange(0,len(F)*3,3,dtype='i'));me.update(calc_edges=True)
     me.shade_smooth();
     if N is not None:me.normals_split_custom_set(nach(N)[F.ravel()].tolist())
     ob=bpy.data.objects.new(name,me);sc.collection.objects.link(ob);return ob
-gut=np.linalg.norm(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]),axis=1)>1e-10;_,erst=np.unique(np.sort(F,1),axis=0,return_index=True);ein=np.zeros(len(F),bool);ein[erst]=True;gut&=ein;F,M,G,E,I=F[gut],M[gut],G[gut],E[gut],I[gut]
-ob=lege('fest',P,F,N);me=ob.data;assert len(me.polygons)==len(F),(len(me.polygons),len(F))
+gut=np.linalg.norm(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]),axis=1)>1e-10;_,erst=np.unique(np.sort(F,1),axis=0,return_index=True);ein=np.zeros(len(F),bool);ein[erst]=True;gut&=ein;F,M,G,E,I,LP=F[gut],M[gut],G[gut],E[gut],I[gut],LP[gut];FA=(np.sort(LP,1)!=np.sort(F,1)).any(1)
+# Für die Abwicklung hängen gleiche Punkte eines Körpers zusammen, auch wenn die Normale dort springt
+ko=np.zeros(len(P),int);ko[F.ravel()]=np.repeat(I,3);_,we,FW=np.unique(np.concatenate([np.round(P*2e4),ko[:,None]],1),axis=0,return_index=True,return_inverse=True);FW=FW.ravel()[F]
+ent=(FW[:,0]==FW[:,1])|(FW[:,1]==FW[:,2])|(FW[:,0]==FW[:,2]);_,erst=np.unique(np.sort(FW,1),axis=0,return_index=True);ein=np.zeros(len(F),bool);ein[erst]=True;gut=ein&~ent;F,M,G,E,I,LP,FA,FW=F[gut],M[gut],G[gut],E[gut],I[gut],LP[gut],FA[gut],FW[gut]
+ob=lege('fest',P[we],FW);me=ob.data;assert len(me.polygons)==len(F),(len(me.polygons),len(F))
 bpy.context.view_layer.objects.active=ob;ob.select_set(True)
 # --- Abwicklung ---
 uv=me.uv_layers.new(name='licht');sel=lambda m:me.polygons.foreach_set('select',m.astype(bool))
@@ -26,12 +29,13 @@ bpy.context.tool_settings.mesh_select_mode=(False,False,True);bpy.ops.object.mod
 X=np.empty(len(F)*6,'f');uv=me.uv_layers['licht'];uv.data.foreach_get('uv',X);X=X.reshape(-1,3,2).astype(float)
 PT=P[F];ar=.5*np.linalg.norm(np.cross(PT[:,1]-PT[:,0],PT[:,2]-PT[:,0]),axis=1);au=lambda X:.5*np.abs((X[:,1,0]-X[:,0,0])*(X[:,2,1]-X[:,0,1])-(X[:,2,0]-X[:,0,0])*(X[:,1,1]-X[:,0,1]))
 UT=U[F];X[E]=UT[E]+I[E][:,None,None]*0
-s=math.sqrt(ar[~E].sum()/max(au(X[~E]).sum(),1e-9)) # smart_project auf Meter bringen
+s=math.sqrt(ar[~E&~FA].sum()/max(au(X[~E&~FA]).sum(),1e-9)) # smart_project auf Meter bringen
 X[~E]*=s;X*=np.sqrt(G)[:,None,None]
+uvv=np.zeros((len(P),2));uvv[F[~FA].ravel()]=X[~FA].reshape(-1,2);X[FA]=uvv[LP[FA]]   # Fasen: gleiche Stelle im Lichtbild wie die Nachbarfläche
 X[E]+=np.stack([I[E]*37.,np.zeros(E.sum())],1)[:,None,:]+[500,0]   # eigene Inseln auseinanderlegen
 uv.data.foreach_set('uv',X.astype('f').ravel());me.uv_layers.active=uv
 GR=1024
-for rand in(2.2,1.4,.8): # sehr viele Inseln: schmalerer Abstand, bis alles hineinpasst
+for rand in(1.6,1.2,.8): # sehr viele Inseln: schmalerer Abstand, bis alles hineinpasst
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(rotate=True,scale=True,margin_method='FRACTION',margin=rand/GR,shape_method='AABB');bpy.ops.object.mode_set(mode='OBJECT')
     uv=me.uv_layers['licht'];x=np.empty(len(F)*6,'f');uv.data.foreach_get('uv',x);X=x.reshape(-1,3,2)
     if X.max()<=1.001:break
@@ -57,7 +61,7 @@ nt.links.new(tc.outputs['Generated'],se.inputs[0]);nt.links.new(se.outputs[2],mp
 el=ra.color_ramp.elements;el[0].position=.0;el[0].color=(.16,)*3+(1,);el[1].position=1;el[1].color=(.72,)*3+(1,)
 for p,v in((.485,.22),(.5,1.35),(.58,1.05),(.75,.80)):e=el.new(p);e.color=(v,v,v,1)
 # Achsen: Richtung Meer in Szenenkoordinaten (Halle -z, Suite +x)
-MEER=math.radians(90) if RAUM=='halle' else 0.
+MEER=math.radians(121) if RAUM=='halle' else 0.
 def sonne(h):
     "Richtung zur Sonne, gleich gerechnet wie js/himmel.js"
     w=(h-13)*15;hoch=math.radians(46);az=math.radians(50+w*1.0);el=math.asin(max(-.3,min(1,math.sin(hoch)*math.cos(math.radians(w))+.02)));a=az-MEER
@@ -74,7 +78,7 @@ for d in pr.devices:d.use=d.type=='METAL'
 sc.render.engine='CYCLES';cy=sc.cycles;cy.device='GPU';cy.samples=PROBEN;cy.max_bounces=7;cy.diffuse_bounces=7;cy.use_adaptive_sampling=False;cy.sample_clamp_indirect=6;cy.caustics_reflective=False
 if ART=='foto': # Kontrollbild mit Cycles, Kamera wie im Storyboard
     ca=bpy.data.cameras.new('c');k=bpy.data.objects.new('c',ca);sc.collection.objects.link(k);sc.camera=k;ca.sensor_width=36;f=66 if RAUM=='halle' else 82;ca.lens_unit='FOV';ca.angle=math.radians(f);h=1.62 if RAUM=='halle' else 1.5;k.location=(0 if RAUM=='halle' else .05,0,h);k.rotation_euler=(math.radians(90),0,0);ca.shift_y=-.045;ca.shift_x=-.02
-    richte(16.2 if RAUM=='halle' else 13);li.energy=9;bg.inputs[1].default_value=1.;
+    richte(16.6 if RAUM=='halle' else 13);li.energy=9;bg.inputs[1].default_value=1.;
     for q in la:q.hide_render=True
     sc.render.resolution_x=1200;sc.render.resolution_y=664;cy.use_denoising=True;sc.view_settings.view_transform='AgX';sc.render.filepath=f'{AUS}/{RAUM}_foto.png';bpy.ops.render.render(write_still=True);sys.exit()
 # Lichtbilder rechnet licht.py auf der Grafikkarte
