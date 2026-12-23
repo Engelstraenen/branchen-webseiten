@@ -44,7 +44,7 @@
   ];
   const MEMBERS = ['tische', 'bus', 'fotos', 'card', 'status'];
   /* Regeln für Tische: stehen vor jeder Anfrage und im Link an die Gruppe */
-  const RULES = [['Keine Garantie', 'Ein Tisch oder Link sichert nicht den Einlass.'], ['Die Tür entscheidet', 'Sie hat Hausrecht und kann einzelne Freunde abweisen, auch mit Link.'], ['Kommt zusammen', 'Seid als ganze Gruppe gleichzeitig an der Tür.'], ['Gemischte Gruppe', 'Der Frauenanteil sollte stimmen. 10 oder 15 Männer auf einmal funktionieren nicht.']];
+  const RULES = [['Keine Garantie', 'Ein Tisch oder Link sichert nicht den Einlass.'], ['Die Tür entscheidet', 'Sie hat Hausrecht und kann einzelne Freunde abweisen, auch mit Link.'], ['Kommt zusammen', 'Seid als ganze Gruppe gleichzeitig an der Tür.'], ['Prüfung durch den Club', 'Wir sehen uns jede Reservierung an und können sie stornieren. Hast du schon bezahlt und kommst nicht rein, bekommst du dein Geld zurück.']];
   const rules = () => `<ul class="rul">${RULES.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ul>`;
   /* Ein Gast, ein Konto: Handynummer, E-Mail oder Name + Geburtsdatum */
   const norm = { tel: s => String(s).replace(/[^\d+]/g, '').replace(/^(\+|00)49/, '0').replace(/^\+/, '00'), mail: s => { const [u, d = ''] = String(s).trim().toLowerCase().split('@'); return u.split('+')[0] + '@' + d; }, name: s => String(s).trim().toLowerCase().replace(/\s+/g, ' ') };
