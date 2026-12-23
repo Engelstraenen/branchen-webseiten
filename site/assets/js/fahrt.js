@@ -31,7 +31,7 @@
 
   /* Anzeige: antippen oder drehen */
   const anzeige = $('.anzeige'), ziffern = $$('a', anzeige); let dreht = false;
-  const leiste = $('.leiste'), skala = () => { SCHRITT = innerWidth <= 900 && innerHeight > 560 ? 16 : 9; ziffern.forEach((z, i) => z.style.setProperty('--a', `${(i - 2.5) * SCHRITT}deg`)); }; skala(); addEventListener('resize', skala);
+  const leiste = $('.leiste'), skala = () => { SCHRITT = innerHeight <= 560 ? 5 : innerWidth <= 900 ? 16 : 9; ziffern.forEach((z, i) => z.style.setProperty('--a', `${(i - 2.5) * SCHRITT}deg`)); }; skala(); addEventListener('resize', skala);
   const fahre = (p, art) => scrollTo({ top: ruecken(p), behavior: art || (ruhig.matches ? 'auto' : 'smooth') });
   const vonWinkel = e => { const r = anzeige.getBoundingClientRect(), w = Math.atan2(e.clientX - (r.left + r.width / 2), (r.top + r.height / 2) - e.clientY) * 180 / Math.PI; return klemm(w / SCHRITT + 2.5, 0, 5) + 1; };
   let start = 0, bewegt = false;
