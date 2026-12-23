@@ -28,7 +28,7 @@ void main(){vW=ort.xyz*uSk+uOf;vN=nor.xyz;vU=uvs.xy*uUV;vL=uvs.zw*.5+.5;int m=in
 const FS = /* glsl */`precision highp float;precision highp int;precision highp sampler2DArray;
 in vec3 vW,vN;in vec2 vU,vL;flat in ivec2 vM;out vec4 aus;
 uniform sampler2DArray uTex,uNor,uLS;uniform sampler2D uLH,uSpiegel,uWelle;uniform vec2 uAufl;uniform vec4 uS[${NAMEN.length}];uniform vec3 uT[${NAMEN.length}];uniform vec2 uX[${NAMEN.length}];
-uniform vec4 uGewicht;uniform vec2 uGewicht2;uniform vec3 uLampe,uHimF;uniform float uMax[7];uniform float uSpiegelAn,uMip,uFuell;uniform vec2 uFliess;
+uniform vec4 uGewicht;uniform vec2 uGewicht2;uniform vec4 uNass;uniform vec3 uLampe,uHimF;uniform float uMax[7];uniform float uSpiegelAn,uMip,uFuell;uniform vec2 uFliess;
 ${GLSL}
 #define STEINM vec3(.86,.814,.728)
 #define WEITE 2
@@ -47,11 +47,12 @@ void main(){
  if(S.x==1.||S.x==5.){vec3 c2=textureGrad(uTex,vec3(u.yx*S.y*.23+.37,S.x),ux.yx*S.y*.23,uy.yx*S.y*.23).rgb;c*=mix(vec3(1.),c2/vec3(.79,.72,.62),.55);}
  if(S.x==0.){vec3 c3=textureGrad(uTex,vec3(u.yx*S.y*.31+.61,0.),ux.yx*S.y*.31,uy.yx*S.y*.31).rgb;c=max(mix(STEINM,c,mix(1.5,2.3,smoothstep(1.5,5.,weit))),.1)*pow(c3/STEINM,vec3(2.2));} // Adern kräftiger, dazu große Wolken im Stein
  c=c*c*(.7+.3*c); // Anzeige -> linear, genähert
- c*=uT[m]*hell*(1.-fuge*.45);
+ c*=uT[m]*hell*(1.-fuge*.45);float feucht=0.;
+ if(uNass.y>0.&&(S.x==2.||S.x==5.)&&N.z>.05){float v=uNass.z-vW.y,z=textureLod(uWelle,vW.xy*vec2(.55,.16),1.).b-.5,z2=textureLod(uWelle,vW.xy*vec2(2.1,.5)+.3,0.).b-.5;feucht=smoothstep(uNass.y*(1.+.30*max(v,0.)),uNass.y*.45,abs(vW.x-uNass.x)+z*.9+z2*.25)*smoothstep(-.02,.30,v)*step(vW.z,uNass.w);c*=mix(vec3(1.),vec3(.23,.24,.22),feucht);} // nasser Fels hinter dem Fall
  // Normale aus Bild, Achsen aus den Ableitungen
  vec3 dx=dFdx(vW),dy=dFdy(vW);vec3 t=dx*uy.y-dy*ux.y,b=-dx*uy.x+dy*ux.x;float inv=inversesqrt(max(max(dot(t,t),dot(b,b)),1e-20));float vz=dot(cross(dx,dy),N)<0.?-1.:1.;
  vec2 nb=(q.xy*2.-1.)*X.x;vec3 Ng=N;N=normalize(N+(t*inv*nb.x+b*inv*nb.y)*sign(ux.x*uy.y-ux.y*uy.x+1e-20));if(!gl_FrontFacing&&dot(Ng,V)<0.){}
- float rau=clamp(S.z*mix(.7,1.3,q.b),.04,1.)+fuge*.4;
+ float rau=clamp(S.z*mix(.7,1.3,q.b),.04,1.)+fuge*.4;rau=mix(rau,.30,feucht);
  // Licht: Himmel, Rückstrahlung der Sonne, Lampen aus dem Lichtbild
  float H=quad(texture(uLH,vL).r)*uMax[0];vec4 B4=vec4(texture(uLS,vec3(vL,0.)).r,texture(uLS,vec3(vL,1.)).r,texture(uLS,vec3(vL,2.)).r,texture(uLS,vec3(vL,3.)).r);vec2 B2=vec2(texture(uLS,vec3(vL,4.)).r,texture(uLS,vec3(vL,5.)).r);B4*=B4;B2*=B2;
  float R=dot(B4*vec4(uMax[1],uMax[2],uMax[3],uMax[4]),uGewicht)+B2.x*uMax[5]*uGewicht2.x;float Lp=B2.y*uMax[6];H=pow(H,.82)*uFuell;R=pow(R,.9)*uFuell;

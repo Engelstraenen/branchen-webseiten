@@ -93,6 +93,6 @@ ${GLSL}
 #define WEITE 1
 ${SCHATTEN}
 void main(){float v=1.-vU.y;float f=uZeit*.62;float s=sqrt(v+.02);float a=texture(uWelle,vec2(vU.x*.55,s*.30-f)).b,b=texture(uWelle,vec2(vU.x*1.5+.4,s*.42-f*1.25)).b;float d=a*.55+b*.45;
- float rand=smoothstep(0.,.14,vU.x+(a-.5)*.35*v)*smoothstep(1.,.86,vU.x-(b-.5)*.35*v);float dicht=mix(.55,smoothstep(.36,.66,d),smoothstep(.0,.55,v))*rand;
- float sh=sonnenschatten(vW,vec3(0.,0.,1.));vec3 L=(uHimF*.62+uSonneF*sh*.46)*(.45+.75*smoothstep(.4,.8,d))+uSonneF*sh*pow(d,9.)*1.4;float al=dicht*(.46+.34*v);vec4 o=ausgabe(L,1.);aus=vec4(o.rgb*al,al);}` })); m.frustumCulled = false; return m;
+ float rand=smoothstep(0.,.14,vU.x+(a-.5)*.35*v)*smoothstep(1.,.86,vU.x-(b-.5)*.35*v);float dicht=mix(.55,smoothstep(.33,.60,d),smoothstep(.0,.55,v))*rand;
+ float sh=sonnenschatten(vW,vec3(0.,0.,1.));vec3 L=(uHimF*.80+uSonneF*sh*.62)*(.40+.85*smoothstep(.36,.74,d))+uSonneF*sh*pow(d,9.)*1.4;float al=dicht*(.60+.30*v);vec4 o=ausgabe(L,1.);aus=vec4(o.rgb*al,al);}` })); m.frustumCulled = false; return m;
 }

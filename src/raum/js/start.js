@@ -13,9 +13,9 @@ const G = Math.PI / 180, V3 = THREE.Vector3, v2 = (x, y) => ({ value: new THREE.
 /* Was je Raum anders ist: Höhe über dem Meer, Wasserflächen, Schattenkasten, Pflanzen */
 const RAEUME = {
   halle: { hoehe: 121, meer: 90 * G, wasser: [[-1, 1, -20, 14]], art: 0, streu: [.012, .040, .085], hell: .55, unruhe: .55, fliess: [0, -1], kasten: [-10, 10, -1, 7, -22, 15], fuell: .50, bel: 1.46, laub: [.16, .165, .05], laubH: .5, ton: { boden: [.50, .545, .62], kante: [.60, .65, .73], putz: [.90, .905, .905], decke: [.93, .935, .935], figur: [.085, .082, .074], topf: [.042, .040, .037], creme: [.82, .80, .745] } },
-  t5: { hoehe: 96, meer: 0, wasser: [[0, 2.7, -12.5, -2.5], [-1.05, 0, -9, -2.5]], art: 1, streu: [.006, .085, .135], hell: .85, unruhe: .85, fliess: [.25, .6], kasten: [-12.5, 5, -2, 6, -14, 5], fuell: .72, bel: .96, fall: [[.40, .92, 3.1, WY, -12.5]], ring: 1, laub: [.22, .27, .15], laubH: .8 },
+  t5: { hoehe: 96, meer: 0, wasser: [[0, 2.7, -12.5, -2.5], [-1.05, 0, -9, -2.5]], art: 1, streu: [.006, .085, .135], hell: .85, unruhe: .85, fliess: [.25, .6], kasten: [-12.5, 5, -2, 6, -14, 5], fuell: .72, bel: .96, fall: [[.40, .92, 3.1, WY, -12.5]], nass: [.66, .46, 3.1, -11.6], ton: { fels: [.61, .595, .565] }, ring: 1, laub: [.22, .27, .15], laubH: .8 },
   t2: { hoehe: 31, meer: 0, wasser: [], art: 1, fliess: [0, 0], kasten: [-9.5, 7.5, -3.5, 5, -14, 5], fuell: .72, bel: .96 },
-  t8: { hoehe: 139, meer: 0, wasser: [[1, 2, -21, 4.5]], art: 2, wand: [1, 2], streu: [.020, .105, .125], hell: .9, unruhe: .7, fliess: [0, 1], kasten: [-9.5, 5.5, -1, 8, -27.5, 5], fuell: .72, bel: .96, fall: [[1.06, 1.94, 4.42, .95, -24.02], [1.0, 2.0, .93, .42, -22.46], [1.0, 2.0, .40, WY, -20.96]] }
+  t8: { hoehe: 139, meer: 0, wasser: [[1, 2, -21, 4.5]], art: 2, wand: [1, 2], streu: [.020, .105, .125], hell: .9, unruhe: .7, fliess: [0, 1], kasten: [-9.5, 5.5, -1, 8, -27.5, 5], fuell: .72, bel: .96, nass: [1.5, .62, 4.42, -23.4], fall: [[1.06, 1.94, 4.42, .95, -24.02], [1.0, 2.0, .93, .42, -22.46], [1.0, 2.0, .40, WY, -20.96]] }
 };
 const leer = (() => { const a = new THREE.DataTexture(new Uint8Array([140]), 1, 1, THREE.RedFormat), b = new THREE.DataArrayTexture(new Uint8Array(6).fill(90), 1, 1, 6); b.format = THREE.RedFormat; a.needsUpdate = b.needsUpdate = true; return { himmel: a, klein: b }; })();
 
@@ -45,7 +45,7 @@ class Raum3D {
   }
   hole(name) { const R = this.raeume; return R[name] ||= (async () => {
     const d = RAEUME[name], u = n => `${this.basis}${n}${this.version}`, li = LICHT[name]; const [n, l] = await Promise.all([netz(u(`${name}.bin`)), li ? lichtbild(u(`${name}-licht${this.klein ? '-m' : ''}.webp`)) : leer]);
-    const sz = new THREE.Scene(), eig = { uSk: v3(...n.k.sk), uOf: v3(...n.k.lo), uUV: f(n.k.uv), uLH: { value: l.himmel }, uLS: { value: l.klein }, uMax: { value: li || [.8, .3, .3, .3, .3, .3, .3] }, uFliess: v2(...d.fliess), uFuell: f(d.fuell) }; if (d.ton) eig.uT = toene(d.ton);
+    const sz = new THREE.Scene(), eig = { uSk: v3(...n.k.sk), uOf: v3(...n.k.lo), uUV: f(n.k.uv), uLH: { value: l.himmel }, uLS: { value: l.klein }, uMax: { value: li || [.8, .3, .3, .3, .3, .3, .3] }, uFliess: v2(...d.fliess), uFuell: f(d.fuell), uNass: { value: new THREE.Vector4(...(d.nass || [0, 0, 0, 0])) } }; if (d.ton) eig.uT = toene(d.ton);
     const add = (o, dir) => { o.frustumCulled = false; o.nurDirekt = !!dir; sz.add(o); return o; };
     const fest = add(new THREE.Mesh(n.geometrie, stoffmaterial(this.g, eig))); fest.schatten = schattenmaterial(eig);
     const we = d.wasser.length ? new Wellen(Math.min(...d.wasser.map(w => w[0])), Math.max(...d.wasser.map(w => w[1])), Math.min(...d.wasser.map(w => w[2])), Math.max(...d.wasser.map(w => w[3])), this.klein ? .10 : .075) : null; let wfl = null;

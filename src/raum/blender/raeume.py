@@ -89,8 +89,8 @@ def halle():
     # Sockel mit Figur
     L+=[Q(2.33,3.17,0,1.48,-8.85,-8.0,'schwarz',.004,1.2),figur(2.75,1.48,-8.42)]
     # Baum im Topf
-    L+=topf(-4.15,-7.35);h,b=baum(11,4.6,1.,.075,-4.15,.70,-7.35,neigung=(.10,.05),anzahl=15000,haengend=.45,blatt=(.075,.024));L+=h;blatt.append(b)
-    L+=topf(-3.35,-16.6,.36,.5);h,b=baum(29,2.9,.9,.028,-3.35,.42,-16.6,neigung=(.05,.1),anzahl=2100,blatt=(.075,.026),haengend=.2);L+=h;blatt.append(b)
+    L+=topf(-4.15,-7.35);h,b=baum(11,4.6,1.,.075,-4.15,.70,-7.35,neigung=(.10,.05),anzahl=15500,haengend=.55,blatt=(.058,.012),reisig=16);L+=h;blatt.append(b)
+    L+=topf(-3.35,-16.6,.36,.5);h,b=baum(29,2.9,.9,.028,-3.35,.42,-16.6,neigung=(.05,.1),anzahl=2600,blatt=(.055,.012),haengend=.4,reisig=12);L+=h;blatt.append(b)
     # Sitzgruppen
     setze=lambda n,w,x,z:[schieben(drehen(k,w),x,0,z) for k in n]
     L+=setze(sessel(sitze=2,wurf='creme',seed=1),62,-3.15,-12.1)+setze(sessel(seed=3,wurf='blau'),160,-2.95,-14.6)+beistell(-2.75,-13.45)
