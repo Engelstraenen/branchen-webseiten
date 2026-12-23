@@ -1,7 +1,7 @@
-/* Kapitel 02 Feuerbestattung: Urne auf Muschelkalk. Licht und Kamera haengen allein am Scrollstand. */
+/* Kapitel 02 Feuerbestattung: Urne auf Muschelkalk, dazu der Blick in die Urne (Unterseite). Alles haengt allein am Scrollstand. */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Mesh, Group, InstancedMesh, Object3D, Matrix4, Vector2, Vector3, CatmullRomCurve3,
-  LatheGeometry, PlaneGeometry, TubeGeometry, BufferGeometry, BufferAttribute, SphereGeometry,
+  LatheGeometry, PlaneGeometry, TubeGeometry, BufferGeometry, BufferAttribute, SphereGeometry, CircleGeometry,
   MeshStandardMaterial, MeshBasicMaterial, DirectionalLight, HemisphereLight, TextureLoader, CanvasTexture,
   PMREMGenerator, RepeatWrapping, SRGBColorSpace, ACESFilmicToneMapping, VSMShadowMap, DoubleSide, BackSide, MathUtils
 } from 'three';
@@ -17,7 +17,39 @@ function urne(stoff, metall) {
   const koerper = new LatheGeometry(umriss([[0, .004], [.196, .004], [.211, .008], [.220, .022], [.234, .07], [.276, .22], [.316, .40], [.343, .56], [.355, .69], [.357, .755], [.354, .776], [.342, .782], [.30, .782]]), 128);
   const deckel = new LatheGeometry(umriss([[.30, .7905], [.350, .7905], [.3585, .794], [.361, .803], [.359, .826], [.344, .872], [.308, .918], [.248, .957], [.168, .982], [.084, .993], [0, .996]]), 128);
   const ring = new LatheGeometry([[.33, .780], [.3525, .7805], [.3545, .787], [.3525, .7935], [.33, .794]].map(a => new Vector2(...a)), 128);
-  [[koerper, stoff], [deckel, stoff], [ring, metall]].forEach(([geo, m]) => { const n = new Mesh(geo, m); n.castShadow = n.receiveShadow = true; g.add(n); });
+  const [, d] = [[koerper, stoff], [deckel, stoff], [ring, metall]].map(([geo, m]) => { const n = new Mesh(geo, m); n.castShadow = n.receiveShadow = true; g.add(n); return n; });
+  g.userData.deckel = d; return g;
+}
+
+/* Praegung: Text als Farb- und Hoehenbild */
+function praegung(px, male, tinte = '#5d564c') {
+  const bild = (grund, ton) => { const c = document.createElement('canvas'); c.width = c.height = px; const k = c.getContext('2d'); k.fillStyle = grund; k.fillRect(0, 0, px, px); k.fillStyle = k.strokeStyle = ton; k.textAlign = 'center'; k.textBaseline = 'middle'; male(k, px); const t = new CanvasTexture(c); t.anisotropy = 8; return t; };
+  const f = bild('#fff', tinte); f.colorSpace = SRGBColorSpace; return [f, bild('#fff', '#000')];
+}
+function kreistext(k, text, r, m) {
+  [...text].forEach((z, i, a) => { const w = (i - 5) / a.length * Math.PI * 2; k.save(); k.translate(m + Math.sin(w) * r, m - Math.cos(w) * r); k.rotate(w); k.fillText(z, 0, 0); k.restore(); });
+}
+const NUMMER = '48217';
+/* Innenwand, verschlossene Aschekapsel und Schamottstein (Vorlagen: film/recherche.md) */
+function inhalt(stoff) {
+  const g = new Group(), dazu = (geo, m, y = 0) => { const n = new Mesh(geo, m); n.position.y = y; n.castShadow = n.receiveShadow = true; g.add(n); return n; };
+  dazu(new LatheGeometry(umriss([[.30, .782], [.325, .774], [.329, .74], [.326, .66], [.30, .45], [.255, .22], [.2, .04], [0, .035]]), 96), new MeshStandardMaterial({ color: '#b9a48a', roughness: .95, side: DoubleSide }));
+  dazu(new LatheGeometry(umriss([[0, .07], [.2, .07], [.224, .08], [.232, .11], [.236, .35], [.238, .60], [.234, .632], [.219, .652], [.212, .655]]), 96), new MeshStandardMaterial({ color: '#34353a', roughness: .46, metalness: .35 }));
+  const blech = { color: '#b5aea1', metalness: .72, roughness: .44 };
+  dazu(new LatheGeometry([[.212, .645], [.214, .668], [.209, .673], [.203, .671], [.200, .663], [.196, .6605]].map(a => new Vector2(...a)), 96), new MeshStandardMaterial({ ...blech, side: DoubleSide }));
+  const [f, h] = praegung(1024, (k, n) => {
+    const m = n / 2, s = (t, y, g) => { k.font = `600 ${g}px "Helvetica Neue",Arial,sans-serif`; k.fillText(t, m, y); };
+    k.font = '600 46px "Helvetica Neue",Arial,sans-serif'; kreistext(k, 'KREMATORIUM  \u00b7  KREMATORIUM  \u00b7  ', 440, m);
+    k.lineWidth = 4; k.beginPath(); k.arc(m, m, 392, 0, 7); k.stroke();
+    s(NUMMER, 300, 112); s('JOHANNA LINDNER', 440, 66); s('GEB. 04.03.1941', 546, 50); s('GEST. 02.11.2026', 622, 50); s('EINGE\u00c4SCHERT 10.11.2026', 716, 44);
+  });
+  const platte = dazu(new CircleGeometry(.197, 96), new MeshStandardMaterial({ ...blech, map: f, bumpMap: h, bumpScale: 1.6 }), .6606); platte.rotation.x = -Math.PI / 2;
+  const [sf, sh] = praegung(512, (k, n) => { k.font = '700 150px "Helvetica Neue",Arial,sans-serif'; k.fillText(NUMMER, n / 2, n / 2 + 8); }, '#b9a78a');
+  const schamott = { color: '#dccdb2', roughness: 1 }, stein = new Group();
+  const rand = new Mesh(new LatheGeometry(umriss([[0, 0], [.094, 0], [.102, .005], [.104, .02], [.101, .037], [.094, .042], [.09, .0425]]), 64), new MeshStandardMaterial(schamott));
+  const oben = new Mesh(new CircleGeometry(.0915, 64), new MeshStandardMaterial({ ...schamott, map: sf, bumpMap: sh, bumpScale: 9 })); oben.rotation.x = -Math.PI / 2; oben.position.y = .0426;
+  [rand, oben].forEach(n => { n.castShadow = n.receiveShadow = true; stein.add(n); });
+  stein.position.set(-.1, .004, .46); stein.rotation.y = .16; g.add(stein);
   return g;
 }
 
@@ -103,7 +135,7 @@ function umgebung(renderer) {
   const p = new PMREMGenerator(renderer), t = p.fromScene(s, .05).texture; p.dispose(); return t;
 }
 
-export async function starten(canvas, pfad, version = '', platz = null) {
+export async function starten(canvas, pfad, version = '', platz = null, innen = false) {
   const handy = matchMedia('(max-width:767px),(max-height:500px)').matches;
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
@@ -115,7 +147,7 @@ export async function starten(canvas, pfad, version = '', platz = null) {
   const welt = new Scene(); welt.environment = umgebung(renderer); welt.environmentIntensity = .62; welt.background = new Color('#d9ccb8');
   const steinzeug = new MeshStandardMaterial({ map: st, bumpMap: sth, bumpScale: .9, roughness: .8 });
   const bronze = new MeshStandardMaterial({ color: '#8d6b41', metalness: 1, roughness: .38 });
-  const u = urne(steinzeug, bronze); u.rotation.y = 1.1; welt.add(u);
+  const u = urne(steinzeug, bronze); u.rotation.y = 1.1; welt.add(u); if (innen) welt.add(inhalt(steinzeug));
   welt.add(bank(new MeshStandardMaterial({ map: ka, bumpMap: kah, bumpScale: 3.2, roughness: .95 })));
   const wand = new Mesh(new PlaneGeometry(9, 6), new MeshStandardMaterial({ map: pu, bumpMap: puh, bumpScale: 1.1, roughness: 1 }));
   wand.position.set(0, 1.4, -.93); wand.receiveShadow = true; welt.add(wand);
@@ -161,6 +193,30 @@ export async function starten(canvas, pfad, version = '', platz = null) {
       strauch.position.x = Math.tan(rad(kamera.fov / 2)) * fern * kamera.aspect * .74 - .93;
     } else { strauch.position.x = -.27; kamera.setViewOffset(b, h, -b * (h < 500 ? .27 : .19), h * .045, b, h); }
   };
+  /* t: 0 geschlossen, 1 Kapsel, 2 Stein, 3 wieder geschlossen; dazwischen faehrt die Kamera */
+  const deckel = u.userData.deckel, von = new Vector3(), nach = new Vector3(), bv = new Vector3(), bn = new Vector3();
+  const punkt = (i, ort, ziel) => {
+    const hoch = B < H, k = hoch ? fern / 4.3 : 1, kk = hoch ? k * 1.3 : 1;
+    if (i === 1) { ziel.set(0, .64, 0); ort.set(0, 1.62 * kk, 1.12 * kk).add(ziel); }
+    else if (i === 2) { ziel.set(hoch ? -.1 : -.06, .06, .44); ort.set(0, .98 * k, 1.42 * k).add(ziel); }
+    else { ziel.set(0, .5, 0); ort.set(i ? .5 : -.75, .5, (hoch ? fern : 4.2)).add(ziel); }
+  };
+  const zeichneInnen = (t, ruhig) => {
+    groesse(); if (!B) return;
+    if (ruhig) t = Math.round(t);
+    const i = Math.min(2, Math.floor(t)), f = smoothstep(t - i, .12, .88); /* an jedem Halt kurz ruhig */
+    punkt(i, von, bv); punkt(i + 1, nach, bn);
+    kamera.position.lerpVectors(von, nach, f); if (i === 2) kamera.position.y += Math.sin(Math.PI * f) * .5;
+    kamera.lookAt(blick.lerpVectors(bv, bn, f));
+    /* Deckel: hoch, zur Seite, neben der Urne auf den Stein; zum Schluss zurueck */
+    const auf = i === 0 ? smoothstep(t, .06, .8) : i === 1 ? 1 : 1 - smoothstep(t - 2, .12, .72);
+    const heb = smoothstep(auf, 0, .4), quer = smoothstep(auf, .25, .8), ab = smoothstep(auf, .62, 1), dx = quer * .86, dz = -quer * .12;
+    deckel.position.set(Math.cos(1.1) * dx - Math.sin(1.1) * dz, heb * .34 - ab * 1.128, Math.sin(1.1) * dx + Math.cos(1.1) * dz);
+    const az = rad(lerp(-46, -14, t / 3)), el = rad(lerp(38, 50, Math.sin(Math.PI * t / 3)));
+    sonne.position.set(Math.sin(az) * Math.cos(el) * 6, Math.sin(el) * 6 + .5, Math.cos(az) * Math.cos(el) * 6);
+    sonne.color.copy(morgen).lerp(mittag, .6); sonne.intensity = 3.5; welt.environmentIntensity = .62;
+    renderer.render(welt, kamera);
+  };
   /* x: -1 kommt, 0 steht, 1 geht; h: 0..1 Verweilen (sechs Wochen) */
   const zeichne = (x, h, ruhig) => {
     groesse(); if (!B) return;
@@ -173,5 +229,5 @@ export async function starten(canvas, pfad, version = '', platz = null) {
     renderer.render(welt, kamera);
   };
   await renderer.compileAsync(welt, kamera);
-  return { zeichne, info: renderer.info };
+  return { zeichne, zeichneInnen, info: renderer.info };
 }

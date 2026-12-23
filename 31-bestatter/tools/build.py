@@ -3,7 +3,7 @@
 <name>.webp (quer) und <name>-m.webp (hochkant)."""
 import json, pathlib, html
 W = pathlib.Path(__file__).resolve().parent.parent
-V='12'
+V='14'
 TEL, TELZ = '+492214710240', '0221 4710 240'   # Nummernblock der Bundesnetzagentur fuer Medien (0221 4710 000-999)
 
 ARTEN = {
@@ -173,9 +173,11 @@ start = f'''
 seite('index', 'Bestattungshaus Hollweg, Köln | Fünf Wege der Bestattung', 'Erd-, Feuer-, See-, Baum- und anonyme Bestattung mit Preisen. Tag und Nacht erreichbar, Schritt für Schritt durch den Todesfall.', start, ('Hollweg, Köln', '24 h erreichbar'), True)
 
 # ---------- Unterseiten ----------
-def blatt(datei, titel, einl, teile, desc, ab='', rueck='', wert=''):
+def blatt(datei, titel, einl, teile, desc, ab='', rueck='', wert='', einschub=''):
     ink = f'<article class="blatt"><header class="blatt-kopf"><h1>{titel}</h1><div><p>{einl}</p>{f"<p class=ab>{ab}</p>" if ab else ""}</div></header>'
-    for t, i, *id_ in teile: ink += f'<section class="abschnitt"{f" id={id_[0]}" if id_ else ""}><h2>{t}</h2><div>{i}</div></section>'
+    for nr, (t, i, *id_) in enumerate(teile):
+        if nr == 1: ink += einschub
+        ink += f'<section class="abschnitt"{f" id={id_[0]}" if id_ else ""}><h2>{t}</h2><div>{i}</div></section>'
     ink += f'<p class="weiter"><a class="mehr" href="index.html#{rueck}">Zurück an dieselbe Stelle der Startseite</a></p></article>'
     rein = titel.replace('&shy;', '')
     seite(datei, f'{rein} | Bestattungshaus Hollweg', desc, ink, (rein, wert))
@@ -186,6 +188,12 @@ def kosten(k):
     a = ARTEN[k]
     return f'<p>Unsere Grundleistung kostet {eur(a["ab"])}. Darin stecken Beratung, Überführung in Köln, Versorgung und Einkleiden, {ENTHALTEN[k]} und alle Wege zum Standesamt.</p><p>{a["fremd"]}</p><a class="mehr" href="index.html?art={k}#kosten">{a["name"]} durchrechnen</a>'
 
+INNEN = [('Die Schmuckurne', f'Diese Keramikurne kostet {eur(160)} mehr als die Naturstoffurne im Grundpreis. Die Asche liegt darin in einer eigenen Kapsel.'),
+ ('Die Aschekapsel', 'Das Krematorium verschließt sie. Auf dem Deckel stehen eine Nummer, der Name, die Lebensdaten und der Tag der Einäscherung.'),
+ ('Der Stein', 'Ein Stein wie dieser liegt bei der Einäscherung auf dem Sarg und kommt danach mit in die Kapsel. Er trägt dieselbe Nummer wie der Deckel.'),
+ ('Wieder geschlossen', 'Die Kapsel bleibt zu. Wir setzen sie in die Schmuckurne und bringen sie zur Beisetzung. Auf Wunsch sind Sie dabei.')]
+BLICK = f'''<section class="innen" aria-labelledby="innen-titel"><div class="innen-fenster"><div class="bild raum"><picture><source media="(max-width:767px) and (orientation:portrait)" srcset="assets/3d/innen-m.webp?v={V}"><img src="assets/3d/innen.webp?v={V}" alt="Geöffnete Urne von oben, darin die verschlossene Aschekapsel mit beschriftetem Metalldeckel" loading="lazy" decoding="async"></picture><canvas aria-hidden="true"></canvas></div>
+<h2 id="innen-titel">Was in der Urne ist</h2><div class="innen-karten">{''.join(f'<div class="innen-text{" dran" if i == 0 else ""}"><h3>{a}</h3><p>{b}</p></div>' for i, (a, b) in enumerate(INNEN))}</div></div></section>'''
 DETAIL = {
  'erd': (folge([('Tag 1', 'Wir überführen den Verstorbenen und sprechen mit Ihnen über Grab, Sarg und Feier.'), ('Tag 2 bis 4', 'Wir melden den Sterbefall beim Standesamt und reservieren mit dem Friedhof Termin und Grabstelle.'), ('Bis Tag 10', 'Trauerfeier und Beisetzung. Unsere Träger bringen den Sarg zum Grab. Sie entscheiden, ob Sie beim Absenken dabei bleiben.'), ('Danach', 'Ein Stein kommt erst auf das Grab, wenn sich die Erde gesetzt hat. Für den Übergang stellen wir eine Holztafel mit Namen auf.')]),
    [('Wahlgrab oder Reihengrab?', 'Ein Wahlgrab suchen Sie aus und können es verlängern, auch für zwei Personen. Ein Reihengrab vergibt der Friedhof der Reihe nach, und es läuft nach der Ruhezeit aus.'), ('Muss die Beisetzung in zehn Tagen stattfinden?', 'In Nordrhein-Westfalen ja. Reist jemand aus dem Ausland an, stellen wir beim Ordnungsamt einen Antrag auf Verlängerung.'), ('Dürfen Angehörige den Sarg tragen?', 'Viele Friedhöfe erlauben es. Wir klären das vorher und gehen den Weg einmal mit Ihnen ab.')], 'Der Sarg kommt in die Erde, das Grab bleibt ein fester Ort für Besuche.'),
@@ -200,7 +208,7 @@ DETAIL = {
 }
 for k, a in ARTEN.items():
     ab, fr, einl = DETAIL[k]
-    blatt(a['datei'], a['name'].replace('bestattung', '&shy;bestattung').replace('Bestattung', 'Bestattung'), einl, [('Ablauf', ab + RECHT), ('Kosten', kosten(k)), ('Fragen', fragen(fr))], f'{a["name"]} in Köln: Ablauf, Fristen und Kosten ab {eur(a["ab"])}.', f'ab {eur(a["ab"])}', k, f'ab {eur(a["ab"])}')
+    blatt(a['datei'], a['name'].replace('bestattung', '&shy;bestattung').replace('Bestattung', 'Bestattung'), einl, [('Ablauf', ab + RECHT), ('Kosten', kosten(k)), ('Fragen', fragen(fr))], f'{a["name"]} in Köln: Ablauf, Fristen und Kosten ab {eur(a["ab"])}.', f'ab {eur(a["ab"])}', k, f'ab {eur(a["ab"])}', BLICK if k == 'feuer' else '')
 
 TERMIN = '''<form class="formular" data-beispiel><label class="feld"><span>Ihr Name</span><input name="name" autocomplete="name" required></label><label class="feld"><span>Telefon</span><input name="tel" type="tel" autocomplete="tel" required></label><label class="feld"><span>Wann passt es Ihnen?</span><select name="zeit"><option>Vormittags</option><option>Nachmittags</option><option>Nach 18 Uhr</option></select></label><button class="knopf">Rückruf anfragen</button><p class="meldung" hidden tabindex="-1" role="status">Dies ist eine Beispielseite. Ihre Angaben haben den Browser nicht verlassen.</p></form>'''
 blatt('todesfall', 'Was im Todesfall zu tun ist', 'Die ersten Stunden brauchen nur zwei Anrufe: Arzt und Bestatter. Alles andere hat Zeit bis morgen.', [

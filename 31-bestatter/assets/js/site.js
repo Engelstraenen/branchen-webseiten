@@ -36,6 +36,24 @@
   const wenig = matchMedia('(prefers-reduced-motion:reduce)');
   const male = () => { if (raum && Math.abs(stand3d[0]) < 1) raum.zeichne(...stand3d, wenig.matches); };
 
+  /* Unterseite Feuerbestattung: Blick in die Urne */
+  const innen = $('.innen'), schritte = $$('.innen-text'); let raumI = null, laedtI = false, tI = 0;
+  const holeInnen = async () => {
+    if (laedtI) return; laedtI = true;
+    const feld = $('.raum', innen), v = new URL($('script[src*="site.js"]').src).search;
+    try {
+      const { starten } = await import(new URL('assets/js/urne.js' + v, document.baseURI));
+      raumI = await starten($('canvas', feld), 'assets/3d/', v, () => [$('.innen h2').offsetTop + $('.innen h2').offsetHeight, $('.innen-karten').offsetTop], true); maleInnen(); feld.classList.add('da');
+    } catch (e) { $('canvas', feld).remove(); }
+  };
+  const maleInnen = () => {
+    const k = innen.getBoundingClientRect(), weg = k.height - innerHeight;
+    tI = klemme(-k.top / weg) * (schritte.length - 1);
+    const n = Math.round(tI); schritte.forEach((s, i) => s.classList.toggle('dran', i === n));
+    if (k.top < innerHeight * 2.5 && k.bottom > 0) holeInnen();
+    if (raumI && k.top < innerHeight && k.bottom > 0) raumI.zeichneInnen(tI, wenig.matches);
+  };
+
   const messen = () => {
     hoehe = innerHeight; R = ruhe();
     szenen.forEach(s => {
@@ -79,6 +97,7 @@
       wochen.style.setProperty('--h', stand3d[1].toFixed(4)); woche.textContent = Math.min(6, 1 + Math.floor(stand3d[1] * 6 + .01));
       male();
     }
+    if (innen) maleInnen();
     let jetzt = stationen[0];
     stationen.forEach(s => { if (ortVon(s) <= y + hoehe * .5) jetzt = s; });
     if (jetzt && name.textContent !== jetzt.dataset.station) name.textContent = jetzt.dataset.station;
