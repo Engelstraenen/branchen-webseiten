@@ -1,6 +1,7 @@
 """Blender: vier kleine, warm beleuchtete Räume hinter den Glasfronten + Sitzgruppe (Netz mit Eigenverschattung). blender -b -P zimmer.py -- <ziel> [proben]"""
-import bpy, sys, pathlib, numpy as np, math, random
+import bpy, bmesh, sys, pathlib, numpy as np, math, random
 arg = sys.argv[sys.argv.index('--') + 1:]; ziel = pathlib.Path(arg[0]); PROBEN = int(arg[1]) if len(arg) > 1 else 200; ziel.mkdir(exist_ok=True, parents=True); R = random.Random(11)
+from mathutils import Matrix
 def neu():
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.samples = PROBEN; s.cycles.use_denoising = True
     cp = bpy.context.preferences.addons['cycles'].preferences; cp.compute_device_type = 'METAL' if 'gpu' in arg else 'NONE'; cp.get_devices(); [setattr(d, 'use', d.type == 'METAL') for d in cp.devices]; s.cycles.device = 'GPU' if 'gpu' in arg else 'CPU'
@@ -10,16 +11,19 @@ def stoff(f, rau=.6, met=0, licht=0):
     if licht: b.inputs['Emission Color'].default_value = (*f, 1); b.inputs['Emission Strength'].default_value = licht
     return m
 def klotz(x, y, z, w, t, h, m, r=.01, dreh=0, seg=2):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, z + h / 2), rotation=(0, 0, dreh)); o = bpy.context.object; o.scale = (w, t, h); bpy.ops.object.transform_apply(location=False, rotation=False)
-    if r: b = o.modifiers.new('b', 'BEVEL'); b.width = min(r, w / 2.2, t / 2.2, h / 2.2); b.segments = seg
-    o.data.materials.append(m); bpy.ops.object.shade_smooth_by_angle(angle=.7) if hasattr(bpy.ops.object, 'shade_smooth_by_angle') else None; return o
+    """Quader mit runden Kanten, ohne Operatoren (die werden mit jedem Buch langsamer)"""
+    b = bmesh.new(); bmesh.ops.create_cube(b, size=1, matrix=Matrix.Diagonal((w, t, h, 1))); r = min(r, w / 2.2, t / 2.2, h / 2.2)
+    if r > 0: bmesh.ops.bevel(b, geom=b.edges[:], offset=r, segments=seg, affect='EDGES', profile=.5)
+    me = bpy.data.meshes.new('k'); b.to_mesh(me); b.free(); me.materials.append(m); me.shade_smooth(); me.set_sharp_from_angle(angle=.7)
+    o = bpy.data.objects.new('k', me); o.location = (x, y, z + h / 2); o.rotation_euler = (0, 0, dreh); bpy.context.scene.collection.objects.link(o); return o
 def dreh(x, y, prof, m, n=24, falten=0):
     v, f = [], []
     for r, z in prof:
         for i in range(n): a = 2 * math.pi * i / n; rr = r * (1 + falten * math.sin(a * 9) * (1 if z < prof[0][1] * .95 and falten else 0)); v.append((x + rr * math.cos(a), y + rr * math.sin(a), z))
     for j in range(len(prof) - 1): f += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
+    if prof[0][1] > prof[-1][1]: f = [q[::-1] for q in f]          # Profil läuft abwärts: Flächen nach außen drehen
     me = bpy.data.meshes.new('d'); me.from_pydata(v, [], f); me.materials.append(m); o = bpy.data.objects.new('d', me); bpy.context.scene.collection.objects.link(o)
-    bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.object.shade_smooth(); return o
+    me.shade_smooth(); return o
 def punkt(x, y, z, watt, r=.12, f=(1, .72, .42)):
     l = bpy.data.lights.new('l', 'POINT'); l.energy = watt; l.color = f; l.shadow_soft_size = r; o = bpy.data.objects.new('l', l); o.location = (x, y, z); bpy.context.scene.collection.objects.link(o)
 def lampe(x, y, z=0, hoch=1.5):

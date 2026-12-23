@@ -2,3 +2,4 @@
 site/assets/img/*.jpg
 site/assets/film/
 node_modules/
+__pycache__/

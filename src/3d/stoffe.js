@@ -7,7 +7,7 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2
 
 export const AUSGABE = /* glsl */`
 uniform float uRoh,uHell;
-vec3 film(vec3 c){c*=uHell;c=c*(1.+c/5.3)/(1.+c);float g=dot(c,vec3(.3,.59,.11));return clamp(mix(vec3(g),c,1.14),0.,1.);}
+vec3 film(vec3 c){c*=uHell;c=c*(1.+c/5.3)/(1.+c);float g=dot(c,vec3(.3,.59,.11));c=clamp(mix(vec3(g),c,1.16),0.,1.); vec3 q=pow(c,vec3(.4545)); q=mix(q,q*q*(3.-2.*q),.34); return pow(q,vec3(2.2));}
 vec3 zeige(vec3 c){if(uRoh>.5)return c;c=film(c);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c))+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}`;
 
 /* Sonne durch die ovale Öffnung: Strahl bis zur Kuppel verfolgen, dazwischen nur die eigene Deckenkante */
@@ -49,7 +49,8 @@ void main(){
 #else
   himmel=karte(vec2(0,2560.),vec2(1024.,512.))*uNah.z; lampe=karte(vec2(1024.,2560.),vec2(1024.,512.))*uLampe.z;
 #endif
-  vec4 s=texture2D(tStein,vU*vec2(.27,.27)); vec4 s2=texture2D(tStein,vU*.071+.37);
+  vec2 tu=abs(n.y)>.6?vW.zx:vU; vec4 s=texture2D(tStein,tu*.27); vec4 s2=texture2D(tStein,tu*.071+.37);
+  if(m==0||m==7)himmel=max(himmel,TEILNR==2?.36:.13);   // Fugen, in die beim Backen kein Licht fiel
   vec3 alb=vec3(.7); float rau=.55,glanz=.04,metall=0.; vec3 glut=vec3(0.);
   if(m==0){ // Travertin
     alb=mix(vec3(.61,.50,.365),vec3(.76,.665,.525),s.r*.75+s2.r*.4-.05); alb=mix(alb,alb*vec3(.70,.60,.48),s.g*.8);
@@ -62,9 +63,9 @@ void main(){
         n=normalize(n+vec3(g.x,g.y,0.)*2.1); alb*=mix(1.,.50,t.z); himmel*=clamp(1.+g.y*1.7+g.x*.5,.10,2.4)*mix(1.,.72,t.z); lampe*=clamp(1.-g.y*1.1,.2,1.9); }
     }
 #endif
-    himmel*=1.-s.b*.55; lampe*=1.-s.b*.4; alb*=1.-s.b*.25; rau=.42+s.r*.2; glanz=.045;
+    himmel*=1.-s.b*.55; lampe*=1.-s.b*.4; alb*=1.-s.b*.25; alb*=mix(vec3(1.),vec3(.62,.54,.45),smoothstep(.45,.95,-n.y)); rau=.42+s.r*.2; glanz=.045;
   } else if(m==1){ // Untersicht: warme Holztafeln mit Lichtpunkten
-    float d=3.4-vU.y; alb=vec3(.40,.245,.125)*(.80+.28*texture2D(tStein,vec2(vU.y*.9,vU.x*.10)).r); 
+    float d=3.4-vU.y; alb=vec3(.33,.195,.095)*(.80+.28*texture2D(tStein,vec2(vU.y*.9,vU.x*.10)).r); 
     float f=max(fuge(fract(vU.x/1.634)-.5,.006),fuge(d-1.75,.012)); alb*=1.-.55*f; rau=.35; glanz=.05;
     vec2 q=vec2((fract(vU.x/1.634+.5)-.5)*1.634,d-1.18); float r=length(q),w=fwidth(r)+.002; glut=vec3(1.,.80,.55)*(5.5*(1.-smoothstep(.055-w,.055+w,r))+.16*exp(-r*7.)); alb*=1.-.5*(smoothstep(.055-w,.055,r)-smoothstep(.075,.075+w,r));
   } else if(m==2){ // Galerieboden
@@ -86,14 +87,14 @@ void main(){
   else { alb=mix(vec3(.60,.47,.32),vec3(.72,.59,.43),s2.r*.6+s.r*.3); }
   float so=max(dot(n,uSonne),0.);
 #if TEIL==0
-  if(so>0.)so*=sonne(vW+n*.02,max(vE+2.8-vW.y,0.));
+  if(so>0.)so*=sonne(vW+n*.02,max(vE+2.8-vW.y,.02));
 #elif TEIL==1
   if(so>0.)so*=sonne(vW+n*.02,max(3.4-vW.y,0.));
 #else
   if(so>0.)so*=sonne(vW+n*.02,0.);
 #endif
   vec3 hl=vec3(1.,.965,.90)*himmel; hl=mix(hl*vec3(1.07,.95,.77),hl,clamp(himmel*1.3,0.,1.));
-  vec3 li=hl+vec3(1.,.70,.40)*lampe+vec3(1.,.93,.80)*so*3.1; float ao=clamp((himmel+lampe)*1.8,0.,1.);
+  vec3 li=hl+vec3(1.,.70,.40)*lampe+vec3(1.,.93,.80)*so*2.5; float ao=clamp((himmel+lampe)*1.8,0.,1.);
   float fr=pow(1.-max(dot(n,v),0.),5.); vec3 r=reflect(-v,n), f0=mix(vec3(glanz),alb,metall), F=f0+(max(vec3(1.-rau),f0)-f0)*fr;
   vec3 c=alb*(1.-metall)*li+spiegel(r,rau)*F*mix(ao,min(1.,ao+.25),metall)+glut; if(metall>.5)c+=alb*li*.22;
   gl_FragColor=vec4(zeige(c),1.); }`;
@@ -105,10 +106,10 @@ ${RAUSCH}${AUSGABE}${SONNE}
 float fuge(float x,float b){float w=fwidth(x)*.75+1e-4;return 1.-smoothstep(b,b+w,abs(x));}
 void main(){ vec2 p=vW.xz; vec3 v=normalize(uKam-vW); vec2 l=vec2(p.x/35.2+.5,-p.y/24.4+.5); float hi=texture2D(tBoden,vec2(l.x,l.y*.5+.5)).r, la=texture2D(tBoden,vec2(l.x,l.y*.5)).r; hi*=hi*uNah.y; la*=la;
   vec4 s=texture2D(tStein,p*.16),s2=texture2D(tStein,p.yx*.05); vec2 q=p/1.4; vec2 i=floor(q);
-  vec3 alb=mix(vec3(.60,.50,.37),vec3(.76,.67,.53),s.r*.7+s2.r*.4)*(.93+.12*h21(i)); alb*=1.-.35*max(fuge(fract(q.x)-.5,.0025),fuge(fract(q.y)-.5,.0025));
+  vec3 alb=mix(vec3(.50,.385,.25),vec3(.70,.575,.41),s.r*.7+s2.r*.4)*(.93+.12*h21(i)); alb*=1.-.35*max(fuge(fract(q.x)-.5,.0025),fuge(fract(q.y)-.5,.0025));
   float r=length(p/vec2(14.,8.6)); float band=smoothstep(.006,0.,abs(r-.955)-.012)+smoothstep(.006,0.,abs(r-.91)-.004); alb=mix(alb,vec3(.20,.13,.085),band*.8);
   float rr=length(p); if(rr<ROSE){ vec4 t=texture2D(tRose,p*vec2(1.,-1.)/(2.*ROSE)+.5); alb=mix(alb,pow(t.rgb,vec3(2.2))*(.8+.4*s.r),t.a); }
-  float so=sonne(vW,3.4); vec3 li=mix(hi*vec3(1.02,.93,.78),hi*vec3(.95,.97,1.),clamp(hi*1.2,0.,1.))+vec3(1.,.70,.40)*la*uStaerke.w+vec3(1.,.93,.8)*so*2.4*uSonne.y;
+  float so=sonne(vW,3.4); vec3 li=mix(hi*vec3(1.02,.93,.78),hi*vec3(.95,.97,1.),clamp(hi*1.2,0.,1.))+vec3(1.,.70,.40)*la*uStaerke.w+vec3(1.,.93,.8)*so*2.1*uSonne.y;
   float fr=pow(1.-max(v.y,0.),5.); vec3 re=reflect(-v,vec3(0.,1.,0.)); re=normalize(re+vec3((s.r-.5)*.03,0.,(s2.r-.5)*.03)); vec3 sp=uUm*textureLod(tUm,re,1.3).rgb;
   gl_FragColor=vec4(zeige(alb*li+sp*(.05+.75*fr)*clamp((hi+la)*2.,.25,1.)),1.); }`;
 
@@ -136,7 +137,7 @@ void main(){ vec3 n=normalize(vN),v=normalize(uKam-vW); float rau=.30, ao=1.; ve
 #else
    
 #endif
-  vec3 r=reflect(-v,n); float fr=pow(1.-max(dot(n,v),0.),5.); vec3 F=f+(vec3(.9)-f)*fr*.6;
+  vec3 r=reflect(-v,n); float fr=pow(1.-max(dot(n,v),0.),5.); vec3 F=f+(vec3(.9)-f)*fr*GLATT;
   vec3 c=(uUm*textureLod(tUm,r,rau*6.).rgb*F*1.15+f*uLicht*(.35+.65*max(n.y*.5+.5,0.)))*ao; gl_FragColor=vec4(zeige(c),1.); }`;
 
 /* Glas: Brüstung und Kabinenfront, nur Spiegelung und leichter Ton */
@@ -159,6 +160,6 @@ void main(){ vec3 n=normalize(vN),v=normalize(uKam-vW); if(dot(n,v)<0.)n=-n; flo
 export const GRUPPE_V = `attribute float mat; varying vec3 vW,vN; varying float vA,vM; void main(){ vA=uv.x; vM=mat; vec4 w=instanceMatrix*vec4(position,1.); vW=w.xyz; vN=mat3(instanceMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w; }`;
 export const GRUPPE_F = /* glsl */`uniform sampler2D tBoden; uniform vec4 uStaerke; uniform vec3 uKam; varying vec3 vW,vN; varying float vA,vM; ${RAUSCH}${AUSGABE}${SONNE}
 void main(){ vec3 n=normalize(vN),v=normalize(uKam-vW); int m=int(vM+.5); vec2 l=vec2(vW.x/35.2+.5,-vW.z/24.4+.5); float hi=.34*uStaerke.x,la=texture2D(tBoden,vec2(l.x,l.y*.5)).r; la=max(la*la,.18);
-  vec3 a=m==0?vec3(.235,.185,.135):m==1?vec3(.80,.775,.72):m==2?vec3(.86,.85,.82):m==3?vec3(.75,.74,.70):m==4?vec3(.07,.04,.025):vec3(.62,.12,.09);
+  vec3 a=m==0?vec3(.15,.105,.07):m==1?vec3(.84,.78,.68):m==2?vec3(.86,.85,.82):m==3?vec3(.75,.74,.70):m==4?vec3(.07,.04,.025):vec3(.62,.12,.09);
   float o=vA*(.55+.45*n.y); vec3 li=vec3(.98,.95,.88)*hi*o*2.1+vec3(1.,.72,.44)*la*uStaerke.w*(.6+.4*vA); float so=max(dot(n,uSonne),0.); if(so>0.)so*=sonne(vW,3.4); li+=vec3(1.,.93,.8)*so*2.4;
   float g=pow(1.-max(dot(n,v),0.),4.); gl_FragColor=vec4(zeige(a*li+vec3(.9,.75,.55)*g*.05),1.); }`;
