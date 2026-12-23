@@ -3,24 +3,25 @@
 <name>.webp (quer) und <name>-m.webp (hochkant)."""
 import json, pathlib, html
 W = pathlib.Path(__file__).resolve().parent.parent
-V='6'
+V='9'
 TEL, TELZ = '+492214710240', '0221 4710 240'   # Nummernblock der Bundesnetzagentur fuer Medien (0221 4710 000-999)
 
 ARTEN = {
  'erd': dict(name='Erdbestattung', ab=2450, sarg=True, datei='erdbestattung', foto='s2',
    gefaess=[['Kiefer massiv', 0], ['Eiche massiv', 780]], fremd='Dazu kommen Grab und Beisetzung nach der Gebührenordnung Ihres Friedhofs, Traueranzeige und Blumen.'),
  'feuer': dict(name='Feuerbestattung', ab=1650, sarg=False, datei='feuerbestattung', foto='s3',
-   gefaess=[['Naturstoffurne', 0], ['Keramikurne', 160]], fremd='Einäscherungssarg ist enthalten. Dazu kommen Krematorium, zweite Leichenschau und Friedhofsgebühren.'),
+   gefaess=[['Naturstoffurne', 0], ['Keramikurne', 160]], fremd='Der Einäscherungssarg ist enthalten. Dazu kommen Krematorium, zweite Leichenschau und Friedhofsgebühren.'),
  'see': dict(name='Seebestattung', ab=2150, sarg=False, datei='seebestattung', foto='s4',
-   gefaess=[['Seeurne, wasserlöslich', 0], ['Seeurne, handbemalt', 90]], fremd='Einäscherungssarg und Reederei ohne Begleitung sind enthalten. Dazu kommen Krematorium und zweite Leichenschau.'),
+   gefaess=[['Seeurne, wasserlöslich', 0], ['Seeurne, handbemalt', 90]], fremd='Der Einäscherungssarg und die Fahrt ohne Begleitung sind enthalten. Dazu kommen Krematorium und zweite Leichenschau.'),
  'baum': dict(name='Baumbestattung', ab=1950, sarg=False, datei='baumbestattung', foto='s5',
-   gefaess=[['Abbaubare Urne', 0], ['Urne aus Lindenholz', 140]], fremd='Einäscherungssarg ist enthalten. Dazu kommen Baumplatz, Krematorium und zweite Leichenschau.'),
+   gefaess=[['Abbaubare Urne', 0], ['Urne aus Lindenholz', 140]], fremd='Der Einäscherungssarg ist enthalten. Dazu kommen Baumplatz, Krematorium und zweite Leichenschau.'),
  'anonym': dict(name='Anonyme Bestattung', ab=1250, sarg=False, datei='anonyme-bestattung', foto='s6',
-   gefaess=[['Schlichte Urne', 0], ['Naturstoffurne', 60]], fremd='Einäscherungssarg ist enthalten. Dazu kommen Krematorium, zweite Leichenschau und Friedhofsgebühren.'),
+   gefaess=[['Schlichte Urne', 0], ['Naturstoffurne', 60]], fremd='Der Einäscherungssarg ist enthalten. Dazu kommen Krematorium, zweite Leichenschau und Friedhofsgebühren.'),
 }
 UMFANG = [['Schlicht', 0], ['Standard', 420], ['Umfangreich', 980]]
 ORT = [['Überführung in Köln', 0], ['Überführung bis 50 km', 140], ['Überführung bis 150 km', 390]]
 FEIER = 540
+ENTHALTEN = dict(erd='ein Sarg aus massiver Kiefer', feuer='eine Naturstoffurne', see='eine wasserlösliche Seeurne', baum='eine abbaubare Urne', anonym='eine schlichte Urne')
 def eur(n): return f'{n:,}'.replace(',', '.') + '\u00a0€'
 
 ICON = {
@@ -98,7 +99,7 @@ WEGTEXT = {
 ALT = {'erd': 'Kiesweg an einer alten Steinmauer unter Linden', 'feuer': 'Sandfarbene Urne auf einer Kalksteinkante', 'see': 'Weiße Rosenblüten auf der Nordsee, gesehen von der Reling', 'baum': 'Alter Baum mit kleiner Namenstafel im Morgenlicht', 'anonym': 'Rasenfläche mit Tau und Morgennebel'}
 # Kapitel 02 ist ein Echtzeit-Raum (quelle/urne.js). Das Standbild steht, bis er geladen ist, und bleibt ohne WebGL stehen.
 RAUM = f'<div class="bild raum"><picture><source media="(max-width:767px) and (orientation:portrait)" srcset="assets/3d/stand-m.webp?v={V}"><img src="assets/3d/stand.webp?v={V}" alt="{ALT["feuer"]}" loading="lazy" decoding="async"></picture><canvas aria-hidden="true"></canvas></div>'
-WOCHEN = '<div class="wochen" aria-hidden="true"><span>Woche <b>1</b> von 6</span><i></i></div>'
+WOCHEN = '<div class="wochen" aria-hidden="true"><span>Woche <b>1</b> von 6 nach der Einäscherung</span><i></i></div>'
 wege = ''.join(f'''
 <article class="weg w-{k}" id="{k}" data-station="0{i} {a['name']}" data-wert="ab {eur(a['ab'])}">{RAUM if k == 'feuer' else bild(a['foto'], ALT[k])}
   <div class="weg-text"><h3>{a['name'].replace('Anonyme Bestattung', 'Anonyme Bestattung')}</h3><p>{WEGTEXT[k]}</p>{WOCHEN if k == 'feuer' else ''}<div class="weg-fuss"><strong class="ab">ab {eur(a['ab'])}</strong><a class="mehr" href="{a['datei']}.html">Ablauf und Kosten</a></div></div>
@@ -112,7 +113,7 @@ def radios(n, werte, an=0, ids=None):
 
 start = f'''
 <section class="szene auftakt" id="anfang" data-station="Hollweg, Köln" data-wert="24 h erreichbar">{bild('s1', 'Sandweg durch die Heide bei Sonnenaufgang', True)}
-  <div class="lage"><div><h1><span>Jeder</span> <span>Abschied</span> <span>hat seinen Ort.</span></h1><p>Fünf Wege der Bestattung, mit Preisen. Und ein Mensch am Telefon, auch um drei Uhr nachts.</p></div></div>
+  <div class="lage"><div><h1><span>Jeder</span> <span>Abschied</span> <span>hat seinen Ort.</span></h1><p>Fünf Wege der Bestattung, mit Preisen. Am Telefon erreichen Sie auch um drei Uhr nachts einen Menschen.</p></div></div>
 </section>
 <section class="szene" id="anruf" data-station="Der erste Anruf" data-wert="24 h erreichbar">{bild('h1', 'Hand nimmt abends den Telefonhörer ab')}
   <div class="lage"><div class="karte"><h2>Ab dem ersten Anruf.</h2><p>Sie müssen am Telefon noch nichts entscheiden. Wir fragen nach dem Namen, dem Ort und danach, ob ein Arzt da war. Dann sagen wir Ihnen, wann wir kommen.</p><div class="reihe"><a class="knopf" href="tel:{TEL}">{TELZ}</a><a class="mehr" href="#todesfall">Was jetzt zu tun ist</a></div></div></div>
@@ -161,13 +162,13 @@ start = f'''
     <div class="probe" aria-label="Vorschau der Trauerkarte"><q id="k-zeile">Du hast den Garten bestellt. Wir gießen weiter.</q><strong id="k-name">Johanna Lindner</strong><em id="k-daten">1941 bis 2026</em><hr></div></div></div>
 </section>
 <section class="szene" id="vorsorge" data-station="Vorsorge">{bild('s7', 'Älteres Paar liest am Küchentisch gemeinsam in einer Mappe')}
-  <div class="lage u"><div class="karte"><h2>Einmal am Küchentisch klären.</h2><p>Sie legen Art, Ort und Budget fest. Ihre Kinder finden später eine Mappe statt offener Fragen. Das Geld liegt auf einem Treuhandkonto, getrennt von unserem Geschäftskonto.</p><a class="mehr" href="vorsorge.html">So läuft die Vorsorge ab</a></div></div>
+  <div class="lage u"><div class="karte"><h2>Einmal am Küchentisch klären.</h2><p>Sie legen Art, Ort und Budget fest. Ihre Kinder finden später alles in einer Mappe. Das Geld liegt auf einem Treuhandkonto, getrennt von unserem Geschäftskonto.</p><a class="mehr" href="vorsorge.html">So läuft die Vorsorge ab</a></div></div>
 </section>
 <section class="szene" id="ausbildung" data-station="Bestattungsfachkraft werden" data-wert="ab August 2027">{bild('h7', 'Junger Mensch im weißen Hemd richtet die Krawatte')}
   <div class="lage r"><div class="karte"><h2>Bestattungs&shy;fachkraft werden.</h2><ol class="jahre"><li><b>1. Jahr</b>Überführungen begleiten, Särge ausstatten, zuhören lernen</li><li><b>2. Jahr</b>Trauerfeiern aufbauen, Verstorbene versorgen</li><li><b>3. Jahr</b>Beratungsgespräche führen, Prüfung ablegen</li></ol><a class="knopf" href="ausbildung.html#bewerben">In 60 Sekunden bewerben</a></div></div>
 </section>
 <section class="szene frei stimmen" id="stimmen" data-station="Stimmen"><h2>So könnten Stimmen hier stehen</h2><p>Dieses Haus ist erfunden, also gibt es noch keine echten Bewertungen. Die drei Texte zeigen nur den Platz dafür.</p>
-  <div class="stimmen-raster"><div class="stimme"><p>Um halb vier nachts ging jemand ans Telefon und hat zuerst gefragt, ob ich allein bin.</p><small>Beispiel, noch keine echte Bewertung</small></div><div class="stimme"><p>Auf der Rechnung stand genau das, was im Angebot stand. Die Friedhofsgebühren waren getrennt aufgeführt.</p><small>Beispiel, noch keine echte Bewertung</small></div><div class="stimme"><p>Wir durften den Sarg meines Vaters selbst bemalen. Drei Enkel, ein Nachmittag.</p><small>Beispiel, noch keine echte Bewertung</small></div></div>
+  <div class="stimmen-raster"><div class="stimme"><p>Um halb vier nachts ging jemand ans Telefon und hat zuerst gefragt, ob ich allein bin.</p><small>Beispiel, noch keine echte Bewertung</small></div><div class="stimme"><p>Auf der Rechnung stand genau das, was im Angebot stand. Die Friedhofsgebühren waren getrennt aufgeführt.</p><small>Beispiel, noch keine echte Bewertung</small></div><div class="stimme"><p>Wir durften den Sarg meines Vaters selbst bemalen. Die drei Enkel waren einen ganzen Nachmittag beschäftigt.</p><small>Beispiel, noch keine echte Bewertung</small></div></div>
 </section>'''
 seite('index', 'Bestattungshaus Hollweg, Köln | Fünf Wege der Bestattung', 'Erd-, Feuer-, See-, Baum- und anonyme Bestattung mit Preisen. Tag und Nacht erreichbar, Schritt für Schritt durch den Todesfall.', start, ('Hollweg, Köln', '24 h erreichbar'), True)
 
@@ -183,7 +184,7 @@ def fragen(l): return '<div class="fragen">' + ''.join(f'<details><summary>{a}</
 RECHT = '<p class="quelle">Grundlage: Bestattungsgesetz NRW, Stand Dezember 2026. In anderen Bundesländern gelten andere Fristen.</p>'
 def kosten(k):
     a = ARTEN[k]
-    return f'<p>Unsere Grundleistung kostet {eur(a["ab"])}. Darin stecken Beratung, Überführung in Köln, Versorgung und Einkleiden, {a["gefaess"][0][0]} und alle Wege zum Standesamt.</p><p>{a["fremd"]}</p><a class="mehr" href="index.html?art={k}#kosten">{a["name"]} durchrechnen</a>'
+    return f'<p>Unsere Grundleistung kostet {eur(a["ab"])}. Darin stecken Beratung, Überführung in Köln, Versorgung und Einkleiden, {ENTHALTEN[k]} und alle Wege zum Standesamt.</p><p>{a["fremd"]}</p><a class="mehr" href="index.html?art={k}#kosten">{a["name"]} durchrechnen</a>'
 
 DETAIL = {
  'erd': (folge([('Tag 1', 'Wir überführen den Verstorbenen und sprechen mit Ihnen über Grab, Sarg und Feier.'), ('Tag 2 bis 4', 'Wir melden den Sterbefall beim Standesamt und reservieren mit dem Friedhof Termin und Grabstelle.'), ('Bis Tag 10', 'Trauerfeier und Beisetzung. Unsere Träger bringen den Sarg zum Grab. Sie entscheiden, ob Sie beim Absenken dabei bleiben.'), ('Danach', 'Ein Stein kommt erst auf das Grab, wenn sich die Erde gesetzt hat. Für den Übergang stellen wir eine Holztafel mit Namen auf.')]),

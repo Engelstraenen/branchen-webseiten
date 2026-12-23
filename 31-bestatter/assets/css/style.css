@@ -111,7 +111,7 @@ p+p{margin-top:.9em}
 .raum.da canvas{opacity:1}
 .weg .raum img{transform:none}
 .w-feuer .weg-text,.weg.w-feuer:nth-child(even) .weg-text{right:auto;left:var(--rand)}
-.wochen{display:flex;align-items:center;gap:18px;margin-top:18px;font-size:16px;color:var(--leise);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wochen{display:grid;gap:8px;margin-top:18px;font-size:16px;color:var(--leise);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wochen b{display:inline-block;min-width:1ch;font-weight:600;color:var(--er-tief)}
 .wochen i{flex:1;height:10px;background:linear-gradient(var(--er),var(--er)) 0 50%/calc(var(--h,0)*100%) 2.5px no-repeat,linear-gradient(var(--haar),var(--haar)) 0 50%/100% 1.5px no-repeat,repeating-linear-gradient(90deg,var(--er) 0 1.5px,transparent 1.5px calc((100% - 1.5px)/6))}
 .w-erd{--ton:linear-gradient(170deg,#e7e6d4,#aeb291 60%,#c9bda2)}.w-feuer{--ton:linear-gradient(170deg,#f0e6d6,#d9c9b0)}
@@ -221,7 +221,7 @@ p+p{margin-top:.9em}
   .weg .bild img{transform:scale(calc(1.09 - .09*var(--p,0)))}
   .weg-text,.weg:nth-child(even) .weg-text{left:20px;right:20px;width:auto;bottom:calc(var(--leiste) + 20px + env(safe-area-inset-bottom))}
   .weg.w-feuer:nth-child(even) .weg-text{left:20px;right:20px;padding:20px 22px}
-  .weg-fuss{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px}.weg-fuss .ab,.weg-fuss .mehr{margin-top:0}.wochen{margin-top:12px;gap:14px}
+  .weg-fuss{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px}.weg-fuss .ab,.weg-fuss .mehr{margin-top:0}.wochen{margin-top:12px;gap:6px}
   .arten{grid-template-columns:repeat(6,1fr);gap:18px 8px}.arten label{grid-column:span 2}.arten label:nth-child(4){grid-column:2/span 2}
   .arten i{width:72px}
   .schalter.drei{flex-direction:column}.schalter.drei label+label{border-left:0;border-top:1px solid var(--er)}

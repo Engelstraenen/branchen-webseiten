@@ -17,7 +17,7 @@ function urne(stoff, metall) {
   const koerper = new LatheGeometry(umriss([[0, .004], [.196, .004], [.211, .008], [.220, .022], [.234, .07], [.276, .22], [.316, .40], [.343, .56], [.355, .69], [.357, .755], [.354, .776], [.342, .782], [.30, .782]]), 128);
   const deckel = new LatheGeometry(umriss([[.30, .7905], [.350, .7905], [.3585, .794], [.361, .803], [.359, .826], [.344, .872], [.308, .918], [.248, .957], [.168, .982], [.084, .993], [0, .996]]), 128);
   const ring = new LatheGeometry([[.33, .780], [.3525, .7805], [.3545, .787], [.3525, .7935], [.33, .794]].map(a => new Vector2(...a)), 128);
-  [[koerper, stoff], [deckel, stoff], [ring, metall]].forEach(([geo, m]) => { const n = new Mesh(geo, m); n.castShadow = true; g.add(n); }); /* ohne Laubflecken auf der Urne */
+  [[koerper, stoff], [deckel, stoff], [ring, metall]].forEach(([geo, m]) => { const n = new Mesh(geo, m); n.castShadow = n.receiveShadow = true; g.add(n); });
   return g;
 }
 
@@ -69,18 +69,6 @@ function zweige(liste, blatt, holz, laub, seed, dicke = .0045) {
   n.castShadow = true; n.frustumCulled = false; g.add(n); return g;
 }
 
-/* Laub in Bueschel gestreut, damit Lichtflecken wie unter einem Baum entstehen */
-function streu(blatt, stoff, n) {
-  const r = zufall(23), m = new InstancedMesh(blatt, stoff, n), h = new Object3D(), mitten = [];
-  for (let i = 0; i < 26; i++) mitten.push([lerp(-3.6, 3.6, r()), lerp(1.75, 3.3, r()), lerp(2.0, 3.4, r())]);
-  for (let i = 0; i < n; i++) {
-    const c = mitten[i % 26], g = () => (r() + r() + r() - 1.5) * .62;
-    h.position.set(c[0] + g(), c[1] + g() * .7, c[2] + g()); h.rotation.set(r() * 6.3, r() * 6.3, r() * 6.3);
-    h.scale.setScalar(lerp(.12, .25, r())); h.updateMatrix(); m.setMatrixAt(i, h.matrix);
-  }
-  m.castShadow = true; m.frustumCulled = false; return m;
-}
-
 /* Weiche Umgebung: heller Himmel links, warmer Boden, ein Fenster als Glanzkante */
 function umgebung(renderer) {
   const s = new Scene(), flaeche = (f, w, h, p) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(f[0], f[1], f[2]), side: DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
@@ -113,19 +101,25 @@ export async function starten(canvas, pfad, version = '', platz = null) {
   fleck.rotation.x = -Math.PI / 2; fleck.position.y = .004; welt.add(fleck);
 
   const blatt = blattform(), holz = new MeshStandardMaterial({ color: '#6b5443', roughness: .9 }), laub = new MeshStandardMaterial({ roughness: .72, side: DoubleSide });
+  /* Zweige haengen von rechts ausserhalb ins Bild, nichts waechst aus dem Stein */
   const strauch = zweige([
-    { punkte: [[1.25, -.3, .1], [1.1, .15, .12], [.98, .5, .06], [1.0, .86, .02]], blaetter: 34, gross: .115 },
-    { punkte: [[1.3, -.3, .0], [1.28, .2, -.1], [1.36, .6, -.16], [1.3, 1.05, -.2]], blaetter: 38, gross: .12 },
-    { punkte: [[1.2, -.3, -.2], [1.05, .1, -.25], [.9, .42, -.3], [.86, .68, -.34]], blaetter: 26, gross: .1 },
-    { punkte: [[1.4, -.3, .15], [1.5, .2, .2], [1.62, .55, .16], [1.6, .9, .1]], blaetter: 34, gross: .125 }], blatt, holz, laub, 5);
-  strauch.position.set(-.16, 0, -.1); welt.add(strauch);
+    { punkte: [[3.0, .25, .0], [2.2, .62, -.02], [1.5, .84, -.08], [.98, .88, -.14]], blaetter: 62, gross: .115 },
+    { punkte: [[3.0, .1, .15], [2.3, .38, .16], [1.7, .52, .12], [1.12, .50, .06]], blaetter: 58, gross: .115 },
+    { punkte: [[3.0, .6, -.2], [2.3, 1.0, -.25], [1.7, 1.2, -.3], [1.2, 1.24, -.34]], blaetter: 56, gross: .12 },
+    { punkte: [[2.2, .62, -.02], [1.8, .62, .1], [1.45, .66, .16], [1.2, .72, .18]], blaetter: 24, gross: .1 }], blatt, holz, laub, 5);
+    welt.add(strauch);
   /* Krone ausserhalb des Bildes: nur ihr Schatten wandert ueber den Putz */
   const nurSchatten = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide });
-  const krone = streu(blatt, nurSchatten, handy ? 260 : 420);
+  const r = zufall(31), aeste = [];
+  for (let i = 0; i < (handy ? 16 : 24); i++) {
+    const x = lerp(-4.4, 4.0, i / 23) + r() * .5, y = lerp(2.5, 3.5, r()), z = lerp(1.5, 2.6, r()), n = lerp(.9, 1.5, r()), d = lerp(-.5, .5, r());
+    aeste.push({ punkte: [[x, y, z], [x + d * .5, y - n * .25, z], [x + d, y - n * .62, z + .05], [x + d * 1.3, y - n, z + .1]], blaetter: 30, gross: .15 });
+  }
+  const krone = zweige(aeste, blatt, nurSchatten, nurSchatten, 11, .006);
   welt.add(krone);
 
   welt.add(new HemisphereLight('#f3ece2', '#8d755b', .28));
-  const sonne = new DirectionalLight('#fff', 3); sonne.castShadow = true; sonne.shadow.intensity = .66;
+  const sonne = new DirectionalLight('#fff', 3); sonne.castShadow = true; sonne.shadow.intensity = .42;
   sonne.shadow.mapSize.setScalar(handy ? 1024 : 2048); sonne.shadow.radius = handy ? 7 : 13; sonne.shadow.blurSamples = handy ? 12 : 22; sonne.shadow.bias = -.0004; sonne.shadow.normalBias = .012;
   Object.assign(sonne.shadow.camera, { left: -2.6, right: 2.6, top: 3.2, bottom: -1.8, near: .5, far: 12 }); sonne.target.position.set(0, .5, 0); welt.add(sonne, sonne.target);
   const morgen = new Color('#ffe3c8'), mittag = new Color('#fff3e2'), abend = new Color('#ffd5b2');
