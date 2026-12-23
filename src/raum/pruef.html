@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Raum 3D Prüfseite</title><style>html,body{margin:0;background:#888}canvas{display:block;width:100vw;height:100svh}</style><canvas></canvas>
+<script src="/site/assets/js/raum.js"></script><script>
+(async()=>{const q=new URLSearchParams(location.search),c=document.querySelector('canvas'),d=Math.min(devicePixelRatio,innerWidth<900?1.75:1.5);c.width=innerWidth*d;c.height=innerHeight*d;const gl=c.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+const klein=q.has('klein')||Math.min(innerWidth,innerHeight)<600,R=window.R=new Raum3D(gl,c,{basis:'/site/assets/raum/',klein,pruefen:true,ruhig:false});R.festeGuete=true;R.suite=q.get('suite')||'t5';R.groesse(innerWidth,innerHeight,devicePixelRatio);const t0=performance.now();await R.start();window.startzeit=performance.now()-t0;
+const F=gl.createFramebuffer();window.male=(p,h,n=1,z=3)=>{let t;for(let i=0;i<n;i++)t=R.zeichne({p,stunde:h,dt:.016,zeit:z+i*.016,zeiger:[.5,.5]});if(!t)return'leer';gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F);gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);const b=R.bild;gl.disable(gl.SCISSOR_TEST);gl.blitFramebuffer(0,0,b.width,b.height,0,0,c.width,c.height,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.finish();return R.jetzt.name};
+window.fertig=true})().catch(e=>{console.error(e.stack||e);window.fertig=true});
+</script>

@@ -1,12 +1,12 @@
 /* Feste Räume: ein Netz je Raum, alle Stoffe in einem Zeichenaufruf. */
 import * as THREE from 'three';
-import { GLSL } from './himmel.js';
+import { GLSL, TIEFE } from './himmel.js';
 /* Reihenfolge wie STOFFE in blender/bausatz.py: Lage, Kachel (1/m), Rauheit, Spiegelung · Tönung · Normalenstärke, Bodenspiegel */
-const L = { boden: [0, 1 / 1.6, .16, 1, 1.00, .985, .95, 1.0, 1], kante: [0, 1 / 1.6, .42, .8, 1.09, 1.09, 1.08, 1.6, .55], putz: [1, 1 / 2.5, .80, .35, 1.02, 1.0, .965, 1, 0], decke: [1, 1 / 2.5, .85, .3, 1.07, 1.05, 1.02, .7, 0],
+const L = { boden: [0, 1 / 1.6, .16, 1, .86, .90, .95, 1.0, 1], kante: [0, 1 / 1.6, .42, .8, .95, .99, 1.05, 1.6, .55], putz: [1, 1 / 2.5, .80, .35, 1.02, 1.0, .965, 1, 0], decke: [1, 1 / 2.5, .85, .3, 1.07, 1.05, 1.02, .7, 0],
   fels: [2, 1 / 4, .9, .3, 1, 1, 1, 1, 0], creme: [3, 1 / .32, .95, .25, .93, .89, .80, 1, 0], weiss: [3, 1 / .32, .95, .25, 1.05, 1.05, 1.05, .6, 0], dunkel: [3, 1 / .32, .95, .25, .105, .10, .095, 1, 0], blau: [3, 1 / .32, .95, .25, .30, .42, .58, 1, 0],
   eiche: [4, 1 / .9, .46, .7, 1.05, .98, .90, 1, 0], nuss: [4, 1 / .9, .42, .7, .42, .36, .30, 1, 0], schwarz: [1, 1 / 2.5, .10, 1, .022, .022, .024, .15, 0], topf: [1, 1 / .8, .52, .8, .075, .07, .062, 2.2, 0], metall: [1, 1 / 2.5, .32, 6, .62, .62, .61, .1, 0],
-  naturstein: [5, 1 / 2, .9, .3, 1.03, 1.0, .95, 1, 0], erde: [2, 1 / .5, 1, .1, .16, .10, .065, 1, 0], rinde: [2, 1 / .55, .95, .2, .40, .33, .25, .9, 0], terrasse: [0, 1 / 1.6, .66, .5, 1.10, 1.09, 1.06, 2.2, 0], nass: [0, 1 / 1.6, .09, 1, .66, .64, .60, .5, 1],
-  figur: [5, 1 / .8, .92, .3, .47, .43, .36, 1.2, 0], leuchte: [3, 1 / .32, .9, .2, 1, .93, .80, .5, 0], rinne: [1, 1 / 2.5, .3, .5, .10, .16, .24, .3, 0], bast: [3, 1 / .22, .95, .25, .72, .60, .45, 1.3, 0] };
+  naturstein: [5, 1 / 2, .9, .3, 1.03, 1.0, .95, 1, 0], erde: [2, 1 / .5, 1, .1, .16, .10, .065, 1, 0], rinde: [4, 1 / .42, .95, .2, .50, .56, .60, 2.2, 0], terrasse: [0, 1 / 1.6, .66, .5, .95, .985, 1.03, 2.2, 0], nass: [0, 1 / 1.6, .09, 1, .66, .64, .60, .5, 1],
+  figur: [1, 1 / .5, .92, .3, .36, .325, .27, 2.4, 0], leuchte: [3, 1 / .32, .9, .2, 1, .93, .80, .5, 0], rinne: [1, 1 / 2.5, .3, .5, .10, .16, .24, .3, 0], bast: [3, 1 / .22, .95, .25, .72, .60, .45, 1.3, 0] };
 const NAMEN = Object.keys(L);
 export const lagen = { uS: { value: NAMEN.map(n => new THREE.Vector4(...L[n].slice(0, 4))) }, uT: { value: NAMEN.map(n => new THREE.Vector3(...L[n].slice(4, 7).map(x => x ))) }, uX: { value: NAMEN.map(n => new THREE.Vector2(L[n][7], L[n][8])) } };
 const NR = n => NAMEN.indexOf(n);
@@ -22,17 +22,19 @@ float sonnenschatten(vec3 w,vec3 n){
 `;
 const VS = /* glsl */`precision highp float;precision highp int;
 in vec4 ort;in vec4 nor;in vec4 uvs;uniform vec3 uSk,uOf;uniform float uUV;out vec3 vW,vN;out vec2 vU,vL;flat out ivec2 vM;
-void main(){vW=ort.xyz*uSk+uOf;vN=nor.xyz;vU=uvs.xy*uUV;vL=uvs.zw*.5+.5;int m=int(ort.w*65535.+.5);vM=ivec2(m&255,m>>8);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
+${TIEFE}
+void main(){vW=ort.xyz*uSk+uOf;vN=nor.xyz;vU=uvs.xy*uUV;vL=uvs.zw*.5+.5;int m=int(ort.w*65535.+.5);vM=ivec2(m&255,m>>8);gl_Position=nah(projectionMatrix*viewMatrix*vec4(vW,1.));}`;
 const FS = /* glsl */`precision highp float;precision highp int;precision highp sampler2DArray;
 in vec3 vW,vN;in vec2 vU,vL;flat in ivec2 vM;out vec4 aus;
 uniform sampler2DArray uTex,uNor,uLS;uniform sampler2D uLH,uSpiegel,uWelle;uniform vec2 uAufl;uniform vec4 uS[${NAMEN.length}];uniform vec3 uT[${NAMEN.length}];uniform vec2 uX[${NAMEN.length}];
-uniform vec4 uGewicht;uniform vec2 uGewicht2;uniform vec3 uLampe,uHimF;uniform float uMax[7];uniform float uSpiegelAn,uMip;uniform vec2 uFliess;
+uniform vec4 uGewicht;uniform vec2 uGewicht2;uniform vec3 uLampe,uHimF;uniform float uMax[7];uniform float uSpiegelAn,uMip,uFuell;uniform vec2 uFliess;
 ${GLSL}
 #define WEITE 2
 ${SCHATTEN}
 float quad(float x){return x*x;}
 float hash(float n){return fract(sin(n*127.1)*43758.5453);}
 void main(){
+ KLIPP(vW.y)
  int m=vM.x;float ton=float(vM.y)/255.;vec4 S=uS[m];vec2 X=uX[m];vec3 V=normalize(cameraPosition-vW);float weit=distance(cameraPosition,vW);
  vec3 N=normalize(vN);vec2 u=vU,ux=dFdx(vU),uy=dFdy(vU);float fuge=0.,hell=1.+(ton-.5)*.07;
  if(m==${NR('boden')}){ // große Platten, jede aus einem anderen Stück Stein
@@ -49,7 +51,7 @@ void main(){
  float rau=clamp(S.z*mix(.7,1.3,q.b),.04,1.)+fuge*.4;
  // Licht: Himmel, Rückstrahlung der Sonne, Lampen aus dem Lichtbild
  float H=quad(texture(uLH,vL).r)*uMax[0];vec4 B4=vec4(texture(uLS,vec3(vL,0.)).r,texture(uLS,vec3(vL,1.)).r,texture(uLS,vec3(vL,2.)).r,texture(uLS,vec3(vL,3.)).r);vec2 B2=vec2(texture(uLS,vec3(vL,4.)).r,texture(uLS,vec3(vL,5.)).r);B4*=B4;B2*=B2;
- float R=dot(B4*vec4(uMax[1],uMax[2],uMax[3],uMax[4]),uGewicht)+B2.x*uMax[5]*uGewicht2.x;float Lp=B2.y*uMax[6];
+ float R=dot(B4*vec4(uMax[1],uMax[2],uMax[3],uMax[4]),uGewicht)+B2.x*uMax[5]*uGewicht2.x;float Lp=B2.y*uMax[6];H=pow(H,.82)*uFuell;R=pow(R,.9)*uFuell;
  float form=clamp(.72+.28*dot(N,Ng)+.9*(N.y-Ng.y)*.5,.5,1.25);
  vec3 E=(uHimF*H*mix(vec3(1.10,.98,.84),vec3(1.),clamp(H*1.5,0.,1.))+uSonneF*R*vec3(1.06,.98,.86)+uLampe*Lp)*form;
  float nl=dot(N,uSonne),ng=dot(Ng,uSonne);float sch=(ng>0.&&nl>0.)?sonnenschatten(vW,Ng):0.;
@@ -79,8 +81,9 @@ export function schattenmaterial(raum) {
 
 /* Laub: jedes Blatt eine geknickte Raute */
 const LV = /* glsl */`precision highp float;in vec3 position;in vec3 o;in vec4 r;in vec4 n;uniform float uZeit,uWind;uniform vec3 uLO,uLSk;out vec3 vW,vN;out float vT;out vec2 vP;
+${TIEFE}
 void main(){vec3 O=o*uLSk+uLO,d=normalize(r.xyz),q=normalize(n.xyz),s=normalize(cross(d,q));float g=(r.w*.5+.5)*.12;float w=sin(uZeit*1.3+O.x*1.7+O.z*2.1+O.y)*.5+sin(uZeit*2.9+O.y*5.)*.2;
- vec3 p=O+(d*position.y+s*position.x+q*position.z)*g;p+=(vec3(.012,.002,.008)*w+q*w*.004)*uWind;vW=p;vN=normalize(q+s*position.x*1.6);vT=n.w*.5+.5;vP=position.xy;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+ vec3 p=O+(d*position.y+s*position.x+q*position.z)*g;p+=(vec3(.012,.002,.008)*w+q*w*.004)*uWind;vW=p;vN=normalize(q+s*position.x*1.6);vT=n.w*.5+.5;vP=position.xy;gl_Position=nah(projectionMatrix*viewMatrix*vec4(p,1.));}`;
 const LF = /* glsl */`precision highp float;precision highp int;in vec3 vW,vN;in float vT;in vec2 vP;out vec4 aus;uniform vec3 uHimF;uniform float uLaubH;uniform vec3 uLaubF,uLampe;
 ${GLSL}
 #define WEITE 1
@@ -96,12 +99,12 @@ export function laub(gemein, daten, farbe, licht) {
   const b16 = new THREE.InstancedInterleavedBuffer(i16, 8, 1);
   g.setAttribute('o', new THREE.InterleavedBufferAttribute(b16, 3, 0, true)); g.setAttribute('r', new THREE.InterleavedBufferAttribute(ib, 4, 8, true)); g.setAttribute('n', new THREE.InterleavedBufferAttribute(ib, 4, 12, true));
   g.instanceCount = daten.n; const eigen = { uLO: { value: new THREE.Vector3(...daten.mitte) }, uLSk: { value: new THREE.Vector3(...daten.halb) }, uLaubF: { value: new THREE.Vector3(...farbe) }, uLaubH: { value: licht }, uWind: { value: 1 } };
-  const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: 'uniform mat4 viewMatrix,projectionMatrix;\n' + LV, fragmentShader: 'uniform mat4 viewMatrix;uniform vec3 cameraPosition;\n' + LF, uniforms: { ...gemein, ...eigen } })); m.frustumCulled = false; return m;
+  const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: 'uniform mat4 viewMatrix,projectionMatrix;\n' + LV, fragmentShader: 'precision highp float;uniform mat4 viewMatrix;uniform vec3 cameraPosition;\n' + LF, uniforms: { ...gemein, ...eigen } })); m.frustumCulled = false; return m;
 }
 /* Glas: spiegelt den Himmel, tönt kaum */
 export function glasmaterial(gemein) {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: gemein, vertexShader: 'out vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+    uniforms: gemein, vertexShader: TIEFE + 'out vec3 vW,vN;void main(){vW=position;vN=normal;gl_Position=nah(projectionMatrix*viewMatrix*vec4(position,1.));}',
     fragmentShader: `precision highp float;in vec3 vW,vN;out vec4 aus;${GLSL}
 void main(){vec3 V=normalize(cameraPosition-vW),N=normalize(vN);if(dot(N,V)<0.)N=-N;float nv=dot(N,V),F=.04+.96*pow(1.-nv,5.);bool rand=abs(N.y)>.5;vec3 r=reflect(-V,N);vec3 h=himmel(vec3(r.x,abs(r.y),r.z),.1)*smoothstep(-.3,.1,r.y+.1);
  vec3 c=h*.8;float a=F*.7+.018;if(rand){c=mix(uHorizont*vec3(.5,.75,.68),uSonneF*.12,.3);a=.75;}vec4 o=ausgabe(c,1.);aus=vec4(o.rgb*a,a);}` });

@@ -1,7 +1,7 @@
 /* Wasser im Haus: Rinne der Halle und Becken der Suite. Boden, Stufen und Wände unter Wasser werden im Shader
    entlang des gebrochenen Strahls getroffen (kein zweiter Durchgang). Wellen von Finger und Maus laufen auf einem eigenen Gitter. */
 import * as THREE from 'three';
-import { GLSL } from './himmel.js';
+import { GLSL, TIEFE } from './himmel.js';
 import { SCHATTEN } from './formen.js';
 export const WY = -.05;
 export class Wellen {
@@ -26,9 +26,9 @@ export class Wellen {
 export function wasserflaeche(gemein, eigen, rechtecke, art) {
   const p = [], ix = []; for (const [x0, x1, z0, z1] of rechtecke) { const k = p.length / 3; p.push(x0, WY, z0, x0, WY, z1, x1, WY, z1, x1, WY, z0); ix.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix);
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, defines: { ART: art }, uniforms: { ...gemein, ...eigen }, vertexShader: 'out vec3 vW;void main(){vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, defines: { ART: art }, uniforms: { ...gemein, ...eigen }, vertexShader: TIEFE + 'out vec3 vW;void main(){vW=position;gl_Position=nah(projectionMatrix*viewMatrix*vec4(position,1.));}',
     fragmentShader: `precision highp float;precision highp sampler2DArray;in vec3 vW;out vec4 aus;
-uniform sampler2DArray uTex;uniform sampler2D uSpiegel,uWelle,uWellen;uniform vec4 uWL;uniform vec2 uAufl,uFliess;uniform vec3 uHimF,uLampe;uniform float uMip,uSpiegelAn,uHell,uFall,uUnruhe,uTuerkis;
+uniform sampler2DArray uTex;uniform sampler2D uSpiegel,uWelle,uWellen;uniform vec4 uWL;uniform vec2 uAufl,uFliess;uniform vec3 uHimF,uLampe;uniform float uMip,uSpiegelAn,uHell,uFall,uUnruhe;uniform vec3 uStreu;
 ${GLSL}
 #define WEITE 1
 ${SCHATTEN}
@@ -76,7 +76,7 @@ void main(){vec3 A=cameraPosition-vW;float weit=length(A);vec3 V=A/weit;vec2 p=v
  float nl=abs(bn.y)>.5?max(sw.y,0.):max(dot(bn,sw),0.);float ein=1.-(.02+.98*pow(1.-max(uSonne.y,0.),5.));
  vec3 licht=uSonneF*sh*nl*ein*kk*exp(-SIG*tief/max(sw.y,.3))*smoothstep(0.,.08,uSonne.y)+uHimF*uHell*(abs(bn.y)>.5?.80:.5)*exp(-SIG*tief*1.25)+uLampe*vec3(.9,.75,.5)*uHell*.25;
  float shO=sonnenschatten(vec3(vW.x,WY_,vW.z),vec3(0.,1.,0.));
- vec3 truh=(uHimF*uHell*.55+uSonneF*(.25+.75*shO)*max(uSonne.y,0.)*.42)*uTuerkis;
+ vec3 truh=(uHimF*uHell*.55+uSonneF*(.25+.75*shO)*max(uSonne.y,0.)*.42)*uStreu;
  vec3 T=exp(-SIG*t);vec3 L=a*licht*T+truh*(1.-exp(-t*.55));
  // Sonnenfunkeln
  vec3 hv=normalize(uSonne+V);float nh=max(dot(N,hv),0.);float gl=pow(nh,900.)*26.+pow(nh,140.)*.6;
@@ -87,7 +87,7 @@ void main(){vec3 A=cameraPosition-vW;float weit=length(A);vec3 V=A/weit;vec2 p=v
 /* Fallendes Wasser am Beckenende: dünner Schleier, der zu Strähnen aufreißt */
 export function wasserfall(gemein, eigen, x0, x1, yo, yu, z) {
   const g = new THREE.PlaneGeometry(1, 1, 14, 26), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const u = a.getX(i) + .5, v = .5 - a.getY(i), t = Math.sqrt(v); a.setXYZ(i, x0 + (x1 - x0) * (.5 + (u - .5) * (1 - .22 * v)), yo + (yu - yo) * v, z + .16 * t + .02 * Math.sin(u * 9) * v); }
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...gemein, ...eigen }, vertexShader: 'out vec2 vU;out vec3 vW;void main(){vU=uv;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...gemein, ...eigen }, vertexShader: TIEFE + 'out vec2 vU;out vec3 vW;void main(){vU=uv;vW=position;gl_Position=nah(projectionMatrix*viewMatrix*vec4(position,1.));}',
     fragmentShader: `precision highp float;in vec2 vU;in vec3 vW;out vec4 aus;uniform sampler2D uWelle;uniform vec3 uHimF;
 ${GLSL}
 #define WEITE 1
