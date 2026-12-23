@@ -50,7 +50,8 @@
       l.hinweise.forEach(h => { h.b = h.el.offsetWidth; });
     });
     lagen.forEach(l => l.innen && l.innen.messen({ bw, bh, hoch, flach, kopf: flach ? 58 : 78, fuss: hoch || flach ? 75 : 0 }));
-    oben = fahrt.getBoundingClientRect().top + scrollY;
+    // --vor: so viele Bildschirmhöhen liegt die Bühne vorher noch hinter dem Geräte-Kapitel (geraete3d.css)
+    oben = fahrt.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(fahrt).getPropertyValue('--vor')) || 0) * vh;
   }
 
   function lage(l, s, naechste) {

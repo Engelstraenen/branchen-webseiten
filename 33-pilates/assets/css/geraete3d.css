@@ -1,0 +1,123 @@
+/* Geräte-Kapitel in 3D: gepinnte Fahrt durchs Studio (Skripte: geraete3d-lader.js, geraete3d.js) */
+.mit-g3{--takt:.92}
+.mit-g3 #geraete{--blick:100;position:relative;z-index:3;height:calc(970svh * var(--takt) + 200svh);margin-top:-200svh;padding:0;background:none;pointer-events:none;scroll-margin-top:-135svh}
+.mit-g3 #geraete .in{position:sticky;top:0;height:100svh;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg);pointer-events:auto}
+/* Der sechste Platz wartet hinter der Bühne, bis sich deren Lamellen schließen */
+.mit-g3 .fahrt--platz{--vor:.8;margin-top:-200svh;height:500svh}
+.mit-g3 .marke--platz{top:100svh}
+
+.g3__rahmen,.g3__bild,.g3__marken{position:absolute;inset:0;width:100%;height:100%}
+.g3__bild{display:block;opacity:0;transition:opacity .6s}
+.g3-da .g3__bild{opacity:1}
+.mit-g3 .g3__rahmen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--bg-rgb),.97) 0%,rgba(var(--bg-rgb),.96) 33%,rgba(var(--bg-rgb),0) 53%);opacity:var(--schleier,1)}
+.g3__marken{z-index:2;pointer-events:none;overflow:hidden}
+.g3__marken svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.g3__marken path{fill:none;stroke:var(--ink);stroke-width:1}
+.g3__marken circle{fill:var(--ink);stroke:var(--bone);stroke-width:1.5}
+.g3__marke,.g3__mass{opacity:0;position:absolute;left:0;top:0;white-space:nowrap;font:500 .95rem/1.2 var(--sans);will-change:transform}
+.g3__marke{padding:.4rem .65rem;background:var(--bone);border-bottom:1px solid var(--ink)}
+.g3__mass{padding:.15rem .5rem;background:var(--ink);color:var(--bone);font-variant-numeric:tabular-nums}
+.g3__lade{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--or);transform-origin:0 0;animation:g3-lade 6s cubic-bezier(.1,.6,.2,1) both}
+.g3-da .g3__lade{display:none}
+@keyframes g3-lade{from{transform:scaleX(0)}to{transform:scaleX(.9)}}
+
+/* Text links, Geräteliste als Schiene am unteren Rand */
+.mit-g3 #geraete .block__head{--links:calc(var(--pad) + var(--rail) * .6);position:absolute;z-index:3;left:var(--links);top:50%;display:block;width:min(33rem,33vw);margin:0;transform:translate3d(0,var(--kopf-y,-46%),0)}
+.mit-g3 #geraete .block__head h2{margin:.9rem 0 var(--s3);font-size:clamp(2.8rem,5.4vw,5.6rem)}
+.mit-g3 #geraete .block__head>p{max-width:min(23rem,29vw);color:var(--ink)}
+.mit-g3 #geraete .gear{position:absolute;inset:0;z-index:3;display:block;opacity:0;pointer-events:none}
+.mit-g3 #geraete .gear__draw{display:none}
+.mit-g3 #geraete .gear__view{position:absolute;left:calc(var(--pad) + var(--rail) * .6);top:calc(50% - 26px);transform:translateY(-50%);display:block;width:min(24rem,28vw);min-height:0;background:none;pointer-events:auto}
+.mit-g3 #geraete .gear__info{display:block;padding:0}
+.mit-g3 #geraete .gear__info h3{margin:0 0 var(--s3);font-size:clamp(2.4rem,4.2vw,4.3rem);line-height:1;font-weight:350}
+.mit-g3 #geraete .gear__info p{text-wrap:pretty}
+.mit-g3 #geraete .gear__info ul{margin-top:var(--s3);border-top:1px solid rgba(var(--ink-rgb),.22)}
+.mit-g3 #geraete .gear__info li{border-color:rgba(var(--ink-rgb),.22)}
+.mit-g3 #geraete .gear__info li span:last-child,.mit-g3 #geraete .springs label,.mit-g3 #geraete .src{color:var(--ink)}
+.mit-g3 #geraete .gear__info h3,.mit-g3 #geraete .gear__info p,.mit-g3 #geraete .gear__info ul,.mit-g3 #geraete .springs{animation:g3-text .55s var(--ease) both}
+.mit-g3 #geraete .gear__info ul{animation-delay:.08s}
+@keyframes g3-text{from{opacity:0;transform:translateY(14px)}}
+.mit-g3 #geraete .gear__view>p{margin:var(--s2) 0 0!important}
+.mit-g3 #geraete .gear__view .link{gap:.6rem;white-space:nowrap}
+.mit-g3 #geraete .springs{margin-top:var(--s2)}
+
+.mit-g3 #geraete .gear__list{position:absolute;left:calc(var(--pad) + var(--rail) * .6);right:var(--pad);bottom:0;display:flex;justify-content:space-between;gap:1rem;border:0;border-top:1px solid rgba(var(--ink-rgb),.3);pointer-events:auto}
+.mit-g3 #geraete .gear__list::before{content:"";position:absolute;left:0;top:-3px;width:100px;height:5px;background:var(--or);transform-origin:0 0;transform:translateX(var(--mx,0)) scaleX(calc(var(--mb,100) / 100));transition:transform .7s var(--ease)}
+.mit-g3 #geraete .gear__list.ohne-fahrt::before{transition:none}
+.mit-g3 #geraete .gear__list button{display:flex;gap:.6rem;align-items:baseline;min-height:64px;padding:.4rem .25rem;border:0;font-size:1.25rem;white-space:nowrap}
+.mit-g3 #geraete .gear__list button[aria-selected=true]{padding-left:.25rem}
+.mit-g3 #geraete .gear__list button small{display:none}
+.g3__schluss{position:absolute;z-index:3;left:calc(var(--pad) + var(--rail) * .6);bottom:clamp(2.2rem,9svh,6rem);margin:0;max-width:none;font:350 clamp(2.2rem,4.4vw,4.6rem)/1.05 var(--serif);letter-spacing:-.015em;opacity:0}
+
+@media (min-width:901px) and (max-height:760px){
+  .mit-g3 #geraete .gear__info h3{margin-bottom:var(--s2);font-size:2.6rem}
+  .mit-g3 #geraete .gear__info p{font-size:1rem;line-height:1.5;margin-bottom:.6rem}
+  .mit-g3 #geraete .gear__info li{padding:.35rem 0}
+  .mit-g3 #geraete .gear__info ul{margin-top:var(--s2)}
+  .mit-g3 #geraete .springs{margin-top:.25rem}
+}
+
+/* Handy hochkant: Studio oben, Text auf eigener Fläche darunter, im Schlussbild füllt das Studio den Bildschirm */
+@media (max-width:900px) and (orientation:portrait){
+  .mit-g3{--takt:.8}
+  .mit-g3 #geraete{--blick:54}
+  .mit-g3 .g3__rahmen::after{inset:calc(var(--blick) * 1svh - 2.4rem) 0 0;background:linear-gradient(rgba(var(--bg-rgb),0),rgb(var(--bg-rgb)) 2.4rem)}
+  .mit-g3 #geraete .block__head{--kopf-y:0%;left:0;right:0;width:auto;top:calc(var(--blick) * 1svh);padding:.6rem calc(var(--pad) + 14px) 0 var(--pad)}
+  .mit-g3 #geraete .block__head h2{margin:.7rem 0 .8rem;font-size:clamp(2.3rem,11vw,3.1rem)}
+  .mit-g3 #geraete .block__head>p{margin:0;max-width:none}
+  .mit-g3 #geraete .gear__list{left:0;right:24px;top:calc(var(--blick) * 1svh);bottom:auto;gap:0;justify-content:flex-start;margin:0;padding:0 var(--pad);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:none;border-top:0;box-shadow:inset 0 1px 0 rgba(var(--ink-rgb),.3);-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  .mit-g3 #geraete .gear__list::-webkit-scrollbar{display:none}
+  .mit-g3 #geraete .gear__list::before{top:0;height:4px}
+  .mit-g3 #geraete .gear__list button{align-items:center;min-height:50px;padding:.3rem .7rem 0;font-size:1.12rem;background:none;color:var(--ink)}
+  .mit-g3 #geraete .gear__list button[aria-selected=true]{padding-left:.7rem;color:var(--or)}
+  .mit-g3 #geraete .gear__list button[aria-selected=true] .n{color:var(--or)}
+  .mit-g3 #geraete .gear__view{left:var(--pad);right:calc(var(--pad) + 14px);top:calc(var(--blick) * 1svh + 54px);width:auto;transform:none}
+  .mit-g3 #geraete .gear__info h3{margin:.3rem 0 .5rem;font-size:clamp(1.9rem,8.6vw,2.4rem)}
+  .mit-g3 #geraete .gear__info p{line-height:1.45;margin-bottom:.4rem}
+  .mit-g3 #geraete .gear__info ul{margin-top:.2rem}
+  .mit-g3 #geraete .gear__info li{padding:.4rem 0}
+  .mit-g3 #geraete .gear__view>p{margin:.2rem 0 0!important}
+  /* nacheinander: Erklärung, Daten, beim Reformer zuletzt die Federn */
+  .mit-g3 #geraete [data-teil=text] :is(.springs,ul),.mit-g3 #geraete [data-teil=text]>p,
+  .mit-g3 #geraete [data-teil=daten] :is(.springs,.gear__info>div>p),
+  .mit-g3 #geraete [data-teil=federn] :is(ul,.gear__info>div>p){display:none}
+  .g3__schluss{left:var(--pad);right:var(--pad);bottom:calc(84px + env(safe-area-inset-bottom));font-size:clamp(1.45rem,7vw,1.9rem);padding:0}
+}
+@media (max-width:900px) and (orientation:portrait) and (max-height:780px){
+  .mit-g3 #geraete{--blick:51}
+  .mit-g3 #geraete .gear__info h3{font-size:1.75rem;margin:.1rem 0 .3rem}
+  .mit-g3 #geraete .gear__info p{font-size:1rem;line-height:1.38}
+  .mit-g3 #geraete .gear__info li{padding:.25rem 0}
+  .mit-g3 #geraete [data-teil=federn]>p{display:none}
+}
+/* Handy quer */
+@media (max-height:520px) and (orientation:landscape){
+  .mit-g3{--takt:1}
+  .mit-g3 .g3__rahmen::after{background:linear-gradient(90deg,rgb(var(--bg-rgb)) 0%,rgba(var(--bg-rgb),.96) 40%,rgba(var(--bg-rgb),0) 53%)}
+  .mit-g3 #geraete .block__head{left:var(--pad);top:80px;width:38vw;--kopf-y:0%}
+  .mit-g3 #geraete .block__head h2{font-size:2.1rem;margin:.5rem 0 .6rem}
+  .mit-g3 #geraete .block__head>p{max-width:none;font-size:.95rem;line-height:1.4}
+  .mit-g3 #geraete .gear__view{left:var(--pad);top:80px;width:37vw;transform:none}
+  .mit-g3 #geraete .gear__info h3{font-size:1.75rem;margin:0 0 .4rem}
+  .mit-g3 #geraete .gear__info p{font-size:.95rem;line-height:1.4;margin-bottom:.4rem}
+  .mit-g3 #geraete .gear__info ul{margin-top:.2rem}
+  .mit-g3 #geraete .gear__info li{padding:.2rem 0;font-size:.9rem}
+  .mit-g3 #geraete .springs{margin:0}
+  .mit-g3 #geraete [data-teil=text] :is(.springs,ul),.mit-g3 #geraete [data-teil=text]>p,
+  .mit-g3 #geraete [data-teil=daten] :is(.springs,.gear__info>div>p),
+  .mit-g3 #geraete [data-teil=federn] :is(ul,.gear__info>div>p){display:none}
+  .mit-g3 #geraete .gear__list{left:44vw;right:30px;bottom:75px;gap:0;margin:0;padding:0;overflow:visible;background:linear-gradient(rgba(var(--bg-rgb),.7),rgba(var(--bg-rgb),.7))}
+  .mit-g3 #geraete .gear__list button{align-items:center;min-height:44px;font-size:1rem;padding:.2rem .15rem;background:none;color:var(--ink)}
+  .mit-g3 #geraete .gear__list button[aria-selected=true]{padding-left:.15rem;color:var(--or)}
+  .mit-g3 #geraete .gear__list button .n{display:none}
+  .g3__marke,.g3__mass{font-size:.875rem}
+  .g3__marke{padding:.25rem .5rem}
+  .g3__schluss{left:var(--pad);bottom:84px;font-size:1.9rem}
+}
+
+/* Bewegung reduzieren: keine Fahrt, je Gerät ein ruhiges Bild */
+.mit-g3-ruhig #geraete .gear__draw{display:none}
+.mit-g3-ruhig .g3__rahmen{position:relative;height:auto;aspect-ratio:16/9;background:var(--bg)}
+.mit-g3-ruhig .g3__bild{transition:none}
+.mit-g3-ruhig .g3__lade{animation:none;transform:scaleX(.3)}
+@media (max-width:900px){.mit-g3-ruhig .g3__rahmen{aspect-ratio:1}.mit-g3-ruhig .g3__marke{font-size:.875rem;padding:.3rem .5rem}}

@@ -396,10 +396,13 @@
     { k: 'matte', n: 'Matte', s: 'Das Original', h: 'Matte', sheet: 'Seitenansicht · Übung „Hundred“', p: 'Joseph Pilates hat mit 34 Mattenübungen angefangen. Ohne Federn fehlt die Hilfe, also ist die Matte schwerer, als sie aussieht. Jede Gerätestunde baut darauf auf.', li: [['Übungen', '34 Originale'], ['Gut für', 'Rumpf, Zuhause, Basis'], ['Bei uns', 'Teil jeder Ausbildung']] }
   ];
   const gearList = $('#gearList'), gearDraw = $('#gearDraw'), gearInfo = $('#gearInfo');
-  const SPR = [['Leicht', 'eine gelbe Feder: Arme, Feinarbeit'], ['Mittel', 'blau + rot: die meisten Liegeübungen'], ['Kräftig', 'zwei rote + blau: Beinarbeit'], ['Schwer', 'drei rote + grün: Springen, Sprints']];
+  const SPR = [['Leicht', 'Eine Feder: Arme, Feinarbeit'], ['Mittel', 'Zwei Federn: die meisten Liegeübungen'], ['Kräftig', 'Drei Federn: Beinarbeit'], ['Schwer', 'Vier Federn: Springen, Sprints']];
   // Schlittenweg je Federstufe in Nutzer-Einheiten (3,5 E = 1 cm): gleicher Druck, mehr Federn, kürzerer Weg
   const SLIDE = [60, 42, 28, 16];
-  let gearCur = 0;
+  let gearCur = 0, stufe = 1; // stufe: gewählte Federeinstellung, bleibt beim Gerätewechsel erhalten
+  // Schnittstelle zum 3D-Studio (quelle/geraete3d). fahre: fährt die Seite zum Gerät, beiWahl / beiStufe: Rückmeldung
+  const raum = window.HALTUNG.geraete = { zeige: showGear, wahl: () => gearCur, stufe: () => stufe, weg: v => SLIDE[v] / 3.5 * 4 / 100, fahre: null, beiWahl: null, beiStufe: null };
+  const waehle = i => { if (raum.fahre) raum.fahre(i); else showGear(i); };
   GEAR.forEach((g, i) => {
     const li = document.createElement('li');
     li.innerHTML = `<button role="tab" id="gt-${g.k}" aria-selected="${i === 0}" aria-controls="gearView" tabindex="${i === 0 ? 0 : -1}"><span class="n">0${i + 1}</span><span>${g.n}</span><small>${g.s}</small></button>`;
@@ -429,12 +432,13 @@
     const draws = $$('.draw', gearDraw);
     draws.forEach((p, j) => p.style.setProperty('--dl', (j / draws.length * .42).toFixed(3) + 's'));
     gearFit();
-    gearInfo.innerHTML = `<div><h3>${g.h}</h3><p>${g.p}</p>${g.springs ? `<div class="springs"><label for="spr"><span>Federeinstellung</span><output id="sprOut">${SPR[1][0]}</output></label><input id="spr" type="range" min="0" max="3" value="1" aria-describedby="sprTxt"><p class="src" id="sprTxt">${SPR[1][1]}</p></div>` : ''}</div><ul>${g.li.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`;
+    gearInfo.innerHTML = `<div><h3>${g.h}</h3><p>${g.p}</p>${g.springs ? `<div class="springs"><label for="spr"><span>Federeinstellung</span><output id="sprOut">${SPR[stufe][0]}</output></label><input id="spr" type="range" min="0" max="3" value="${stufe}" aria-describedby="sprTxt"><p class="src" id="sprTxt">${SPR[stufe][1]}</p></div>` : ''}</div><ul>${g.li.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`;
     if (g.springs) {
       const rg = $('#spr');
-      const upd = () => { const v = +rg.value; $('#sprOut').textContent = SPR[v][0]; $('#sprTxt').textContent = SPR[v][1] + '. Farben je Hersteller verschieden.'; setSprings(v); };
+      const upd = () => { const v = stufe = +rg.value; $('#sprOut').textContent = SPR[v][0]; $('#sprTxt').textContent = SPR[v][1] + '.'; setSprings(v); if (raum.beiStufe) raum.beiStufe(v); };
       rg.addEventListener('input', upd); upd();
     }
+    if (raum.beiWahl) raum.beiWahl(i);
   }
   if ('ResizeObserver' in window) new ResizeObserver(gearFit).observe(gearDraw);
   mqMobile.addEventListener('change', () => {
@@ -442,12 +446,12 @@
     if (svg) { svg.setAttribute('viewBox', GZ.viewBox(GEAR[gearCur].k, mqMobile.matches)); gearFit(); }
   });
   $$('button', gearList).forEach((b, i) => {
-    b.addEventListener('click', () => showGear(i));
+    b.addEventListener('click', () => waehle(i));
     b.addEventListener('keydown', e => {
       const n = GEAR.length; let j = null;
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') j = (i + 1) % n;
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') j = (i + n - 1) % n;
-      if (j !== null) { e.preventDefault(); $$('button', gearList)[j].focus(); showGear(j); }
+      if (j !== null) { e.preventDefault(); $$('button', gearList)[j].focus({ preventScroll: true }); waehle(j); }
     });
   });
   showGear(0);
