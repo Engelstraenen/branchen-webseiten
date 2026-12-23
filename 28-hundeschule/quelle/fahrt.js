@@ -45,7 +45,7 @@ export function kurve(lagen, { B, H, weg, punkt }) {
   const bezug = quer ? 16 / 9 : 390 / 844, zoom = Math.max(1, w / bezug);
   const s0 = quer ? { x: -2.2, y: .9, z: 1.6, az: -39, el: 10.5, dist: 25, fov: 34, sx: .16, sy: -.13 } : { x: -3.4, y: 1.0, z: 2.2, az: -33, el: 13, dist: 33, fov: 36, sx: .01, sy: -.13 };
   s0.fov = 2 * Math.atan(Math.tan(s0.fov * Math.PI / 360) / zoom) * 180 / Math.PI;
-  const anfang = { raum: 0, dunst: .12, tiefe: quer ? 2.3 : 2.1, fokus: .82, hub: 1 };
+  const anfang = { raum: 0, dunst: .12, tiefe: quer ? 1.7 : 1.7, fokus: .77, hub: 1 };
   st.push({ T: 0, ...s0, ...anfang });
   st.push({ T: .45, ...s0, x: -6.8, y: .7, z: 4.4, az: -30, el: 15, dist: s0.dist * (quer ? .60 : .56), sx: s0.sx * .8, sy: -.05, ...anfang, raum: .08, dunst: .25, tiefe: 1.9, fokus: .95 });
 

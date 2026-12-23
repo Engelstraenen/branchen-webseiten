@@ -62,7 +62,7 @@ if __name__ == '__main__':
     netz('stadt'); netz('haus'); holz()
     for n in ('licht_stadt', 'licht_haus'):
         a = np.load(ROH / f'{n}.npy'); print(n, 'p50/p99', np.percentile(a[a.sum(2) > 0], (50, 99)))
-    karte('licht_stadt', 'licht', 2.0, ((4096, ''), (2048, '-m')), 84); karte('licht_haus', 'haus', 2.0, ((1024, ''),), 86)
+    g = np.load(ROH / 'licht_stadt.npy', mmap_mode='r').shape[0]; karte('licht_stadt', 'licht', 2.0, ((g, ''), (2048, '-m')), 84); karte('licht_haus', 'haus', 2.0, ((1024, ''),), 86)
     w = np.load(ROH / 'weglicht.npy')[2:6].mean(0); w = gaussian_filter(w, (2, 0)); Image.fromarray((np.clip(np.repeat(w[None], 4, 0) / 2, 0, 1) ** (1 / 2.2) * 255 + .5).astype('u1')).save(ZIEL / 'weglicht.webp', quality=92)
     r = Image.open(ROH / 'raum.png').convert('RGB'); a = np.asarray(r).astype(float); a = np.stack([gaussian_filter(a[..., c], (7, 7), mode=('nearest', 'wrap')) for c in range(3)], 2); Image.fromarray(a.astype('u1')).resize((1024, 512), Image.LANCZOS).save(ZIEL / 'raum.webp', quality=88)
     m, o = np.load(ROH / 'platz_mit.npy'), np.load(ROH / 'platz_ohne.npy'); v = gaussian_filter(np.clip(1 - m.mean(2) / o.mean(2), 0, 1), .8)[::-1]

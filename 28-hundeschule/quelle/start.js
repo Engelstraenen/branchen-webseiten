@@ -61,6 +61,13 @@ function einrichten() {
   lies();
 }
 
+/* Bewegung reduziert: statt des Flugs blendet der alte Halt in den neuen über */
+let alt = null;
+function blende() {
+  alt?.remove(); alt = document.createElement('canvas'); alt.width = B; alt.height = tisch.clientHeight; b.zeichne(letztesT, { wink }); alt.getContext('2d').drawImage(leinwand, 0, 0, alt.width, alt.height);
+  alt.className = 'alter-halt'; tisch.append(alt); const a = alt; a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }).onfinish = () => a.remove();
+}
+
 /* ---------- Bild für Bild, nur wenn sich etwas ändert */
 let vorher = 0, zaehler = 0, summe = 0, letztesT = -1;
 function bild(jetzt) {
@@ -70,6 +77,7 @@ function bild(jetzt) {
   if (an < 1) { if (!anStart) anStart = jetzt; an = ruhig ? 0 : klemm((jetzt - anStart - 250) / 3200); schmutzig = !ruhig || !leinwand.dataset.fertig; if (ruhig) an = 1; }
   let bewegt = false; if (T > 6.6 && T < 8.2) wink.forEach((w, i) => { const z = i === aktiv ? 1 : 0; if (Math.abs(z - w) > .002) { wink[i] = ruhig ? z : mix(w, z, 1 - Math.exp(-dt * 11)); bewegt = true; } });
   if (T === letztesT && !schmutzig && !bewegt) { zaehler = 0; summe = 0; return; }
+  if (ruhig && letztesT >= 0 && T !== letztesT) blende();
   letztesT = T; schmutzig = false;
   b.zeichne(T, { an: ruhig ? 0 : weich(an) * klemm(1 - T * 1.6), wink });
   if (T > 6.6 && T < 8.2) nadeln.forEach((n, i) => { const p = b.kopf(i); n.classList.toggle('da', !!p); if (p) n.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; });

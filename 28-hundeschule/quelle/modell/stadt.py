@@ -4,7 +4,7 @@ import numpy as np
 from bau import Bau, dreh, rahmen, HOLZ, STIRN, RASEN, LAUB, GLATT
 
 AHORN, BIRKE, BUCHE, HELL = (236, 212, 172), (241, 224, 192), (226, 193, 148), (245, 231, 204)
-TISCH = (214, 184, 144)
+TISCH = (208, 184, 152)
 GRUEN, MOOS = (150, 160, 116), (124, 138, 92)
 COGNAC, LEINEN, SCHIEFER = (154, 90, 43), (238, 229, 210), (62, 70, 66)
 BX, BZ, DICK = 13.0, 9.0, 0.62      # halbe Plattenmaße, Plattendicke

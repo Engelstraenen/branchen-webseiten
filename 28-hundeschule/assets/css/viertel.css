@@ -4,7 +4,7 @@
 .tisch picture,.tisch canvas,.halt-bild{position:absolute;inset:0;width:100%;height:100%}
 .tisch img,.halt-bild,.foto-auf img{width:100%;height:100%;object-fit:cover;display:block}
 .tisch canvas{opacity:0;transition:opacity .45s linear}
-.mit-3d .tisch canvas{opacity:1}
+.mit-3d .tisch canvas{opacity:1}.tisch .alter-halt{transition:none}
 .halt-bild{opacity:0;transition:opacity .5s}.halt-bild.auf{opacity:1}
 .halt{position:relative;height:225svh;pointer-events:none}
 .halt.mit-foto{height:300svh}

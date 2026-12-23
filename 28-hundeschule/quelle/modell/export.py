@@ -1,6 +1,5 @@
-"""Aufruf: blender -b --factory-startup -P quelle/modell/backen.py -- <zwischenordner> [--karte 4096] [--proben 512] [--vorschau]
-Mehrere Blender gleichzeitig? CYCLES_METAL_DISABLE_BINARY_ARCHIVES=1 setzen, sonst warten sie aufeinander.
-Baut das Modell, rechnet Licht (Cycles) in eine Lichtkarte und legt Rohdaten für packen.py ab."""
+"""Aufruf: blender -b --factory-startup -P quelle/modell/export.py -- <zwischenordner> [--vorschau alle]
+Baut das Modell, legt Netze und Fadenverlauf ab (Licht rechnet danach licht.py). Mit --vorschau schnelle Cycles-Ansichten."""
 import bpy, sys, os, math, json, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
@@ -10,13 +9,13 @@ from bau import dreh
 arg = sys.argv[sys.argv.index('--') + 1:]
 AUS = arg[0]; os.makedirs(AUS, exist_ok=True)
 opt = lambda n, d: int(arg[arg.index(n) + 1]) if n in arg else d
-KARTE, PROBEN = opt('--karte', 4096), opt('--proben', 512)
+KARTE = opt('--karte', 4096)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sz = bpy.context.scene; sz.render.engine = 'CYCLES'
 pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices()
 for g in pr.devices: g.use = g.type == 'METAL'
-pr.kernel_optimization_level = 'OFF'; sz.cycles.device = 'GPU'; sz.cycles.samples = PROBEN; sz.cycles.max_bounces = 5; sz.cycles.diffuse_bounces = 4; sz.cycles.use_denoising = False
+pr.kernel_optimization_level = 'OFF'; sz.cycles.device = 'GPU'; sz.cycles.max_bounces = 5; sz.cycles.diffuse_bounces = 4; sz.cycles.use_denoising = False
 sz.view_settings.view_transform = 'Standard'
 font = bpy.data.fonts.load(os.path.join(AUS, 'hanken.ttf'))
 B = lambda p: np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1)          # Three.js → Blender
@@ -53,17 +52,6 @@ def licht():
         d = bpy.data.lights.new('fenster', 'AREA'); d.size = gr; d.energy = kraft; d.color = farbe; o = bpy.data.objects.new('fenster', d); o.location = p
         from mathutils import Vector
         o.rotation_euler = (-Vector(p)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.collection.objects.link(o)
-
-
-def backe(ob, groesse, name, proben=None, rand=3, hoch=None):
-    hoch = hoch or groesse; img = bpy.data.images.new(name, groesse, hoch, float_buffer=True, alpha=True); img.colorspace_settings.name = 'Non-Color'
-    ob.data.materials.clear(); ob.data.materials.append(stoff(img))
-    for o in bpy.context.selected_objects: o.select_set(False)
-    ob.select_set(True); bpy.context.view_layer.objects.active = ob; ob.data.uv_layers.active = ob.data.uv_layers['licht']
-    sz.cycles.samples = proben or PROBEN; t = time.time()
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=rand, margin_type='EXTEND', use_clear=True)
-    a = np.empty(groesse * hoch * 4, 'f'); img.pixels.foreach_get(a); a = a.reshape(hoch, groesse, 4)[..., :3]
-    print('GEBACKEN', name, round(time.time() - t), 's', 'Mittel', a.mean(), 'max', np.percentile(a, 99.9)); np.save(f'{AUS}/{name}.npy', a.astype('f4')); return a
 
 
 s = stadt.Stadt(font); s.baue(); d = s.fertig(); uv = s.packe(KARTE)
@@ -119,18 +107,4 @@ if '--vorschau' in arg:
         a, e = math.radians(az), math.radians(el); q = np.array(z0) + np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)]) * dist
         ko.location = (q[0], -q[2], q[1]); ko.rotation_euler = Vector((z0[0] - q[0], -(z0[2] - q[2]), z0[1] - q[1])).to_track_quat('-Z', 'Y').to_euler(); cam.angle = math.radians(fov) * 1.6
         sz.render.filepath = f'{AUS}/vor_{name}.png'; bpy.ops.render.render(write_still=True)
-else:
-    backe(ob, KARTE, 'licht_stadt')
-    # Helligkeit entlang des Fadens: schmales Band knapp über dem Boden
-    q = np.gradient(W, axis=0); q /= np.linalg.norm(q, axis=1)[:, None] + 1e-9; q = np.stack([-q[:, 1], q[:, 0]], 1) * .05; n = len(W); y = H3 + .07
-    p = np.empty((2 * n, 3)); p[0::2] = np.c_[W[:, 0] + q[:, 0], y, W[:, 1] + q[:, 1]]; p[1::2] = np.c_[W[:, 0] - q[:, 0], y, W[:, 1] - q[:, 1]]
-    i = np.arange(n - 1) * 2; t = np.concatenate([np.c_[i, i + 2, i + 3], np.c_[i, i + 3, i + 1]]); u = np.empty((2 * n, 2)); u[:, 0] = np.repeat(np.arange(n) / (n - 1), 2); u[0::2, 1] = 0; u[1::2, 1] = 1
-    a, b, c = p[t[0]]; t = t if np.cross(b - a, c - a)[1] > 0 else t[:, ::-1]
-    band = netz('band', dict(pos=p, tri=t, col=np.full((2 * n, 4), 200.)), u); backe(band, 2048, 'weglicht', 256, 0, hoch=8); bpy.data.objects.remove(band)
-    # Schatten des neuen Hauses auf die Lücke: Verhältnis mit/ohne
-    p = 4.2; me = dict(pos=np.array([[-p / 2, 0, p / 2 * .8], [p / 2, 0, p / 2 * .8], [p / 2, 0, -p / 2 * .8], [-p / 2, 0, -p / 2 * .8]], float) + np.array(stadt.LUECKE) + [0, .012, 0], tri=np.array([[0, 1, 2], [0, 2, 3]]), col=np.full((4, 4), 220.))
-    pl = netz('platz', me, np.array([[0, 0], [1, 0], [1, 1], [0, 1]], float)); ohne = backe(pl, 256, 'platz_ohne', 1024)
-    ho = netz('haus', dh, uvh); lx, ly, lz = stadt.LUECKE; ho.location = (lx, -lz, ly); ho.data.materials.append(stoff()); bpy.context.view_layer.update()
-    mit = backe(pl, 256, 'platz_mit', 1024); bpy.data.objects.remove(pl)
-    ho.location = (lx, -lz, ly + .3); bpy.context.view_layer.update(); backe(ho, 1024, 'licht_haus')
 print('FERTIG')

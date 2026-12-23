@@ -91,7 +91,7 @@ export const raumStoff = (bildR) => new RawShaderMaterial({
   glslVersion: GLSL3, depthWrite: false, depthTest: false, side: DoubleSide, uniforms: { uRaum: { value: bildR }, uDunst: { value: 0 } },
   vertexShader: /* glsl */`${KOPF} uniform mat4 viewMatrix, projectionMatrix; in vec3 position; out vec3 vR; void main(){ vR = position; vec4 p = projectionMatrix*vec4(mat3(viewMatrix)*position, 1.); gl_Position = p.xyww; }`,
   fragmentShader: /* glsl */`${KOPF} uniform sampler2D uRaum; uniform float uDunst; in vec3 vR; out vec4 aus;
-  void main(){ vec3 r = normalize(vR); vec2 p = vec2(.5 + atan(r.x, -r.z)/6.2831853, .5 + asin(clamp(r.y, -1., 1.))/3.1415927); vec3 c = textureLod(uRaum, p, 0.).rgb; aus = vec4(mix(c, vec3(.8627, .8745, .8667), uDunst), 1.); }`,
+  void main(){ vec3 r = normalize(vR); vec2 p = vec2(.522 + atan(r.x, -r.z)/6.2831853, .585 + asin(clamp(r.y, -1., 1.))/3.1415927); vec3 c = textureLod(uRaum, p, 0.).rgb; aus = vec4(mix(c, vec3(.8627, .8745, .8667), uDunst), 1.); }`,
 });
 
 // weicher Schatten unter dem siebten Haus

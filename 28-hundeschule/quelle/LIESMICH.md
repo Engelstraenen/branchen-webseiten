@@ -20,8 +20,8 @@ Nach jeder Änderung `V` in `tools/bau.py` erhöhen.
 `Z` ist ein leerer Zwischenordner außerhalb des Repos. Darin muss `hanken.ttf` liegen (aus `assets/fonts` mit fontTools umgewandelt).
 ```
 B=/Applications/Blender.app/Contents/MacOS/Blender
-$B -b --factory-startup -P quelle/modell/backen.py -- $Z --vorschau alle   # schnelle Ansichten
-$B -b --factory-startup -P quelle/modell/backen.py -- $Z                   # Licht rechnen
+$B -b --factory-startup -P quelle/modell/export.py -- $Z                   # Netze und Fadenverlauf
+python3 quelle/modell/licht.py $Z 4096 1.0                                 # Licht rechnen (WebGL, ohne Blender)
 $B -b --factory-startup -P quelle/modell/raum.py -- $Z                     # Zimmer im Hintergrund
 python3 quelle/modell/packen.py $Z                                         # schreibt assets/viertel/
 python3 quelle/standbilder.py http://127.0.0.1:<port>/das-viertel/         # Start- und Ersatzbilder

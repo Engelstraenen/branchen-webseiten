@@ -25,7 +25,7 @@ X0, X1, Z0, Z1, Y0, Y1 = -75, 62, -52, 80, -32, 66
 quader((X0, Y0 - 1, Z0), (X1, Y0, Z1), boden); quader((X0, Y1, Z0), (X1, Y1 + 1, Z1), weiss); quader((X0, Y0, Z0 - 1), (X1, Y1, Z0), wand); quader((X0 - 1, Y0, Z0), (X0, Y1, Z1), wand); quader((X0, Y0, Z1), (X1, Y1, Z1 + 1), wand)
 F = (-46, 0, 5, 52)      # Fenster: z von/bis, y von/bis in der rechten Wand
 quader((X1, Y0, Z0), (X1 + 5, Y1, F[0]), wand); quader((X1, Y0, F[1]), (X1 + 5, Y1, Z1), wand); quader((X1, Y0, F[0]), (X1 + 5, F[2], F[1]), wand); quader((X1, F[3], F[0]), (X1 + 5, Y1, F[1]), wand)
-for (a, b) in (((X1 + 2, F[2], F[0]), (X1 + 4, F[3], F[0] + 2.4)), ((X1 + 2, F[2], F[1] - 2.4), (X1 + 4, F[3], F[1])), ((X1 + 2, F[2], F[0]), (X1 + 4, F[2] + 2.4, F[1])), ((X1 + 2, F[3] - 2.4, F[0]), (X1 + 4, F[3], F[1])), ((X1 + 1.5, F[2], -25), (X1 + 4, F[3], -21)), ((X1 + 2, 34, F[0]), (X1 + 4, 36, F[1]))): quader(a, b, weiss)
+for (a, b) in (((X1 + 2, F[2], F[0]), (X1 + 4, F[3], F[0] + 2.4)), ((X1 + 2, F[2], F[1] - 2.4), (X1 + 4, F[3], F[1])), ((X1 + 2.1, F[2], F[0]), (X1 + 4, F[2] + 2.4, F[1])), ((X1 + 2, F[3] - 2.4, F[0]), (X1 + 4, F[3], F[1])), ((X1 + 1.5, F[2], -25), (X1 + 4, F[3], -21)), ((X1 + 2, 34, F[0]), (X1 + 4, 36, F[1]))): quader(a, b, weiss)
 quader((X1 - 7, F[2] - 1.6, F[0] - 4), (X1 + 3, F[2], F[1] + 4), weiss)
 for i in range(9): quader((X1 - 5, Y0 + 6, -44 + i * 4.8), (X1 - 1, F[2] - 6, -40.6 + i * 4.8), weiss)       # Heizkörper
 # draußen: heller Himmel, Hausfassade gegenüber, Bäume
