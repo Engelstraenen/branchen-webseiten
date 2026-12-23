@@ -129,7 +129,7 @@
 
   /* Ballsaal umstellen: Das Modell lädt beim ersten Annähern, nach der Wahl löst es das Foto ab */
   let modell = null, holt = false; const saalCanvas = $('.saal3d', saal);
-  const saalLaden = () => { if (holt) return; holt = true; const j = document.createElement('script'); j.src = I.saal3d; j.onload = () => { try { modell = Saal3D(saalCanvas, { handy: innerWidth <= 900 }); if (wahl.saal) modell.stelle(wahl.saal, true); saalZeigen(); } catch { saalCanvas.remove(); } }; document.head.append(j); };
+  const saalLaden = () => { if (holt) return; holt = true; const j = document.createElement('script'); j.src = I.saal3d; j.onload = () => { try { const m = Saal3D(saalCanvas, { handy: innerWidth <= 900 }); m.bereit.then(() => { modell = m; if (wahl.saal) m.stelle(wahl.saal); saalZeigen(); }); } catch { saalCanvas.remove(); } }; document.head.append(j); };
   const saalZeigen = () => { if (!modell) return; const hier = document.body.dataset.welt === 'ballsaal'; saal.classList.toggle('umgestellt', !!wahl.saal); modell.zeige(hier && !!wahl.saal); };
   addEventListener('saal', () => { saalLaden(); if (modell) { modell.zeige(true); modell.stelle(wahl.saal); } saalZeigen(); });
   addEventListener('resize', () => modell && modell.messen()); addEventListener('pointermove', () => modell && wahl.saal && modell.maus(maus), { passive: true });

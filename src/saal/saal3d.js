@@ -80,15 +80,16 @@ window.Saal3D = (canvas, opt = {}) => {
   const schattenMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fleck), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   [[saetze[0], 2.7, 2.7], [saetze[1], 2.1, 2.5], [saetze[2], .82, .82]].forEach(([s, a, b]) => { s.fleck = new THREE.InstancedMesh(new THREE.PlaneGeometry(a, b).rotateX(-Math.PI / 2), schattenMat, s.n); s.fleck.frustumCulled = false; s.fleck.renderOrder = 1; S.add(s.fleck); });
 
-  let stand = 150, t = 1, maus = [0, 0], sm = [0, 0], vor = 0, laeuft = false, an = false, w = 1, h = 1;
+  let fertig = false, stand = 150, t = 1, maus = [0, 0], sm = [0, 0], vor = 0, laeuft = false, an = false, w = 1, h = 1;
   const weich = u => u * u * (3 - 2 * u), kurz = d => Math.atan2(Math.sin(d), Math.cos(d));
   const stelle = () => { for (const s of saetze) { for (let i = 0; i < s.n; i++) { const a = s.von[i], b = s.nach[i], u = weich(Math.min(1, Math.max(0, (t - s.warte[i]) / (1 - .42)))), gleich = a[0] === b[0] && a[2] === b[2];
       D.position.set(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + (gleich ? 0 : Math.sin(u * Math.PI) * s.hub), a[2] + (b[2] - a[2]) * u); D.rotation.set(0, a[3] + kurz(b[3] - a[3]) * u, 0); const ha = a[4] ?? 1, hb = b[4] ?? 1; D.scale.set(1, ha + (hb - ha) * u, 1); D.updateMatrix(); s.m.setMatrixAt(i, D.matrix); const hoehe = D.position.y; D.position.y = .012; D.scale.setScalar(Math.max(.001, 1 - hoehe * 1.3) * (ha + (hb - ha) * u < .5 ? .001 : 1)); D.updateMatrix(); s.fleck.setMatrixAt(i, D.matrix); } s.fleck.instanceMatrix.needsUpdate = true; s.m.instanceMatrix.needsUpdate = true; } R.shadowMap.needsUpdate = true; };
   const lege = (n, sofort) => { for (const s of saetze) { const neu = zahl(s.n, plan[n][s.art]); if (sofort || !s.nach) s.von = neu; else if (t >= 1) s.von = s.nach; else { s.von = s.von.map((a, i) => { const b = s.nach[i], u = weich(Math.min(1, Math.max(0, (t - s.warte[i]) / .58))); return [0, 1, 2, 3, 4].map(k => { const p = a[k] ?? 1, q = b[k] ?? 1; return p + (q - p) * u; }); }); } s.nach = neu; } t = sofort ? 1 : 0; stand = n; stelle(); los(); };
   const kamera = () => { const hoch = w / h < .8, quer = h < 500; K.fov = hoch ? 66 : 47; K.position.set(sm[0] * 7, (hoch ? 9.6 : 8.6) - sm[1] * 1.6, hoch ? 23 : 22); K.lookAt(sm[0] * 1.5, hoch ? 2.4 : 2.6, -2); K.aspect = w / h; const versatz = hoch ? .17 : .17; K.setViewOffset(w, h, 0, h * versatz, w, h); K.updateProjectionMatrix(); };
   const bild = z => { if (!an) { laeuft = false; return; } const dt = Math.min(.05, (z - vor) / 1000 || 0); vor = z; if (t < 1) { t = Math.min(1, t + dt / 2.3); stelle(); } const vx = maus[0] - sm[0], vy = maus[1] - sm[1]; sm[0] += vx * .06; sm[1] += vy * .06; kamera(); R.render(S, K); if (t < 1 || Math.abs(vx) + Math.abs(vy) > .002) requestAnimationFrame(bild); else laeuft = false; };
-  const los = () => { if (!laeuft && an) { laeuft = true; vor = performance.now(); requestAnimationFrame(bild); } };
+  const los = () => { if (fertig && !laeuft && an) { laeuft = true; vor = performance.now(); requestAnimationFrame(bild); } };
   const messen = () => { w = canvas.clientWidth || 1; h = canvas.clientHeight || 1; R.setPixelRatio(Math.min(devicePixelRatio, opt.handy ? 1.75 : 2)); R.setSize(w, h, false); los(); };
-  lege(150, true); messen();
-  return { stelle: lege, messen, maus: m => { maus = m; los(); }, zeige: v => { an = v; los(); }, get steht() { return !laeuft; }, stand: () => stand };
+  lege(150, true); messen(); kamera();
+  const bereit = R.compileAsync(S, K).then(() => { R.shadowMap.needsUpdate = true; R.render(S, K); fertig = true; los(); });   // Shader vorab übersetzen, sonst steht die Seite beim ersten Bild
+  return { bereit, stelle: lege, messen, maus: m => { maus = m; los(); }, zeige: v => { an = v; los(); }, get steht() { return !laeuft; }, stand: () => stand };
 };
