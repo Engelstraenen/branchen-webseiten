@@ -245,3 +245,87 @@ p{margin:0 0 1em}
   .wort,.atemzaehler i::after{animation:none}
   [data-szene] .kapitel__text,[data-szene] .stil__text{opacity:1;transform:none;transition:none}
 }
+
+/* Stundenplan: Filter-Trenner, Karte, Liste (beide Fassungen) */
+.filter__trenner{width:1px;align-self:stretch;margin:6px 6px;background:var(--linie)}
+.stunde-info__frei{margin:6px 0 0;font-size:15px;color:var(--tinte-2)}
+.stunde-info__zu{display:none}
+.stundenliste{margin-top:var(--s4);border-top:1px solid var(--linie)}
+.stundenliste summary{min-height:56px;display:flex;align-items:center;gap:12px;cursor:pointer;font:600 15px var(--sans);letter-spacing:.04em;list-style:none}
+.stundenliste summary::-webkit-details-marker{display:none}
+.stundenliste summary::before{content:"";width:10px;height:10px;border-right:1.5px solid var(--tinte);border-bottom:1.5px solid var(--tinte);transform:rotate(-45deg);transition:transform .3s}
+.stundenliste[open] summary::before{transform:rotate(45deg)}
+.stundenliste__tage{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s3) var(--s4);padding:var(--s2) 0 var(--s4)}
+.stundenliste__tag h3{font-size:24px;margin-bottom:var(--s1)}
+.stundenliste__tag ul{list-style:none;margin:0;padding:0}
+.stundenliste__tag li{display:grid;grid-template-columns:52px minmax(0,1fr) max-content;gap:12px;align-items:center;min-height:48px;padding:6px 0;line-height:1.35;border-bottom:1px solid var(--linie);font-size:15px}
+.stundenliste__zeit{font-variant-numeric:tabular-nums;font-weight:600}
+.stundenliste__tag a{white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;color:var(--tinte);font-weight:600;text-decoration-color:var(--or);text-underline-offset:4px}
+
+/* Stundenplan in Echtzeit-3D (html.welle-3d, setzt app.js nur mit WebGL) */
+.welle__3d{display:none}
+.welle__legende{display:none}
+.welle-3d .stunden{max-width:none;padding-inline:0}
+.welle-3d .stunden__kopf{max-width:var(--max);margin:0 auto var(--s4);padding:0 var(--rand)}
+.welle-3d .stundenliste{max-width:var(--max);margin:var(--s4) auto 0;padding:0 var(--rand)}
+.welle-3d .welle-bahn{position:relative;height:330svh}
+.welle-3d .welle-stage{position:sticky;top:0;z-index:4;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 50% 58%,#eef2f3 0%,var(--bg) 70%)}
+.welle-3d .welle{position:absolute;inset:0;padding:0;background:none}
+.welle-3d .welle__buehne{position:absolute;left:var(--rand);right:var(--rand);top:34%}
+.welle-3d-bereit .welle__buehne{display:none}
+.welle-3d .welle__3d{display:block;position:absolute;inset:0}
+.welle__leinwand{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
+.welle-3d-bereit .welle__leinwand{opacity:1}
+.welle-3d .welle__tage{position:absolute;z-index:3;top:calc(80px + env(safe-area-inset-top));left:var(--rand);right:var(--rand);gap:6px}
+.welle-3d .welle__tage span{border:0;border-top:2px solid var(--linie);padding:10px 0 0 2px}
+.welle__tage button{min-height:44px;border:0;border-top:2px solid var(--linie);background:none;padding:10px 0 0 2px;text-align:left;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--tinte-2);cursor:pointer;transition:color .3s,border-color .4s}
+.welle__tage button:hover{color:var(--tinte)}
+.welle__tage button.jetzt{color:var(--tinte);border-top-color:var(--or)}
+.welle-3d-bereit .welle__legende{display:flex;align-items:center;gap:8px;position:absolute;z-index:3;right:var(--rand);bottom:calc(var(--s3) + 14px + env(safe-area-inset-bottom));margin:0;font-size:14px;color:var(--tinte-2)}
+@media (max-width:1366px){.welle-3d-bereit .welle__legende{display:none}}
+.welle__legende i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#fbfaf6;box-shadow:inset 0 0 0 1px rgba(30,42,49,.25)}
+.welle__legende i.l-voll{margin-left:14px;background:#34434c;box-shadow:none}
+.welle-3d .filter{position:absolute;z-index:3;left:var(--rand);right:var(--rand);bottom:calc(var(--s3) + env(safe-area-inset-bottom));margin:0}
+.welle-3d .filter button{background:rgba(246,245,241,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.welle-3d .filter button[aria-pressed=true]{background:var(--tinte)}
+.welle-3d .stunde-info{position:absolute;z-index:5;right:var(--rand);bottom:calc(var(--s3) + 64px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 2 * var(--rand)));min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:var(--s2);padding:var(--s4) var(--s3) var(--s3);background:var(--kreide);border:0;box-shadow:0 30px 70px -36px rgba(30,42,49,.45);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.welle-3d .stunde-info.offen{opacity:1;transform:none;pointer-events:auto}
+.welle-3d .stunde-info .knopf{margin:0;justify-content:center}
+.welle-3d .stunde-info__leer{display:none}
+.welle-3d .stunde-info__zu{display:block;position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;cursor:pointer}
+.stunde-info__zu::before,.stunde-info__zu::after{content:"";position:absolute;left:14px;top:21px;width:16px;height:1.5px;background:var(--tinte);transform:rotate(45deg)}
+.stunde-info__zu::after{transform:rotate(-45deg)}
+.welle__marken{position:absolute;inset:0;z-index:2;pointer-events:none}
+.perlschild,.zeitschild,.perltipp{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;transition:opacity .3s;will-change:transform}
+.perlschild{font:600 14px/1 var(--sans);color:var(--tinte);padding:6px 9px;background:rgba(248,246,241,.86);border-radius:3px}
+.perlschild.an{opacity:1}
+.perlschild.aktiv{background:var(--or);color:var(--on-or)}
+.zeitschild{font:500 14px/1 var(--sans);letter-spacing:.06em;color:var(--tinte-2);font-variant-numeric:tabular-nums}
+.zeitschild.an{opacity:.85}
+.perltipp{font:500 14px/1.3 var(--sans);color:var(--kreide);background:var(--tinte);padding:9px 12px;border-radius:4px}
+.perltipp.an{opacity:1}
+@media (max-width:767px){
+  .welle-3d .welle-bahn{height:300svh}
+  .welle-3d .welle{margin:0}
+  .welle-3d .welle__tage{display:grid;gap:4px;top:calc(72px + env(safe-area-inset-top))}
+  .welle-3d .welle__tage button{font-size:14px;letter-spacing:.08em}
+  .welle-3d-bereit .welle__legende{display:none}
+  .welle-3d .filter{left:0;right:0;flex-wrap:nowrap;overflow-x:auto;padding:4px var(--rand);scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent 100%)}
+  .welle-3d .filter::-webkit-scrollbar{display:none}
+  .welle-3d .filter button{flex:none}
+  .welle-3d .stunde-info{left:0;right:0;bottom:0;width:auto;padding:var(--s4) var(--rand) calc(var(--s3) + env(safe-area-inset-bottom));box-shadow:0 -24px 60px -30px rgba(30,42,49,.4)}
+  .welle-3d .stunde-info h3{font-size:26px}
+  .stundenliste__tage{grid-template-columns:1fr}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .welle-3d .welle__tage{top:calc(66px + env(safe-area-inset-top))}
+  .welle-3d-bereit .welle__legende{display:none}
+  .welle-3d .filter{bottom:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .welle-3d .filter button{flex:none;min-height:44px}
+  .welle-3d .stunde-info{top:auto;bottom:10px;padding:var(--s3);gap:10px;width:360px}
+  .welle-3d .stunde-info h3{font-size:22px}
+  .welle-3d .stunde-info .kicker{margin-bottom:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .welle__leinwand,.welle-3d .stunde-info,.perlschild{transition:none}
+}
