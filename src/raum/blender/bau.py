@@ -32,13 +32,39 @@ UT=U[F];X[E]=UT[E]+I[E][:,None,None]*0
 s=math.sqrt(ar[~E&~FA].sum()/max(au(X[~E&~FA]).sum(),1e-9)) # smart_project auf Meter bringen
 X[~E]*=s;X*=np.sqrt(G)[:,None,None]
 uvv=np.zeros((len(P),2));uvv[F[~FA].ravel()]=X[~FA].reshape(-1,2);X[FA]=uvv[LP[FA]]   # Fasen: gleiche Stelle im Lichtbild wie die Nachbarfläche
-X[E]+=np.stack([I[E]*37.,np.zeros(E.sum())],1)[:,None,:]+[500,0]   # eigene Inseln auseinanderlegen
-uv.data.foreach_set('uv',X.astype('f').ravel());me.uv_layers.active=uv
 GR=1024
-for rand in(1.6,1.2,.8): # sehr viele Inseln: schmalerer Abstand, bis alles hineinpasst
-    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.pack_islands(rotate=True,scale=True,margin_method='FRACTION',margin=rand/GR,shape_method='AABB');bpy.ops.object.mode_set(mode='OBJECT')
-    uv=me.uv_layers['licht'];x=np.empty(len(F)*6,'f');uv.data.foreach_get('uv',x);X=x.reshape(-1,3,2)
-    if X.max()<=1.001:break
+def packen(X,ecke,rand=1.3):
+    """Inseln auf GR x GR Bildpunkte legen: jede auf ihr kleinstes Rechteck drehen, der Höhe nach in Reihen setzen.
+    ecke = verschweißter Punkt je Dreiecksecke; zwei Dreiecke gehören zusammen, wenn Punkt und Bildstelle gleich sind"""
+    k=np.concatenate([ecke.reshape(-1,1),np.round(X.reshape(-1,2)*1e4)],1).astype(np.int64);_,k=np.unique(k,axis=0,return_inverse=True);k=k.reshape(-1,3);L=np.arange(len(X))
+    while True:
+        m=np.full(k.max()+1,len(X));np.minimum.at(m,k.ravel(),np.repeat(L,3));n=m[k].min(1)
+        if (n==L).all():break
+        w=np.arange(len(X));np.minimum.at(w,L,n) # ganze Gruppen verbinden, dann Wege verkürzen
+        while (w[w]!=w).any():w=w[w]
+        L=w[L]
+    _,L=np.unique(L,return_inverse=True);o=np.argsort(L,kind='stable');st=np.flatnonzero(np.r_[True,np.diff(L[o])>0]);n=len(st);Y=X[o].reshape(-1,2);s3=st*3;best=np.full(n,1e18);wi=np.zeros(n)
+    for w in np.radians(np.arange(0,90,5)):
+        R=Y@np.array([[math.cos(w),-math.sin(w)],[math.sin(w),math.cos(w)]]);d=np.maximum.reduceat(R,s3)-np.minimum.reduceat(R,s3);f=d[:,0]*d[:,1];g=f<best*.985;best[g]=f[g];wi[g]=w
+    zu=np.repeat(L[o],3);c,q=np.cos(wi)[zu],np.sin(wi)[zu];R=np.stack([Y[:,0]*c+Y[:,1]*q,-Y[:,0]*q+Y[:,1]*c],1);lo=np.minimum.reduceat(R,s3);d=np.maximum.reduceat(R,s3)-lo;R-=lo[zu]
+    hoch=d[:,1]>d[:,0];h=hoch[zu];R[h]=np.stack([d[zu][h,1]-R[h,1],R[h,0]],1);d[hoch]=d[hoch][:,::-1]
+    def legen(s):
+        W=np.ceil(d*s+2*rand).astype(int);folge=np.lexsort((-W[:,0],-W[:,1]));pos=np.zeros((n,2));voll=np.full(GR+1,GR+1);oben=np.zeros(GR+1);z=0;y=0
+        if W.max()>GR or W.prod(1).sum()>GR*GR:return None
+        for i in folge:
+            w,hh=W[i];j=int((voll[:z+1]<=GR-w).argmax()) if z else 0
+            if not z or voll[j]>GR-w:
+                if y+hh>GR:return None
+                j=z;z+=1;oben[j]=y;voll[j]=0;y+=hh
+            pos[i]=voll[j],oben[j];voll[j]+=w
+        return pos
+    a,b=1.,400.
+    for _ in range(15):
+        m=(a*b)**.5
+        if legen(m) is None:b=m
+        else:a=m
+    pos=legen(a);R=(R*a+pos[zu]+rand)/GR;Z=np.empty_like(X);Z[o]=R.reshape(-1,3,2);print('Inseln',n,'Punkte je Meter',round(a,1),flush=True);return Z
+wo=np.zeros(len(P),int);wo[F.ravel()]=FW.ravel();X[E]+=np.stack([I[E]*37.,np.zeros(E.sum())],1)[:,None,:]+[500,0];X=packen(X,wo[LP])
 print('Lichtbild belegt',round(au(X.astype(float)).sum(),3),'Bereich',X.min(),X.max(),round(time.time()-t0),'s')
 V=np.concatenate([P[F].reshape(-1,3),N[F].reshape(-1,3),U[F].reshape(-1,2),X.reshape(-1,2),np.repeat(M,3)[:,None]],1).astype('f4');np.save(f'{AUS}/{RAUM}_fest.npy',V)
 def glasnetz():

@@ -17,7 +17,7 @@ def kantig(P,F,grad=36):
     for i in range(len(gr)-1):
         e=list(o[gr[i]:gr[i+1]])
         while e: # Gruppen bilden, vom größten Dreieck aus
-            s=max(e,key=lambda k:l[k//3]);m=[k for k in e if n[k//3]@n[s//3]>c];w=sum(g[k//3] for k in m);w=w/max(np.linalg.norm(w),1e-12);
+            s=max(e,key=lambda k:l[k//3]);m=[k for k in e if k==s or n[k//3]@n[s//3]>c];w=sum(g[k//3] for k in m);w=w/max(np.linalg.norm(w),1e-12);
             for k in m:A[k]=w
             e=[k for k in e if k not in m]
     return A
