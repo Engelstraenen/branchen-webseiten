@@ -21,7 +21,7 @@ const leer = (() => { const a = new THREE.DataTexture(new Uint8Array([140]), 1, 
 
 class Raum3D {
   constructor(gl, canvas, opt) {
-    Object.assign(this, { gl, basis: opt.basis, version: opt.version || '', klein: opt.klein, ruhig: opt.ruhig, guete: 1, raeume: {}, naechste: null, wechsel: null, suite: 't5', hoehe: 96, zeitB: 0, letzte: 0, mess: [] });
+    Object.assign(this, { gl, basis: opt.basis, version: opt.version || '', klein: opt.klein, ruhig: opt.ruhig, guete: 1, gut: 0, warten: 4, gehoben: false, raeume: {}, naechste: null, wechsel: null, suite: 't5', hoehe: 96, zeitB: 0, letzte: 0, mess: [] });
     const r = this.r = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: false }); r.autoClear = true; r.shadowMap.enabled = false; r.setClearColor(0, 1); r.info.autoReset = true; r.debug.checkShaderErrors = !!opt.pruefen;
     this.kam = new THREE.PerspectiveCamera(); this.kam.matrixAutoUpdate = false; this.kam.matrixWorldAutoUpdate = false; this.spk = new THREE.PerspectiveCamera(); this.spk.matrixAutoUpdate = false; this.spk.matrixWorldAutoUpdate = false;
     this.sok = new THREE.OrthographicCamera(); this.sok.matrixAutoUpdate = true;
@@ -103,7 +103,9 @@ class Raum3D {
     this.regle(dt); return this.r.properties.get(bild.texture).__webglTexture;
   }
   regle(dt) { // zu langsam: feiner Schritt weniger Bildpunkte, nie zurück
-    if (dt <= 0 || dt > .049 && !this.mess.length) return; this.mess.push(dt); if (this.mess.length < 50) return; const s = this.mess.sort((a, b) => a - b)[30]; this.mess = []; if (s > .0235 && this.guete > .56 && !this.festeGuete) { this.guete *= .86; this.groesse(this.w, this.h, this.dpr); }
+    if (dt <= 0 || dt > .049 && !this.mess.length) return; this.mess.push(dt); if (this.mess.length < 50) return; const s = this.mess.sort((a, b) => a - b)[30]; this.mess = []; if (this.festeGuete) return;
+    if (s > .0235) { this.gut = 0; if (Math.min(this.dpr, this.klein ? 1.75 : 1.5) * this.guete * .86 >= .8) { if (this.gehoben) this.warten = Math.min(64, this.warten * 2); this.gehoben = false; this.guete *= .86; this.groesse(this.w, this.h, this.dpr); } }
+    else if (s < .019 && this.guete < 1 && ++this.gut >= this.warten) { this.gut = 0; this.gehoben = true; this.guete = Math.min(1, this.guete / .86); this.groesse(this.w, this.h, this.dpr); } // Engpass vorbei: wieder schärfer, nach jedem Rückfall mit längerer Geduld
   }
   /* Bildschirmpunkt 0–1 → Tropfen auf der Wasserfläche */
   tippen(x, y, kraft, r) {
