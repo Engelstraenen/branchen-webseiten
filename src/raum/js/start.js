@@ -84,7 +84,8 @@ class Raum3D {
     this.r.setRenderTarget(ziel); this.r.render(sz, kam); alt.forEach(([o, v, m]) => { o.visible = v; o.material = m; });
   }
   /* p: Bildschirmhöhen ab Anfang der Halle · stunde: gewählt oder null */
-  zeichne({ p, stunde, dt, zeit, zeiger }) {
+  zeichne({ p, stunde, dt, zeit, zeiger }, platz = 0) {
+    this.r.resetState(); const bild = platz ? (this.zweit ||= this.bild.clone()) : this.bild; if (platz && (bild.width !== this.bild.width || bild.height !== this.bild.height)) bild.setSize(this.bild.width, this.bild.height);
     const g = this.g; let S = stand(this.bahn, p), k = S.k, name = S.raum === 'halle' ? 'halle' : this.suite, h = S.raum === 'halle' ? 121 : RAEUME[this.suite].hoehe; const W = this.wechsel;
     if (W) { const da = this.raeume[W.nach]?.sz; W.t += dt / (this.ruhig ? .01 : 2.5); if (!da && W.t > .5) W.t = .5; if (this.ruhig && da) W.t = 1;
       const t = Math.min(1, W.t), hin = weich(Math.min(1, t / .40)), rueck = weich(Math.max(0, (t - .60) / .40)), hoch = weich(Math.min(1, Math.max(0, (t - .20) / .60))); this.hoehe = W.h0 + (RAEUME[W.nach].hoehe - W.h0) * hoch; W.jetzt = t < .5 ? W.von : W.nach; if (t >= .5) this.suite = W.nach;
@@ -96,8 +97,8 @@ class Raum3D {
     g.uZeit.value = zeit; const m = this.kueste.matrix; if (name === 'halle') m.makeRotationY(90 * G).setPosition(0, -h, -17.3 + versatz(h)); else m.makeTranslation(-versatz(h), -h, 0); this.kueste.matrixWorld.copy(m); this.busch.matrix.copy(m); this.busch.matrixWorld.copy(m); this.kInv.value.copy(m).invert(); this.see.position.set(0, -h, 0);
     const z = zeiger && !this.ruhig ? zeiger : [.5, .5]; k = k.slice(); k[0] += (z[0] - .5) * .10; k[1] += (.5 - z[1]) * .05; k[3] -= (z[0] - .5) * 1.4; this.kamera(k);
     const alt = this.r.getRenderTarget(); this.see.updateMatrixWorld(true); this.licht(this.uhr, raum); raum.we?.schritt();
-    g.uAus.value = 0; g.uSpiegelAn.value = 0; g.uSpiegel.value = null; this.durchgang(raum, 'spiegel', this.spk, this.spiegel); g.uSpiegel.value = this.spiegel.texture; g.uAus.value = 1; g.uSpiegelAn.value = 1; this.durchgang(raum, 'direkt', this.kam, this.bild); this.r.setRenderTarget(alt);
-    this.regle(dt); return this.r.properties.get(this.bild.texture).__webglTexture;
+    g.uAus.value = 0; g.uSpiegelAn.value = 0; g.uSpiegel.value = null; this.durchgang(raum, 'spiegel', this.spk, this.spiegel); g.uSpiegel.value = this.spiegel.texture; g.uAus.value = 1; g.uSpiegelAn.value = 1; this.durchgang(raum, 'direkt', this.kam, bild); this.r.setRenderTarget(alt);
+    this.regle(dt); return this.r.properties.get(bild.texture).__webglTexture;
   }
   regle(dt) { // zu langsam: feiner Schritt weniger Bildpunkte, nie zurück
     if (dt <= 0 || dt > .049 && !this.mess.length) return; this.mess.push(dt); if (this.mess.length < 50) return; const s = this.mess.sort((a, b) => a - b)[30]; this.mess = []; if (s > .0235 && this.guete > .56 && !this.festeGuete) { this.guete *= .86; this.groesse(this.w, this.h, this.dpr); }
