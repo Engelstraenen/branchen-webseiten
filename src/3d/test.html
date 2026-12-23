@@ -1,0 +1,10 @@
+<!doctype html><html lang=de><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><title>Drehtür 3D, Prüfstand</title>
+<style>html,body{margin:0;height:100%;background:#e9e2d6;overflow:hidden}canvas,img{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}img{display:none}.r{position:fixed;left:16px;right:16px;bottom:16px;z-index:2}body.ohne .r{display:none}</style>
+<canvas id=c></canvas><img id=i><div class=r><label>an <input id=an type=range min=0 max=1 step=.001 value=0 style="width:80%"></label><br><label>dreh <input id=dr type=range min=0 max=6 step=.001 value=0 style="width:80%"></label></div>
+<script src="../../site/assets/js/tuer3d.js"></script>
+<script>
+const w=[['halle',3],['pool',5],['restaurant',6],['suite',7],['ballsaal',8]].map(([id,n])=>({id,quer:`../../site/assets/img/d${n}.jpg`,hoch:`../../site/assets/img/d${n}.jpg`,fx:.5}))
+window.OPT={welten:w};const c=document.getElementById('c'),z={an:0,dreh:0,fx:.5,maus:[0,0],zeit:0};let auto=!location.hash.includes('hand');if(!auto)document.body.className='ohne'
+const T=window.T=Tuer3D(c,{welten:w,farben:{marmor:'#f2ece1'},pruefen:1});window.z=z;T.bereit.then(()=>window.fertig=1)
+const t0=performance.now(),f=()=>{if(auto){z.an=+an.value;z.dreh=+dr.value;z.zeit=(performance.now()-t0)/1000;T.setze(z)}requestAnimationFrame(f)};f();addEventListener('resize',()=>T.messen())
+</script>

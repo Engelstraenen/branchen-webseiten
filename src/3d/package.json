@@ -1,0 +1,1 @@
+{"name":"tuer3d","private":true,"type":"module","scripts":{"build":"esbuild tuer3d.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --outfile=../../site/assets/js/tuer3d.js"},"devDependencies":{"esbuild":"^0.25.0","three":"0.188.0","three-mesh-bvh":"^0.10.1"}}
