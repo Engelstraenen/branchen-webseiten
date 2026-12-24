@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:radial-gradient(120% 90% at 62% 38%,#bbb9b5 0%,#b0aeaa 45%,#a19f9b 100%)}canvas{display:block}</style><script type=module>
+import {buehne,R} from './knochen3d.js';
+const b=await buehne();document.body.append(b.bild);window.R=R;window.b=b;const pk={};
+window.zeig=async(o)=>{const k=pk[o.p]||(pk[o.p]=await b.holen('3d/'+o.p+'.bin.gz'));window.K=k;const teile={};for(const n in k.teile)teile[n]={da:1,...((o.teile||{})[n]||{})};
+ if(o.f!==undefined){const g=k.gleiten,i=Math.min(g.length-2,Math.floor((o.f+1)/2*(g.length-1))),t=(o.f+1)/2*(g.length-1)-i,A=g[i],B=g[i+1],m=(a,b)=>a.map((v,j)=>v+(b[j]-v)*t);const l={q:R.zwischen(A.q,B.q,t),t:m(A.t,B.t)};teile.schulterblatt.lage=l;teile.oberarm.lage=l;teile.schluessel.lage={q:R.zwischen(A.cq,B.cq,t),t:m(A.ct,B.ct)}}
+ b.zeichne({paket:k,b:innerWidth,h:innerHeight,dichte:devicePixelRatio,ort:[innerWidth/2,innerHeight/2],zoom:o.zoom,tiefe:1400,blick:R.blick(...o.blick),mitte:o.mitte,radius:o.radius||230,teile,boden:o.boden?{lage:R.FEST,...o.boden}:null,rand:[-10,-5,'x',0],grund:[.68,.675,.66]});b.gl.finish();return 1};
+window.fertig=1;
+</script>

@@ -4,10 +4,17 @@
 
    Aufruf (kapitel.js):  const innen = HALTUNG.innen.starte(lage)   // null, wenn die Lage keine .innen-Ebene hat
      innen.dauer                       Scrollweg in Bildschirmhöhen
+     innen.name                        Name der Szene (innen.css: --innen-<name>)
+     innen.laden(ausfall, tausch)      nur bei Szenen mit nahe: Zeichner und Modell holen; ausfall() folgt, wenn das nicht geht
+     innen.weg()                       Innenansicht abbauen, das Kapitel läuft dann wie ohne sie
      innen.messen({ bw, bh, kopf, fuss, hoch, flach })
      innen.bild(t, start, linie)       t = Bildschirmhöhen seit Beginn, start = Kameralage des Fotos { x, y, z },
                                        linie = 0 … 1 gezeichnete Rückenlinie; Rückgabe: Kameralage oder null
-   Szene anmelden:       HALTUNG.innen.szene('name', { … }), Beispiel in innen-ruecken.js
+   Szene anmelden:       HALTUNG.innen.szene('name', { … }), Beispiele in innen-ruecken.js, innen-becken.js, innen-schulter.js
+   Szene erst kurz vorher laden: <div class="innen" data-innen data-dauer data-nahe data-skripte="a.js b.js">;
+                         bis dahin steht ein Platzhalter mit demselben Scrollweg, tausch(innen) reicht danach die echte Szene nach
+   Modell einer Szene:   laden(), zeichne(ctx, k, t, info), punkt(zeiger, k, t); dazu nach Bedarf geht() (kann das Gerät es zeigen?),
+                         einbau(el), messen(M, zonen, B, H)
    Alle Orte einer Szene sind Bildpunkte des Kapitelfotos. */
 window.HALTUNG = window.HALTUNG || {};
 (() => {
@@ -21,9 +28,29 @@ window.HALTUNG = window.HALTUNG || {};
   const szenen = {};
   const lade = src => { const i = new Image(); i.decoding = 'async'; i.src = src; return i.decode().then(() => i); };
 
+  const geholt = {};
+  const skript = src => geholt[src] || (geholt[src] = new Promise((ok, aus) => {
+    const n = document.createElement('script'); n.async = false; n.onload = ok; n.onerror = aus; n.src = src; document.head.append(n);
+  }));
+  function platzhalter(lage, { innen, dauer, nahe, skripte }) {
+    if (!window.WebGL2RenderingContext || !window.DecompressionStream) return null;
+    let holt = false;
+    return {
+      name: innen, dauer: +dauer, nahe: +nahe, messen() {}, bild: () => null, weg() {},
+      laden(ausfall, tausch) {
+        if (holt) return; holt = true;
+        Promise.all(skripte.split(' ').map(skript)).then(() => {
+          const echt = szenen[innen] && starte(lage); if (!echt) throw new Error('Szene fehlt: ' + innen);
+          tausch(echt); echt.laden(ausfall);
+        }).catch(ausfall);
+      }
+    };
+  }
+
   function starte(lage) {
     const el = lage.querySelector('.innen'), sz = el && szenen[el.dataset.innen];
-    if (!sz) return null;
+    if (el && !sz && el.dataset.skripte) return platzhalter(lage, el.dataset);
+    if (!sz || sz.modell.geht && !sz.modell.geht()) return null;
     const kamera = lage.querySelector('.kamera'), txt = lage.querySelector('.lage__txt');
     const neu = (tag, cls, wo = el) => { const n = document.createElement(tag); n.className = cls; wo.prepend(n); return n; };
     const cv = neu('canvas', 'innen__bild'), grau = neu('div', 'innen__grau');
@@ -31,11 +58,13 @@ window.HALTUNG = window.HALTUNG || {};
     const ctx = cv.getContext('2d');
     const texte = [...el.querySelectorAll('.innen__text')].map((n, i) => ({ el: n, k: sz.texte[i], kids: [...n.children] }));
     const zeiger = (sz.zeiger || []).map(z => { const n = document.createElement('div'); n.className = 'innen__zeiger' + (z.unten ? ' ist-unten' : '') + (z.schild ? ' ist-schild' : ''); n.setAttribute('aria-hidden', 'true'); n.innerHTML = '<b></b><span></span>'; el.append(n); return { ...z, el: n, b: n.firstChild, s: n.lastChild }; });
+    const dauer = sz.dauer || +el.dataset.dauer, nahe = +el.dataset.nahe || 0;
     const modell = sz.modell, ebenen = sz.ebenen.map(e => ({ ...e, bild: null }));
+    if (modell.einbau) modell.einbau(el);
     lage.classList.add('hat-innen'); el.style.visibility = 'hidden';
 
     let nah = null, W, H, dpr, zone, M, letztes = null, geladen = false;
-    function laden() {
+    function laden(ausfall) {
       if (geladen) return; geladen = true;
       const da = () => letztes && bild(...letztes);
       if (sz.nah) {
@@ -46,9 +75,9 @@ window.HALTUNG = window.HALTUNG || {};
         kamera.querySelector('img').after(nah);
       }
       ebenen.forEach(e => lade(e.src + '.webp').then(b => { e.bild = b; da(); }).catch(() => {}));
-      modell.laden().then(da).catch(() => {});
+      modell.laden().then(da).catch(() => { if (ausfall) ausfall(); });
     }
-    new IntersectionObserver((e, io) => { if (e.some(x => x.isIntersecting)) { io.disconnect(); laden(); } }, { rootMargin: '150% 0px' }).observe(lage.parentElement);
+    if (!nahe) new IntersectionObserver((e, io) => { if (e.some(x => x.isIntersecting)) { io.disconnect(); laden(); } }, { rootMargin: '150% 0px' }).observe(lage.parentElement);
 
     function messen(m) {
       M = m; W = el.clientWidth; H = el.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
@@ -66,6 +95,10 @@ window.HALTUNG = window.HALTUNG || {};
         frei: { x: links, y: m.kopf + frei, w: W - links, h: unten - m.kopf - frei }
       };
       zeiger.forEach(z => { z.txt = null; });
+      if (modell.messen) modell.messen(m, zone, W, H);
+    }
+    function weg() {
+      letztes = null; lage.classList.remove('hat-innen'); el.style.visibility = 'hidden'; el.style.clipPath = ''; foto(true); txt.style.opacity = txt.style.visibility = '';
     }
 
     /* Kamera: Stützpunkte [t, Zone, x0, y0, x1, y1]; der Ausschnitt wird in die Zone eingepasst. */
@@ -90,7 +123,7 @@ window.HALTUNG = window.HALTUNG || {};
       // „Bewegung reduzieren“: feste Bilder aus sz.ruhe statt Fahrt, dazwischen kurz ausgeblendet
       const RM = ruhig.matches, tr = RM ? sz.ruhe.find(r => t < r[0])[1] : t;
       cv.style.opacity = RM ? Math.min(...sz.ruhe.map(r => clamp(Math.abs(t - r[0]) / .06))).toFixed(3) : 1;
-      const ende = sz.dauer, raus = lin(t, ende - WECHSEL, ende);
+      const ende = dauer, raus = lin(t, ende - WECHSEL, ende);
       if (t < 0 && linie <= 0 || raus >= 1) { foto(true); el.style.visibility = 'hidden'; txt.style.opacity = ''; txt.style.visibility = ''; return null; }
       el.style.visibility = '';
       const g = RM ? S(t, sz.grau[0] + .1, sz.grau[0] + .25) : S(t, ...sz.grau), v = kameraBei(Math.max(0, tr), start);
@@ -148,7 +181,7 @@ window.HALTUNG = window.HALTUNG || {};
       return raus > 0 ? null : { x: tx, y: ty, z: k.z };
     }
     ruhig.addEventListener('change', () => letztes && bild(...letztes));
-    return { dauer: sz.dauer, messen, bild };
+    return { name: el.dataset.innen, dauer, nahe, laden, messen, bild, weg };
   }
 
   /* ---------- Modell „Wirbelkette“ ----------

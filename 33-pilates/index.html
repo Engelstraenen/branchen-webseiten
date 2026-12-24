@@ -9,10 +9,10 @@
 <link rel="preload" href="assets/fonts/Newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/hero-m.webp?v=2" media="(max-width: 900px) and (orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" media="(min-width: 901px), (orientation: landscape)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=12">
+<link rel="stylesheet" href="assets/css/site.css?v=13">
 <link rel="stylesheet" href="assets/css/einstieg.css?v=1">
-<link rel="stylesheet" href="assets/css/kapitel.css?v=3">
-<link rel="stylesheet" href="assets/css/innen.css?v=1">
+<link rel="stylesheet" href="assets/css/kapitel.css?v=4">
+<link rel="stylesheet" href="assets/css/innen.css?v=2">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -180,7 +180,7 @@
         </div>
       </div>
     </article>
-    <article class="lage" data-lage="schwanger">
+    <article class="lage lage--innen" data-lage="schwanger">
       <div class="lage__bild">
         <div class="kamera">
           <img src="assets/img/schwanger.webp" srcset="assets/img/schwanger-1280.webp 1280w, assets/img/schwanger.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Schwangere Frau sitzt aufrecht auf einem Reformer, die Hände am Fußbügel, die Trainerin legt ihr eine Hand auf das Schulterblatt">
@@ -200,8 +200,26 @@
         </ol>
         <a class="link" href="schwangerschaft.html">Prä- und postnatal im Detail</a>
       </div>
+      <div class="innen" data-innen="becken" data-dauer="5.75" data-nahe="2.6" data-skripte="assets/js/innen-knochen.js?v=1 assets/js/innen-becken.js?v=1">
+        <div class="innen__text">
+          <span class="num">Beckenring</span>
+          <h3>Drei Knochen,<br> ein Ring.</h3>
+          <p>Hinten das Kreuzbein, links und rechts die Hüftbeine, vorn verbunden durch die Schambeinfuge. Auf diesem Ring steht die Wirbelsäule.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Kippung</span>
+          <h3>Kippen,<br> dann aufrichten.</h3>
+          <p>Kippt das Becken nach vorn, wird das Hohlkreuz tiefer. Neutral steht es, wenn Darmbeinstachel und Schambein senkrecht übereinander liegen.</p>
+          <p class="innen__stand" aria-hidden="true"><b>0°</b> nach vorn gekippt</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Beckenboden</span>
+          <h3>Der Boden<br> trägt mit.</h3>
+          <p>Eine Muskelplatte spannt sich vom Schambein zum Steißbein, seitlich bis an die Sitzbeine. In der Schwangerschaft trägt sie das Gewicht des Kindes mit.</p>
+        </div>
+      </div>
     </article>
-    <article class="lage" data-lage="reha">
+    <article class="lage lage--innen" data-lage="reha">
       <div class="lage__bild">
         <div class="kamera">
           <img src="assets/img/reha.webp" srcset="assets/img/reha-1280.webp 1280w, assets/img/reha.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Therapeutin begleitet einen Mann in Seitenlage auf dem Cadillac, die Hände an seinem Schulterblatt">
@@ -220,6 +238,23 @@
           <li><b>Lebensqualität.</b><div><p>Das Training stimmen wir mit Ihrer behandelnden Praxis ab.</p></div></li>
         </ol>
         <a class="link" href="reha.html">Reha-nahes Training im Detail</a>
+      </div>
+      <div class="innen" data-innen="schulter" data-dauer="5.75" data-nahe="2.6" data-skripte="assets/js/innen-knochen.js?v=1 assets/js/innen-schulter.js?v=1">
+        <div class="innen__text">
+          <span class="num">Schultergürtel</span>
+          <h3>Gehalten von einem Knochen.</h3>
+          <p>Nur das Schlüsselbein verbindet das Schulterblatt mit dem Brustkorb. Alles andere sind Muskeln. Sie führen es über die Rippen.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Gleiten</span>
+          <h3>Nach hinten unten<br> und zurück.</h3>
+          <p>Die rote Spur zeigt den Weg der unteren Spitze. Er ist kurz. Die Muskeln zwischen Wirbelsäule und Schulterblatt ziehen hin und bremsen auf dem Rückweg.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Tastpunkte</span>
+          <h3>Zwei Punkte<br> zum Fühlen.</h3>
+          <p>Am unteren Winkel und am inneren Rand tastet die Therapeutin, wohin das Schulterblatt gleitet und ob es an den Rippen bleibt.</p>
+        </div>
       </div>
     </article>
   </div>
@@ -517,7 +552,7 @@
     </div>
     <div>
       <h3>Rechtliches</h3>
-      <ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li></ul>
+      <ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="minimal/">Ruhige Fassung</a></li></ul>
     </div>
     <div>
       <h3>Bewertungen</h3>
@@ -541,10 +576,10 @@
 <script src="assets/js/lamellen.js?v=1" defer></script>
 <script src="assets/js/saeule.js?v=1" defer></script>
 <script src="assets/js/einstieg.js?v=2" defer></script>
-<script src="assets/js/innen.js?v=1" defer></script>
+<script src="assets/js/innen.js?v=2" defer></script>
 <script src="assets/js/innen-ruecken.js?v=1" defer></script>
 <script src="assets/js/geraete3d-lader.js?v=1" defer></script>
-<script src="assets/js/kapitel.js?v=3" defer></script>
+<script src="assets/js/kapitel.js?v=4" defer></script>
 <script src="assets/js/site.js?v=8" defer></script>
 </body>
 </html>
