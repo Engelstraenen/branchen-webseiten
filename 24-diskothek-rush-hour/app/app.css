@@ -191,25 +191,12 @@ svg { display: block; }
 .toast.is-on { transform: none; opacity: 1; }
 
 /* Anmeldung */
-.gate { position: absolute; inset: 0; z-index: 40; background: var(--ink); color: var(--bg); padding: calc(40px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow-y: auto; }
-.gate__logo svg { height: 52px; width: auto; } .gate__logo { color: var(--bg); }
-.gate__h { margin: auto 0 12px; font: 800 italic 50px/.9 "Archivo"; font-stretch: 74%; text-transform: uppercase; padding-top: 40px; }
-.gate__h b { color: var(--red); font-weight: inherit; }
-.gate__p { color: rgb(241 238 232 / .75); margin: 0 0 22px; }
-.gate__f { display: grid; gap: 12px; }
-.gate__f label { display: grid; gap: 6px; font: 500 14px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: rgb(241 238 232 / .6); }
-.gate__f input { font: 600 17px "Archivo"; padding: 14px; border-radius: 12px; border: 1.5px solid rgb(241 238 232 / .2); background: rgb(241 238 232 / .06); color: var(--bg); }
-.gate__f input:focus { border-color: var(--red); outline: none; }
-.gate__f .b { margin-top: 6px; }
-.gate__demo { font-size: 13px; color: rgb(241 238 232 / .5); margin: 4px 0 0; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-.gate[hidden] { display: none; }
 .ev__d, .ev__t, .ev__s { display: block; }
 .hero__img { opacity: .38; }
 .hero__in { background: linear-gradient(180deg, rgb(18 17 18 / .35), rgb(18 17 18 / .95) 70%); }
 .tabs a { font-size: 14px; letter-spacing: -.01em; gap: 3px; }
-.gate__demo, .fine { font-size: 14px; }
 .top__logo { display: flex; align-items: center; min-height: 44px; min-width: 44px; }
 
 .loy { margin: 18px 0; border: 1px solid var(--line, rgb(18 17 18 / .14)); border-radius: var(--r); padding: 16px; }
@@ -299,19 +286,6 @@ body { background: var(--bg); }
 .mr em { font-style: normal; color: var(--red); font: 500 18px var(--mono); }
 .vimg { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin: 0 0 4px; }
 
-/* Anmeldung im Look der Seite: Foto oben, Kreideweiß unten */
-.gate { background: var(--bg); color: var(--ink); padding: 0 0 calc(22px + env(safe-area-inset-bottom)); }
-.gate__photo { position: relative; flex: 0 0 auto; height: 38svh; min-height: 220px; overflow: hidden; }
-.gate__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
-.gate__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, var(--bg)); }
-.gate__logo { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 22px; z-index: 2; }
-.gate__body { padding: 0 24px; }
-.gate .gate__h { color: var(--ink); font-style: normal; font-stretch: 84%; }
-.gate p, .gate label { color: var(--mute) !important; }
-.gate input { background: var(--paper) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; }
-.gate .b:not(.b--red) { border-color: var(--ink) !important; color: var(--ink) !important; }
-.gate > :not(.gate__photo):not(.gate__logo) { margin-left: 24px; margin-right: 24px; }
-.gate__photo { margin-bottom: -10px; }
 .v { padding-bottom: 8px; }
 .mr button { background: none !important; border: 0 !important; box-shadow: none !important; color: inherit; font: inherit; }
 .mr em { font-size: 20px; }
@@ -371,3 +345,4 @@ body { background: var(--bg); }
 /* Geschlossenes Blatt darf beim Fokus in langen Formularen nicht hochrutschen */
 .sheet[aria-hidden="true"] { overflow: clip; }
 .phone, .shell, .app { overflow: clip; }
+.fine { font-size: 14px; }
