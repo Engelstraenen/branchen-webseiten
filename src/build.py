@@ -7,6 +7,7 @@ def pfad(b):
     q=next((f'assets/img/{b}.{x}' for x in('webp','jpg') if (img/f'{b}.{x}').exists()),''); m=f'assets/img/{b}-m.webp'
     return [f'{q}?v={V}',f'{m if (w/"site"/m).exists() else q}?v={V}']
 I['bilder']={k['img']:pfad(k['img']) for k in I['kapitel']}
+I['bilder'].update({s['img']:pfad(s['img']) for s in I['suiten'] if s.get('img') and any((img/f'{s["img"]}.{x}').exists() for x in('webp','jpg'))})
 film=w/'site/assets/film'
 I['filme']={k['img']:[f'assets/film/{k["img"]}.mp4?v={V}',f'assets/film/{k["img"]}{"-m" if (film/(k["img"]+"-m.mp4")).exists() else ""}.mp4?v={V}'] for k in I['kapitel'] if (film/(k['img']+'.mp4')).exists()}
 S=I['suiten'];K=I['kapitel'];q0,m0=I['bilder'][K[0]['img']]

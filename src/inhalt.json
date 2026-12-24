@@ -10,9 +10,9 @@
   {"name":"Google","note":"","anzahl":"","stand":"","url":""},{"name":"Tripadvisor","note":"","anzahl":"","stand":"","url":""},{"name":"Booking.com","note":"","anzahl":"","stand":"","url":""},{"name":"HolidayCheck","note":"","anzahl":"","stand":"","url":""}
  ],
  "suiten":[
-  {"id":"t2","terrasse":"Terrasse 2","hoehe":31,"name":"Kammer am Wasser","qm":64,"aussen":40,"gaeste":"2 Personen","dabei":"Regendusche, Kühlfach, Schreibtisch","bett":"180 cm","preis":1180,"text":"Nachts hören Sie die Brandung. Die Treppe zum Steg beginnt vor Ihrer Tür."},
+  {"id":"t2","img":"s2","terrasse":"Terrasse 2","hoehe":31,"name":"Kammer am Wasser","qm":64,"aussen":40,"gaeste":"2 Personen","dabei":"Regendusche, Kühlfach, Schreibtisch","bett":"180 cm","preis":1180,"text":"Nachts hören Sie die Brandung. Die Treppe zum Steg beginnt vor Ihrer Tür."},
   {"id":"t5","terrasse":"Terrasse 5","hoehe":96,"name":"Suite mit Becken","qm":90,"aussen":105,"gaeste":"2 Personen, Kinderbett möglich","dabei":"eigenes Becken, freistehende Wanne, Ankleide","bett":"200 cm","preis":2950,"text":"Vor dem Bett liegt Ihr eigenes Becken, zehn Meter lang und auf 28 Grad geheizt. Die Glaswand schieben Sie ganz zur Seite."},
-  {"id":"t8","terrasse":"Terrasse 8","hoehe":139,"name":"Haus an der Quelle","qm":200,"aussen":106,"gaeste":"bis 5 Personen","dabei":"zwei Bäder, Küche, Bachlauf auf der Terrasse","bett":"2 × 200 cm","preis":4600,"text":"Das oberste Haus am Hang hat zwei Schlafzimmer. Bis zum Bogen, aus dem das Wasser kommt, sind es zwanzig Schritte."}
+  {"id":"t8","img":"s8","terrasse":"Terrasse 8","hoehe":139,"name":"Haus an der Quelle","qm":200,"aussen":106,"gaeste":"bis 5 Personen","dabei":"zwei Bäder, Küche, Bachlauf auf der Terrasse","bett":"2 × 200 cm","preis":4600,"text":"Das oberste Haus am Hang hat zwei Schlafzimmer. Bis zum Bogen, aus dem das Wasser kommt, sind es zwanzig Schritte."}
  ],
  "meer":[15.5,14.5,14.5,15.8,19,23.2,26.2,26.8,25,22.2,19.6,17.2],
  "saison":[0.6,0.6,0.7,0.85,1,1.2,1.4,1.4,1.2,0.9,0.65,0.75],
