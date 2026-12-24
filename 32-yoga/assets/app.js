@@ -95,6 +95,7 @@
       const top = k.el.getBoundingClientRect().top, zu = top <= 1, film = davor[k.n];
       if (film && zu !== k.verdeckt) { k.verdeckt = zu; if (zu) film.pause(); else if (film.src) film.play().catch(() => {}); }
       if (top > h * 1.2) return;
+      if (h <= 560 && k.n !== 1) { k.el.style.clipPath = ''; k.p.setAttribute('d', ''); return; } // Handy quer: Kapitel stehen nicht fest, nur die 3D-Bühne
       if (zu) { if (!k.zu) { k.zu = true; k.el.style.clipPath = ''; k.p.setAttribute('d', ''); } return; }
       k.zu = false;
       const rest = Math.min(1, top / h), zug = rest * 2.6 + k.n * 1.7;

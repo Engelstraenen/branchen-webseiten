@@ -348,3 +348,7 @@ p{margin:0 0 1em}
   .welle-3d .welle-bahn{height:400svh}
 }
 @media (max-height:560px){.strecke .hero,.stil{position:relative}}
+@media (max-height:500px) and (orientation:landscape){.hero__aktion{margin-top:var(--s3)}}
+/* Logo hell, solange die Kopfzeile auf dem dunklen Startbild liegt */
+.marke{transition:color .4s}
+body:has(.strecke):not(:has(.menue:not([hidden]))) .kopf:not(.ist-unten) .marke{color:var(--kreide)}
