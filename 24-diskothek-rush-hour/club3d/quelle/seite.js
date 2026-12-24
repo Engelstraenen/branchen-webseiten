@@ -26,7 +26,7 @@ function anzeigen() {
   // Kopfzeile: immer Datum und echte Uhrzeit. Vorschau-Uhr nur im roten Band
   setz('.stand .lang', tagLang(jetzt)); setz('.stand .kurz', amTag(jetzt)); setz('.stand b', uhrzeit(jetzt).slice(0, 5)); setz('.vorschau p span', uhr.slice(0, 5)); setz('.verlauf h2 time', vorschau || !eingebettet ? '' : `${amTag(jetzt)}, ${uhr.slice(0, 5)}`);
   if (gilt !== 'zu') {
-    const w = soll(), s = api && api.verkehr.an ? zahlen() : { drin: w.rein - w.gegangen, wartend: 11 /* so viele stehen auf dem Standbild */, rein: w.rein, abgewiesen: w.ab, unterwegs: 2, quote: w.rein / Math.max(1, w.rein + w.ab) };
+    const w = soll(), s = api && api.verkehr.an ? zahlen() : { drin: w.rein - w.gegangen, wartend: 10 /* so viele stehen auf dem Standbild */, rein: w.rein, abgewiesen: w.ab, unterwegs: 2, quote: w.rein / Math.max(1, w.rein + w.ab) };
     for (const [k, v] of Object.entries({ drin: s.drin, wartend: s.wartend, rein: s.rein, abgewiesen: s.abgewiesen, busse: s.unterwegs })) setz(`[data-zahl=${k}]`, tausend(v));
     setz('[data-zahl=quote]', s.rein ? Math.round(s.quote * 100) + ' % Einlass' : ''); if (api) verlauf(); return;
   }

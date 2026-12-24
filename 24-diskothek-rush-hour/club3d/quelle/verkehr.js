@@ -24,7 +24,9 @@ class Pfad {
 }
 const gehwegN = []; for (let z = -150; z < -15; z += 9) gehwegN.push([41.35 + spur(z), z]);
 export const HAUPT = new Pfad([...gehwegN, [41.35, -14], [41.35, 42.2], [40.6, 43.3], [38, 43.3], [37.2, 42.4], [37.2, 37.4], [36.95, 36], [36.95, 20.6], [36.4, 19.9], [35.75, 19.9], [35.2, 20.6], [35.2, 26.9]]);
-const FUSS = HAUPT.naechst(37.2, 41.6), OBEN_AN = HAUPT.naechst(37.2, 37.0), LUECKE = 0.76, TEMPO = 1.5;
+// Ab hier stehen links und rechts die Gurte (siehe absperrung)
+const IM_BAND = HAUPT.naechst(36.95, 30.2);
+const FUSS = HAUPT.naechst(37.2, 41.6), LUECKE = 0.76, TEMPO = 1.5;
 const RAUS = new Pfad([[33.45, 25.2], [33.45, 20.4], [34.7, 17.2], [37.1, 14.2], [37.1, -14.6], [38.1, -15.6], [40.1, -16.4], ...gehwegN.slice().reverse().filter((p) => p[1] < -19).map((p) => [p[0] - 1.35, p[1]])]);
 const SUED = new Pfad([[spur(118) + 40.4, 118], [spur(95) + 40.4, 95], [40.4, 70], [40.2, 47.5], [38.4, 45.8], [37.9, 43.3]]);
 const PLATZ = [{ x: 32.35, z: 26.05, tuer: 26.3, wer: 0 }, { x: 32.35, z: 27.95, tuer: 27.05, wer: 1 }];
@@ -120,8 +122,9 @@ export class Verkehr {
   melden(text) { this.meldungen.unshift({ text, zeit: this.zeit }); this.meldungen.length = Math.min(8, this.meldungen.length); for (const h of this.horcher) h(text); }
   get stats() { const n = this.neu, b = this.basis, rein = b.rein + n.rein, ab = b.ab + n.ab; return { drin: rein - b.gegangen, rein, abgewiesen: ab, wartend: this.wartende().length, unterwegs: this.an ? 2 : 0, quote: rein / Math.max(1, rein + ab), seitStart: { ...n, quote: n.rein / Math.max(1, n.rein + n.ab) } }; }
 
-  // Wer wartet: alle auf der Terrasse bis zur Kontrolle, dazu wer davor schon in der Schlange steht. Nur Figuren, die man auch sieht
-  wartende() { const da = (p) => !p.ez || this.zeit > p.ez + 0.15; return [...this.reihe.filter((p) => da(p) && (p.s > OBEN_AN || (p.s > FUSS - 6 && p.v < 0.3))), ...this.platz.filter((q) => q.p).map((q) => q.p)]; }
+  // Schlange = sichtbare Figuren zwischen den Gurten, auch wer aufgerufen ist und noch darin steht; Kontrolle, Treppe und Gehweg zählen nicht
+  aufDemGehweg() { return [...this.reihe.filter((p) => p.s < FUSS), ...this.bus.stiche.flatMap((s) => s.l)].filter((p) => p.z > -12); }
+  wartende() { return [...this.reihe.filter((p) => p.s > IM_BAND && (!p.ez || this.zeit > p.ez + 0.15)), ...this.platz.filter((q) => q.p && q.p.x > 34.35).map((q) => q.p)]; }
 
   // Person an neuen Pfad übergeben, ohne Sprung: Abstand klingt aus
   gleiten(p, x, z) { p.vx = p.x - x; p.vz = p.z - z; }
