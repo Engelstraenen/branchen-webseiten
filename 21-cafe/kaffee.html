@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Unser Kaffee · FENSTERPLATZ</title>
+<meta name="description" content="Wie der Espresso im FENSTERPLATZ läuft: 18 Gramm, 25 Sekunden, 36 Gramm in der Tasse.">
+<meta name="theme-color" content="#f1e3df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235d6b3a'/%3E%3Cpath d='M11 25V7h12v2.4H13.8v5.4h7.6v2.4h-7.6V25z' fill='%23f1e3df'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/libre-caslon-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/schrift.css?v=1">
+<link rel="stylesheet" href="assets/css/seite.css?v=1">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf"><a class="marke" href="index.html">FENSTERPLATZ</a>
+<div class="kopf__tun"><button class="korb-knopf" data-auf="korb" hidden>Korb (<span data-anzahl>0</span>)</button><button class="tisch" data-auf="tisch">Tisch reservieren</button>
+<button class="burger" aria-expanded="false" aria-controls="menue" aria-label="Menü"><i></i><i></i></button></div></header>
+<nav class="menue" id="menue" aria-label="Hauptmenü" inert><ul><li><a href="index.html#dein">Dein Kaffee<span>Milch und Größe wählen</span></a></li><li><a href="index.html#kuchen">Kuchen der Woche<span>Drei in der Vitrine</span></a></li><li><a href="index.html#mittag">Mittag<span>Bagel, Ciabatta, Bowl</span></a></li><li><a href="index.html#torte">Ganzer Kuchen<span>Zwei Tage vorher bestellen</span></a></li><li><a href="kaffee.html">Unser Kaffee<span>18 Gramm, 25 Sekunden</span></a></li><li><a href="index.html#stimmen">Bewertungen<span>Google und Tripadvisor</span></a></li></ul></nav>
+<main id="inhalt">
+<article class="lese"><h1>18 Gramm rein, 36 Gramm raus.</h1>
+<section><h2>Der Bezug</h2><div><p>Für einen doppelten Espresso mahlen wir 18 Gramm Bohnen. Sie werden im Sieb verteilt und gerade angedrückt, dann läuft Wasser mit rund 93 Grad und etwa 9 bar Druck hindurch.</p><p>Nach ungefähr 25 Sekunden wiegt der Espresso in der Tasse 36 Gramm. Läuft er schneller, mahlen wir feiner. Tropft er nur, mahlen wir gröber.</p></div></section>
+<section><h2>Was in 25 Sekunden passiert</h2><div><svg class="verlauf" viewBox="0 0 640 300" role="img" aria-label="Richtwert: In den ersten Sekunden kommt fast nichts, nach 25 Sekunden sind 36 Gramm in der Tasse"><path d="M40 250H620" stroke="#2a2422" stroke-opacity=".35"/><path class="kurve" d="M40 250C100 250 130 249 165 240C290 208 420 120 580 48" pathLength="1" fill="none" stroke="#5d6b3a" stroke-width="4"/><circle cx="580" cy="48" r="7" fill="#5d6b3a"/><text x="40" y="282">0 s</text><text x="165" y="282" text-anchor="middle">erste Tropfen</text><text x="580" y="282" text-anchor="middle">25 s</text><text x="560" y="36" text-anchor="end">36 g</text></svg><p>Die Kurve ist ein Richtwert für einen doppelten Espresso, keine Messung.</p></div></section>
+<section><h2>Die Bohne</h2><div><p>Catuaí ist eine Arabica-Sorte, die in Brasilien viel angebaut wird. Im Espresso schmeckt sie nach Nuss und Kakao und bringt wenig Säure mit.</p></div></section>
+<section><h2>Die Milch</h2><div><p>Wir ziehen am Anfang kurz Luft in die kalte Milch und lassen sie dann im Kännchen kreisen, bis der Schaum glänzt. Bei 60 bis 65 Grad hören wir auf. Wird Milch heißer, verliert sie ihre Süße.</p><p>Haferdrink schäumen wir in der Barista-Variante auf. Die enthält mehr Fett und hält das Herz auf der Tasse.</p></div></section>
+<p><a class="knopf" href="index.html#dein">Kaffee zusammenstellen</a></p></article>
+</main>
+<footer class="fuss">
+<section><h2>Offen</h2><dl><dt>Mo – Fr</dt><dd>8:00 – 18:00</dd><dt>Sa – So</dt><dd>9:00 – 17:00</dd></dl></section>
+<section><h2>Bewertungen</h2><p>Dieses Café ist erfunden,<br>darum steht hier keine Note.</p><a href="index.html#stimmen">Beispiele lesen</a></section>
+<section><h2>Kanäle</h2><p>Instagram und Facebook werden<br>beim echten Betrieb verlinkt.</p></section>
+<div class="fuss__recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>Demo-Seite, kein echter Betrieb</span></div>
+</footer>
+<button class="leiste" data-auf="tisch">Tisch reservieren</button>
+<dialog id="korb" aria-labelledby="korb-t"><form class="dialog" method="dialog"><header><h2 id="korb-t">Abholung</h2><button class="zu" value="zu" formnovalidate>Schließen</button></header>
+<ul class="bon"></ul><p class="leer">Noch nichts im Korb.</p><div class="mit-ware"><div class="preis"><span>Zusammen</span><output data-gesamt>0,00 €</output></div>
+<label class="feld">Abholen<select name="zeit" required></select></label><label class="feld">Dein Name<input name="name" autocomplete="given-name" required maxlength="60"></label>
+<button class="knopf knopf--breit" value="fertig">Abholung bestellen</button></div><p class="melde" role="status"></p></form></dialog>
+<dialog id="tisch" aria-labelledby="tisch-t"><form class="dialog" method="dialog"><header><h2 id="tisch-t">Tisch</h2><button class="zu" value="zu" formnovalidate>Schließen</button></header>
+<fieldset class="feld"><legend>Personen</legend><div class="stuecke"><label><input type="radio" name="p" value="1">1</label><label><input type="radio" name="p" value="2" checked>2</label><label><input type="radio" name="p" value="3">3</label><label><input type="radio" name="p" value="4">4</label><label><input type="radio" name="p" value="5">5</label><label><input type="radio" name="p" value="6">6</label></div></fieldset>
+<div class="zwei"><label class="feld">Tag<input type="date" name="tag" required></label><label class="feld">Uhrzeit<select name="zeit" required></select></label></div>
+<label class="feld">Name<input name="name" autocomplete="name" required maxlength="60"></label><label class="feld">Telefon<input type="tel" name="tel" autocomplete="tel" required maxlength="30" pattern="[0-9+ \(\)\/\-]{6,}" title="Bitte eine Telefonnummer eingeben"></label>
+<button class="knopf knopf--breit" value="fertig">Tisch reservieren</button><p class="melde" role="status"></p></form></dialog>
+<script type="module" src="assets/js/seite.js?v=1"></script>
+</body>
+</html>

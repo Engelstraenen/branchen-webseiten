@@ -1,0 +1,13 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D-Prüfseite FENSTERPLATZ</title>
+<style>html,body{margin:0;background:#f1e3df}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas id="c"></canvas>
+<script type="module">
+const q=new URLSearchParams(location.search), c=document.getElementById('c');
+const opt={handy:innerWidth<768||innerHeight<500, ruhig:q.has('ruhig'), voll:q.has('voll')};
+try{
+  if(q.get('m')==='tassen'){ const {startTassen}=await import('../../assets/js/tassen.js'); window.B=await startTassen(c,opt); }
+  else { const {startBuehne}=await import('../../assets/js/buehne.js'); window.B=await startBuehne(c,opt); }
+  if(q.has('klar')) document.documentElement.style.background=document.body.style.background='transparent';
+  window.bereit=true;
+}catch(e){ window.fehler=String(e&&e.stack||e); console.error(e); }
+</script></html>

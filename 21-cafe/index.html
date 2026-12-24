@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FENSTERPLATZ · Café in Leipzig</title>
+<meta name="description" content="Espresso, Kuchen der Woche und Mittag am Fenster. Kaffee abholen, Kuchen vorbestellen, Tisch reservieren.">
+<meta name="theme-color" content="#f1e3df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235d6b3a'/%3E%3Cpath d='M11 25V7h12v2.4H13.8v5.4h7.6v2.4h-7.6V25z' fill='%23f1e3df'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/libre-caslon-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/img/hero-3d-m.webp?v=1" media="(max-width:860px) and (orientation:portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/hero-3d.webp?v=1" media="(min-width:861px), (orientation:landscape)" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/schrift.css?v=1">
+<link rel="stylesheet" href="assets/css/seite.css?v=1">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf"><a class="marke" href="index.html">FENSTERPLATZ</a>
+<div class="kopf__tun"><button class="korb-knopf" data-auf="korb" hidden>Korb (<span data-anzahl>0</span>)</button><button class="tisch" data-auf="tisch">Tisch reservieren</button>
+<button class="burger" aria-expanded="false" aria-controls="menue" aria-label="Menü"><i></i><i></i></button></div></header>
+<nav class="menue" id="menue" aria-label="Hauptmenü" inert><ul><li><a href="#dein">Dein Kaffee<span>Milch und Größe wählen</span></a></li><li><a href="#kuchen">Kuchen der Woche<span>Drei in der Vitrine</span></a></li><li><a href="#mittag">Mittag<span>Bagel, Ciabatta, Bowl</span></a></li><li><a href="#torte">Ganzer Kuchen<span>Zwei Tage vorher bestellen</span></a></li><li><a href="kaffee.html">Unser Kaffee<span>18 Gramm, 25 Sekunden</span></a></li><li><a href="#stimmen">Bewertungen<span>Google und Tripadvisor</span></a></li></ul></nav>
+<main id="inhalt">
+<section class="bezug" id="bezug"><div class="buehne"><picture><source media="(max-width:860px) and (orientation:portrait)" srcset="assets/img/hero-3d-m.webp?v=1"><img src="assets/img/hero-3d.webp?v=1" alt="Espresso läuft aus dem Siebträger in ein Glas" fetchpriority="high"></picture><canvas aria-hidden="true"></canvas><div class="aufhellen"></div>
+<div class="bezug__text"><h1>25 Sekunden.</h1><p>Ein Moment,<br>der bleibt.</p><a class="fein" href="kaffee.html">Mehr über unseren Kaffee</a></div>
+<div class="uhr" aria-hidden="true"><dl><div><dt>Zeit</dt><dd data-sek>0 s</dd></div><div><dt>In der Tasse</dt><dd data-gramm>0 g</dd></div></dl><div class="uhr__strich"><i></i></div></div></div></section>
+
+<section class="dein" id="dein"><h2>Dein Kaffee.<br>Genau nach deinem Geschmack.</h2>
+<div><canvas data-tassen role="img" aria-label="Drei Tassen: schwarz, mit Milch, mit Haferdrink"></canvas>
+<fieldset class="wahl"><legend class="unsichtbar">Milch</legend><label><input type="radio" name="milch" value="schwarz">Schwarz<span>0,00 €</span></label><label><input type="radio" name="milch" value="milch" checked>Mit Milch<span>+ 0,30 €</span></label><label><input type="radio" name="milch" value="hafer">Mit Haferdrink<span>+ 0,40 €</span></label></fieldset>
+<label class="groesse"><span>Größe</span><input type="range" name="ml" min="120" max="350" step="10" value="230"><output>230 ml</output></label></div>
+<div class="summe"><p>Dein Kaffee</p><strong aria-live="polite">3,40 €</strong><button class="knopf knopf--breit" data-kaffee>In den Warenkorb</button></div></section>
+<section class="karte" id="kuchen"><h2>Kuchen<br>der Woche</h2><div class="zettel-reihe"><button class="zettel" data-id="zitrone" data-name="Zitronentarte" data-preis="3.8" style="--x:8%;--y:69%"><b>Zitronentarte</b><span>3,80 €</span></button><button class="zettel" data-id="schoko" data-name="Schokoladentarte" data-preis="4.2" style="--x:37%;--y:64%"><b>Schokoladentarte</b><span>4,20 €</span></button><button class="zettel" data-id="apfel" data-name="Apfel-Crumble" data-preis="4.8" style="--x:80%;--y:60%"><b>Apfel-Crumble</b><span>4,80 €</span></button></div></section>
+<section class="karte" id="mittag"><h2>Mittag</h2><div class="zettel-reihe"><button class="zettel" data-id="bagel" data-name="Bagel" data-preis="7.2" style="--x:5%;--y:71%"><b>Bagel</b><span>7,20 €</span></button><button class="zettel" data-id="ciabatta" data-name="Ciabatta" data-preis="7.8" style="--x:40%;--y:72%"><b>Ciabatta</b><span>7,80 €</span></button><button class="zettel" data-id="bowl" data-name="Buddha Bowl" data-preis="8.4" style="--x:78%;--y:72%"><b>Buddha Bowl</b><span>8,40 €</span></button></div></section>
+<section class="torte ohne-bild" id="torte"><div><span class="ober">Vorbestellung</span><h2>Kuchen</h2><p>Dein Beerenkuchen, zum Wunschtermin für dich bereit. Bestell ihn zwei Tage vorher.</p></div>
+<div><!-- Foto f7-torte fehlt noch --></div>
+<form id="torte-form"><fieldset class="feld"><legend>Stücke</legend><div class="stuecke"><label><input type="radio" name="st" value="8">8</label><label><input type="radio" name="st" value="12" checked>12</label><label><input type="radio" name="st" value="16">16</label></div></fieldset>
+<label class="feld">Abholung am<input type="date" name="tag" required></label><label class="feld">Uhrzeit<select name="zeit" required></select></label><label class="feld">Dein Name<input name="name" autocomplete="name" required maxlength="60"></label>
+<div class="preis"><span>Preis</span><output>42,00 €</output></div><button class="knopf knopf--breit">Bestellung bestätigen</button><p class="melde" role="status"></p></form></section>
+<section class="fenster ohne-bild" id="stimmen"><!-- Foto f9-fenster fehlt noch -->
+<div class="stimmen"><h2>Was Gäste sagen</h2><article data-stimmen='["Fensterplatz bekommen, Kaffee heiß, Kuchen noch lauwarm. Ich war länger da als geplant.","Der Apfel-Crumble war um halb vier weg. Beim nächsten Mal rufe ich vorher an."]'><h3>Google</h3><small>Beispiel · noch keine echte Bewertung</small><blockquote></blockquote></article>
+<article data-stimmen='["Breakfast by the window, great flat white, friendly staff.","Mittags die Bowl, danach ein Espresso. In vierzig Minuten satt und zurück im Büro."]'><h3>Tripadvisor</h3><small>Beispiel · noch keine echte Bewertung</small><blockquote></blockquote></article></div></section>
+</main>
+<footer class="fuss">
+<section><h2>Offen</h2><dl><dt>Mo – Fr</dt><dd>8:00 – 18:00</dd><dt>Sa – So</dt><dd>9:00 – 17:00</dd></dl></section>
+<section><h2>Bewertungen</h2><p>Dieses Café ist erfunden,<br>darum steht hier keine Note.</p><a href="#stimmen">Beispiele lesen</a></section>
+<section><h2>Kanäle</h2><p>Instagram und Facebook werden<br>beim echten Betrieb verlinkt.</p></section>
+<div class="fuss__recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>Demo-Seite, kein echter Betrieb</span></div>
+</footer>
+<button class="leiste" data-auf="tisch">Tisch reservieren</button>
+<dialog id="korb" aria-labelledby="korb-t"><form class="dialog" method="dialog"><header><h2 id="korb-t">Abholung</h2><button class="zu" value="zu" formnovalidate>Schließen</button></header>
+<ul class="bon"></ul><p class="leer">Noch nichts im Korb.</p><div class="mit-ware"><div class="preis"><span>Zusammen</span><output data-gesamt>0,00 €</output></div>
+<label class="feld">Abholen<select name="zeit" required></select></label><label class="feld">Dein Name<input name="name" autocomplete="given-name" required maxlength="60"></label>
+<button class="knopf knopf--breit" value="fertig">Abholung bestellen</button></div><p class="melde" role="status"></p></form></dialog>
+<dialog id="tisch" aria-labelledby="tisch-t"><form class="dialog" method="dialog"><header><h2 id="tisch-t">Tisch</h2><button class="zu" value="zu" formnovalidate>Schließen</button></header>
+<fieldset class="feld"><legend>Personen</legend><div class="stuecke"><label><input type="radio" name="p" value="1">1</label><label><input type="radio" name="p" value="2" checked>2</label><label><input type="radio" name="p" value="3">3</label><label><input type="radio" name="p" value="4">4</label><label><input type="radio" name="p" value="5">5</label><label><input type="radio" name="p" value="6">6</label></div></fieldset>
+<div class="zwei"><label class="feld">Tag<input type="date" name="tag" required></label><label class="feld">Uhrzeit<select name="zeit" required></select></label></div>
+<label class="feld">Name<input name="name" autocomplete="name" required maxlength="60"></label><label class="feld">Telefon<input type="tel" name="tel" autocomplete="tel" required maxlength="30" pattern="[0-9+ \(\)\/\-]{6,}" title="Bitte eine Telefonnummer eingeben"></label>
+<button class="knopf knopf--breit" value="fertig">Tisch reservieren</button><p class="melde" role="status"></p></form></dialog>
+<script type="module" src="assets/js/seite.js?v=1"></script>
+</body>
+</html>

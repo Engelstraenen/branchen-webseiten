@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Datenschutz · FENSTERPLATZ</title>
+<meta name="description" content="Datenschutz der Demo-Seite FENSTERPLATZ.">
+<meta name="theme-color" content="#f1e3df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%235d6b3a'/%3E%3Cpath d='M11 25V7h12v2.4H13.8v5.4h7.6v2.4h-7.6V25z' fill='%23f1e3df'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/libre-caslon-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/schrift.css?v=1">
+<link rel="stylesheet" href="assets/css/seite.css?v=1">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf"><a class="marke" href="index.html">FENSTERPLATZ</a>
+<div class="kopf__tun"><button class="korb-knopf" data-auf="korb" hidden>Korb (<span data-anzahl>0</span>)</button><button class="tisch" data-auf="tisch">Tisch reservieren</button>
+<button class="burger" aria-expanded="false" aria-controls="menue" aria-label="Menü"><i></i><i></i></button></div></header>
+<nav class="menue" id="menue" aria-label="Hauptmenü" inert><ul><li><a href="index.html#dein">Dein Kaffee<span>Milch und Größe wählen</span></a></li><li><a href="index.html#kuchen">Kuchen der Woche<span>Drei in der Vitrine</span></a></li><li><a href="index.html#mittag">Mittag<span>Bagel, Ciabatta, Bowl</span></a></li><li><a href="index.html#torte">Ganzer Kuchen<span>Zwei Tage vorher bestellen</span></a></li><li><a href="kaffee.html">Unser Kaffee<span>18 Gramm, 25 Sekunden</span></a></li><li><a href="index.html#stimmen">Bewertungen<span>Google und Tripadvisor</span></a></li></ul></nav>
+<main id="inhalt">
+<article class="lese"><h1>Datenschutz</h1><section><h2>Formulare</h2><div><p>Was du in die Formulare einträgst, bleibt in deinem Browser und wird nicht übertragen. Beim Neuladen ist es weg.</p></div></section><section><h2>Warenkorb</h2><div><p>Der Warenkorb liegt nur in deinem Browser (localStorage). Leerst du ihn, wird der Eintrag gelöscht.</p></div></section><section><h2>Cookies und Dienste</h2><div><p>Die Seite setzt keine Cookies und misst keine Besuche. Schriften und Skripte liegen auf demselben Server wie die Seite.</p></div></section><section><h2>Hosting</h2><div><p>Die Demo liegt bei GitHub Pages. GitHub verarbeitet beim Aufruf technische Daten wie die IP-Adresse.</p></div></section></article>
+</main>
+<footer class="fuss">
+<section><h2>Offen</h2><dl><dt>Mo – Fr</dt><dd>8:00 – 18:00</dd><dt>Sa – So</dt><dd>9:00 – 17:00</dd></dl></section>
+<section><h2>Bewertungen</h2><p>Dieses Café ist erfunden,<br>darum steht hier keine Note.</p><a href="index.html#stimmen">Beispiele lesen</a></section>
+<section><h2>Kanäle</h2><p>Instagram und Facebook werden<br>beim echten Betrieb verlinkt.</p></section>
+<div class="fuss__recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>Demo-Seite, kein echter Betrieb</span></div>
+</footer>
+<button class="leiste" data-auf="tisch">Tisch reservieren</button>
+<dialog id="korb" aria-labelledby="korb-t"><form class="dialog" method="dialog"><header><h2 id="korb-t">Abholung</h2><button class="zu" value="zu" formnovalidate>Schließen</button></header>
+<ul class="bon"></ul><p class="leer">Noch nichts im Korb.</p><div class="mit-ware"><div class="preis"><span>Zusammen</span><output data-gesamt>0,00 €</output></div>
+<label class="feld">Abholen<select name="zeit" required></select></label><label class="feld">Dein Name<input name="name" autocomplete="given-name" required maxlength="60"></label>
+<button class="knopf knopf--breit" value="fertig">Abholung bestellen</button></div><p class="melde" role="status"></p></form></dialog>
+<dialog id="tisch" aria-labelledby="tisch-t"><form class="dialog" method="dialog"><header><h2 id="tisch-t">Tisch</h2><button class="zu" value="zu" formnovalidate>Schließen</button></header>
+<fieldset class="feld"><legend>Personen</legend><div class="stuecke"><label><input type="radio" name="p" value="1">1</label><label><input type="radio" name="p" value="2" checked>2</label><label><input type="radio" name="p" value="3">3</label><label><input type="radio" name="p" value="4">4</label><label><input type="radio" name="p" value="5">5</label><label><input type="radio" name="p" value="6">6</label></div></fieldset>
+<div class="zwei"><label class="feld">Tag<input type="date" name="tag" required></label><label class="feld">Uhrzeit<select name="zeit" required></select></label></div>
+<label class="feld">Name<input name="name" autocomplete="name" required maxlength="60"></label><label class="feld">Telefon<input type="tel" name="tel" autocomplete="tel" required maxlength="30" pattern="[0-9+ \(\)\/\-]{6,}" title="Bitte eine Telefonnummer eingeben"></label>
+<button class="knopf knopf--breit" value="fertig">Tisch reservieren</button><p class="melde" role="status"></p></form></dialog>
+<script type="module" src="assets/js/seite.js?v=1"></script>
+</body>
+</html>
