@@ -85,3 +85,9 @@
   } catch (_) {}
   addEventListener('pageshow', (e) => { if (e.persisted && warp) { warp.style.visibility = 'hidden'; fill.getAnimations().forEach((a) => a.cancel()); } });
 })();
+
+/* Wer aus der App kommt, findet mit einem Tipp zurück */
+(() => {
+  let v; try { v = sessionStorage.rh_app; } catch { return; } if (!v || !document.body) return;
+  const a = document.createElement('a'); a.className = 'zurapp'; a.href = 'app/index.html#' + encodeURIComponent(v); a.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M15 8H2M7 3 2 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Zur App'; document.body.append(a);
+})();

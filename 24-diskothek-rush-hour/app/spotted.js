@@ -8,20 +8,20 @@
   const LEUTE = [
     { id: 'jonas', c: [3, 2, 0, 1, 0], n: 'Jonas', a: 23, g: 'm', h: 'Arena', m: 'Hip-Hop', z: 'Zum dritten Mal hier', da: 1, ok: 1, mag: 1, pos: '52% 0', nah: '50% 8%', bilder: ['jonas'], sa: '%? Klar, wir sind zu fünft.', song: ['Not Like Us', 'Kendrick Lamar'],
       f: [['Man findet mich', 'Vorne links in der Arena, bis das Licht angeht.', ['Dann sind wir Nachbarn.', 'Und wo danach?', 'Halt mir einen Platz frei.']], ['Das kann ich richtig gut', 'Taxis finden, wenn es regnet.', ['Dich nehme ich mit.', 'Rekordzeit?', 'Ich kann Schirme verlieren.']]],
-      t: ['Wer sucht den Song aus?', 'Ich', 'Du', 1], r: ['Okay, aber wehe, es ist Schlager.', 'Dann wird es Hip-Hop. Beschwer dich nicht.'] },
+      t: ['Hip-Hop oder Reggaeton?', 'Hip-Hop', 'Reggaeton', 0], r: ['Dann treffen wir uns in der Arena.', 'Dann musst du mir das im Latino zeigen.'] },
     { id: 'sara', c: [5, 1, 4, 3, 1], n: 'Sara', a: 22, g: 'w', h: 'Velvet', m: 'Latin', z: 'Mit drei Mädels da', da: 1, ok: 1, mag: 1, pos: '82% 30%', nah: '80% 30%', bilder: ['sara', 'gruppe'], gruppe: '82% 40%', sa: '% mit drei Mädels.', song: ['Danza Kuduro', 'Don Omar'],
       f: [['Sprich mich an, wenn', 'du beim zweiten Refrain noch mitsingst.', ['Ich kann sogar den dritten.', 'Laut oder richtig?', 'Welcher Song?']], ['Nach der Party', 'Pommes. Immer.', ['Rot oder weiß?', 'Ich kenne den Laden dafür.', 'Teilst du?']]],
       t: ['Pommes rot oder weiß?', 'Rot', 'Weiß', 0], r: ['Endlich jemand mit Geschmack.', 'Weiß? Darüber reden wir noch.'] },
     { id: 'lea', c: [4, 0, 3, 2, 2], n: 'Lea', a: 21, g: 'w', h: 'Latino', m: 'Reggaeton', z: 'Zum ersten Mal hier', da: 1, ok: 1, mag: 1, pos: '50% 20%', nah: '50% 14%', bilder: ['lea'], sa: '% bin ich im Latino.', song: ['Gasolina', 'Daddy Yankee'],
       f: [['Zieh mich auf die Tanzfläche', 'dann vergesse ich, dass ich müde bin.', ['Mach ich. %.', 'Auch bei Reggaeton?', 'Ich bin immer wach.']], ['Mein Fächer', 'ist keine Deko. Im Latino wird es warm.', ['Leihst du ihn mir?', 'Ich stelle mich daneben.', 'Wo gibt es den?']]],
-      t: ['Wer führt beim Tanzen?', 'Ich', 'Du', 0], r: ['Das sagen alle. Zeig mal.', 'Gut, dann halt dich fest.'] },
+      t: ['Reggaeton oder Bachata?', 'Reggaeton', 'Bachata', 0], r: ['Dann im Latino, gleich vorne.', 'Kann ich nicht. Bring es mir bei.'] },
     { id: 'tim', c: [1, 2, 0, 0, 0], n: 'Tim', a: 24, g: 'm', h: 'Golden Club', m: 'House', z: 'Zum achten Mal hier', da: 1, ok: 0, mag: 0, pos: '84% 30%', nah: '84% 24%', bilder: ['tim'], sa: '% weiß ich noch nicht.', song: ['One More Time', 'Daft Punk'],
       f: [['Größte Stärke', 'Ich finde jeden Freund wieder, auch ohne Netz.', ['Find mich mal.', 'Ich bin immer an der Garderobe.', 'Wie machst du das?']], ['Ich warte auf', 'den Moment, wenn der Bass kurz weg ist.', ['Und dann alle Hände hoch.', 'Gänsehaut, jedes Mal.', 'Ich auch.']]],
       t: ['Früh oder spät?', 'Ab 23 Uhr', 'Ab eins', 0], r: ['Bin dabei.', 'Dann bin ich schon warm.'] },
-    { id: 'noah', c: [2, 3, 0, 1, 0], n: 'Noah', a: 25, g: 'm', h: 'Tutti Frutti', m: 'Charts', z: 'War am 12.12. da', da: 0, ok: 1, mag: 0, pos: '14% 50%', nah: '20% 44%', bilder: ['noah'], sa: '% habe ich frei.', song: ['Mr. Brightside', 'The Killers'],
+    { id: 'noah', c: [2, 3, 0, 1, 0], n: 'Noah', a: 25, g: 'm', h: 'Tutti Frutti', m: 'Charts', drauss: 1, z: 'Zwischendurch im Cuba Garden', da: 0, ok: 1, mag: 0, pos: '14% 50%', nah: '20% 44%', bilder: ['noah'], sa: '% habe ich frei.', song: ['Mr. Brightside', 'The Killers'],
       f: [['Ich bin der mit', 'dem weißen Shirt. Jedes Mal.', ['Hast du nur eins?', 'Dann erkenne ich dich.', 'Rotwein ist nicht dein Freund.']], ['Frag mich nach', 'dem Abend, an dem meine Garderobenmarke weg war.', ['Erzähl.', 'Hast du die Jacke wieder?', 'Meine war mal im Schuh.']]],
       t: ['Bleiben oder losziehen?', 'Bleiben', 'Losziehen', 0], r: ['Bis das Licht angeht.', 'Wohin denn?'] },
-    { id: 'emma', c: [6, 1, 5, 4, 2], n: 'Emma', a: 20, g: 'w', h: 'Arena', m: 'Afrobeats', z: 'War am 19.12. da', da: 0, ok: 1, mag: 1, pos: '6% 46%', nah: '10% 24%', bilder: ['emma', 'gruppe'], gruppe: '100% 40%', sa: '% bin ich ab halb zwölf da.', song: ['Water', 'Tyla'],
+    { id: 'emma', c: [6, 1, 5, 4, 2], n: 'Emma', a: 20, g: 'w', h: 'Arena', m: 'Afrobeats', drauss: 1, z: 'Luft holen im Cuba Garden', da: 0, ok: 1, mag: 1, pos: '6% 46%', nah: '10% 24%', bilder: ['emma', 'gruppe'], gruppe: '100% 40%', sa: '% bin ich ab halb zwölf da.', song: ['Water', 'Tyla'],
       f: [['Zwei Wahrheiten, eine Lüge', 'Ich tanze gut, ich komme pünktlich, ich mag Techno.', ['Pünktlich ist gelogen.', 'Techno? Beweis es.', 'Das mit dem Tanzen will ich sehen.']], ['Das bringt mich zum Lachen', 'Leute, die den Refrain falsch mitsingen und es nicht merken.', ['Also ich.', 'Welcher Refrain war es zuletzt?', 'Ich singe sogar die Strophe falsch.']]],
       t: ['Was machen wir zuerst?', 'Tanzen', 'An die Bar', 0], r: ['Gut. Ich stehe vorne links in der Arena.', 'Aber nur einen, dann ziehst du mich nach vorne.'] },
     { id: 'mia', c: [3, 0, 2, 2, 1], n: 'Mia', a: 22, g: 'w', h: 'Arena', m: 'Hip-Hop', z: 'Zum zweiten Mal hier', da: 1, ok: 1, mag: 1, pos: '50% 28%', nah: '50% 24%', bilder: ['mia'], sa: '% bin ich dabei.', song: ['HUMBLE.', 'Kendrick Lamar'],
@@ -34,7 +34,7 @@
   const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   const tag = () => { const e = RH.naechste && RH.naechste(); return e ? TAGE[new Date(e.iso + 'T12:00').getDay()] : 'Samstag'; };
   const mitTag = t => t.replace(/%/g, tag());
-  const HALLEN = ['Alle', 'Arena', 'Latino', 'Velvet', 'Golden Club', 'Tutti Frutti'];
+  const HALLEN = ['Alle', 'Arena', 'Cuba Garden', 'Latino', 'Velvet', 'Golden Club', 'Tutti Frutti'];
   const person = id => LEUTE.find(p => p.id === id);
   const er = p => (p.g === 'm' ? { wer: 'Er', ihm: 'ihm', ihn: 'ihn' } : { wer: 'Sie', ihm: 'ihr', ihn: 'sie' });
   const kopf = (id, cls = 'av') => `<img class="${cls}" src="img/f-${id}.webp" alt="">`;
@@ -55,7 +55,7 @@
   const stapel = (schon = weg()) => {
     const me = RH.ich(), p = profil() || {}, h = store.get('sp_halle', 'Alle');
     return LEUTE.filter(x => !(me && me.demo && x.id === 'mia') && !schon.includes(x.id) && !store.get('sp_block', []).includes(x.id)
-      && (h === 'Alle' || x.h === h) && (!p.sucht || p.sucht === 'alle' || x.g === p.sucht));
+      && (h === 'Alle' || x.h === h || (h === 'Cuba Garden' && x.drauss)) && (!p.sucht || p.sucht === 'alle' || x.g === p.sucht));
   };
   V.spotted = () => `<div class="si"><img src="img/login.webp" alt=""><div class="si__in"><p class="kick">Neu · freiwillig · ab 18</p><h1>Wer war<br>das denn?</h1>
       <p>Finde die Person wieder, die dir gestern an der Bar aufgefallen ist. Du siehst nur Leute, die wirklich im Rush Hour waren.</p>
@@ -71,7 +71,7 @@
   const chat = id => store.get('chat_' + id, []);
   const sag = (id, m) => { store.set('chat_' + id, [...chat(id), { ...m, z: uhr() }].slice(-60)); const c = $('#chat'); if (c && c.dataset.id === id) { c.innerHTML = blasen(id); c.scrollTop = c.scrollHeight; } };
   /* „Später antworten“ beim Treffer: Die Frage wartet oben im Chat */
-  const offeneFrage = id => { if (!store.get('sp_frage', []).includes(id)) return ''; const f = person(id).t; return `<div class="ch__fr"><small>${esc(f[0])}</small><div class="ch__fz">${[0, 1].map(n => `<button data-spfr="${id}:${n}">${esc(f[n + 1])}</button>`).join('')}</div></div>`; };
+  const offeneFrage = id => { if (!store.get('sp_frage', []).includes(id)) return ''; const f = person(id).t; return `<div class="ch__fr"><small>Frage an euch beide: ${esc(f[0])}</small><div class="ch__fz">${[0, 1].map(n => `<button data-spfr="${id}:${n}">${esc(f[n + 1])}</button>`).join('')}</div></div>`; };
   const blasen = id => `<p class="ch__d">Beispielchat, es wird nichts gesendet</p>` + offeneFrage(id) + chat(id).map(m => m.fr ? `<div class="ch__fr"><small>${esc(m.k)}</small><p><img class="av" src="${RH.bild()}" alt=""><span>Du: <b>${esc(m.du)}</b></span></p><p>${kopf(id)}<span>${person(id).n}: <b>${esc(m.sie)}</b></span></p></div>` : `<p class="bl${m.ich ? ' bl--i' : ''}${m.k ? ' bl--k' : ''}">${m.k ? `<b>${esc(m.k)}</b>` : ''}${esc(m.t)}<small>${m.z}</small></p>`).join('');
   const ANT = { jonas: ['Ha, ich wusste es. Bist du noch da?', 'Bin vorne links, komm rüber.', 'Geil, bis gleich.'], sara: ['Hi! Du warst das neben dem DJ, oder?', 'Wir sind im Velvet, zweite Lounge.', 'Okay, ich warte auf dich.'], lea: ['Na endlich schreibt mal wer.', 'Tanzt du überhaupt?', 'Dann Latino, in fünf Minuten.'], emma: ['Hey, warst du Samstag auch da?', 'Nächste Woche bin ich wieder im Rush.', 'Dann sehen wir uns da.'], mia: ['Hi du.', 'Ich steh an der Bar.', 'Bis gleich.'], noah: ['Yo, alles gut?', 'Bin nächsten Samstag wieder da.', 'Passt.'], tim: ['Hey, danke fürs Schreiben.', 'Golden Club, Lounge 4.', 'Alles klar.'] };
   const antworte = (id, t, ms = 1700) => { const c = $('#chat'); if (c && c.dataset.id === id) { c.insertAdjacentHTML('beforeend', '<p class="bl bl--w" aria-label="schreibt"><i></i><i></i><i></i></p>'); c.scrollTop = c.scrollHeight; }
@@ -87,15 +87,26 @@
       <button class="b b--wide" data-sprofil>Mein Spotted-Profil</button>`); };
 
   /* Anstupsen mit Frage */
-  const FRAGEN = p => !p.hier ? [[`${tag()} dabei?`, 'Ich bin ab 23 Uhr da'], ['Erste Runde?', 'Treffpunkt Bar ' + p.h], ['Zusammen hin?', 'Im Gratis-Bus'], ['Dein Song?', 'Ich merk ihn mir']] : [['Tanzfläche?', p.h + ', vorne links'], ['An die Bar?', 'Ich steh schon da'], ['Kurz raus?', 'Luft schnappen'], ['Foto zusammen?', 'An der Fotowand']];
-  const heute = () => new Date().toDateString();
+  const FRAGEN = p => !p.hier ? [[`${tag()} dabei?`, 'Ich bin ab 23 Uhr da'], ['Erste Runde?', 'Treffpunkt Bar ' + p.h], ['Zusammen hin?', 'Im Gratis-Bus'], ['Treffen wir uns?', 'An der Garderobe']] : [['Tanzfläche?', p.h + ', vorne links'], ['An die Bar?', 'Ich steh schon da'], ['Kurz raus?', 'In den Cuba Garden'], ['Foto zusammen?', 'An der Fotowand']];
+  /* Ein Tag geht bis 6 Uhr morgens, damit eine Partynacht als eine Nacht zählt */
+  const heute = () => new Date(Date.now() - 216e5).toDateString();
+  /* Ein Stups am Tag ist frei, mehr gibt es als Guthaben. Preise kommen aus der Verwaltung, bis dahin Beispiele. */
+  const frei = () => store.get('stups_frei', '') !== heute(), guthaben = () => store.get('stups_gut', 0);
+  const PAKETE = () => { let l; try { l = JSON.parse(localStorage.rh_system || '{}').stupse; } catch { /* Vorschlagspreise */ } return (l || [{ n: 5, eur: 1.99 }, { n: 15, eur: 4.99 }, { n: 40, eur: 9.99 }]).filter(x => x.an !== false); };
+  const stand = () => { const g = guthaben(), v = `${g} ${g === 1 ? 'Stups' : 'Stupse'} im Guthaben`; return frei() ? `<b>1 Stups frei</b>${g ? ' + ' + v : ' für heute'}` : g ? `<b>${v}</b>` : '<b>Freier Stups ist weg</b>'; };
+  const standNeu = () => { const s = $('.stp__g span'); if (s) s.innerHTML = stand(); };
+  let paket = 1;
+  function laden() { if (!RH.ich()) return RH.anmelden(); const l = PAKETE(); if (!l.length) return toast('Gerade gibt es keine Stupse zu kaufen. Morgen hast du wieder einen frei.'); paket = Math.min(paket, l.length - 1);
+    RH.open(`<p class="kick">Mehr Stupse</p><h2 class="sh__t">${frei() ? 'Einer ist frei' : 'Weiter stupsen'}</h2><p class="sh__p">Jeden Tag hast du einen Stups frei. Gekaufte Stupse verfallen nicht.</p>
+      <div class="pk" role="radiogroup" aria-label="Paket">${l.map((x, i) => `<button role="radio" aria-checked="${i === paket}" data-pk="${i}"><b>${x.n}</b><span>Stupse</span><em>${eur(+x.eur)}*</em></button>`).join('')}</div>
+      <button class="b b--red b--wide" data-pkzahl>${eur(+l[paket].eur)} bezahlen</button><p class="fine">* Beispielpreise, die echten legt der Club fest. Vorschau: Es wird nichts abgebucht.</p>`); }
   function stups(id) { if (!RH.ich()) return RH.anmelden(); const p = person(id), g = store.get('stups', {});
-    if (g[id] === heute()) return toast(`${p.n} hast du heute schon angestupst. Einmal pro Tag.`);
+    if (store.get('stups_nein', {})[id] === heute()) return toast(`${p.n} möchte heute nicht. Morgen geht es wieder.`);
     voll(`<div class="fx fx--s"><img class="stp__b" src="img/${p.bilder[0]}.webp" alt="${p.n}" style="object-position:${p.pos}"><button class="fx__x" data-zurueck aria-label="Schließen">${ic('x')}</button>
-      <div class="stp"><h1 class="fx__t">Stups ${p.n}<br>an mit</h1>${FRAGEN(p).map((f, i) => `<button class="stp__f" data-stups="${id}:${i}"><span><b>${f[0]}</b><small>${esc(f[1])}</small></span>${ic('poke')}</button>`).join('')}<p class="fine">Höchstens ein Stups pro Person und Tag.</p></div></div>`); }
-  function stupsen(id, i, btn) { const p = person(id), f = FRAGEN(p)[i]; store.set('stups', { ...store.get('stups', {}), [id]: heute() }); merke('stups', { an: p.n, frage: f[0] });
+      <div class="stp"><h1 class="fx__t">Stups ${p.n}<br>an mit</h1>${FRAGEN(p).map((f, i) => `<button class="stp__f" data-stups="${id}:${i}"><span><b>${f[0]}</b><small>${esc(f[1])}</small></span>${ic('poke')}</button>`).join('')}<div class="stp__g"><span>${stand()}</span><button data-stkauf>Mehr Stupse</button></div><p class="fine">Sagt jemand „Heute nicht“, ist für heute Schluss.</p></div></div>`); }
+  function stupsen(id, i, btn) { const p = person(id), f = FRAGEN(p)[i]; if (btn.closest('.stp').dataset.weg) return; if (frei()) store.set('stups_frei', heute()); else if (guthaben() > 0) store.set('stups_gut', guthaben() - 1); else return laden(); btn.closest('.stp').dataset.weg = 1; standNeu(); store.set('stups', { ...store.get('stups', {}), [id]: heute() }); merke('stups', { an: p.n, frage: f[0] });
     btn.classList.add('ist-weg'); navigator.vibrate?.(60); document.querySelector('.stp__b').classList.add('wackelt');
-    setTimeout(() => { zu(); toast(`Stups ist raus. ${p.n} sieht: ${f[0]}`); setTimeout(() => { if (p.mag) { verbinden(p); sag(id, { ich: 1, k: 'Angestupst', t: f[0] }); sag(id, { t: 'Komme.' }); banner(id, `${p.n}: Komme.`, `Antwort auf „${f[0]}“`, () => oeffne(id)); neu(); } else banner(id, `${p.n}: Heute nicht`, 'Kein Problem, vielleicht nächsten Samstag.'); }, 2600); }, 900); }
+    setTimeout(() => { zu(); toast(`Stups ist raus. ${p.n} sieht: ${f[0]}`); setTimeout(() => { if (p.mag) { verbinden(p); sag(id, { ich: 1, k: 'Angestupst', t: f[0] }); sag(id, { t: 'Komme.' }); banner(id, `${p.n}: Komme.`, `Antwort auf „${f[0]}“`, () => oeffne(id)); neu(); } else { store.set('stups_nein', { ...store.get('stups_nein', {}), [id]: heute() }); banner(id, `${p.n}: Heute nicht`, 'Kein Problem, vielleicht nächsten Samstag.'); } }, 2600); }, 900); }
   function gestupst(id) { const p = person(id); voll(`<div class="fx fx--rot"><div class="fx__o"><p>${p.n} fragt</p><h1 class="fx__t fx__t--g">Tanzfläche?</h1><img class="fx__f" src="img/arenahoch.webp" alt="Die Tanzfläche in der Arena"><div class="zl">${kopf(id)}<span>${p.h}, vorne links</span></div></div>
       <div class="fx__u"><button class="b b--w b--wide" data-stant="${id}:Komme.">Komme</button><button class="b b--wide b--hell" data-stant="${id}:In zehn Minuten.">In zehn Minuten</button><button class="lk" data-stant="${id}:">Heute nicht</button></div></div>`); }
 
@@ -131,7 +142,7 @@
     voll(`<div class="fx fx--bar fx--prost"><img class="fx__bg" src="img/barhoch.webp" alt=""><div class="fx__o"><h1 class="fx__t fx__t--g">Prost.</h1><p>Du und ${p.n}, ihr seid jetzt verbunden. Holt es euch zusammen ab?</p>
       <div class="bon"><p class="kick">Treffpunkt</p><h2>Bar ${p.h}</h2><div class="zeiten" role="radiogroup" aria-label="Uhrzeit">${z.map((x, i) => `<button role="radio" aria-checked="${i === t}" data-zeit="${x}">${x}</button>`).join('')}</div>${RH.qr(id + was)}<p class="mono">${esc(was)} · ${p.hier ? 'heute bis 05:00' : '30 Tage gültig'}<br>ab 18 mit Ausweis</p></div>
       <button class="b b--red b--wide" data-um="${id}">Um ${z[t]} treffen</button><button class="b b--wide b--hell" data-zu>Lieber allein abholen</button></div></div>`); }
-  function treffpunkt(id) { const p = person(id); RH.open(`<p class="kick">Treffpunkt mit ${p.n}</p><h2 class="sh__t">Wo und wann?</h2><form class="f" data-tp="${id}"><label>Ort<select name="o"><option>Bar ${p.h}</option><option>Tanzfläche ${p.h}</option><option>Fotowand</option><option>Garderobe</option><option>Raucherbereich</option></select></label><label>Uhrzeit<select name="z">${[10, ...spaeter].map(m => `<option>${uhr(m)}</option>`).join('')}</select></label><button class="b b--red b--wide">Vorschlagen</button></form>`); }
+  function treffpunkt(id) { const p = person(id); RH.open(`<p class="kick">Treffpunkt mit ${p.n}</p><h2 class="sh__t">Wo und wann?</h2><form class="f" data-tp="${id}"><label>Ort<select name="o"><option>Bar ${p.h}</option><option>Tanzfläche ${p.h}</option><option>Fotowand</option><option>Garderobe</option><option>Cuba Garden</option></select></label><label>Uhrzeit<select name="z">${[10, ...spaeter].map(m => `<option>${uhr(m)}</option>`).join('')}</select></label><button class="b b--red b--wide">Vorschlagen</button></form>`); }
 
   /* Eigenes Profil: freiwillig, mit Selfie bestätigt */
   function profilBlatt() { if (!RH.ich()) return RH.anmelden(); const p = profil() || {}, me = RH.ich();
@@ -160,6 +171,9 @@
     if (b = q('[data-spst]')) return stups(da(b.dataset.spst));
     if (b = q('[data-samml]')) return RH.ich() || b.dataset.samml !== 'ich' ? sammlung(b.dataset.samml) : RH.anmelden();
     if (b = q('[data-spgl]')) { RH.close(); return theke(da(b.dataset.spgl)); }
+    if (q('[data-stkauf]')) return laden();
+    if (b = q('[data-pk]')) { paket = +b.dataset.pk; document.querySelectorAll('[data-pk]').forEach(x => x.setAttribute('aria-checked', x === b)); $('[data-pkzahl]').textContent = `${eur(+PAKETE()[paket].eur)} bezahlen`; return navigator.vibrate?.(8); }
+    if (q('[data-pkzahl]')) { const x = PAKETE()[paket]; store.set('stups_gut', guthaben() + x.n); merke('stupskauf', { was: `${x.n} Stupse`, eur: +x.eur }); RH.close(); standNeu(); navigator.vibrate?.([12, 40, 12]); return toast(`${x.n} Stupse sind drauf. Du hast jetzt ${guthaben()}.`); }
     if (b = q('[data-stups]')) { const [id, i] = b.dataset.stups.split(':'); return stupsen(id, +i, b); }
     if (b = q('[data-stant]')) { const [id, t] = b.dataset.stant.split(':'); zu(); if (!t) return toast('Okay, wir sagen es nett weiter.'); verbinden(person(id)); sag(id, { k: 'Hat dich angestupst', t: 'Tanzfläche?' }); sag(id, { ich: 1, t }); neu(); return oeffne(id); }
     if (q('[data-ruber]')) return zahlen();

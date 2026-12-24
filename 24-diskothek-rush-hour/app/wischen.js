@@ -260,7 +260,7 @@
   function treff(p) {
     verbinden(p); if (beantwortet(p.id)) return sp.oeffne(p.id); frageOffen(p.id); const f = p.t, B = APP.offsetWidth, HO = APP.offsetHeight;
     voll(`<div class="w-tr"><div class="w-tr__r"></div><div class="w-tr__i"><div class="w-tr__f"><figure><img src="${ichBild()}" alt="Du" style="object-position:50% 28%"></figure><figure><img src="img/${p.bilder[0]}.webp" alt="${p.n}" style="object-position:${p.nah}"></figure></div>
-      <div class="w-tr__u"><h1>Ihr passt.</h1><p>${esc(f[0])}</p><div class="w-zwei">${[0, 1].map(n => `<button class="b w-tr__a" data-trant="${n}"><span>${esc(f[n + 1])}</span></button>`).join('')}</div><button class="lk" data-zu data-spsp="${p.n}">Später antworten</button></div></div></div>`);
+      <div class="w-tr__u"><h1>Ihr passt.</h1><small class="w-tr__k">Eine Frage an euch beide</small><p>${esc(f[0])}</p><div class="w-zwei">${[0, 1].map(n => `<button class="b w-tr__a" data-trant="${n}"><span>${esc(f[n + 1])}</span></button>`).join('')}</div><small class="w-tr__h">Tipp deine Antwort an. Danach siehst du, was ${p.n} sagt.</small><button class="lk" data-zu data-spsp="${p.n}">Später antworten</button></div></div></div>`);
     const t = $('.w-tr'), [l, r] = t.querySelectorAll('figure'), ti = t.querySelector('h1'), innen = t.querySelector('.w-tr__i'), rot = t.querySelector('.w-tr__r'), u = [...t.querySelectorAll('.w-tr__u > :not(h1)')]; let knall = false;
     feder({ s: 0 }, w => { rot.style.transform = `scaleY(${w.s})`; }, 200, 28).ziel({ s: 1 });
     const ruettel = feder({ x: 0, y: 0 }, w => { innen.style.transform = `translate3d(${w.x}px, ${w.y}px, 0)`; }, 900, 22), titel = feder({ s: 2.1, o: 0 }, w => { ti.style.transform = `scale(${w.s}) rotate(-3deg)`; ti.style.opacity = klemm(w.o); }, 420, 22);
@@ -271,7 +271,7 @@
       titel.ziel({ s: 1, o: 1 }); u.forEach((e, n) => spaeter(260 + n * 110, () => { feder({ y: 26, o: 0 }, q => { e.style.opacity = klemm(q.o); e.style.transform = `translateY(${q.y}px)`; }, 260, 24).ziel({ y: 0, o: 1 }); }));
     }, 190, 19); spaeter(170, () => stoss.ziel({ x: 0, r: 0 }, { tempo: { x: -500 } }));
     t.addEventListener('click', e => { const a = e.target.closest('[data-trant]'); if (!a || t.dataset.fertig) return; t.dataset.fertig = 1; vib(14); const n = +a.dataset.trant, wahl = t.querySelectorAll('.w-tr__a'), ihr = f[3];
-      a.classList.add('ist-ich'); a.insertAdjacentHTML('beforeend', `<img class="av" src="${RH.bild()}" alt="">`); t.querySelector('.lk').style.visibility = 'hidden'; antwort(p.id, n);
+      a.classList.add('ist-ich'); a.insertAdjacentHTML('beforeend', `<img class="av" src="${RH.bild()}" alt="">`); t.querySelector('.lk').style.visibility = t.querySelector('.w-tr__h').style.visibility = 'hidden'; antwort(p.id, n);
       spaeter(850, () => { if (!t.isConnected) return; wahl[ihr].insertAdjacentHTML('beforeend', kopf(p.id)); wahl[ihr].classList.add('ist-sie'); vib(12); t.querySelector('.w-tr__u > p').textContent = n === ihr ? `${p.n} sagt das auch.` : `${p.n} sagt: ${f[ihr + 1]}.`; });
       spaeter(2100, () => { if (!t.isConnected || !$('#full').classList.contains('is-on')) return; sp.oeffne(p.id); antworte(p.id, p.r[n], 1300); }); });
   }

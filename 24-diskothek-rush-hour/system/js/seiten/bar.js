@@ -19,10 +19,11 @@ function gaben() {
 
 export function getraenke(el) {
   let filter = 'alle';
-  el.innerHTML = `${reiter('bar', R)}<div class="bar"><section class="kasten bar__preise"><h2>Was es kostet</h2><ul class="preise"></ul><p class="klein">Preise mit Stern sind Beispiele, die echten legt der Club fest. Eine Änderung gilt sofort in der App.</p></section>
+  el.innerHTML = `${reiter('bar', R)}<div class="bar"><section class="kasten bar__preise"><h2>Was es kostet</h2><ul class="preise"></ul><p class="klein">Preise mit Stern sind Beispiele, die echten legt der Club fest. Eine Änderung gilt sofort in der App.</p><h2 class="bar__st">Stupse nachkaufen</h2><ul class="preise preise--st"></ul><p class="klein">Ein Stups am Tag ist für jeden frei. Wer mehr will, kauft ein Paket.</p></section>
     <div class="bar__stapel"><ul class="summen"></ul><section class="kasten"><div class="kasten__kopf"><h2>Verschickte Cheers</h2><div class="reiter reiter--k" role="group" aria-label="Filter"></div></div><ul class="tafel tafel--g"></ul><p class="klein">30 Tage nicht abgeholt oder abgelehnt: Das Geld geht zurück.</p></section></div></div>`;
 
   const zeigePreise = () => {
+    $('.preise--st', el).innerHTML = sys.lies('stupse').map(g => `<li><span class="preise__n"><b>${g.n} Stupse</b></span><label class="preise__ein"><input class="ein" type="text" inputmode="decimal" value="${g.eur.toFixed(2).replace('.', ',')}" data-paket="${g.id}" aria-label="Preis für ${g.n} Stupse in Euro"><span>€*</span></label><label class="schalter schalter--solo"><input type="checkbox" role="switch" ${g.an ? 'checked' : ''} data-pan="${g.id}" aria-label="${g.n} Stupse in der App anbieten"><i></i></label></li>`).join('');
     $('.preise', el).innerHTML = sys.lies('getraenke').map((g, i) => `<li><span class="preise__n"><b>${esc(g.t)}</b><small>Stufe ${i + 1}</small></span>${g.fest
       ? `<span class="preise__fest">${euro(g.eur)}${ic('schloss')}<span>steht fest</span></span>`
       : `<label class="preise__ein"><input class="ein" type="text" inputmode="decimal" value="${g.eur.toFixed(2).replace('.', ',')}" data-preis="${g.id}" aria-label="Preis ${esc(g.t)} in Euro"><span>€${g.bsp ? '*' : ''}</span></label><label class="schalter schalter--solo"><input type="checkbox" role="switch" ${g.an ? 'checked' : ''} data-an="${g.id}" aria-label="${esc(g.t)} in der App anbieten"><i></i></label>`}</li>`).join('');
@@ -47,7 +48,13 @@ export function getraenke(el) {
     hinweis(st === 'zurueck' ? `${euro(g.eur)} gehen zurück an ${g.von}.` : `${g.t} ist abgeholt.`, () => setzen(id, 'offen'));
   });
   el.addEventListener('change', e => {
-    const { preis, an } = e.target.dataset;
+    const { preis, an, paket, pan } = e.target.dataset;
+    if (pan) { sys.aendere('stupse', pan, { an: e.target.checked }); hinweis(`Paket ist in der App ${e.target.checked ? 'wieder zu haben' : 'ausgeschaltet'}.`); }
+    if (paket) {
+      const w = parseFloat(e.target.value.replace(',', '.')), g = sys.lies('stupse').find(x => x.id === paket);
+      if (!(w >= .5 && w <= 100)) { e.target.value = g.eur.toFixed(2).replace('.', ','); return hinweis('Bitte einen Preis zwischen 0,50 und 100 Euro eintragen.'); }
+      sys.aendere('stupse', paket, { eur: w }); hinweis(`${g.n} Stupse kosten jetzt ${euro(w)}.`);
+    }
     if (an) { sys.aendere('getraenke', an, { an: e.target.checked }); const g = sys.lies('getraenke').find(x => x.id === an); hinweis(`${g.t} ist in der App ${g.an ? 'wieder zu haben' : 'ausgeschaltet'}.`); }
     if (preis) {
       const w = parseFloat(e.target.value.replace(',', '.')), g = sys.lies('getraenke').find(x => x.id === preis);

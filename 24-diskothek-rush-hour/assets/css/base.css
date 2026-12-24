@@ -215,3 +215,8 @@ html.is-arriving body { opacity: 1; }
   html body .tcs .pick.tc__go { font-size: 14px; }
   html body :is(.foot li a, .rs h2 a) { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
 }
+
+/* Zurück zur App */
+.zurapp { position: fixed; z-index: 88; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 16px; background: var(--ink); color: var(--bg); font: 600 15px var(--mono); text-decoration: none; border: 1px solid rgb(241 238 232 / .35); }
+.zurapp:hover, .zurapp:focus-visible { background: var(--or); color: #fff; }
+@media (max-width: 1080px) { .zurapp { z-index: 91; bottom: auto; right: 66px; top: calc(env(safe-area-inset-top) + (var(--nav-h) - 44px) / 2); min-height: 44px; padding: 0 12px; } }

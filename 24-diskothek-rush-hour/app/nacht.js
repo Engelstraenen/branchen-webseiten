@@ -6,6 +6,7 @@
   const CLUB = [51.5210, 7.4878], SCHLUSS = 5;
   const RAUM = [
     { id: 'arena', n: 'Arena', m: 'Hip-Hop · Afrobeats', z: 64, b: 'arena', l: ['jonas', 'emma', 'tim', 'lea', 'noah', 'sara'], t: [['emma', 'Wer kommt gleich nach vorne?'], ['noah', 'Bar links ist gerade leer.'], ['lea', 'Welcher Song war das eben?'], ['tim', 'Longdrink', 'lea']] },
+    { id: 'biergarten', n: 'Cuba Garden', m: 'Biergarten · Rauchen · Essen', z: 52, b: 'biergarten', l: ['emma', 'noah', 'jonas', 'sara'], t: [['noah', 'Wer steht auch am Essen an?'], ['emma', 'Hat jemand Feuer?'], ['jonas', 'Hinten links ist noch Platz.']] },
     { id: 'velvet', n: 'Velvet', m: 'Latin · Old School', z: 38, b: 'luxor', l: ['sara', 'noah', 'emma'], t: [['sara', 'Zweite Lounge, wir haben noch Platz.'], ['noah', 'Bin in zwei Minuten da.']] },
     { id: 'latino', n: 'Latino', m: 'Reggaeton', z: 41, b: 'latino', l: ['lea', 'jonas', 'sara'], t: [['lea', 'Tanzt hier eigentlich jemand Bachata?'], ['jonas', 'Ich kann es versuchen.']] },
     { id: 'golden', n: 'Golden Club', m: 'Russian · House', z: 27, b: 'golden-club', l: ['tim', 'emma'], t: [['tim', 'Der DJ spielt gerade nur Klassiker.']] },
@@ -48,10 +49,12 @@
   const block = () => store.get('sp_block', []), da = r => r.l.filter(x => !block().includes(x));
   let akt = null;
   function malen() { const l = $('#nc-l'); if (!l || !akt) return; l.innerHTML = text(akt).filter(m => !block().includes(m.w)).map(zeile).join(''); l.scrollTop = l.scrollHeight; }
-  function offen(id) { const r = raum(id); akt = id; store.set('nc_raum', id); neu(); merke('nightchat', { area: r.n });
+  function offen(id) { const r = raum(id), war = akt; akt = id; store.set('nc_raum', id); neu(); if (war !== id) merke('nightchat', { area: r.n });
     voll(`<div class="nz"><header><img src="../assets/img/floor/${r.b}.webp" alt=""><button data-ncraus aria-label="Zurück zu den Areas">${ic('back')}</button><h1>${r.n}</h1><span>${r.z} Leute hier</span></header>
       <div class="nz__p">${da(r).map(x => `<button data-ncp="${x}">${sp.kopf(x)}<b>${sp.person(x).n}</b></button>`).join('')}</div><ul class="nz__l" id="nc-l" aria-live="polite"></ul>
       <form class="tx" data-nctx><input name="t" maxlength="160" placeholder="An alle in der Area …" aria-label="Nachricht an alle in ${r.n}" autocomplete="off"><button aria-label="Senden">${ic('send')}</button></form></div>`); malen(); }
+  /* Wer aus dem Raum heraus stupst oder ein Cheers schickt, steht danach wieder im Raum */
+  new MutationObserver(() => setTimeout(() => { if (akt && !$('#full').classList.contains('is-on') && RH.wo() === 'spotted' && !$('#sheet').classList.contains('is-on')) offen(akt); }, 0)).observe($('#full'), { attributes: true, attributeFilter: ['class'] });
   const dazu = (id, m) => { store.set('nc_' + id, [...store.get('nc_' + id, []), m].slice(-40)); if (akt === id) malen(); };
   function wer(id) { const p = sp.person(id), r = raum(akt);
     voll(`<div class="np"><img src="img/${p.bilder[0]}.webp" alt="${p.n}" style="object-position:${p.pos}"><header><button data-ncback aria-label="Zurück in den Raum">${ic('back')}</button><button data-schutz="${id}" aria-label="Melden oder blockieren">${ic('shield')}</button></header>

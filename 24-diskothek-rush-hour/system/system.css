@@ -662,3 +662,5 @@ dialog::backdrop { background: rgb(18 17 18 / .55); animation: blende .2s; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.bar__st { margin-top: 32px; }

@@ -3,7 +3,7 @@ import { $, $$, esc, zahl, hochzaehlen, tippZeigen, tippWeg } from '../kern.js';
 import { STAT } from '../daten.js';
 
 const zaehler = () => RHCMS.log().reduce((m, l) => (m[l.typ] = (m[l.typ] || 0) + 1, m), {});
-const NAMEN = { anmeldung: ['Anmeldung', 'Anmeldungen'], profilbild: ['Profilbild', 'Profilbilder'], spotted: ['Spotted-Profil', 'Spotted-Profile'], like: ['Like', 'Likes'], treffer: ['Treffer', 'Treffer'], chat: ['Nachricht', 'Nachrichten'], stups: ['Stups', 'Stupse'], getraenk: ['Cheers', 'Cheers'], kommentar: ['Kommentar', 'Kommentare'], markiert: ['Markierung', 'Markierungen'], geteilt: ['Foto geteilt', 'Fotos geteilt'], coupon: ['Coupon', 'Coupons'] };
+const NAMEN = { anmeldung: ['Anmeldung', 'Anmeldungen'], profilbild: ['Profilbild', 'Profilbilder'], spotted: ['Spotted-Profil', 'Spotted-Profile'], like: ['Like', 'Likes'], treffer: ['Treffer', 'Treffer'], chat: ['Nachricht', 'Nachrichten'], stups: ['Stups', 'Stupse'], stupskauf: ['Stups-Paket', 'Stups-Pakete'], getraenk: ['Cheers', 'Cheers'], kommentar: ['Kommentar', 'Kommentare'], markiert: ['Markierung', 'Markierungen'], geteilt: ['Foto geteilt', 'Fotos geteilt'], coupon: ['Coupon', 'Coupons'] };
 const anteil = (a, b) => (a / b * 100).toLocaleString('de-DE', { maximumFractionDigits: a / b < .1 ? 1 : 0 }) + ' %';
 
 const balken = (l, max, satz) => `<ul class="balken">${l.map(([t, n], i) => `<li tabindex="0" data-tipp="${esc(t)}|${zahl(n)}|${satz(n, i)}"><span>${t}</span><i><i data-marke class="${i ? '' : 'x'}" style="width:${Math.max(1, n / max * 100)}%"></i></i><b data-zahl="${n}">${zahl(n)}</b></li>`).join('')}</ul>`;

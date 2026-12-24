@@ -6,7 +6,7 @@ export const REIHEN = [
   ['special', 'Große Nächte'], ['asia', 'Asia Night'], ['pop', 'Pop Girls Night'], ['techno', 'Techno'], ['student', 'Ersti & Abi Rush'],
 ];
 export const FOLGER = { afro: 2310, russian: 1740, latin: 1420, ladies: 1985, live: 1260, special: 3105, asia: 388, pop: 462, techno: 540, student: 911 };
-export const HALLEN = ['Arena', 'Arena OG', 'Golden Club', 'Velvet', 'Latino', 'Tutti Frutti'];
+export const HALLEN = ['Arena', 'Arena OG', 'Golden Club', 'Velvet', 'Latino', 'Tutti Frutti', 'Cuba Garden'];
 export const FUER = [['alle', 'Alle'], ['geburtstag', 'Geburtstag'], ['besuche5', '5 Besuche'], ['langeweg', 'Lange weg']];
 export const CLIPS = [
   ['c1', 'Einlass und Treppe'], ['nacht', 'Die Nacht'], ['hall-arena', 'Arena'], ['hall-golden-club', 'Golden Club'],
@@ -39,6 +39,8 @@ export const START = {
     { id: 'longdrink', t: 'Longdrink', eur: 8.5, bsp: true, an: true },
     { id: 'cocktail', t: 'Cocktail', eur: 10, bsp: true, an: true },
   ],
+  /* Pakete zum Nachkaufen, ein Stups am Tag ist immer frei */
+  stupse: [{ id: 'p5', n: 5, eur: 1.99, an: true }, { id: 'p15', n: 15, eur: 4.99, an: true }, { id: 'p40', n: 40, eur: 9.99, an: true }],
   gaben: [
     { id: 'g1', zeit: '01:12', von: 'Jonas', vonF: 'jonas', an: 'Mia', anF: 'mia', t: 'Longdrink', eur: 8.5, st: 'offen', ort: 'Treffpunkt Bar Arena, 01:30' },
     { id: 'g2', zeit: '01:04', von: 'Tim', vonF: 'tim', an: 'Sara', anF: 'sara', t: 'Shot', eur: 2.5, st: 'offen', ort: 'holt allein ab' },

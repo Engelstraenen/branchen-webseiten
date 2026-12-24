@@ -46,6 +46,7 @@
     { no: '05', lvl: 'UG', n: 'Latino', mus: 'Reggaeton · Latin', img: 'latino.webp', post: 'hall-latino-poster-m.webp', hall: 'latino', page: 'latino.html', acc: '#d4876c' },
     { no: '06', lvl: 'UG', n: 'Tutti Frutti', mus: 'Musikrichtung folgt', img: 'tutti-frutti.webp', post: 'hall-tutti-frutti-poster-m.webp', hall: '', page: 'tutti-frutti.html', acc: '#f2a33a' },
     { no: '07', lvl: 'OG · VIP', n: 'Golden Club', mus: 'Russian · Charts · House', img: 'golden-club.webp', post: 'hall-golden-club-poster-m.webp', hall: 'golden-club', page: 'golden-club.html', acc: '#c9a44c' },
+    { no: '08', lvl: 'Draußen', n: 'Cuba Garden', mus: 'Biergarten · Drinks · Essen', img: 'biergarten.webp', post: '', hall: '', page: '', acc: '#f0b060' },
   ];
   const MEMBERS = ['tische', 'bus', 'card', 'status'];
   /* Regeln für Tische: stehen vor jeder Anfrage und im Link an die Gruppe */
@@ -109,10 +110,10 @@
           <button class="pt pt--red" data-go="status" data-k="abi"><span class="pt__n">Mit Jahrgangs-Code</span><b>Abi 2027</b><span>${me && me.st && me.st.k === 'abi' ? '✓ ' + esc(me.st.u) : 'Abi Rush, Mottowoche, Aftershow'}</span></button></div>`;
     },
     floors() {
-      return `<div class="v__h"><h1>Floors</h1><small>7 Floors</small></div><p class="lead">Jeden Samstag alle Floors offen. Wähl deinen Sound, dann deinen Tisch.</p>
+      return `<div class="v__h"><h1>Floors</h1><small>7 Floors + Garden</small></div><p class="lead">Jeden Samstag alle Floors offen. Wähl deinen Sound, dann deinen Tisch.</p>
         <ul class="fl">${FLOORS.map(f => `<li><div class="fc" style="--acc:${f.acc}"><img src="../assets/img/floorpage/${f.img}" alt="${f.n}" loading="lazy">
           <div class="fc__top"><span>${f.no} · ${f.lvl}</span><i></i></div>
-          <div class="fc__in"><h2>${f.n}</h2><p>${f.mus}</p><div class="fc__b">${f.hall ? `<button class="b b--red" data-hall="${f.hall}">Tisch wählen</button>` : `<span></span>`}<a class="b" href="../${f.page}">Reinschauen</a></div></div></div></li>`).join('')}</ul>`;
+          <div class="fc__in"><h2>${f.n}</h2><p>${f.mus}</p><div class="fc__b"${f.page ? '' : ' hidden'}>${f.hall ? `<button class="b b--red" data-hall="${f.hall}">Tisch wählen</button>` : `<span></span>`}<a class="b" href="../${f.page}">Reinschauen</a></div></div></div></li>`).join('')}</ul>`;
     },
     events() {
       const only = store.get('evMine', false) && follows().length; const list = only ? D.events.filter(isMine) : D.events;

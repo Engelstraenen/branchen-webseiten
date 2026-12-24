@@ -52,7 +52,7 @@ export const sys = {
 };
 addEventListener('storage', e => { if (e.key === K || e.key === 'rh_book') hoerer.forEach(f => f()); });
 /* Startwerte einmal ablegen, damit die App die Getränkepreise von Anfang an lesen kann */
-if (!alles().getraenke) try { localStorage.setItem(K, JSON.stringify({ ...alles(), getraenke: START.getraenke })); } catch { /* privates Fenster: läuft mit Startwerten */ }
+if (!alles().getraenke || !alles().stupse) try { localStorage.setItem(K, JSON.stringify({ getraenke: START.getraenke, stupse: START.stupse, ...alles() })); } catch { /* privates Fenster: läuft mit Startwerten */ }
 
 /* ---------- Hinweis unten, auf Wunsch mit „Rückgängig“ ---------- */
 let hinweisZeit;
