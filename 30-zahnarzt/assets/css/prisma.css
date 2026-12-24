@@ -1,11 +1,11 @@
-@font-face{font-family:"Albert Sans";src:url(../fonts/albert-sans.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(../fonts/newsreader-display.woff2) format("woff2");font-weight:300;font-display:swap}@font-face{font-family:"Instrument Sans";src:url(../fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--bg:#f3f4f4;--stein:#d5d8da;--stein-tief:#b9bec1;--tinte:#20272b;--leise:#566067;--karte:#f6f7f7;--akzent:#1f8fa3;--akzent-tief:#0f6272;--hauch:#dcebee;--rand:clamp(20px,5vw,92px);--kurve:cubic-bezier(.2,.75,.2,1)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:96px}
-body{margin:0;background:var(--bg);color:var(--tinte);font:400 clamp(1.0625rem,.98rem + .3vw,1.2rem)/1.55 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--tinte);font:400 clamp(1.0625rem,.98rem + .3vw,1.2rem)/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
 img,svg,video{display:block;max-width:100%}a{color:inherit}button,input,select{font:inherit;color:inherit}
-h1,h2{font-weight:450;letter-spacing:-.025em;line-height:1.04;text-wrap:balance;hyphens:manual}
-h1{font-size:clamp(2.7rem,1.5rem + 5.2vw,6.6rem)}h2{font-size:clamp(2.1rem,1.4rem + 2.9vw,4.4rem)}h3{font-weight:550;font-size:1.25em;line-height:1.25}
+h1,h2,.schritt legend,.register b,.stimmen blockquote,.ergebnis output{font-family:"Newsreader",Georgia,serif;font-weight:300}h1,h2{letter-spacing:-.028em;word-spacing:.07em;line-height:1;text-wrap:balance;hyphens:manual}
+h1{font-size:clamp(3rem,1.68rem + 5.8vw,7.4rem)}h2{font-size:clamp(2.35rem,1.55rem + 3.2vw,4.9rem)}h3{font-weight:550;font-size:1.25em;line-height:1.25}
 :focus-visible{outline:3px solid var(--akzent-tief);outline-offset:4px;border-radius:6px}
 .nur-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sprung{position:fixed;left:16px;top:-80px;z-index:99;background:var(--tinte);color:#fff;padding:14px 20px}.sprung:focus{top:16px}
@@ -46,13 +46,13 @@ h1{font-size:clamp(2.7rem,1.5rem + 5.2vw,6.6rem)}h2{font-size:clamp(2.1rem,1.4re
 .auftakt p{margin:24px 0 32px;max-width:25em}.auftakt>*{animation:rein .9s var(--kurve) .08s both}.auftakt>:nth-child(2){animation-delay:.2s}.auftakt>:nth-child(3){animation-delay:.32s}
 @keyframes rein{from{opacity:0;transform:translateY(24px)}}
 .karte{background:var(--karte);border-radius:4px;padding:clamp(24px,2.6vw,48px);box-shadow:0 30px 60px -40px rgba(32,39,43,.5)}
-.karte h2{font-size:clamp(2rem,1.4rem + 1.7vw,3.3rem);margin:12px 0 16px}.karte p{max-width:27em}.karte .knopf{margin-top:26px}
+.karte h2{font-size:clamp(2.25rem,1.55rem + 1.9vw,3.7rem);margin:16px 0 16px}.karte p{max-width:27em}.karte .knopf{margin-top:26px}
 .station{position:absolute;right:var(--rand);top:50%;width:min(39vw,600px);translate:0 -50%;visibility:hidden}.station.an{visibility:visible}
 .anker{position:absolute;width:1px;height:1px}
 
 /* Rechner */
 .rechner{padding:clamp(88px,12vw,190px) var(--rand);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(36px,6vw,120px);align-items:start}
-.rechner h2{margin:12px 0 18px}.rechner-kopf>p{max-width:30em}
+.rechner h2{margin:24px 0 18px}.rechner-kopf>p{max-width:30em}
 .schalter{display:inline-grid;grid-template-columns:1fr 1fr;padding:6px;position:relative}.schalter button{position:relative;z-index:1;background:none;border:0;min-height:54px;min-width:118px;font-weight:550;cursor:pointer;border-radius:99px;transition:color .3s}.schalter button[aria-pressed=true]{color:#fff}
 .schalter .tropfen{position:absolute;inset:6px 50% 6px 6px;border-radius:99px;transition:left .42s var(--kurve),right .55s var(--kurve);background:linear-gradient(180deg,#2c93a5,#0f6272 55%,#1d8193);box-shadow:inset 0 2px 3px rgba(255,255,255,.75),inset 0 -5px 8px rgba(190,240,248,.55),0 8px 16px -8px rgba(15,98,114,.9)}.schalter.rechts .tropfen{left:50%;right:6px;transition:left .55s var(--kurve),right .42s var(--kurve)}
 .wahl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.wahl label{position:relative}.wahl input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}.wahl span{display:flex;align-items:center;min-height:50px;padding:0 19px;border:1px solid var(--stein-tief);border-radius:4px;background:#fff}.wahl input:checked+span{border-color:var(--akzent-tief);box-shadow:inset 0 0 0 1px var(--akzent-tief);color:var(--akzent-tief);font-weight:600}.wahl input:focus-visible+span{outline:3px solid var(--akzent-tief);outline-offset:3px}
@@ -60,14 +60,14 @@ h1{font-size:clamp(2.7rem,1.5rem + 5.2vw,6.6rem)}h2{font-size:clamp(2.1rem,1.4re
 .regler{position:relative;height:60px;margin-top:10px}.regler input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;z-index:3}.schiene{position:absolute;left:0;right:0;top:24px;height:12px;border-radius:9px;background:linear-gradient(90deg,var(--akzent) var(--f,0%),var(--stein) var(--f,0%));box-shadow:inset 0 1px 2px rgba(30,50,60,.3)}
 .knauf{position:absolute;top:4px;left:calc((100% - 52px)*var(--k,0));width:52px;height:52px;pointer-events:none;transition:left .3s var(--kurve)}.regler input:focus-visible~.knauf{outline:3px solid var(--akzent-tief);outline-offset:3px}
 .regler-text{display:flex;justify-content:space-between;gap:16px;font-size:1rem}.regler-text span:last-child{text-align:right}
-.ergebnis{background:var(--hauch);padding:clamp(26px,3.200vw,56px);border-radius:4px;position:sticky;top:112px}.ergebnis output{display:block;font-size:clamp(3.6rem,2rem + 5.500vw,7.500rem);line-height:1;letter-spacing:-.045em;color:var(--akzent-tief);font-weight:500;font-variant-numeric:tabular-nums;margin:12px 0 26px}
+.ergebnis{background:var(--hauch);padding:clamp(26px,3.200vw,56px);border-radius:4px;position:sticky;top:112px}.ergebnis output{display:block;font-size:clamp(3.6rem,2rem + 5.500vw,7.500rem);line-height:1;letter-spacing:-.02em;color:var(--akzent-tief);font-variant-numeric:lining-nums tabular-nums;margin:26px 0 24px}
 .balken{display:flex;height:30px;gap:3px}.balken i{background:var(--akzent-tief);transition:flex .7s var(--kurve);flex:1 0 0}.balken i+i{background:#fff}
 .ergebnis dl{margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:9px 18px}.ergebnis dd{font-variant-numeric:tabular-nums;font-weight:600}.klein{font-size:1rem;color:var(--leise)}.ergebnis .klein{margin-top:22px;color:#41525a}
 
 /* Leistungen als Register */
 .register{padding:0 var(--rand) clamp(88px,11vw,180px)}.register h2{max-width:13em;margin-bottom:clamp(32px,4vw,64px)}
 .register li{border-top:1px solid var(--stein-tief)}.register li:last-child{border-bottom:1px solid var(--stein-tief)}
-.register a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.8fr);gap:28px;align-items:baseline;padding:22px 0;text-decoration:none;transition:padding .5s var(--kurve),background .3s}.register b{font-weight:450;font-size:clamp(1.55rem,1.1rem + 1.500vw,2.5rem);letter-spacing:-.02em;line-height:1.12}.register em{font-style:normal;color:var(--akzent-tief);font-weight:550}
+.register a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.8fr);gap:28px;align-items:baseline;padding:22px 0;text-decoration:none;transition:padding .5s var(--kurve),background .3s}.register b{font-size:clamp(1.7rem,1.2rem + 1.25vw,2.6rem);letter-spacing:-.02em;line-height:1.12}.register em{font-style:normal;color:var(--akzent-tief);font-weight:550}
 @media(hover:hover){.register a:hover{padding-left:26px;background:#fff}}
 
 /* Vollbild-Kapitel */
@@ -79,7 +79,7 @@ h1{font-size:clamp(2.7rem,1.5rem + 5.2vw,6.6rem)}h2{font-size:clamp(2.1rem,1.4re
 
 /* Termin */
 .termin{padding:clamp(80px,10vw,170px) var(--rand);display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,6vw,110px);align-items:start}.termin-kopf{position:sticky;top:120px}.termin-kopf p{margin-top:20px;max-width:26em}
-.buchung{background:#fff;padding:clamp(22px,3vw,52px);border-radius:4px;min-height:560px;display:flex;flex-direction:column}.schritt{border:0;padding:0;margin:0;min-width:0}.schritt[hidden]{display:none}.schritt legend{font-size:1.65rem;letter-spacing:-.02em;padding:0;margin-bottom:8px}.fortschritt{height:4px;background:var(--stein);margin-bottom:30px}.fortschritt i{display:block;height:100%;width:25%;background:var(--akzent-tief);transition:width .6s var(--kurve)}
+.buchung{background:#fff;padding:clamp(22px,3vw,52px);border-radius:4px;min-height:560px;display:flex;flex-direction:column}.schritt{border:0;padding:0;margin:0;min-width:0}.schritt[hidden]{display:none}.schritt legend{font-size:1.95rem;letter-spacing:-.02em;padding:0;margin-bottom:8px}.fortschritt{height:4px;background:var(--stein);margin-bottom:30px}.fortschritt i{display:block;height:100%;width:25%;background:var(--akzent-tief);transition:width .6s var(--kurve)}
 .buchung-fuss{margin-top:auto;padding-top:32px;display:flex;justify-content:space-between;align-items:center;gap:16px}.zurueck{background:none;border:0;min-height:48px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:5px}.zurueck[hidden]{display:block;visibility:hidden}
 .zaehne{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:16px}.zaehne label{position:relative}.zaehne input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.zaehne span{display:grid;place-items:center;min-height:62px;background:var(--bg);border-radius:46% 46% 38% 38%/38% 38% 58% 58%;font-variant-numeric:tabular-nums}.zaehne input:checked+span{background:var(--akzent-tief);color:#fff}.zaehne input:focus-visible+span{outline:3px solid var(--akzent-tief);outline-offset:2px}
 .eingabe{display:block;margin-top:20px;font-weight:550}.eingabe input,.eingabe select{display:block;width:100%;min-height:56px;margin-top:8px;border:1px solid var(--stein-tief);border-radius:4px;background:#fff;padding:0 16px;font-size:1.0625rem;font-weight:400}.fehler{color:#9b2c1f;min-height:1.6em;margin-top:14px}
@@ -90,7 +90,7 @@ h1{font-size:clamp(2.7rem,1.5rem + 5.2vw,6.6rem)}h2{font-size:clamp(2.1rem,1.4re
 .fuss{background:var(--stein);padding:clamp(56px,7vw,110px) var(--rand) calc(32px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:44px 36px}.fuss h3{font-size:1rem;margin-bottom:10px}.fuss a:not(.marke){display:flex;align-items:center;min-height:44px;text-underline-offset:5px;text-decoration-thickness:1px}.fuss .marke{padding:0}.fuss td{padding:3px 18px 3px 0;vertical-align:top}.fuss table{border-collapse:collapse;font-variant-numeric:tabular-nums}.ganz{grid-column:1/-1;border-top:1px solid var(--stein-tief);padding-top:20px;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;font-size:1rem}
 
 /* Unterseiten */
-.titel{padding:clamp(130px,13vw,220px) var(--rand) clamp(48px,6vw,100px);display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(28px,5vw,100px);align-items:center;min-height:92svh}.titel h1{font-size:clamp(2.1rem,1.25rem + 4.2vw,5.6rem)}.titel p{margin:26px 0 30px;max-width:31em}.titel figure svg{width:100%;height:auto;max-height:62svh}.titel figcaption{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px}.titel figcaption::before{content:"";width:26px;height:8px;border-radius:9px;background:var(--akzent)}
+.titel{padding:clamp(130px,13vw,220px) var(--rand) clamp(48px,6vw,100px);display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(28px,5vw,100px);align-items:center;min-height:92svh}.titel h1{font-size:clamp(2.2rem,1.5rem + 2.75vw,4.9rem)}.titel.schlicht h1{font-size:clamp(2.6rem,1.5rem + 4.2vw,5.8rem)}.titel p{margin:26px 0 30px;max-width:31em}.titel figure svg{width:100%;height:auto;max-height:62svh}.titel figcaption{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px}.titel figcaption::before{content:"";width:26px;height:8px;border-radius:9px;background:var(--akzent)}
 .titel.schlicht{display:block;min-height:0}
 .ablauf{padding:clamp(64px,8vw,130px) var(--rand);background:#fff}.ablauf ol{margin-top:44px}.ablauf li{display:grid;grid-template-columns:7.500em 1fr;gap:28px;padding:20px 0;border-top:1px solid var(--stein)}.ablauf li>b{color:var(--akzent-tief);font-weight:600}.ablauf .dauer{display:flex;gap:3px;margin-top:36px}.ablauf .dauer i{height:16px;background:var(--akzent-tief);opacity:calc(.35 + var(--n)*.16);transform-origin:left;transition:transform .9s var(--kurve) calc(var(--n)*.12s)}.ablauf:not(.gesehen) .dauer i{transform:scaleX(0)}
 .kosten{padding:clamp(64px,8vw,130px) var(--rand);display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,90px)}.kosten h2{grid-column:1/-1}.kosten h3{border-top:3px solid var(--akzent-tief);padding-top:16px;margin-bottom:10px}.kosten div+div h3{border-color:var(--stein-tief)}
@@ -117,5 +117,5 @@ h1{font-size:clamp(2.7rem,1.5rem + 5.2vw,6.6rem)}h2{font-size:clamp(2.1rem,1.4re
  .bild{align-items:flex-end}.bild::after{content:"";position:absolute;inset:auto 0 0;height:66%;background:linear-gradient(transparent,rgba(240,242,243,.95) 48%)}.bild .text,.bild.hoch .text{width:auto;margin:0 16px;padding:0 0 calc(28px + env(safe-area-inset-bottom));z-index:2}.bild .text:not(.karte){margin:0 var(--rand)}.bild .text.karte{padding:24px;margin-bottom:18px}.bild .notfall{top:92px;right:auto;left:16px;z-index:2}.bild.pur::after{display:none}
  .fuss{grid-template-columns:1fr}
 }
-@media(max-height:500px) and (orientation:landscape){.auftakt{max-width:46vw;translate:0 -40%}h1{font-size:2.500rem}.auftakt p{margin:10px 0 14px}.karte{padding:18px 22px}.karte h2{font-size:1.600rem;margin:4px 0 8px}.karte .knopf{margin-top:12px;min-height:46px}.station{width:46vw;translate:0 -42%}.station .vorsatz{display:none}.bild .text{padding:80px 0 30px;width:44vw}.bild .text.karte{padding:20px;margin-block:80px 30px}.bild .notfall{top:80px}}
+@media(max-height:500px) and (orientation:landscape){.auftakt{max-width:46vw;translate:0 -40%}h1{font-size:2.75rem}.titel h1{font-size:2.05rem}.auftakt p{margin:10px 0 14px}.karte{padding:18px 22px}.karte h2{font-size:1.600rem;margin:4px 0 8px}.karte .knopf{margin-top:12px;min-height:46px}.station{width:46vw;translate:0 -42%}.station .vorsatz{display:none}.bild .text{padding:80px 0 30px;width:44vw}.bild .text.karte{padding:20px;margin-block:80px 30px}.bild .notfall{top:80px}}
 @media(prefers-reduced-motion:reduce){.auftakt>*{animation:none}.knopf,.knauf,.tropfen{transition:none!important}}

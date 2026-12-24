@@ -8,7 +8,7 @@ B = lambda v: np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
 P = lambda x, y, z: Vector((x, -z, y))
 
 def objekt(name, datei, stoff, glatt=True):
-    d = np.load(f'{A}/{datei}.npz'); v, t = B(d['v']), d['t']; m = bpy.data.meshes.new(name)
+    d = np.load(f'{A}/{datei}.npz'); v, t = d['v'], d['t']; v = B((v + [0, .34, 0]) * .92 if name in ('zahn', 'schnitt') else v); m = bpy.data.meshes.new(name)
     m.vertices.add(len(v)); m.vertices.foreach_set('co', v.astype('f4').ravel()); m.loops.add(t.size); m.loops.foreach_set('vertex_index', t.astype('i4').ravel())
     m.polygons.add(len(t)); m.polygons.foreach_set('loop_start', np.arange(0, t.size, 3, dtype='i4')); m.update(calc_edges=True)
     if 'uv' in d: u = m.uv_layers.new(name='uv'); q = d['uv'][t.ravel()].copy(); q[:, 1] = 1 - q[:, 1]; u.data.foreach_set('uv', q.astype('f4').ravel())

@@ -17,11 +17,13 @@ def heben(a, gipfel, hoch, satt=1): # Mitteltöne anheben (heller, luftiger Raum
 d = np.load(f'{A}/zahn.npz'); v, n, t = d['v'], d['n'], d['t']; L = np.load(f'{A}/zahn_licht.npy') if da('zahn_licht') else np.clip(.35 + .3 * (n @ np.array([-.7, .5, .5])), .05, 1)[:, None] * np.array([1, .98, .94])
 import scipy.sparse as sp
 e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]).astype('i8'); M = sp.csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(v),) * 2); M.data[:] = 1; M = sp.diags(1 / np.asarray(M.sum(1)).ravel()) @ M
-for _ in range(5): L = .4 * L + .6 * (M @ L)
-L = .5 * L + .5 * (L @ np.array([.2126, .7152, .0722]))[:, None] * np.array([1.012, 1.0, .965])  # Farbstich des warmen Steins halbieren, Schmelz bleibt weiß
+for _ in range(22): L = .3 * L + .7 * (M @ L)
+Lg = (L @ np.array([.2126, .7152, .0722]))[:, None]; Lc = L / np.maximum(Lg, 1e-4)
+for _ in range(60): Lc = .2 * Lc + .8 * (M @ Lc)  # Farbrauschen der wenigen Proben ganz glätten
+L = Lg * (.5 * Lc + .5 * np.array([1.012, 1.0, .965]))  # Farbstich des warmen Steins halbieren, Schmelz bleibt weiß
 ao = np.zeros(len(v)); g = 0
 for w, h in ((1, .03), (.8, .07), (.6, .15), (.4, .28)):
-    p = v + n * h; f = np.minimum(Z.aussen([p[:, i] for i in range(3)]), p[:, 1] + .001); ao += w * np.clip(1 - f / h, 0, 1); g += w
+    p = v + n * h; f = np.minimum(Z.aussen([p[:, i] for i in range(3)]), p[:, 1] - Z.FUSS + .001); ao += w * np.clip(1 - f / h, 0, 1); g += w
 ao = np.clip(1 - 1.35 * ao / g, .08, 1)
 mass['zahn'] = float(L.max() * 1.001); lq = np.sqrt(np.clip(L / mass['zahn'], 0, 1))
 v.astype('f4').tofile(f'{A}/zahn.pos'); n.astype('f4').tofile(f'{A}/zahn.nor'); t.astype('u4').tofile(f'{A}/zahn.idx'); np.round(np.concatenate([lq, ao[:, None]], 1) * 255).astype('u1').tofile(f'{A}/zahn.licht')
@@ -42,7 +44,18 @@ def stein(teil, licht): # Farbe, Relief und Licht zu einem Bild verrechnen
     La = np.stack([zoom(La[..., i], (F.shape[0] / La.shape[0], F.shape[1] / La.shape[1]), order=1) for i in range(3)], -1); La = np.maximum(La, .34 * np.median(La) * np.array([1.06, 1., .90])); l = np.array([-.79, .47, .39])  # Fensterrichtung im Browserraum -> Blender (x,-z,y)
     R0 = np.stack([zoom(R0[..., i], (F.shape[0] / R0.shape[0], F.shape[1] / R0.shape[1]), order=1) for i in range(3)], -1)
     l = np.array([l[0], -l[2], l[1]]); re = ((Rb * 2 - 1) @ l) - ((R0 * 2 - 1) @ l); return F * La * np.clip(1 + (.8 if teil == 'block' else 1.15) * re, .35, 1.18 if teil == 'block' else 1.7)[..., None]
-P = stein('platte', 'platte_ganz') if da('platte_ganz') else np.full((320, 256, 3), .5)
+def poren(P): # Bruchkanten der Platte: Vertiefungen im Travertin als Höhenfeld, Schatten auf der Lichtseite, heller Rand gegenüber
+    e = P.shape[0] / 4.62; r0, r1 = int(3.40 * e), int(4.50 * e); h_, w_ = r1 - r0, P.shape[1]; z_ = np.random.default_rng(21)
+    def rausch(a, b, k=1): x = gaussian_filter(z_.standard_normal((h_ // k + 1, w_ // k + 1)).astype('f4'), (a * e / k, b * e / k)); x = zoom(x, k, order=1) if k > 1 else x; return x[:h_, :w_] / x.std()
+    band = np.clip(.5 + .55 * rausch(.016, .30, 4) + .30 * rausch(.10, .16, 4), 0, 1)                    # Poren liegen in Lagen
+    T = np.zeros((h_, w_), 'f4')
+    for a, b, gr, tief in ((.0125, .021, 2.05, 1.), (.0065, .0105, 2.0, .75), (.0034, .0048, 2.1, .45)): T = np.maximum(T, tief * np.clip((rausch(a, b) + .9 * (band - .5) - gr) / .55, 0, 1) ** .7)
+    zeile = (np.arange(h_) + r0) / e; an = np.zeros(h_, 'f4')
+    for y0 in (3.42, 3.80, 4.18): an = np.maximum(an, np.clip((zeile - y0 - .012) / .02, 0, 1) * np.clip((y0 + .30 - zeile) / .02, 0, 1))
+    T = gaussian_filter(T * an[:, None], .6); weit = gaussian_filter(T, .010 * e); gy, gx = np.gradient(gaussian_filter(T, .0028 * e)); licht = np.clip(-(gx * .55 + gy * .83) * .108 * e, -1, 1)  # Licht von links oben
+    f = (1 - .74 * np.clip(.65 * T + .55 * weit, 0, 1)) * (1 + np.where(licht > 0, .22, .45) * licht * np.clip(T * 3 + weit * 3, 0, 1))
+    P = P.copy(); P[r0:r1] *= np.clip(f, .16, 1.25)[..., None] * (1 - np.clip(T, 0, 1)[..., None] * np.array([.02, .10, .20])); return P
+P = poren(stein('platte', 'platte_ganz')) if da('platte_ganz') else np.full((320, 256, 3), .5)
 Q = stein('block', 'block_licht') if da('block_licht') else np.full((237, 292, 3), .5)
 scharf = lambda S, g=.55: S + g * (S - np.stack([gaussian_filter(S[..., i], 1.1) for i in range(3)], -1))
 def bild(name, a, q, gr=None, klein=None, wo=99.95, schaerfe=0): # Wurzel-kodiert, eigener Weißpunkt
@@ -59,7 +72,7 @@ mass['teile'] = float(np.percentile(np.concatenate([Ls[n].max(1) for n in ('kera
 for n, L_ in Ls.items():
     d = np.load(f'{A}/r_{n}.npz'); w_ = np.sqrt(np.clip(L_ / (1 if n == 'stahl' else mass['teile']), 0, 1)); d['v'].tofile(f'{A}/{n}.pos'); d['n'].tofile(f'{A}/{n}.nor'); d['t'].tofile(f'{A}/{n}.idx'); d['uv'].tofile(f'{A}/{n}.uv')
     np.round(np.concatenate([w_, np.ones((len(w_), 1))], 1) * 255).astype('u1').tofile(f'{A}/{n}.licht')
-d = np.load(f'{A}/r_block.npz'); d['v'].tofile(f'{A}/block.pos'); d['n'].tofile(f'{A}/block.nor'); d['t'].astype('u4').tofile(f'{A}/block.idx'); d['uv'].tofile(f'{A}/block.uv')
+d = np.load(f'{A}/r_block.npz'); d['v'].tofile(f'{A}/block.pos'); d['n'].tofile(f'{A}/block.nor'); bt = d['t'].astype('u4'); bt = bt[~(d['uv'][bt][..., 0] > .975).all(1)]; bt.tofile(f'{A}/block.idx')  # ohne Rückseite, sie ist nie im Bild; d['uv'].tofile(f'{A}/block.uv')
 # Feinzeichnung der Schnittfläche
 if da('fein'):
     f_, b_ = np.load(f'{A}/fein.npy'), np.load(f'{A}/breit.npy'); g_ = lambda a: np.repeat(a[..., None], 3, -1); webp('fein', g_(f_), 74); webp('fein-m', g_(f_), 70, (f_.shape[1] // 2, f_.shape[0] // 2)); webp('breit', g_(b_), 80, (f_.shape[1], f_.shape[0] // 2)); webp('breit-m', g_(b_), 74, (f_.shape[1] // 2, f_.shape[0] // 4))

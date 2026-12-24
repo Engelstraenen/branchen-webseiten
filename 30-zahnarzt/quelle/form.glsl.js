@@ -28,12 +28,12 @@ float kauWeich(vec2 q,float k){
 }
 // Achse und Halbmesser der drei Wurzeln: 0 vorn, 1 hinten (beide zur Wange), 2 zum Gaumen
 vec3 achse(float t,int i){
-  if(i==0)return vec3(-(.200+.36*t-.235*t*t),.24,.235-.150*t+.018*t*t);
-  if(i==1)return vec3(.205+.33*t-.155*t*t,.24,.222-.150*t+.018*t*t);
-  return vec3(.02+.05*t,-.17-.38*t+.07*t*t,.262-.150*t+.012*t*t);
+  if(i==0)return vec3(-(.19+t*(.10+t*(.42-.37*t))),.24,.236-t*(.080+.098*t));
+  if(i==1)return vec3(.195+t*(.09+t*(.36-.31*t)),.24,.222-t*(.075+.093*t));
+  return vec3(.02+.03*t,-.17-t*(.40-.09*t),.262-t*(.085+.112*t));
 }
 float wurzel(vec3 p,int i,float y0){
-  vec3 a=achse(clamp(1.-p.y/.85,0.,1.),i);float u=min(p.y-y0,0.);
+  vec3 a=achse(clamp((.85-p.y)/1.19,0.,1.),i);float u=min(p.y-y0,0.);
   float d=sqrt((p.x-a.x)*(p.x-a.x)+u*u*1.12+(p.z-a.y)*(p.z-a.y))-a.z;
   return smax(d,p.y-.92,.12);
 }
@@ -42,7 +42,7 @@ float aussen(vec3 p){
   float kerbe=.040*exp(-(p.x*p.x)/.007225)*smoothstep(.95,1.45,p.y);
   float s=(pow(pow(abs(p.x)/w,2.7)+pow(abs(p.z)/(w*1.03-kerbe),2.7),.37037)-1.)*w;
   float k=smax(s,(p.y-kau(p.xz))/1.30,.10);k=smax(k,.74-p.y,.16);
-  float f=smin(smin(wurzel(p,0,.098),wurzel(p,1,.086),.11),wurzel(p,2,.119),.11);
+  float f=smin(smin(wurzel(p,0,-.285),wurzel(p,1,-.289),.11),wurzel(p,2,-.279),.11);
   return smin(k,f,.17);
 }
 vec3 gradAussen(vec3 p){const float e=.004;const vec2 k=vec2(1.,-1.);
@@ -54,11 +54,11 @@ float kern(vec3 p){
   float dick=.108*(1.-exp(-max(p.y-zement(p),0.)*4.2)),w=.385+.185*smoothstep(.70,1.19,p.y)-.080*smoothstep(1.22,1.72,p.y)-dick;
   float h=smax(smax(smax(kh(p.xz,vec4(-.275,.275,1.655,.185)),kh(p.xz,vec4(.265,.285,1.615,.175)),.12),kh(p.xz,vec4(-.215,-.250,1.660,.215)),.12),kh(p.xz,vec4(.285,-.285,1.560,.180)),.12);
   float q=pow(pow(abs(p.x)/w,2.7)+pow(abs(p.z)/(w*1.03),2.7),.37037),k=smax(smax((q-1.)*w,(p.y-h)/1.25,.12),.74-p.y,.16);
-  return smin(k,smin(smin(wurzel(p,0,.098),wurzel(p,1,.086),.11),wurzel(p,2,.119),.11),.17);
+  return smin(k,smin(smin(wurzel(p,0,-.285),wurzel(p,1,-.289),.11),wurzel(p,2,-.279),.11),.17);
 }
 float kapsel(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 v=b-a;float t=clamp(dot(p-a,v)/dot(v,v),0.,1.);return length(p-a-v*t)-mix(ra,rb,t);}
 float kanal(vec3 p,int i,float y0){
-  float t=clamp(1.-p.y/.85,0.,1.);vec3 a=achse(t,i);a.x*=mix(.66,1.,smoothstep(0.,.42,t));float u=min(p.y-y0,0.);
+  float t=clamp((.85-p.y)/1.19,0.,1.);vec3 a=achse(t,i);a.x*=mix(.66,1.,smoothstep(0.,.42,t));float u=min(p.y-y0,0.);
   float d=sqrt((p.x-a.x)*(p.x-a.x)+u*u+(p.z-a.y)*(p.z-a.y))-mix(.056,.0165,smoothstep(0.,.95,t));return smax(d,p.y-.86,.05);
 }
 float pulpa(vec3 p){
@@ -66,7 +66,7 @@ float pulpa(vec3 p){
   k=smin(k,kapsel(p,vec3(-.125,.92,.20),vec3(-.188,1.085,.235),.060,.022),.10);
   k=smin(k,kapsel(p,vec3(.122,.92,.20),vec3(.178,1.055,.235),.058,.022),.10);
   k=smin(k,kapsel(p,vec3(-.10,.90,-.02),vec3(-.15,1.06,-.13),.055,.020),.09);
-  return smin(smin(k,min(kanal(p,0,.062),kanal(p,1,.056)),.09),kanal(p,2,.075),.07);
+  return smin(smin(k,min(kanal(p,0,-.288),kanal(p,1,-.290)),.09),kanal(p,2,-.280),.07);
 }
 float kasten(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 `;

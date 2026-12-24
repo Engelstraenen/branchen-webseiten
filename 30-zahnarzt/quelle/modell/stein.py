@@ -35,10 +35,11 @@ fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
 if ((fn * n[t[:, 0]]).sum(1) < 0).mean() > .5: t = t[:, ::-1]; fn = -fn
 fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-9; m = v[t].mean(1)
 bohr = np.hypot(m[:, 0] - BX, m[:, 2] - BZ) < BR + .03
-weg = (fn[:, 1] < -.5) | (m[:, 1] < HOCH - D + .004)
+weg = ((fn[:, 1] < -.5) & (m[:, 1] < HOCH - D + .045)) | (m[:, 1] < HOCH - D + .004)  # nur die Unterseite, nie Überhänge der Bruchkante
 t, fn, m, bohr = t[~weg], fn[~weg], m[~weg], bohr[~weg]
 # Inseln: 0 oben, 1 vorn, 2 links, 3 rechts, 4 hinten, 5 Bohrung
-ins = np.where(np.abs(fn[:, 2]) > np.abs(fn[:, 0]), np.where(fn[:, 2] > 0, 1, 4), np.where(fn[:, 0] < 0, 2, 3)); ins[fn[:, 1] > .55] = 0; ins[bohr & (m[:, 1] < -.012)] = 5
+ins = np.where(np.abs(fn[:, 2]) > np.abs(fn[:, 0]), np.where(fn[:, 2] > 0, 1, 4), np.where(fn[:, 0] < 0, 2, 3)); ins[fn[:, 1] > .55] = 0; ins[BLOCK & (ins == 4) & (fn[:, 1] > -.05)] = 0  # gerundete Rückkante des Blocks ist von vorn zu sehen, gehört zur Oberseite
+ins[bohr & (m[:, 1] < -.012)] = 5
 W, H = 3.70, 4.62  # Texturraum in Einheiten
 U = np.zeros((len(t), 3, 2)); P = v[t]
 def setz(i, a, b): U[ins == i, :, 0] = a[ins == i] / W; U[ins == i, :, 1] = b[ins == i] / H

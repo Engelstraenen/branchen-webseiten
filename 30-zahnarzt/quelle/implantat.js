@@ -1,7 +1,7 @@
 // Titanimplantat mit Gewinde und Abutment, als Drehkörper gerechnet (gleiche Formel: modell/implantat.py)
 import { BufferAttribute, BufferGeometry } from 'three';
 export const ORT = [-0.61, -0.975];
-const PROFIL = [[-.16, 0], [-.16, .10], [-.13, .135], [-.02, .165], [.10, .178], [.60, .190], [.66, .196], [.70, .200], [.715, .194], [.72, .178], [.735, .172], [.745, .176], [.775, .218], [.785, .224], [.80, .224], [.812, .216], [1.03, .165], [1.045, .156], [1.045, .085], [1.0, .080], [1.0, 0]];
+const PROFIL = [[-.16, 0], [-.16, .10], [-.13, .135], [-.02, .165], [.10, .178], [.80, .190], [.86, .196], [.90, .200], [.915, .194], [.92, .178], [.935, .172], [.945, .176], [.975, .218], [.985, .224], [1.0, .224], [1.012, .216], [1.25, .165], [1.265, .156], [1.265, .085], [1.22, .080], [1.22, 0]];
 const stufe = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function implantat(nw = 96) {
   const ys = [], rs = [];
@@ -12,7 +12,7 @@ export function implantat(nw = 96) {
   const n = ys.length, pos = new Float32Array(n * (nw + 1) * 3), tal = new Float32Array(n * (nw + 1)), idx = [];
   for (let i = 0; i < n; i++) for (let j = 0; j <= nw; j++) {
     const a = j / nw * Math.PI * 2, y = ys[i], ph = ((y / .078 - j / nw) % 1 + 1) % 1; let z = Math.min(1, Math.max(0, 1 - Math.abs(ph - .5) / .3)); z = z * z * (3 - 2 * z);
-    const ein = stufe(-.1, .02, y) * (1 - stufe(.6, .66, y)), r = rs[i] + z * .042 * ein, k = i * (nw + 1) + j;
+    const ein = stufe(-.1, .02, y) * (1 - stufe(.8, .86, y)), r = rs[i] + z * .042 * ein, k = i * (nw + 1) + j;
     pos.set([ORT[0] + r * Math.cos(a), y, ORT[1] + r * Math.sin(a)], k * 3); tal[k] = 1 - ein * (1 - z) * .62;
     if (i < n - 1 && j < nw) idx.push(k, k + nw + 1, k + 1, k + 1, k + nw + 1, k + nw + 2);
   }

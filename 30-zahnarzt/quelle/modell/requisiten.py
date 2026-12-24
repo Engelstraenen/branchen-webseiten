@@ -69,7 +69,7 @@ def olive(s, o, zahl, L, bl, seed, neig=.55, nb=20):  # feine Zweige mit schmale
             blatt(s, p, d, [0, 1, .2], bl * g.uniform(.7, 1.15) * (1 - .35 * t), bl * g.uniform(.115, .15), g.uniform(-.1, .25), g.integers(0, 14), 5, .25)
 K, G, O = Sammler(), Sammler(), Sammler()
 gummi(G, vase(K, -1.95, -4.35, 1.75, .70, BAUCH), 8, 2.15, .92, 4, .42, 8)
-olive(O, vase(K, -3.05, -3.75, 1.02, .42, BAUCH), 15, 1.45, .25, 5, .62, 24)
+olive(O, vase(K, -2.52, -3.36, 1.02, .42, BAUCH), 15, 1.45, .25, 5, .62, 24)
 olive(O, vase(K, -4.95, -3.05, 1.42, .33, FLASCHE), 5, 1.35, .27, 9, .40, 22)
 olive(O, vase(K, -1.22, -5.25, 1.30, .36, FLASCHE), 9, 1.70, .27, 12, .55, 24)
 gummi(G, vase(K, .30, -5.0, .62, .40, TOPF, ny=48), 7, 1.05, .60, 21, .75, 7)

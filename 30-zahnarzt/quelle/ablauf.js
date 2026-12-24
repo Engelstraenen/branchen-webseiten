@@ -3,24 +3,28 @@ const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const weich = (a, b, u) => { const t = klemm((u - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 
+/* Lage des Zahns: Maße im Modell (Wurzelspitze -0,34, Höcker 1,66) in den Raum, Spitzen auf der Platte. Gleich in modell/zahn.py */
+export const MASS = .92, HUB = .34;
+export const imRaum = (x, y, z) => [x * MASS, (y + HUB) * MASS, z * MASS];
+
 /* Kamera: Winkel um den Zahn, Höhe (Grad), Abstand, Blickpunkt, Schärfe vor/hinter dem Blickpunkt, Blende */
 const FELDER = ['az', 'el', 'ab', 'x', 'y', 'z', 'sf', 'bl'];
 const QUER = [
-  [0.00, 46, 7, 6.7, 0, .80, 0, .34, 0.17],
-  [0.10, 46, 7, 6.6, 0, .81, 0, .34, 0.17],
-  [0.52, 27, 27, 4.0, 0, 1.12, 0, .2, 0.17],
-  [0.86, 8, 40, 1.62, -.02, 1.46, .02, .03, 0.8],
-  [1.00, 2, 37, 1.20, .00, 1.455, .00, .02, 1.0],
-  [1.22, -2, 35, 1.42, .02, 1.45, .00, .03, 0.8],
-  [1.50, -2, 24, 3.6, .02, 1.05, 0, .1, 0.34],
-  [1.80, -3, 9, 5.5, 0, .80, 0, .22, 0.17],
-  [2.00, -4, 7, 5.4, 0, .79, 0, .24, 0.17],
-  [2.40, -4, 8, 5.2, 0, .80, 0, .24, 0.17],
-  [2.85, -4, 7, 5.05, 0, .79, 0, .24, 0.17],
-  [3.00, -4, 7, 5.05, 0, .79, 0, .24, 0.17],
-  [3.40, -6, 8, 5.2, 0, .80, 0, .2, 0.17],
-  [3.72, -17, 9, 6.0, -.26, .78, 0, .12, 0.17],
-  [4.00, -25, 7, 6.3, -.40, .78, 0, .05, 0.17],
+  [0.00, 46, 7, 7.25, 0, .885, 0, .30, 0.17],
+  [0.10, 46, 7, 7.15, 0, .895, 0, .30, 0.17],
+  [0.52, 27, 27, 4.1, 0, 1.31, 0, .2, 0.17],
+  [0.86, 8, 40, 1.49, -.018, 1.656, .018, .028, 0.8],
+  [1.00, 2, 37, 1.104, .00, 1.651, .00, .018, 1.0],
+  [1.22, -2, 35, 1.306, .018, 1.647, .00, .028, 0.8],
+  [1.50, -2, 24, 3.6, .02, 1.24, 0, .1, 0.34],
+  [1.80, -3, 9, 5.9, 0, .90, 0, .20, 0.17],
+  [2.00, -4, 7, 5.9, 0, .885, 0, .22, 0.17],
+  [2.40, -4, 8, 5.7, 0, .89, 0, .22, 0.17],
+  [2.85, -4, 7, 5.75, 0, .87, 0, .22, 0.17],
+  [3.00, -4, 7, 5.75, 0, .87, 0, .22, 0.17],
+  [3.40, -6, 8, 5.85, 0, .885, 0, .18, 0.17],
+  [3.72, -17, 9, 6.5, -.26, .87, 0, .11, 0.17],
+  [4.00, -25, 7, 6.8, -.40, .87, 0, .05, 0.17],
 ];
 function kurve(tab, sp) { // monotone kubische Kurve, kein Überschwingen
   const n = tab.length, x = tab.map((z) => z[0]), y = tab.map((z) => sp === 3 ? Math.log(z[sp]) : z[sp]);
@@ -44,10 +48,10 @@ export function fenster(u, r) {
 export function zustand(u) {
   const auf = weich(1.40, 1.80, u) * (1 - weich(3.46, 3.86, u));
   return {
-    oben: mix(1.80, -.08, auf), auf, // Höhe, bis zu der die vordere Hälfte abgetragen ist
+    oben: mix(1.80, -.42, auf), auf, // Höhe, bis zu der die vordere Hälfte abgetragen ist
     hohl: weich(1.72, 1.86, u), fuell: mix(1.27, 1.80, weich(1.85, 2.02, u)),
-    bohr: mix(1.80, .80, weich(2.40, 2.60, u)), gewebe: mix(1.30, -.02, weich(2.54, 2.71, u)),
-    gutta: mix(.02, .745, weich(2.72, 2.90, u)), aufbau: mix(.70, 1.85, weich(2.92, 3.16, u)),
+    bohr: mix(1.80, .80, weich(2.40, 2.60, u)), gewebe: mix(1.30, -.36, weich(2.54, 2.71, u)),
+    gutta: mix(-.32, .745, weich(2.72, 2.90, u)), aufbau: mix(.70, 1.85, weich(2.92, 3.16, u)),
     nah: weich(.45, .85, u) * (1 - weich(1.25, 1.55, u)),
   };
 }

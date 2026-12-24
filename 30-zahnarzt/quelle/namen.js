@@ -1,16 +1,18 @@
 // Beschriftung am Modell: Punkt im Zahn, feine Linie, Wort daneben. Hängt nur am Reisestand, wie alles andere.
 // von, bis: Reisestand. punkt: Stelle am Modell. quer/hoch: Platz des Worts (Raumpunkt) im Quer- und Hochformat, seite: -1 links, 1 rechts.
+import { imRaum } from './ablauf.js';
+const Z = imRaum; // Punkte am Zahn in Modellmaßen, am Implantat im Raum
 const LISTE = [
-  { wort: 'Schmelz', von: 1.78, bis: 2.44, punkt: [-.465, 1.27, .24], quer: [-.70, 1.40, .24], hoch: [-.50, 1.60, .24], seite: -1 },
-  { wort: 'Dentin', von: 1.88, bis: 2.20, punkt: [.345, 1.02, .24], quer: [.70, .92, .24], hoch: [.50, .52, .24], seite: 1 },
-  { wort: 'Dentin', von: 2.20, bis: 2.44, punkt: [.345, 1.02, .24], quer: [.70, .92, .24], seite: 1 },
-  { wort: 'Pulpa', von: 1.90, bis: 2.50, punkt: [-.16, .87, .24], quer: [-.70, .84, .24], hoch: [-.50, .30, .24], seite: -1 },
-  { wort: 'Füllung', von: 2.10, bis: 2.46, punkt: [.045, 1.42, .24], quer: [.70, 1.44, .24], hoch: [.0, 1.79, .24], seite: 1, mittig: true },
-  { wort: 'Wurzelkanal', von: 2.18, bis: 2.86, punkt: [-.335, .40, .24], quer: [-.70, .30, .24], hoch: [-.50, .12, .24], seite: -1 },
-  { wort: 'Guttapercha', von: 2.80, bis: 3.42, punkt: [.352, .36, .24], quer: [.70, .34, .24], hoch: [.50, -.08, .24], seite: 1 },
-  { wort: 'Aufbau', von: 3.04, bis: 3.44, punkt: [.03, 1.10, .24], quer: [.70, 1.04, .24], hoch: [.0, 1.79, .24], seite: 1, mittig: true },
-  { wort: 'Aufbau', von: 3.82, bis: 9, punkt: [-.70, .90, -.82], quer: [-1.02, 1.14, -.975], hoch: [-.98, 1.28, -.975], seite: -1, seiteHoch: 1 },
-  { wort: 'Gewinde', von: 3.90, bis: 9, punkt: [-.77, .36, -.86], quer: [-1.02, .50, -.975], hoch: [-.98, -.10, -.975], seite: -1, seiteHoch: 1 },
+  { wort: 'Schmelz', von: 1.78, bis: 2.44, punkt: Z(-.465, 1.27, .24), quer: Z(-.70, 1.40, .24), hoch: Z(-.50, 1.60, .24), seite: -1 },
+  { wort: 'Dentin', von: 1.88, bis: 2.20, punkt: Z(.345, 1.02, .24), quer: Z(.70, .92, .24), hoch: Z(.50, .52, .24), seite: 1 },
+  { wort: 'Dentin', von: 2.20, bis: 2.44, punkt: Z(.345, 1.02, .24), quer: Z(.70, .92, .24), seite: 1 },
+  { wort: 'Pulpa', von: 1.90, bis: 2.50, punkt: Z(-.16, .87, .24), quer: Z(-.70, .84, .24), hoch: Z(-.50, .30, .24), seite: -1 },
+  { wort: 'Füllung', von: 2.10, bis: 2.46, punkt: Z(.045, 1.42, .24), quer: Z(.70, 1.44, .24), hoch: Z(.0, 1.79, .24), seite: 1, mittig: true },
+  { wort: 'Wurzelkanal', von: 2.18, bis: 2.86, punkt: Z(-.31, .20, .24), quer: Z(-.70, .10, .24), hoch: Z(-.50, .12, .24), seite: -1 },
+  { wort: 'Guttapercha', von: 2.80, bis: 3.42, punkt: Z(.31, .15, .24), quer: Z(.70, .10, .24), hoch: Z(.50, -.08, .24), seite: 1 },
+  { wort: 'Aufbau', von: 3.04, bis: 3.44, punkt: Z(.03, 1.10, .24), quer: Z(.70, 1.04, .24), hoch: Z(.0, 1.79, .24), seite: 1, mittig: true },
+  { wort: 'Aufbau', von: 3.82, bis: 9, punkt: [-.70, 1.12, -.82], quer: [-1.02, 1.36, -.975], hoch: [-.98, 1.50, -.975], seite: -1, seiteHoch: 1 },
+  { wort: 'Gewinde', von: 3.90, bis: 9, punkt: [-.77, .46, -.86], quer: [-1.02, .60, -.975], hoch: [-.98, -.10, -.975], seite: -1, seiteHoch: 1 },
 ];
 const klemm = (x) => Math.min(1, Math.max(0, x)), ease = (t) => 1 - (1 - t) ** 3;
 export function namen(leinwand) {

@@ -4,7 +4,7 @@ import sys, os, numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 import scipy.sparse as sp, scipy.sparse.linalg as sl
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import zahn as Z
-A = sys.argv[1]; X0, X1, Y0, Y1, D = -.66, .66, -.04, 1.72, 860; W, H = round((X1 - X0) * D), round((Y1 - Y0) * D); rng = np.random.default_rng(11)
+A = sys.argv[1]; X0, X1, Y0, Y1, D = -.66, .66, -.38, 1.72, 860; W, H = round((X1 - X0) * D), round((Y1 - Y0) * D); rng = np.random.default_rng(11)
 smax, smin, st = Z.smax, Z.smin, Z.stufe
 
 def kern(p): # Dentinkörper: gleiche Form, um die Schmelzdicke kleiner, Höcker weicher
@@ -12,14 +12,14 @@ def kern(p): # Dentinkörper: gleiche Form, um die Schmelzdicke kleiner, Höcker
     for cx, cz, c, r in Z.HOECKER: k = c - .19 + r + .06 - np.sqrt((x - cx) ** 2 + (z - cz) ** 2 + (r + .06) ** 2); h = k if h is None else smax(h, k, .12)
     q = ((np.abs(x) / w) ** 2.7 + (np.abs(z) / (w * 1.03)) ** 2.7) ** (1 / 2.7); k = smax(smax((q - 1) * w, (y - h) / 1.25, .12), .74 - y, .16); f = None
     for wange, s in ((1, -1), (1, 1), (0, 1)):
-        cx, cz, r = Z.wurzel(p, wange, s); y0 = (.098 if s < 0 else .086) if wange else .119; d = smax(np.sqrt((x - cx) ** 2 + np.minimum(y - y0, 0) ** 2 * 1.12 + (z - cz) ** 2) - r, y - .92, .12); f = d if f is None else smin(f, d, .11)
+        cx, cz, r = Z.wurzel(p, wange, s); y0 = (-.285 if s < 0 else -.289) if wange else -.279; d = smax(np.sqrt((x - cx) ** 2 + np.minimum(y - y0, 0) ** 2 * 1.12 + (z - cz) ** 2) - r, y - .92, .12); f = d if f is None else smin(f, d, .11)
     return smin(k, f, .17)
 def kapsel(p, a, b, ra, rb): v = [b[i] - a[i] for i in range(3)]; t = np.clip(sum((p[i] - a[i]) * v[i] for i in range(3)) / sum(c * c for c in v), 0, 1); return np.sqrt(sum((p[i] - a[i] - v[i] * t) ** 2 for i in range(3))) - (ra + (rb - ra) * t)
-def achse(y, wange, s): t = np.clip(1 - y / .85, 0, 1); cx, cz, _ = Z.wurzel((0 * y, y, 0 * y), wange, s); f = .66 + .34 * st(0, .42, t) if wange else 1.; return cx * f, cz, .056 + (.0165 - .056) * st(0, .95, t)
+def achse(y, wange, s): t = np.clip((.85 - y) / 1.19, 0, 1); cx, cz, _ = Z.wurzel((0 * y, y, 0 * y), wange, s); f = .66 + .34 * st(0, .42, t) if wange else 1.; return cx * f, cz, .056 + (.0165 - .056) * st(0, .95, t)
 def pulpa(p):
     x, y, z = p; k = ((np.abs((x + .004) / .198) ** 2.6 + np.abs((y - .868) / .112) ** 2.6 + np.abs((z - .08) / .21) ** 2.6) ** .38462 - 1) * .112
     k = smin(k, kapsel(p, (-.125, .92, .20), (-.188, 1.085, .235), .060, .022), .10); k = smin(k, kapsel(p, (.122, .92, .20), (.178, 1.055, .235), .058, .022), .10); k = smin(k, kapsel(p, (-.10, .90, -.02), (-.15, 1.06, -.13), .055, .020), .09); d = []
-    for wange, s, y0 in ((1, -1, .062), (1, 1, .056), (0, 1, .075)): cx, cz, r = achse(y, wange, s); d.append(smax(np.sqrt((x - cx) ** 2 + np.minimum(y - y0, 0) ** 2 + (z - cz) ** 2) - r, y - .86, .05))
+    for wange, s, y0 in ((1, -1, -.288), (1, 1, -.290), (0, 1, -.280)): cx, cz, r = achse(y, wange, s); d.append(smax(np.sqrt((x - cx) ** 2 + np.minimum(y - y0, 0) ** 2 + (z - cz) ** 2) - r, y - .86, .05))
     return smin(smin(k, np.minimum(d[0], d[1]), .09), d[2], .07)
 
 if __name__ == '__main__':
@@ -68,7 +68,7 @@ if __name__ == '__main__':
             if tiefe < 4 and k > 3 and rng.random() < (.10 if tiefe else .055) * (1 if q_[1] > .70 else .35): ast(ziel, q_, w0 + rng.choice([-1, 1]) * rng.uniform(.4, 1.0), lang * rng.uniform(.35, .65), br * .66, st_ * .88, tiefe + 1)
         if len(pts) > 2: linie(ziel, pts, (br, br * .45), st_)
     for s in (-1, 1):
-        yy = np.linspace(.075, .80, 90); cx, _, r = achse(yy, 1, s)
+        yy = np.linspace(-.27, .80, 90); cx, _, r = achse(yy, 1, s)
         for ziel, off, br, st_ in ((canvas_a, -.30, .0042, .95), (canvas_a, .34, .0030, .8), (canvas_v, .06, .0056, .75), (canvas_v, -.62, .0028, .6), (canvas_a, .66, .0022, .7)):
             wob = gaussian_filter(rng.standard_normal(90), 9) * 1.1; b = np.minimum(1, np.linspace(.35, 1.4, 90)); pts = np.stack([cx + (off + wob) * r * .80 * b, yy], 1); linie(ziel, pts, (br * .55, br), st_)
             o = tuple(pts[-1])

@@ -4,7 +4,7 @@ import {
   Mesh, MeshBasicMaterial, NoBlending, NoColorSpace, OrthographicCamera, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, Texture, Vector2, Vector3, WebGLCubeRenderTarget, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { MeshoptDecoder } from 'meshoptimizer/decoder';
-import { kamera, fenster, zustand } from './ablauf.js';
+import { kamera, fenster, zustand, MASS, HUB } from './ablauf.js';
 import { zahnStoff, titanStoff, stahlStoff, keramikStoff, blattStoff, bildStoff, FELD } from './stoffe.js';
 import { namen } from './namen.js';
 import { implantat, ORT } from './implantat.js';
@@ -21,10 +21,10 @@ async function netze(url) {
   for (const n of kopf) {
     const g = new BufferGeometry(), v = new Uint8Array(n.zahl * n.breite), i = new Uint8Array(n.index * 4);
     MeshoptDecoder.decodeVertexBuffer(v, n.zahl, n.breite, new Uint8Array(p, start + n.v[0], n.v[1])); MeshoptDecoder.decodeIndexBuffer(i, n.index, 4, new Uint8Array(p, start + n.i[0], n.i[1]));
-    const d = new DataView(v.buffer), pos = new Float32Array(n.zahl * 3), nor = new Int8Array(n.zahl * 4), ex = new Uint8Array(n.zahl * 4), uv = new Float32Array(n.zahl * 2);
+    const d = new DataView(v.buffer), pos = new Float32Array(n.zahl * 3), nor = new (n.fein ? Int16Array : Int8Array)(n.zahl * 4), ex = new Uint8Array(n.zahl * 4), uv = new Float32Array(n.zahl * 2);
     for (let k = 0; k < n.zahl; k++) {
       const o = k * n.breite; for (let q = 0; q < 3; q++) pos[k * 3 + q] = n.lo[q] + d.getUint16(o + q * 2, true) / 65535 * n.sp[q];
-      for (let q = 0; q < 3; q++) nor[k * 4 + q] = d.getInt8(o + 8 + q);
+      for (let q = 0; q < 3; q++) nor[k * 4 + q] = n.fein ? d.getInt16(o + 6 + q * 2, true) : d.getInt8(o + 8 + q);
       if (n.licht) for (let q = 0; q < 4; q++) ex[k * 4 + q] = v[o + 12 + q];
       if (n.uv) { const z = o + (n.licht ? 16 : 12); uv[k * 2] = d.getUint16(z, true) / 65535; uv[k * 2 + 1] = d.getUint16(z + 2, true) / 65535; }
     }
@@ -41,7 +41,7 @@ function lampen() {
   const aus = [], eine = (m, nach, b, h, e, f) => { const q = new Mesh(new PlaneGeometry(b, h), new MeshBasicMaterial({ color: new Color(...f).multiplyScalar(e / (Math.PI * b * h)), side: DoubleSide })); q.position.set(...m); q.lookAt(...nach); aus.push(q); };
   const g = -64 * G, x = Math.sin(g) * 6.2, z = Math.cos(g) * 6.2, c = Math.cos(g), s = -Math.sin(g);
   eine([1.5, 5.9, 1], [1.5, 0, 1], 7, 7, 300, [.97, .985, 1]); eine([7.5, 3.4, 3.5], [0, .8, 0], 3, 4.5, 85, [.95, .975, 1]);
-  for (const i of [-1, 1]) for (const j of [-1, 0, 1]) eine([x + c * i * .864, 3.1 + j * 1.608, z + s * i * .864], [0, .9, 0], 1.504, 1.392, 150, [1, .985, .96]);
+  for (const i of [-1, 1]) for (const j of [-1, 0, 1]) eine([x + c * i * .864, 3.1 + j * 1.608, z + s * i * .864], [0, .9, 0], 1.504, 1.392, 150 * [.42, .85, 1.1][j + 1], [1, .985, .96]); // unten schwächer, damit der Glanz auf der Krone ausläuft statt abzubrechen
   // Rückseite des Zimmers: ruhige graue Wand mit hellerer Türöffnung, damit Metall und Schmelz etwas zu spiegeln haben
   const matt = (m, nach, b, h, l) => eine(m, nach, b, h, l * Math.PI * b * h, [1, .995, .985]); matt([1.75, 2.8, 6.4], [1.75, 2.8, 0], 16, 6.6, .62); matt([-1.2, 2.2, 6.3], [-1.2, 2.2, 0], 2.2, 5, 1.7); matt([4.6, 3.1, 6.3], [4.6, 3.1, 0], 1.4, 2.6, .30);
   return aus;
@@ -62,31 +62,35 @@ export async function starte(leinwand, { basis, version = '', klein = false, bes
   const t = { schatten: textur(schatten, gl) }; flaechen.forEach((n, i) => { t[n] = textur(bilder[i], gl); });
 
   const w = (v) => ({ value: v });
-  const gem = { uFokus: w(new Vector3(5, 0, 1)), uKamera: w(new Vector3()), uPx: w(.001), uSchnitt: w(.24), uOben: w(1.8), uHohl: w(0), uFuell: w(1.27), uBohr: w(1.8), uGewebe: w(1.3), uGutta: w(0), uAufbau: w(.7), uNah: w(0), uAuf: w(0), uLicht: w(mass.zahn), uTeile: w(mass.teile) };
+  const gem = { uFokus: w(new Vector3(5, 0, 1)), uKamera: w(new Vector3()), uKamZahn: w(new Vector3()), uPx: w(.001), uSchnitt: w(.24), uOben: w(1.8), uHohl: w(0), uFuell: w(1.27), uBohr: w(1.8), uGewebe: w(1.3), uGutta: w(-.36), uAufbau: w(.7), uNah: w(0), uAuf: w(0), uLicht: w(mass.zahn), uTeile: w(mass.teile) };
+  const zahnKamera = (o) => gem.uKamZahn.value.copy(o).divideScalar(MASS).setY(o.y / MASS - HUB); // Kamera in Maßen des Zahnmodells
   const sz = new Scene(), cam = new PerspectiveCamera(BILDWINKEL, 1, .06, 40);
   const teil = (g, m, o = 0) => { const e = new Mesh(g, m); e.frustumCulled = false; e.renderOrder = o; sz.add(e); return e; };
   const raum = [
     [flaeche([[-6, -.3, -6.5], [-6, -.3, 4.5], [9.5, -.3, 4.5], [9.5, -.3, -6.5]]), 'tisch'], [flaeche([[-6, 6, -6.5], [-6, -.3, -6.5], [9.5, -.3, -6.5], [9.5, 6, -6.5]]), 'wand'],
     [flaeche([[-6, 6, 6.5], [-6, -.3, 6.5], [-6, -.3, -6.5], [-6, 6, -6.5]]), 'links'], [flaeche([[9.5, 6, -6.5], [9.5, -.3, -6.5], [9.5, -.3, 6.5], [9.5, 6, 6.5]]), 'rechts'],
   ].map(([g, n]) => teil(g, bildStoff(gem, t[n], mass[n]), 6));
+  // Vor der Kaufläche ist das Implantat noch nicht an der Reihe: Bohrung mit Stein verschlossen, getauscht wird, während die Krone das Bild füllt
+  const pfropfen = teil(flaeche([[-.38, -.38], [-.38, .38], [.38, .38], [.38, -.38]].map(([x, z]) => [ORT[0] + x, .0015, ORT[1] + z])), bildStoff(gem, t.stein, mass.stein, t.schatten, ORT), 4);
+  { const p = pfropfen.geometry.attributes.position, q = pfropfen.geometry.attributes.uv; for (let i = 0; i < 4; i++) q.setXY(i, (p.getX(i) + 1.85) / 3.70, (p.getZ(i) + 2.16) / 4.62); }
   teil(form.platte, bildStoff(gem, t.stein, mass.stein, t.schatten), 4); teil(form.block, bildStoff(gem, t.block, mass.block), 3);
 
   // Spiegelungen: der eigene Raum, einmal rundum aufgenommen
   const pm = new PMREMGenerator(gl), wuerfel = new WebGLCubeRenderTarget(klein ? 128 : 256, { type: HalfFloatType, depthBuffer: true }), rund = new CubeCamera(.02, 40, wuerfel), licht = lampen(); let umg = [];
   sz.add(rund); licht.forEach((l) => { l.visible = false; sz.add(l); });
   const aufnahme = (x, y, z, ohne = []) => {
-    licht.forEach((l) => { l.visible = true; }); ohne.forEach((o) => { o.visible = false; }); gem.uFokus.value.set(5, 0, 1); gem.uPx.value = .004; gem.uKamera.value.set(x, y, z);
+    licht.forEach((l) => { l.visible = true; }); ohne.forEach((o) => { o.visible = false; }); gem.uFokus.value.set(5, 0, 1); gem.uPx.value = .004; gem.uKamera.value.set(x, y, z); zahnKamera(gem.uKamera.value);
     rund.position.set(x, y, z); gl.autoClear = true; gl.setClearColor(new Color(1.55, 1.55, 1.52), 1); rund.update(gl, sz); gl.autoClear = false; gl.setClearColor(0, 1); gl.setRenderTarget(null);
     licht.forEach((l) => { l.visible = false; }); ohne.forEach((o) => { o.visible = true; }); const e = pm.fromCubemap(wuerfel.texture); umg.push(e); return e.texture;
   };
   let kaputt = false; gl.debug.onShaderError = (g, p, v, f) => { kaputt = true; console.error(g.getShaderInfoLog(f) || g.getProgramInfoLog(p)); };
   { // Abstandsfelder der Schnittebene einmal rechnen, spart im Bild die teuren Formeln
-    const ziel = new WebGLRenderTarget(klein ? 704 : 1056, klein ? 960 : 1440, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }), sf = new Scene(), q = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: VOLL, fragmentShader: FELD, blending: NoBlending, depthTest: false }));
+    const ziel = new WebGLRenderTarget(klein ? 704 : 1056, klein ? 1130 : 1696, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false }), sf = new Scene(), q = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ vertexShader: VOLL, fragmentShader: FELD, blending: NoBlending, depthTest: false }));
     q.frustumCulled = false; sf.add(q); gl.setRenderTarget(ziel); gl.render(sf, new OrthographicCamera(-1, 1, 1, -1, 0, 1)); gl.setRenderTarget(null); q.material.dispose(); q.geometry.dispose(); t.feld = ziel.texture;
   }
-  const env = aufnahme(0, .8, 0);
+  const env = aufnahme(0, 1.25, 0);
   teil(form.keramik, keramikStoff(gem, env), 2); teil(form.gummi, blattStoff(gem, env, true), 2); teil(form.olive, blattStoff(gem, env, false), 2);
-  teil(form.zahn, zahnStoff(gem, env, t), 1); const titan = teil(implantat(klein ? 72 : 128), titanStoff(gem, env), 0), stahl = teil(form.stahl, stahlStoff(gem, env), 0);
+  const zahn = teil(form.zahn, zahnStoff(gem, env, t), 1); zahn.scale.setScalar(MASS); zahn.position.y = HUB * MASS; const titan = teil(implantat(klein ? 72 : 128), titanStoff(gem, env), 0), stahl = teil(form.stahl, stahlStoff(gem, env), 0);
 
   // Nachbearbeitung: Tiefenunschärfe in halber Größe, danach Tonwerte und feines Korn
   const vs = new Scene(), vc = new OrthographicCamera(-1, 1, 1, -1, 0, 1), blatt = new Mesh(new PlaneGeometry(2, 2)); blatt.frustumCulled = false; vs.add(blatt);
@@ -137,12 +141,13 @@ export async function starte(leinwand, { basis, version = '', klein = false, bes
     cam.aspect = f.w / f.h; cam.near = Math.max(.05, p.ab * .12); cam.setViewOffset(f.w, f.h, f.w / 2 - f.x, f.h / 2 - f.y, B, H); cam.updateMatrixWorld();
     const kreis = f.h * dichte * .5; // Kreisgröße in halben Pixeln, bezogen auf die Bildhöhe
     unscharf.uniforms.uGross.value = Math.max(2, Math.min(kreis * .040, 34)); gem.uFokus.value.set(p.ab - p.sf, p.bl * .075 * kreis / unscharf.uniforms.uGross.value * (p.ab / 5), unscharf.uniforms.uGross.value);
-    gem.uKamera.value.copy(cam.position); gem.uPx.value = 2 * Math.tan(BILDWINKEL / 2 * G) / (f.h * dichte); gem.uOben.value = z.oben; gem.uHohl.value = z.hohl; gem.uFuell.value = z.fuell; gem.uBohr.value = z.bohr; gem.uGewebe.value = z.gewebe; gem.uGutta.value = z.gutta; gem.uAufbau.value = z.aufbau; gem.uNah.value = z.nah; gem.uAuf.value = z.auf;
+    gem.uKamera.value.copy(cam.position); zahnKamera(cam.position); gem.uPx.value = 2 * Math.tan(BILDWINKEL / 2 * G) / (f.h * dichte); gem.uOben.value = z.oben; gem.uHohl.value = z.hohl; gem.uFuell.value = z.fuell; gem.uBohr.value = z.bohr; gem.uGewebe.value = z.gewebe; gem.uGutta.value = z.gutta; gem.uAufbau.value = z.aufbau; gem.uNah.value = z.nah; gem.uAuf.value = z.auf;
+    titan.visible = stand >= 1; pfropfen.visible = !titan.visible;
     gl.setRenderTarget(ganz); gl.clear(); gl.render(sz, cam); zeichne(klein2, h1); zeichne(unscharf, h2); zeichne(schluss, ldr); zeichne(kante, null); worte?.male(stand, B, H, punkt);
   }
   leinwand.addEventListener('webglcontextlost', (e) => { e.preventDefault(); weg = true; worte?.weg(); fehler(); });
   await gl.compileAsync(sz, cam); if (kaputt) throw new Error('Shader');
   // Metall spiegelt den Zahn, den Stein und die Vasen, jedes Teil von seinem Platz aus
-  gem.uOben.value = 1.8; titan.material.envMap = aufnahme(ORT[0], .95, ORT[1], [titan, stahl]); stahl.material.envMap = aufnahme(1.75, .35, -1.35, [stahl]); pm.dispose(); wuerfel.dispose(); umg = null;
-  return { male, groesse, punkt, gl, gem, cam, schluss, langsamer() { if (faktor < .62) return false; const s = letztes; faktor *= .82; groesse(B, H, rahmen); if (s >= 0) male(s, true); return true; } };
+  gem.uOben.value = 1.8; pfropfen.visible = false; titan.material.envMap = aufnahme(ORT[0], 1.05, ORT[1], [titan, stahl]); stahl.material.envMap = aufnahme(1.75, .35, -1.35, [stahl]); pm.dispose(); wuerfel.dispose(); umg = null;
+  return { male, groesse, punkt, gl, gem, cam, sz, schluss, langsamer() { if (faktor < .62) return false; const s = letztes; faktor *= .82; groesse(B, H, rahmen); if (s >= 0) male(s, true); return true; } };
 }

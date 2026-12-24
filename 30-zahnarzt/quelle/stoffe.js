@@ -1,6 +1,7 @@
 // Materialien: Zahn (außen gebackenes Licht + Klarlack, innen Schnittfläche), Stein, Tisch, Raum, Titan
 import { Color, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial, ShaderMaterial } from 'three';
 import { FORM } from './form.glsl.js';
+import { MASS, HUB } from './ablauf.js';
 
 /* Zerstreuungskreis in den Alphakanal: vorn negativ, hinten positiv */
 const SCHARF = /* glsl */`uniform vec3 uFokus; // Schärfeebene, Blende, größter Kreis
@@ -51,18 +52,20 @@ void makro(vec3 p,vec3 strahl,float px,float m,inout vec3 n,inout vec3 dn,inout 
 }`;
 
 export function zahnStoff(gem, env, t) {
-  const m = new MeshPhysicalMaterial({ color: 0xffffff, roughness: .34, metalness: 0, ior: 1.52, clearcoat: 1, clearcoatRoughness: .15, side: DoubleSide, envMap: env });
+  const m = new MeshPhysicalMaterial({ color: 0xffffff, roughness: .34, metalness: 0, ior: 1.52, clearcoat: 1, clearcoatRoughness: .20, side: DoubleSide, envMap: env });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, gem, { tFein: { value: t.fein }, tBreit: { value: t.breit }, tFeld: { value: t.feld } });
+    Object.assign(s.uniforms, gem, { uKamera: gem.uKamZahn, tFein: { value: t.fein }, tBreit: { value: t.breit }, tFeld: { value: t.feld } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 licht; varying vec4 vLicht; varying vec3 vOrt; varying vec3 vNorm;`)
+      attribute vec4 licht; centroid varying vec4 vLicht; centroid varying vec3 vOrt; centroid varying vec3 vNorm;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vLicht=licht; vOrt=(modelMatrix*vec4(position,1.)).xyz; vNorm=normal;`);
+      vLicht=licht; vOrt=position; vNorm=normal;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vLicht; varying vec3 vOrt; varying vec3 vNorm;
+      centroid varying vec4 vLicht; centroid varying vec3 vOrt; centroid varying vec3 vNorm;
       uniform sampler2D tFein,tBreit,tFeld; uniform float uPx,uOben,uSchnitt,uHohl,uFuell,uBohr,uGewebe,uGutta,uAufbau,uNah,uLicht; uniform vec3 uKamera;
       ${SCHARF}${RAUSCH}${FORM}
 #define GRUND 1.6
+#define MASS ${MASS}
+#define HUB ${HUB}
 #define RELIEF 1.
 ${MAKRO}
       float hohlform(vec3 p){return kasten(p-vec3(0.,1.50,.10),vec3(.128,.185,.27)*uHohl,.06*uHohl);}
@@ -74,9 +77,9 @@ ${MAKRO}
         return min(v,max(P,max(max(uGewebe,uGutta),uAufbau>.705?uAufbau:-1.)-p.y));
       }
       float leer(vec3 p){return leer(p,pulpa(p));}
-      vec4 feld(vec2 q){return textureLod(tFeld,(q-vec2(-.66,-.06))/vec2(1.32,1.80),0.);} // Abstände in der Schnittebene, einmal beim Start gerechnet
+      vec4 feld(vec2 q){return textureLod(tFeld,(q-vec2(-.66,-.38))/vec2(1.32,2.12),0.);} // Abstände in der Schnittebene, einmal beim Start gerechnet
       struct Teil{vec3 farbe;vec3 n;float rau;float ao;float glanz;};
-      vec2 karte(vec3 p){return vec2((p.x+.66)/1.32,(1.72-p.y-(p.z-uSchnitt))/1.76);} // gleiche Abbildung wie modell/innen.py
+      vec2 karte(vec3 p){return vec2((p.x+.66)/1.32,(1.72-p.y-(p.z-uSchnitt))/2.10);} // gleiche Abbildung wie modell/innen.py
       float stufe=0.; // Auflösungsstufe aus dem Abstand: in Verzweigungen darf die Grafikkarte sie nicht selbst wählen
       float fein(vec2 k){return textureLod(tFein,k,stufe).r-.5;}
       vec2 breit(vec2 k){k.x=clamp(k.x,.002,.998)*.5;return vec2(textureLod(tBreit,k,max(stufe-1.,0.)).r,textureLod(tBreit,k+vec2(.5,0.),max(stufe-1.,0.)).r)-vec2(.5);}
@@ -91,7 +94,7 @@ ${MAKRO}
         // Dentin: wachsig, zur Pulpa hin dunkler, sehr feine Kanälchen, helle Grenzschicht
         float rand=max(min(-K,-T),0.),d=P/(P+rand+.001);
         t.farbe=mix(vec3(.640,.495,.325),vec3(.835,.745,.595),smoothstep(.0,.85,d));
-        t.farbe=mix(t.farbe,vec3(.70,.565,.39),smoothstep(.50,.05,p.y)*.55);
+        t.farbe=mix(t.farbe,vec3(.70,.565,.39),smoothstep(.45,-.25,p.y)*.50);
         t.farbe*=1.+f*.30+br.x*.52;t.farbe*=mix(vec3(1.02,.99,.94),vec3(1.0,1.0,1.02),clamp(.5+br.x*2.,0.,1.));
         t.farbe=mix(t.farbe,vec3(.86,.755,.585),smoothstep(.012,.002,P)*.55);
         t.farbe*=1.-.20*smoothstep(.020,.0,P);
@@ -122,7 +125,7 @@ ${MAKRO}
         if(auf){ // Aufbau
           float kn=vn(p.xy*180.);t.farbe=vec3(.845,.815,.745)*(.965+.07*kn);t.rau=.30;t.glanz=1.;float r=max(-A,-P);t.farbe*=.80+.20*smoothstep(0.,.007,r);t.n=normalize(n+vec3((kn-.5)*.06,(vn(p.xy*180.+9.)-.5)*.06,0.));
         }else if(P<px&&flach&&(p.y<uGewebe||p.y<uGutta)){
-          bool mark=p.y<uGewebe;float m=smoothstep(px,-px,P),eng=smoothstep(.20,.86,p.y),h=mark?mix(.005,.030,eng):.007;
+          bool mark=p.y<uGewebe;float m=smoothstep(px,-px,P),eng=smoothstep(.0,.86,p.y),h=mark?mix(.005,.030,eng):.007;
           vec3 q=p+strahl*(h/max(-strahl.z,.25));float Q=pulpa(q);vec2 k2=karte(vec3(q.xy,uSchnitt)),b2=breit(k2);float f2=fein(k2); // etwas tiefer liegendes Gewebe
           float wand=smoothstep(-.001,.004,Q),sch=.42+.58*smoothstep(.002,mix(.014,.050,eng),-pulpa(q+vec3(-.030,.022,0.)*mix(.25,1.,eng)));vec3 w;vec3 nn;vec2 gq=normalize(vec2(pulpa(q+vec3(e,0.,0.))-Q,pulpa(q+vec3(0.,e,0.))-Q)+1e-6);float rund=smoothstep(.0,mix(.012,.030,eng),-Q);
           vec2 r2=vec2(fein(k2-ex*2.)-fein(k2+ex*2.),fein(k2+ey*2.)-fein(k2-ey*2.));
@@ -153,12 +156,9 @@ ${MAKRO}
           float hals=ort.y-zement(ort),wz=smoothstep(.030,-.022,hals+.012*(vn(ort.xz*22.)-.5)),nah=smoothstep(.0042,.0012,px);lack=1.-.72*wz;
           float dick=smoothstep(.02,.115,kern(ort)); // dünner Schmelz lässt das Dentin warm durchscheinen, dicker wirkt kühl und tief
           gebacken*=mix(mix(vec3(1.0,.965,.90),vec3(.975,.99,1.0),dick),vec3(.95,.865,.735)*(.90+.12*vn(vec2(ort.x*26.+ort.z*26.,ort.y*7.))+.08*vn3(ort*vec3(60.,24.,60.))),wz);
-          gebacken*=.955+.085*vn3(ort*vec3(9.,3.5,9.));if(uNah<.6){float wi=atan(ort.z,ort.x),ri=abs(vn(vec2(wi*2.6+5.,ort.y*1.3))-.5);gebacken*=1.-.075*smoothstep(.010,.0,ri)*nah*(1.-wz)*(1.-uNah/.6)*smoothstep(.3,.7,vn(vec2(wi*3.,ort.y*2.+9.)));} // feine Schmelzsprünge
-          float steil=1.-smoothstep(.30,.72,abs(wn.y));vec3 dn=v33(ort*6.5)*.075;
+          gebacken*=.955+.085*vn3(ort*vec3(9.,3.5,9.));
+          vec3 dn=v33(ort*5.)*.10;
           dn+=v33(ort*15.)*.022*nah;
-          // Perikymatien: feine Wachstumswellen rund um die Krone, zum Zahnhals hin enger
-          float ph=ort.y*(300.+260.*smoothstep(1.35,.85,ort.y))+2.2*vn(vec2(atan(ort.z,ort.x)*3.,ort.y*6.));
-          dn.y+=cos(ph)*.055*steil*nah*(1.-wz)*(.35+.65*vn(vec2(atan(ort.z,ort.x)*7.,ort.y*11.)));
           dn+=v33(ort*vec3(95.,38.,95.))*.055*nah*mix(.16,1.,wz);
           float oben=uNah*smoothstep(1.20,1.36,ort.y);
           nahteil=oben;lack*=1.-.88*oben;if(oben>.004)makro(ort,strahl,px,oben,wn,dn,gebacken,ao,nahglanz);
@@ -175,7 +175,7 @@ ${MAKRO}
         ort=uKamera+strahl*tt;vec3 sn=deckel?vec3(0.,1.,0.):vec3(0.,0.,1.);
         if(leer(ort,deckel?pulpa(ort):feld(ort.xy).z)<-.0008)rein=true;
         else{Teil t=innen(ort,sn,!deckel,strahl,px);innenFarbe=t.farbe;wn=t.n;roughnessFactor=t.rau;innenTeil=1.;lack=.55*t.glanz;
-          ao=(.80+.20*smoothstep(.0,.45,ort.y))*(1.03-.13*smoothstep(-.45,.60,ort.x-.25*(ort.y-.8)));}
+          ao=(.80+.20*smoothstep(-.34,.15,ort.y))*(1.03-.13*smoothstep(-.45,.60,ort.x-.25*(ort.y-.8)));}
       }
       if(rein){ // im leeren Hohlraum bis zur Wand weiterlaufen
         vec3 q=ort;float weg=0.;
@@ -197,13 +197,14 @@ ${MAKRO}
       material.clearcoat*=lack;`)
       .replace('#include <opaque_fragment>', `
       float verd=clamp(ao*ao*1.15,0.,1.);
-      outgoingLight=totalDiffuse*ao*mix(vec3(1.),vec3(1.04,.99,.92),1.-ao)+gebacken+totalSpecular*verd*(1.-.7*nahteil);
+      outgoingLight=totalDiffuse*ao*mix(vec3(1.),vec3(1.04,.99,.92),1.-ao)+gebacken+totalSpecular*verd*(1.-.7*nahteil)*mix(.85,1.,smoothstep(0.,.30,abs(dot(normal,normalize(vViewPosition)))));
       #ifdef USE_CLEARCOAT
-        outgoingLight=outgoingLight*(1.-material.clearcoat*Fcc)+(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat*verd;
+        float rk=min(Fcc.x,.17)/max(Fcc.x,1e-3); // am Umriss nicht ganz zum Spiegel werden lassen, sonst zeichnet die graue Wand eine Linie um die Krone
+        outgoingLight=outgoingLight*(1.-material.clearcoat*Fcc*rk)+(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat*verd*mix(1.,rk,.35);
       #endif
       outgoingLight+=nahglanz;
       #include <opaque_fragment>
-      gl_FragColor.a=kreis(-(viewMatrix*vec4(ort,1.)).z);`);
+      gl_FragColor.a=kreis(-(viewMatrix*vec4((ort+vec3(0.,HUB,0.))*MASS,1.)).z);`);
   };
   return m;
 }
@@ -246,10 +247,13 @@ export const blattStoff = (gem, env, breit) => eigene(new MeshStandardMaterial({
 
 const VS = 'varying vec2 vUv; varying vec3 vOrt; varying float vTiefe; void main(){vUv=uv;vOrt=position;vec4 p=modelViewMatrix*vec4(position,1.);vTiefe=-p.z;gl_Position=projectionMatrix*p;}';
 /* Flächen mit fertig gebackenem Licht: Wände, Tisch, Travertin */
-export const bildStoff = (gem, tex, mass, schatten) => new ShaderMaterial({ side: DoubleSide,
-  uniforms: { ...gem, tB: { value: tex }, uMass: { value: mass }, tSchatten: { value: schatten || null } }, vertexShader: VS, defines: schatten ? { SCHATTEN: 1 } : {},
+export const bildStoff = (gem, tex, mass, schatten, pfropfen = false) => new ShaderMaterial({ side: DoubleSide,
+  uniforms: { ...gem, tB: { value: tex }, uMass: { value: mass }, tSchatten: { value: schatten || null } }, vertexShader: VS, defines: { ...(schatten && { SCHATTEN: 1 }), ...(pfropfen && { PFROPFEN: pfropfen.map((q) => q.toFixed(4)).join() }) },
   fragmentShader: `uniform sampler2D tB,tSchatten; uniform float uAuf,uMass; varying vec2 vUv; varying vec3 vOrt; varying float vTiefe; ${SCHARF}
     void main(){vec3 c=texture2D(tB,vUv).rgb;c*=c;c*=uMass;
+    #ifdef PFROPFEN
+      vec2 pf=vOrt.xz-vec2(PFROPFEN);vec3 st=texture2D(tB,vUv+vec2(-.52,.06)/vec2(3.70,4.62)).rgb;c=mix(st*st*uMass,c,smoothstep(.27,.37,length(pf))); // Stein aus der Nachbarschaft, zum Rand hin der echte
+    #endif
     #ifdef SCHATTEN
       c*=mix(1.,texture2D(tSchatten,vUv).r*2.,uAuf);
     #endif
@@ -257,4 +261,4 @@ export const bildStoff = (gem, tex, mass, schatten) => new ShaderMaterial({ side
 });
 
 /* Abstände zu Zahnoberfläche, Dentinkörper und Pulpa in der Schnittebene als Bild */
-export const FELD = `varying vec2 vUv; ${RAUSCH}${FORM} void main(){vec3 p=vec3(vec2(-.66,-.06)+vUv*vec2(1.32,1.80),.24);gl_FragColor=vec4(aussen(p)/max(length(gradAussen(p)),.3),kern(p),pulpa(p),1.);}`;
+export const FELD = `varying vec2 vUv; ${RAUSCH}${FORM} void main(){vec3 p=vec3(vec2(-.66,-.38)+vUv*vec2(1.32,2.12),.24);gl_FragColor=vec4(aussen(p)/max(length(gradAussen(p)),.3),kern(p),pulpa(p),1.);}`;

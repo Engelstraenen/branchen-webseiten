@@ -3,6 +3,8 @@ x = mesial/distal, y = oben, z = zur Wange (Kamera). 1 Einheit = etwa 9 mm. Ober
 import numpy as np
 
 S = 1.0
+FUSS = -.34            # Höhe der Wurzelspitzen; Krone .80 bis 1.66, Wurzeln rund 57 % der Länge
+MASS = .92             # Einheiten im Raum = MASS * (Zahnmaß, unten bei FUSS)
 HOECKER = [(-.275, .275, 1.655, .185), (.265, .285, 1.615, .175), (-.215, -.250, 1.660, .215), (.285, -.285, 1.560, .180)]
 
 
@@ -44,13 +46,13 @@ def kau(x, z):
 
 def wurzel(p, wange, s=1):
     x, y, z = p
-    t = np.clip(1 - y / .85, 0, 1)
+    t = np.clip((.85 - y) / 1.19, 0, 1)
+    # Stamm unter der Krone, dann auseinander und zur Spitze wieder leicht zurückgebogen; Halbmesser schmal zulaufend
     if wange:
-        # vordere Wurzel etwas stärker nach hinten gebogen, hintere gerader und schlanker
-        cx = -(.200 + .36 * t - .235 * t * t) if s < 0 else .205 + .33 * t - .155 * t * t
-        cz = .24; r = (.235 if s < 0 else .222) - .150 * t + .018 * t * t
+        cx = -(.19 + .10 * t + .42 * t * t - .37 * t ** 3) if s < 0 else .195 + .09 * t + .36 * t * t - .31 * t ** 3
+        cz = .24; r = .236 - .080 * t - .098 * t * t if s < 0 else .222 - .075 * t - .093 * t * t
     else:
-        cx = .02 + .05 * t; cz = -.17 - .38 * t + .07 * t * t; r = .262 - .150 * t + .012 * t * t
+        cx = .02 + .03 * t; cz = -.17 - .40 * t + .09 * t * t; r = .262 - .085 * t - .112 * t * t
     return cx, cz, r
 
 
@@ -67,7 +69,7 @@ def aussen(p):
     krone = smax(krone, .74 - y, .16)
     f = None
     for wange, s in ((1, -1), (1, 1), (0, 1)):
-        cx, cz, r = wurzel(p, wange, s); y0 = (.098 if s < 0 else .086) if wange else .119
+        cx, cz, r = wurzel(p, wange, s); y0 = (-.285 if s < 0 else -.289) if wange else -.279
         d = np.sqrt((x - cx) ** 2 + np.minimum(y - y0, 0) ** 2 * 1.12 + (z - cz) ** 2) - r
         d = smax(d, y - .92, .12)
         f = d if f is None else smin(f, d, .11)
@@ -87,9 +89,9 @@ def zement(p):
     x, y, z = p; return .80 + .16 * (x * x - z * z)
 
 
-def netz(h=.0125):
+def netz(h=.0125, aussen=aussen):
     from skimage.measure import marching_cubes
-    lo = np.array([-.72, -.05, -.72]); hi = np.array([.72, 1.78, .72])
+    lo = np.array([-.72, FUSS - .05, -.72]); hi = np.array([.72, 1.78, .72])
     ax = [np.arange(l, u + h, h) for l, u in zip(lo, hi)]
     G = np.meshgrid(*ax, indexing='ij')
     v, t, _, _ = marching_cubes(aussen(G), 0, spacing=(h, h, h))
@@ -116,5 +118,5 @@ def netz(h=.0125):
 
 if __name__ == '__main__':
     import sys
-    v, n, t = netz(float(sys.argv[2]) if len(sys.argv) > 2 else .0125)
+    v, n, t = netz(float(sys.argv[2]) if len(sys.argv) > 2 else .0125, (lambda p: np.maximum(aussen(p), p[2] - .24)) if sys.argv[3:] == ['schnitt'] else aussen)
     np.savez(sys.argv[1], v=v, n=n, t=t); print(len(v), len(t), v.min(0), v.max(0))

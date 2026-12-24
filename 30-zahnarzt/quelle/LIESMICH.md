@@ -10,11 +10,13 @@ Bibliotheken: three.js und meshoptimizer (beide MIT), gebündelt in `assets/3d/z
 Danach in `_build/build.py` die Versionskennung `V` erhöhen und `python3 _build/build.py` ausführen.
 
 ## Form oder Licht ändern (Python mit numpy, scipy, scikit-image, pillow; Blender 5)
-    python modell/zahn.py <arbeit>/zahn.npz ; python modell/stein.py <arbeit>/stein.npz ; python modell/implantat.py
+    python modell/zahn.py <arbeit>/zahn.npz ; python modell/zahn.py <arbeit>/schnitt.npz .02 schnitt
+    python modell/stein.py <arbeit>/stein.npz ; python modell/implantat.py <arbeit>/implantat.npz
     python modell/requisiten.py <arbeit> ; python modell/stein.py <arbeit>/r_block.npz block ; python modell/innen.py <arbeit>
     Blender -b -P modell/backen.py -- <arbeit> zahn,platte,block,teile,waende
     python modell/pakete.py <arbeit> ../assets/3d ; node packen.mjs <arbeit> ; npm run bauen ; python3 standbilder.py
 Die Zahnform steht doppelt: `modell/zahn.py` und `modell/innen.py` (Netz, Feinzeichnung) und `form.glsl.js` (Schnittfläche). Immer gemeinsam ändern.
+Zahnmaße: Wurzelspitze y = -0,34, Höcker 1,66. In den Raum kommt der Zahn mit `MASS` und `HUB` (`ablauf.js`, gleich in `modell/zahn.py` und `modell/backen.py`), dann stehen die Spitzen auf der Platte.
 Nur Stellung von Vasen oder Instrumenten geändert: `teile,waende,block,platte_licht` genügt, einzelne Teile mit `teile:stahl+olive`.
 
 ## Dateien
