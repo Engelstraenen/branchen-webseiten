@@ -1,0 +1,3 @@
+// Bündel für site/assets/vendor/three-halle-r188.min.js:
+// npm i three@0.188.0 esbuild && npx esbuild quelle/three-halle.js --bundle --minify --format=esm --legal-comments=none --outfile=site/assets/vendor/three-halle-r188.min.js
+export { BackSide, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, CustomBlending, DoubleSide, FrontSide, GLSL3, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, NoBlending, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, RawShaderMaterial, RepeatWrapping, Scene, Sphere, SRGBColorSpace, Texture, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget } from 'three';

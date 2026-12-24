@@ -1,0 +1,106 @@
+/* Manufaktur. Ohne .buehne-an stehen alle Kapitel als ruhige Bildfolge untereinander, mit .buehne-an übernimmt die 3D-Bühne. */
+.werk { --einheit: 84vh; position: relative; background: #cfccc6; }
+.werk__buehne { position: relative; }
+.werk__halle, .werk__zettel, .takt { display: none; }
+.akt { position: relative; }
+.akt__bild img { width: 100%; height: 100%; object-fit: cover; }
+.akt__text { background: var(--paper); }
+.akt__text h2 { font-size: clamp(2.1rem, 3.1vw, 3.3rem); }
+.akt__text h3 { font-size: clamp(1.7rem, 2.3vw, 2.4rem); }
+.akt__text p { margin-top: 1.1em; }
+.akt__text .akt__woche, .akt__text .akt__mass { margin: 0 0 .5em; color: var(--or); font: 500 1.0625rem/1.2 var(--sans); }
+.akt__link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration-color: var(--or); }
+
+/* ---------- Ruhige Fassung ---------- */
+html:not(.buehne-an) .akt__bild { display: block; height: min(86svh, 62vw); }
+html:not(.buehne-an) .akt__text { padding: clamp(32px, 5vw, 76px) var(--rand); max-width: calc(620px + 2 * var(--rand)); }
+html:not(.buehne-an) .werk { background: var(--paper); }
+html:not(.buehne-an) .akt--schicht .akt__text { padding-top: 0; }
+html:not(.buehne-an) .akt--einstieg .akt__bild { height: 100svh; }
+h2.nur-ruhig { margin-bottom: 1.6em; }
+html:not(.buehne-an) .akt--einstieg .akt__text { position: absolute; inset: 0 auto auto 0; background: none; max-width: min(56rem, 100%); padding-top: clamp(120px, 20vh, 220px); }
+.teile { margin-top: 1.2em; border-top: 1px solid var(--linie); }
+.teile li { display: flex; justify-content: space-between; padding: .6em 0; border-bottom: 1px solid var(--linie); }
+@media (orientation: portrait) { html:not(.buehne-an) .akt__bild { height: 78svh; } }
+
+/* ---------- Bühne ---------- */
+.buehne-an .nur-ruhig { display: none; }
+.buehne-an .werk { height: calc(24.3 * var(--einheit) + 100svh); }
+.buehne-an .werk__marke { position: absolute; top: calc(4.45 * var(--einheit)); }
+.buehne-an .werk__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.buehne-an .werk__halle { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
+.buehne-an .werk--live .werk__halle, .buehne-an .werk.werk--live .werk__halle { opacity: 1; }
+.buehne-an .werk__zettel { position: absolute; inset: 0; pointer-events: none; }
+.buehne-an .werk--live .werk__zettel { display: block; }
+.buehne-an .akt { position: absolute; inset: 0; pointer-events: none; }
+.buehne-an .akt__bild { display: none; position: absolute; inset: 0; }
+.buehne-an .akt--bild .akt__bild { display: block; }
+.buehne-an .werk--live .akt__bild { display: none; }
+.buehne-an .akt__text { position: absolute; left: var(--rand); bottom: clamp(104px, 15vh, 170px); width: min(27rem, 34vw); padding: clamp(24px, 2.2vw, 40px); opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .16s, transform .3s var(--weich), visibility 0s .16s; }
+.buehne-an .akt--an .akt__text { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .32s .16s, transform .5s .16s var(--weich), visibility 0s .16s; }
+.buehne-an .akt--einstieg .akt__text { bottom: auto; top: clamp(112px, 19vh, 210px); width: min(46rem, 60vw); padding: 0; background: none; }
+.buehne-an .akt--einstieg.akt--an .akt__text { transition-delay: 0s; }
+/* Heller Schleier hinter dem Titel, er verschwindet mit ihm */
+.akt--einstieg::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(234 232 228 / .86), rgb(230 228 224 / .78) 70px, rgb(226 224 220 / 0) 170px), linear-gradient(98deg, rgb(232 230 226 / .94) 8%, rgb(226 224 220 / .78) 34%, rgb(221 219 214 / 0) 62%); }
+.buehne-an .akt--einstieg::before { opacity: 0; transition: opacity .35s; }
+.buehne-an .akt--einstieg.akt--an::before { opacity: 1; }
+.buehne-an .akt--schluss .akt__text { width: min(33rem, 38vw); }
+.akt__text .knoepfe { margin-top: 1.7em; }
+.akt--einstieg h1 { font-size: clamp(3rem, 6.7vw, 7.6rem); }
+.akt--einstieg p { max-width: 27em; font-size: 1.1875rem; }
+
+/* Beschriftungen, die an Teilen der Szene hängen */
+.werk__zettel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.werk__zettel line { stroke: var(--ink); stroke-width: 1; }
+.werk__zettel line.ist { stroke: var(--or); stroke-width: 1.5; }
+.zettel { position: absolute; left: 0; top: 0; margin: 0; padding: 5px 9px; background: var(--paper); opacity: 0; visibility: hidden; will-change: transform, opacity; white-space: nowrap; }
+.zettel--mass { line-height: 1.15; font-size: .9375rem; text-align: center; }
+.zettel--mass b { display: block; font: 500 clamp(1.4rem, 1.9vw, 2rem)/1 var(--serif); }
+.zettel--mass i { font-style: normal; font-size: .6em; }
+.zettel--lage { padding: 3px 9px; font-weight: 500; font-size: .9375rem; line-height: 1.4; }
+.zettel--lage.ist { background: var(--or); color: var(--on-or); }
+.zettel--plan { padding: 2px 8px; font: 500 1.125rem/1.3 var(--serif); }
+/* Thermometer beim Probeheizen */
+.akt__text .grade { position: relative; float: right; margin: -.1em 0 0 1em; padding-left: 14px; font-size: .9375rem; line-height: 1.2; }
+.grade b { display: block; font: 400 clamp(3rem, 4.4vw, 4.6rem)/.86 var(--serif); font-variant-numeric: tabular-nums; }
+.grade i { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--or), var(--or)) bottom / 100% calc(var(--warm, 1) * 100%) no-repeat, var(--linie); }
+
+/* Sechs Wochen als Zeitleiste */
+.buehne-an .takt { position: absolute; left: var(--rand); right: var(--rand); bottom: calc(20px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1.4fr 1.15fr 1.7fr 1fr 1.7fr 1.25fr; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .3s, transform .4s var(--weich), visibility 0s .3s; }
+.buehne-an .takt--an { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.takt button { min-height: 48px; padding: 10px 0 0; border: 0; border-top: 2px solid rgb(28 27 29 / .28); background: none; text-align: left; font-size: .9375rem; font-weight: 500; }
+.takt button:hover, .takt [aria-current] { color: var(--or-tief); }
+.takt > i { position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: var(--or); transform-origin: 0 0; transform: scaleX(var(--teil, 0)); }
+
+@media (orientation: portrait) {
+  .werk { --einheit: 74vh; }
+  .buehne-an .akt__text { left: 0; right: 0; bottom: 0; width: auto; min-height: 37svh; padding: 26px var(--rand) calc(88px + env(safe-area-inset-bottom)); }
+  .akt__text p { margin-top: .75em; font-size: 1rem; line-height: 1.5; }
+  .akt__text h2 { font-size: clamp(1.9rem, 8.2vw, 3rem); }
+  .akt__text h3 { font-size: clamp(1.65rem, 7vw, 2.4rem); }
+  .akt__text .klein { font-size: .9375rem; }
+  .buehne-an .akt--einstieg .akt__text { top: clamp(92px, 13svh, 130px); bottom: auto; width: auto; min-height: 0; padding: 0 var(--rand); }
+  .akt--einstieg h1 { font-size: clamp(2.9rem, 13.6vw, 6rem); }
+  .akt--einstieg p { font-size: 1.0625rem; }
+  .takt button { text-align: center; padding-top: 6px; font-size: 1.0625rem; }
+  .takt button span { display: none; }
+  .zettel--mass span { font-size: .875rem; }
+  .akt--einstieg::before { background: linear-gradient(rgb(232 230 226 / .95) 34%, rgb(226 224 220 / .8) 50%, rgb(221 219 214 / 0) 68%); }
+  .buehne-an .akt--schluss .akt__text { width: auto; }
+  .buehne-an .akt--schluss .knoepfe { display: grid; }
+  .buehne-an .akt--schluss .akt__text { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+}
+/* Handy quer */
+@media (orientation: landscape) and (max-height: 520px) {
+  .werk { --einheit: 120vh; }
+  .buehne-an .akt__text { top: 0; bottom: 0; left: 0; width: 41vw; padding: 62px 20px 62px max(20px, env(safe-area-inset-left)); display: flex; flex-direction: column; justify-content: center; }
+  .akt__text h2 { font-size: 1.6rem; } .akt__text h3 { font-size: 1.4rem; }
+  .akt__text p { margin-top: .5em; font-size: .9375rem; line-height: 1.42; } .akt__text .klein { font-size: .875rem; }
+  .buehne-an .akt--einstieg .akt__text { left: var(--rand); width: 58vw; padding: 40px 0 0; }
+  .akt__text .grade { position: absolute; right: 20px; top: 20px; margin: 0; } .grade b { font-size: 2.4rem; }
+  .akt--einstieg h1 { font-size: 2.9rem; } .akt--einstieg p { max-width: 24em; }
+  .buehne-an .takt { left: max(14px, env(safe-area-inset-left)); right: auto; width: calc(41vw - 28px); bottom: 4px; grid-template-columns: repeat(6, 1fr); }
+  .takt button { text-align: center; padding-top: 4px; } .takt button span { display: none; }
+  .buehne-an .akt--schluss .akt__text { width: 41vw; }
+  .buehne-an .akt--schluss .knoepfe { display: grid; margin-top: 12px; gap: 8px; } .akt--schluss .knopf { min-height: 44px; padding: 8px 16px; }
+}

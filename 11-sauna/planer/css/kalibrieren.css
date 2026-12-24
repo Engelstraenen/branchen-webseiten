@@ -1,0 +1,21 @@
+/* nur mit ?kalibrieren=1 geladen */
+[data-kalibrieren] .platz { height: 100vh; min-height: 0; max-height: none; background: #2a2a2c; }
+[data-kalibrieren] .buehne { position: absolute; inset: auto; top: 0; left: 0; min-height: 0; max-height: none; }
+[data-kalibrieren] .buehne::after, [data-kalibrieren] .kopf, [data-kalibrieren] .platz__text, [data-kalibrieren] .leiste, [data-kalibrieren] .werkzeug, [data-kalibrieren] .griff { display: none !important; }
+.kali { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: 360px; overflow: auto; padding: 18px 20px 40px; background: var(--paper); border-left: 1px solid var(--linie); font-size: .9375rem; }
+.kali h2 { font-size: 1.5rem; }
+.kali h3 { margin: 22px 0 6px; font: 600 1rem var(--sans); }
+.kali p { margin: 6px 0; }
+.kali label { display: grid; grid-template-columns: 1fr 86px; gap: 2px 10px; align-items: center; margin-top: 6px; }
+.kali label.breit { display: block; }
+.kali input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--or); }
+.kali input[type=number], .kali select { width: 100%; min-height: 32px; padding: 2px 6px; border: 1px solid #8d8880; background: #fff; }
+.kali button { min-height: 40px; margin: 6px 6px 0 0; padding: 6px 12px; border: 1px solid var(--ink); border-radius: var(--rund); background: none; }
+.kali button.haupt { border-color: var(--or); background: var(--or); color: #fff; }
+.kali button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.kali textarea { width: 100%; height: 300px; margin-top: 8px; font: 13px/1.45 ui-monospace, Menlo, monospace; }
+.kali-ecken { position: absolute; inset: 0; pointer-events: none; }
+.kali-ecke { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; padding: 0; background: none; cursor: move; pointer-events: auto; touch-action: none; }
+.kali-ecke::before { content: attr(data-nr); display: grid; place-items: center; width: 24px; height: 24px; margin: 10px; border-radius: 50%; background: #0a6cff; color: #fff; font: 600 13px var(--sans); box-shadow: 0 0 0 2px #fff; opacity: .9; }
+.kali-ecken svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kali-ecken path { fill: rgb(10 108 255 / .04); stroke: #0a6cff; stroke-width: 1.5; }

@@ -1,0 +1,3 @@
+// Bündel für site/assets/vendor/three-werk-r188.min.js (three 0.188.0, esbuild), Aufruf in einem Ordner mit node_modules:
+// npx esbuild <pfad>/quelle-manufaktur/three-werk.js --bundle --minify --format=esm --legal-comments=none --outfile=<pfad>/site/assets/vendor/three-werk-r188.min.js
+export { BufferAttribute, BufferGeometry, ClampToEdgeWrapping, CustomBlending, DataTexture, DoubleSide, FloatType, FrontSide, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, RawShaderMaterial, RepeatWrapping, RGBAFormat, Scene, SRGBColorSpace, Texture, Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget } from 'three';
