@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Baut alle Seiten. Start: python3 _build/build.py"""
-import html, json, pathlib, sys
+import html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "10"
+V = "11"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 
@@ -65,9 +65,15 @@ def titelbild(k, art):
 def knopf(href, t, extra=""): return f'<a class="glas knopf" href="{href}"{extra}>{t}<i aria-hidden="true"></i></a>'
 MARKE = '<a class="marke" href="index.html" aria-label="Prisma Zahnärzte, Startseite"><b>PRISMA</b><span>Zahnärzte</span></a>'
 NAV = [("leistungen.html", "Leistungen"), ("praxis.html", "Praxis"), ("jobs.html", "Jobs"), ("termin.html", "Termin")]
+MINI_CSS = f'<link rel="stylesheet" href="assets/css/minimal.css?v={V}">'
 KREUZ = '<svg class="kreuz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10" stroke-linecap="round"/></svg>'
 
-def seite(datei, titel, besch, inhalt, start=False):
+def seite(datei, titel, besch, inhalt, start=False, ruhig=None):
+    """Schreibt die Seite und dazu die ruhige Fassung unter minimal/ (gleicher Inhalt, eigenes CSS; ruhig = eigener Aufbau)."""
+    schreibe(datei, titel, besch, inhalt, start)
+    schreibe(datei, titel, besch, ruhig or inhalt, start, True)
+
+def schreibe(datei, titel, besch, inhalt, start, mini=False):
     nav = "".join(f'<a href="{h}"{" aria-current=page" if h == datei else ""}>{t}</a>' for h, t in NAV)
     pre = "".join(f'<link rel="preload" as="image" href="assets/3d/{n}.webp?v={V}" media="{m}" fetchpriority="high">' for n, m in (("k1-m", HOCH), ("k1", "(min-width:821px), (orientation:landscape)"))) if start else ""
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": titel, "description": besch, "inLanguage": "de"}, ensure_ascii=False)
@@ -75,18 +81,20 @@ def seite(datei, titel, besch, inhalt, start=False):
 <div><h3>Sprechzeiten</h3><table><tr><td>Mo, Di, Do</td><td>8 bis 19 Uhr</td></tr><tr><td>Mi</td><td>8 bis 14 Uhr</td></tr><tr><td>Fr</td><td>8 bis 16 Uhr</td></tr></table></div>
 <div><h3>Praxis</h3><a href="leistungen.html">Alle Leistungen</a><a href="praxis.html">Team und Räume</a><a href="jobs.html">Jobs und Ausbildung</a><a href="notfall.html">Notfall</a></div>
 <div><h3>Bewertungen und Kanäle</h3><p>Prisma ist eine erfundene Praxis. Google, Jameda, Instagram und Co. werden hier mit Note, Anzahl und Link angebunden, sobald es echte Profile gibt.</p></div>
-<div class="ganz"><span>Demo-Webseite, Praxis und Preise sind fiktiv.</span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div></footer>'''
-    (O / datei).write_text(f'''<!doctype html>
+<div class="ganz"><span>Demo-Webseite, Praxis und Preise sind fiktiv.</span><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="{("../" if mini else "minimal/") + datei}">{"Fassung mit 3D ansehen" if mini else "Ruhige Fassung ansehen"}</a></div></footer>'''
+    text = f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{titel}</title><meta name="description" content="{besch}"><meta name="theme-color" content="#f3f4f4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6272'/%3E%3Cpath d='M12 25V7h5.500a5.500 5.500 0 0 1 0 11H12' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/newsreader-display.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>{pre}
-<link rel="stylesheet" href="assets/css/prisma.css?v={V}"><script type="application/ld+json">{ld}</script></head>
-<body><a class="sprung" href="#inhalt">Zum Inhalt</a>
+<link rel="stylesheet" href="assets/css/prisma.css?v={V}">{MINI_CSS if mini else ""}<script type="application/ld+json">{ld}</script></head>
+<body class="{'mini ' if mini else ''}{'vorlaeufig' if (IMG / '_STELLVERTRETER').exists() else ''}"><a class="sprung" href="#inhalt">Zum Inhalt</a>
 <header class="kopf">{MARKE}<nav class="glas pille" aria-label="Hauptmenü">{nav}</nav><button class="glas burger" aria-expanded="false" aria-controls="menue" aria-label="Menü"><div><span></span><span></span></div></button></header>
 <div class="menue" id="menue"><nav aria-label="Menü">{nav}<a href="notfall.html">Notfall</a></nav>{knopf("termin.html", "Termin buchen")}</div>
 <main id="inhalt">{inhalt}</main>{fuss}
-<script src="assets/js/prisma.js?v={V}" defer></script></body></html>''', "utf-8")
+<script src="assets/js/prisma.js?v={V}" defer></script></body></html>'''
+    ziel = O / "minimal" / datei if mini else O / datei
+    ziel.write_text(re.sub(r'(?<=[" ])assets/', "../assets/", text) if mini else text, "utf-8")
 
 def buchung():
     anl = [("Kontrolle", "kontrolle"), ("Schmerzen", "notfall"), ("Zahnreinigung", "prophylaxe"), ("Füllung", "fuellungen"), ("Wurzelbehandlung", "wurzelbehandlung"), ("Implantat", "implantate"), ("Zahnersatz", "zahnersatz"), ("Aligner", "aligner"), ("Bleaching", "bleaching"), ("Kind", "kinder"), ("Erst einmal reden", "angst")]
@@ -125,7 +133,18 @@ start = f'''<section class="reise" aria-label="Vom Schmelz bis zur Wurzel"><div 
 <section class="termin" id="termin"><div class="termin-kopf"><h2>Termin online, auch nachts um drei.</h2><p>Vier Schritte. Wenn Sie wissen, welcher Zahn sich meldet, tippen Sie ihn an, dann planen wir gleich genug Zeit ein.</p></div>{buchung()}</section>
 <section class="bild hoch" id="jobs">{pic("p9", "Lächelnde Zahnmedizinische Fachangestellte im weißen Kasack")}<a class="glas knopf notfall" href="notfall.html">{KREUZ}Notfall</a><div class="text karte"><p class="vorsatz">Und Auszubildende ab August 2027</p><h2>ZFA gesucht</h2><p>Vier-Tage-Woche mit 36 Stunden, der Dienstplan steht sechs Wochen im Voraus. Bewerben geht ohne Lebenslauf.</p>{knopf("jobs.html", "Jetzt bewerben")}</div></section>
 <section class="stimmen" id="bewertungen"><h2>Was Patienten hier später sagen</h2><p style="margin-top:14px;max-width:36em">Prisma gibt es nicht, also auch keine echten Bewertungen. So sieht der Platz dafür aus:</p><div class="wechsel">{"".join(f"<blockquote><p>{t}</p><footer>Beispieltext, keine echte Bewertung</footer></blockquote>" for t in ["Der Kostenplan lag nach zwei Tagen im Postfach, und am Ende stimmte die Summe.", "Ich habe zweimal die Hand gehoben. Beide Male war sofort Pause.", "Meine Tochter durfte den Stuhl fahren und wollte danach nicht mehr runter."])}</div></section>'''
-seite("index.html", "Prisma Zahnärzte Köln: Klar bis zur Wurzel", "Zahnarztpraxis in der Kölner Südstadt: Prophylaxe, Füllungen, Implantate, Zahnersatz. Eigenanteil berechnen und Termin online anfragen. Fiktive Demo-Praxis.", start, True)
+def teil(anfang):
+    i = start.index(anfang); return start[i:start.index("</section>", i) + 10]
+def gruppe(t, ids): return f'<div><h3>{t}</h3><ul>{"".join(f"""<li><a href="{l["id"]}.html"><b>{l["k"]}</b><em>{l["zahlt"]}</em></a></li>""" for l in L if l["id"] in ids)}</ul></div>'
+ruhig = f'''<section class="empfang"><div class="schicht k1">{standbild(1, ALT[0])}</div><div class="auftakt"><h1>Klar bis<br>zur Wurzel.</h1><p>Zahnarztpraxis in der Kölner Südstadt. Sie wissen vor jeder Behandlung, was wir tun, wie lange es dauert und was es kostet.</p>{knopf("termin.html", "Termin buchen")}</div></section>
+{teil('<section class="zeichen"')}
+{teil('<section class="bild" id="praxis"')}
+<section class="verzeichnis" id="leistungen"><h2>Unsere Behandlungen und wer sie bezahlt</h2><div class="gruppen">{gruppe("Gesund bleiben", ("prophylaxe", "kinder", "angst"))}{gruppe("Zahn erhalten", ("fuellungen", "wurzelbehandlung"))}{gruppe("Zahn ersetzen", ("zahnersatz", "implantate"))}{gruppe("Stellung und Farbe", ("aligner", "bleaching"))}</div><p class="eilig">Starke Schmerzen oder ein ausgeschlagener Zahn? <a href="notfall.html">Zur Notfallseite</a></p></section>
+{rechner}
+{teil('<section class="termin"')}
+{teil('<section class="bild hoch"')}
+{teil('<section class="stimmen"')}'''
+seite("index.html", "Prisma Zahnärzte Köln: Klar bis zur Wurzel", "Zahnarztpraxis in der Kölner Südstadt: Prophylaxe, Füllungen, Implantate, Zahnersatz. Eigenanteil berechnen und Termin online anfragen. Fiktive Demo-Praxis.", start, True, ruhig)
 
 # ---------- Unterseiten ----------
 REISE = {s[1] for s in ST}
@@ -141,9 +160,9 @@ for n, l in enumerate(L):
 seite("leistungen.html", "Leistungen und Kosten | Prisma Zahnärzte Köln", "Alle Behandlungen der Praxis mit Ablauf, Dauer und Kostenträger.", f'<section class="titel schlicht"><h1>Leistungen</h1><p>Jede Seite zeigt den Ablauf in Minuten, was die Kasse übernimmt und was Sie selbst zahlen.</p></section><section class="register"><ul>{reg()}</ul></section>')
 NOT = titelbild("notfall", "greifen")
 seite("notfall.html", "Notfall | Prisma Zahnärzte Köln", "Zahn ausgeschlagen, starke Schmerzen oder Schwellung: Was Sie jetzt tun und wo Sie anrufen.", f'''<section class="titel{NOT[0]}"><div><h1>Zahn ausgeschlagen? Nur an der Krone anfassen.</h1><p>Nicht abreiben, nicht desinfizieren. In eine Zahnrettungsbox legen oder in kalte H-Milch, dann sofort anrufen. Je schneller der Zahn versorgt wird, desto besser sind die Aussichten.</p><a class="glas knopf" href="{TEL_L}">{KREUZ}{TEL}</a></div>{NOT[1]}</section>
-<section class="ablauf"><h2>Was gerade passiert</h2><ol><li><b>Sofort 112</b><div><h3>Atemnot, Schluckbeschwerden oder eine Schwellung bis zum Auge oder Hals</h3><p>Das kann lebensgefährlich werden. Nicht auf einen Zahnarzttermin warten.</p></div></li><li><b>Heute anrufen</b><div><h3>Starke Schmerzen, dicke Wange, abgebrochener Zahn</h3><p>Rufen Sie ab 8 Uhr an. Bruchstücke in Wasser oder Milch mitbringen, die Wange von außen kühlen.</p></div></li><li><b>Diese Woche</b><div><h3>Krone oder Füllung verloren, keine Schmerzen</h3><p>Krone aufheben und mitbringen, nicht selbst ankleben. Bis dahin auf der anderen Seite kauen.</p></div></li></ol></section>
+<section class="ablauf"><h2>Wie eilig ist es?</h2><ol><li><b>Sofort 112</b><div><h3>Atemnot, Schluckbeschwerden oder eine Schwellung bis zum Auge oder Hals</h3><p>Das kann lebensgefährlich werden. Nicht auf einen Zahnarzttermin warten.</p></div></li><li><b>Heute anrufen</b><div><h3>Starke Schmerzen, dicke Wange, abgebrochener Zahn</h3><p>Rufen Sie ab 8 Uhr an. Bruchstücke in Wasser oder Milch mitbringen, die Wange von außen kühlen.</p></div></li><li><b>Diese Woche</b><div><h3>Krone oder Füllung verloren, keine Schmerzen</h3><p>Krone aufheben und mitbringen, nicht selbst ankleben. Bis dahin auf der anderen Seite kauen.</p></div></li></ol></section>
 <section class="kosten"><h2>Außerhalb der Sprechzeiten</h2><div><h3>Zahnärztlicher Notdienst</h3><p>Den Notdienst in Köln vermittelt die Kassenzahnärztliche Vereinigung Nordrhein.</p><a class="zeile" href="https://www.kzvnr.de" rel="noopener">Zur KZV Nordrhein</a></div><div><h3>In der Praxis</h3><p>Montag bis Freitag ab 8 Uhr. Für Schmerzfälle halten wir jeden Tag Zeiten frei.</p><a class="zeile" href="termin.html?anliegen=notfall">Termin für heute anfragen</a></div></section>''')
-RAEUME = [("r1", "Empfang", "Ihre Karte lesen wir hier ein. Fragen zu Beschwerden stellen wir nicht am Tresen, sondern im Zimmer."), ("r2", "Wartezimmer", "Sechs Plätze. Wer lieber draußen wartet, bekommt eine SMS, wenn er dran ist."), ("r3", "Röntgen", "Digital, einzelne Zähne oder der ganze Kiefer. Das Bild ist nach Sekunden auf dem Monitor."), ("r4", "Aufbereitung", "Instrumente werden gereinigt, verpackt und im Dampfsterilisator bei 134 Grad behandelt.")]
+RAEUME = [("r1", "Empfang", "Ihre Karte lesen wir hier ein. Über Beschwerden sprechen wir erst im Zimmer, wo niemand mithört."), ("r2", "Wartezimmer", "Sechs Plätze. Wer lieber draußen wartet, bekommt eine SMS, wenn er dran ist."), ("r3", "Röntgen", "Digital, einzelne Zähne oder der ganze Kiefer. Das Bild ist nach Sekunden auf dem Monitor."), ("r4", "Aufbereitung", "Instrumente werden gereinigt, verpackt und im Dampfsterilisator bei 134 Grad behandelt.")]
 gang = "".join(f'<figure><img src="assets/img/{r}.webp?v={V}" alt="{t} der Praxis" width="1920" height="1200" loading="lazy"><figcaption><h3>{t}</h3><p>{x}</p></figcaption></figure>' for r, t, x in RAEUME if FERTIG(r))
 gang = f'<section class="gang" tabindex="0" aria-label="Rundgang durch die Praxis">{gang}</section>' if gang else ""
 seite("praxis.html", "Praxis und Team | Prisma Zahnärzte Köln", "Rundgang vom Empfang bis zur Aufbereitung, Ablauf des ersten Besuchs.", f'''<section class="titel schlicht"><h1>Drei Zimmer, kurze Wege.</h1><p>Vom Empfang bis zum Röntgen sind es zwölf Schritte. Alles liegt im Erdgeschoss, ohne Stufe am Eingang.</p></section>{gang}
@@ -151,7 +170,7 @@ seite("praxis.html", "Praxis und Team | Prisma Zahnärzte Köln", "Rundgang vom 
 seite("termin.html", "Termin online anfragen | Prisma Zahnärzte Köln", "Termin in vier Schritten anfragen: Anliegen, Zahn, Zeit, Kontakt.", f'<section class="termin" style="padding-top:clamp(130px,12vw,200px)"><div class="termin-kopf"><h1 style="font-size:clamp(2.75rem,1.55rem + 3.8vw,5.6rem)">Termin anfragen</h1><p>Vier Schritte, etwa eine Minute. Bei starken Schmerzen rufen Sie bitte an: <a href="{TEL_L}">{TEL}</a></p></div>{buchung()}</section>')
 seite("jobs.html", "ZFA und Ausbildung | Prisma Zahnärzte Köln", "ZFA mit Vier-Tage-Woche und Ausbildung ab August 2027. Bewerbung in 60 Sekunden ohne Lebenslauf.", f'''<section class="titel schlicht"><h1>Vier Tage arbeiten, drei Tage frei.</h1><p>Wir suchen eine ZFA (m/w/d) und zum August 2027 zwei Auszubildende.</p></section>
 <section class="kosten"><h2>Was du bekommst</h2><div><h3>Als ZFA</h3><p>36 Stunden an vier Tagen, ab 3.100 € brutto. Der Dienstplan steht sechs Wochen im Voraus. Die Fortbildung zur ZMP bezahlen wir, die Kurstage zählen als Arbeitszeit.</p></div><div><h3>In der Ausbildung</h3><p>Du bist ab der ersten Woche mit am Stuhl. Eine feste Ansprechpartnerin plant deine Einsätze, vor Prüfungen bekommst du zwei Lerntage extra.</p></div></section>
-<section class="termin"><div class="termin-kopf"><h2>Bewerbung in 60 Sekunden</h2><p>Kein Anschreiben, kein Lebenslauf. Wir rufen zurück.</p></div><form class="buchung" id="bewerbung"><fieldset class="schritt"><legend>Ich interessiere mich für</legend><div class="wahl">{radio("stelle", [("zfa", "ZFA"), ("azubi", "Ausbildung"), ("probe", "Einen Probetag")])}</div></fieldset><label class="eingabe">Vorname<input required name="vorname" autocomplete="given-name"></label><label class="eingabe">Telefon<input required type="tel" name="tel" autocomplete="tel"></label><label class="eingabe">Am besten erreichbar<select name="zeit"><option>Vormittags</option><option>Nachmittags</option><option>Abends</option></select></label><p class="hinweis">Demo: Es wird nichts gesendet.</p><div class="buchung-fuss"><span></span><button class="glas knopf">Abschicken<i aria-hidden="true"></i></button></div></form></section>'''.replace('class="buchung" id="bewerbung"', 'class="buchung bew" id="bewerbung"'))
+<section class="termin"><div class="termin-kopf"><h2>Bewerbung in 60 Sekunden</h2><p>Name und Telefonnummer reichen, wir rufen zurück.</p></div><form class="buchung" id="bewerbung"><fieldset class="schritt"><legend>Ich interessiere mich für</legend><div class="wahl">{radio("stelle", [("zfa", "ZFA"), ("azubi", "Ausbildung"), ("probe", "Einen Probetag")])}</div></fieldset><label class="eingabe">Vorname<input required name="vorname" autocomplete="given-name"></label><label class="eingabe">Telefon<input required type="tel" name="tel" autocomplete="tel"></label><label class="eingabe">Am besten erreichbar<select name="zeit"><option>Vormittags</option><option>Nachmittags</option><option>Abends</option></select></label><p class="hinweis">Demo: Es wird nichts gesendet.</p><div class="buchung-fuss"><span></span><button class="glas knopf">Abschicken<i aria-hidden="true"></i></button></div></form></section>'''.replace('class="buchung" id="bewerbung"', 'class="buchung bew" id="bewerbung"'))
 seite("impressum.html", "Impressum | Prisma Zahnärzte", "Impressum der Demo-Webseite.", '<section class="titel schlicht"><h1>Impressum</h1></section><div class="lauftext"><p>Diese Webseite ist eine Demo. Die Praxis Prisma Zahnärzte, Adresse, Personen und Preise sind erfunden, die Telefonnummer ist nicht vergeben.</p><h2>Bei einer echten Praxis steht hier</h2><p>Name und Anschrift der Inhaber, Kontakt, gesetzliche Berufsbezeichnung Zahnarzt oder Zahnärztin und der Staat, in dem sie verliehen wurde, die zuständige Zahnärztekammer und Kassenzahnärztliche Vereinigung, die Berufsordnung und die Umsatzsteuer-ID, falls vorhanden.</p></div>')
 seite("datenschutz.html", "Datenschutz | Prisma Zahnärzte", "Datenschutz der Demo-Webseite.", '<section class="titel schlicht"><h1>Datenschutz</h1></section><div class="lauftext"><p>Diese Demo setzt keine Cookies, nutzt keine Analyse-Dienste und lädt Schriften vom selben Server. Die Formulare senden nichts, Ihre Eingaben verschwinden beim Schließen der Seite.</p><h2>Hosting</h2><p>Die Seite liegt bei GitHub Pages. GitHub verarbeitet beim Aufruf technisch notwendige Daten wie die IP-Adresse.</p><h2>Bei einer echten Praxis</h2><p>Terminanfragen enthalten Gesundheitsdaten. Sie brauchen eine verschlüsselte Übertragung, eine Einwilligung und einen Vertrag mit dem Anbieter des Terminsystems.</p></div>')
 print("Seiten:", len(list(O.glob("*.html"))), "| Bilder da:", sorted(p.stem for p in IMG.glob("*.webp") if not p.stem.endswith("-m")))
