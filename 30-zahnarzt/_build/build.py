@@ -4,7 +4,7 @@ import html, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "4"
+V = "6"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 

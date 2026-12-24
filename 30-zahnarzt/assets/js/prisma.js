@@ -58,7 +58,7 @@
         const stand = ruhig ? Math.round(ist) : ist;
         if (ruhig && gezeigt >= 0 && stand !== gezeigt) { fahrt.male(gezeigt, true); ueberblende(); }
         fahrt.male(stand); gezeigt = stand;
-        if (dt < 50) { langsam = langsam * .94 + dt * .06; if (langsam > 27 && fahrt.langsamer()) langsam = 16; }
+        if (dt < 220) { langsam = langsam * .94 + Math.min(dt, 80) * .06; if (langsam > 27 && fahrt.langsamer()) langsam = 16; }
       } else zeigeStandbilder();
       const a = klemm(ist / .3); auftakt.style.opacity = 1 - a; auftakt.style.transform = `translateY(${-a * 60}px)`; auftakt.style.visibility = a === 1 ? 'hidden' : ''; buehne.style.setProperty('--schleier', 1 - a);
       stationen.forEach((k, j) => { const d = ist - (j + 1), v = Math.min(klemm((d + .3) / .22), j === n - 2 ? 1 : klemm((.4 - d) / .16)); k.classList.toggle('an', v > 0); k.style.opacity = v; k.style.transform = `translateY(${(1 - v) * (d < 0 ? 60 : -40)}px)`; });

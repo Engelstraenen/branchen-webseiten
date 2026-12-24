@@ -26,6 +26,13 @@ float rille(vec2 q){
   float m=max(max(max(a,b),max(c,d)),l),n=-9.;n=a<m?max(n,a):n;n=b<m?max(n,b):n;n=c<m?max(n,c):n;n=d<m?max(n,d):n;n=l<m?max(n,l):n;
   float r=clamp(1.-(m-n)/.034,0.,1.);return r*r*smoothstep(1.56,1.47,m);
 }
+// Flache Nebenfurchen, die von den Höckerspitzen in die Hauptfissur hinabziehen (0 bis 1, am Grund am tiefsten)
+float furche(vec2 q){
+  vec4 h[4];h[0]=vec4(-.275,.275,1.655,.185);h[1]=vec4(.265,.285,1.615,.175);h[2]=vec4(-.215,-.250,1.660,.215);h[3]=vec4(.285,-.285,1.560,.180);
+  float b=-9.,b2=-9.;vec4 c=h[0];float nr=0.;for(int i=0;i<4;i++){float w=hoecker(q,h[i]);if(w>b){b2=b;b=w;c=h[i];nr=float(i);}else b2=max(b2,w);}
+  vec2 v=q-c.xy;float d=length(v),innen=dot(v/max(d,1e-3),-normalize(c.xy)),w=atan(v.y,v.x)*(5.+nr*.7)+nr*1.9+3.2*(vn(q*8.+nr*7.)-.5);
+  return max(pow(.5+.5*cos(w),7.),.55*pow(.5+.5*cos(w*2.+1.3+4.*vn(q*14.)),9.))*smoothstep(.07,.21,d)*smoothstep(-.15,.55,innen)*smoothstep(.004,.055,b-b2);
+}
 // Achse und Halbmesser der drei Wurzeln: 0 vorn, 1 hinten (beide zur Wange), 2 zum Gaumen
 vec3 achse(float t,int i){
   if(i==0)return vec3(-(.200+.36*t-.235*t*t),.24,.235-.150*t+.018*t*t);
@@ -48,8 +55,14 @@ float aussen(vec3 p){
 vec3 gradAussen(vec3 p){const float e=.004;const vec2 k=vec2(1.,-1.);
   return (k.xyy*aussen(p+k.xyy*e)+k.yyx*aussen(p+k.yyx*e)+k.yxy*aussen(p+k.yxy*e)+k.xxx*aussen(p+k.xxx*e))/(4.*e);}
 float zement(vec3 p){return .80+.16*(p.x*p.x-p.z*p.z);}
-// Schmelzdicke: am Zahnhals null, zu den Höckern hin am stärksten
-float schmelz(vec3 p){float h=max(p.y-zement(p),0.);return .150*(1.-exp(-h*3.4));}
+// Dentinkörper unter dem Schmelz: gleiche Form, um die Schmelzdicke kleiner, Höcker weicher (Gegenstück: kern() in modell/innen.py)
+float kh(vec2 q,vec4 c){vec2 v=q-c.xy;float r=c.w+.06;return c.z-.19+r-sqrt(dot(v,v)+r*r);}
+float kern(vec3 p){
+  float dick=.108*(1.-exp(-max(p.y-zement(p),0.)*4.2)),w=.385+.185*smoothstep(.70,1.19,p.y)-.080*smoothstep(1.22,1.72,p.y)-dick;
+  float h=smax(smax(smax(kh(p.xz,vec4(-.275,.275,1.655,.185)),kh(p.xz,vec4(.265,.285,1.615,.175)),.12),kh(p.xz,vec4(-.215,-.250,1.660,.215)),.12),kh(p.xz,vec4(.285,-.285,1.560,.180)),.12);
+  float q=pow(pow(abs(p.x)/w,2.7)+pow(abs(p.z)/(w*1.03),2.7),.37037),k=smax(smax((q-1.)*w,(p.y-h)/1.25,.12),.74-p.y,.16);
+  return smin(k,smin(smin(wurzel(p,0,.098),wurzel(p,1,.086),.11),wurzel(p,2,.119),.11),.17);
+}
 float kapsel(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 v=b-a;float t=clamp(dot(p-a,v)/dot(v,v),0.,1.);return length(p-a-v*t)-mix(ra,rb,t);}
 float kanal(vec3 p,int i,float y0){
   float t=clamp(1.-p.y/.85,0.,1.);vec3 a=achse(t,i);a.x*=mix(.66,1.,smoothstep(0.,.42,t));float u=min(p.y-y0,0.);

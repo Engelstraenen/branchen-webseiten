@@ -1,7 +1,7 @@
-"""Bühne in Blender (Cycles, Metal) aufbauen und Licht backen. Aufruf: Blender -b -P backen.py -- <arbeitsordner> <was>
-was: probe | zahn | platte | tisch | panorama | umgebung (mehrere mit Komma). Koordinaten Browser (x,y,z) -> Blender (x,-z,y)."""
+"""Bühne in Blender (Cycles) aufbauen und Licht backen. Aufruf: Blender -b -P backen.py -- <arbeitsordner> <was>
+was: probe | zahn | platte | platte_licht | block | teile | waende | umgebung (mehrere mit Komma). Koordinaten Browser (x,y,z) -> Blender (x,-z,y)."""
 import bpy, bmesh, sys, math, time, numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
 A, WAS = sys.argv[sys.argv.index('--') + 1:][:2]; WAS = WAS.split(',')
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; C = bpy.context.collection
 B = lambda v: np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
@@ -64,35 +64,27 @@ def ebene(name, ecken, st):
     if len(ecken) == 4: u.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
     return o
 TIEF = -.30
-tisch = ebene('tisch', [(-7, TIEF, 7), (7, TIEF, 7), (7, TIEF, -7), (-7, TIEF, -7)], stoff('tisch', (.76, .755, .745), .5, spec=0))
-WAND = stoff('wand', (.70, .71, .715), .8, spec=0)
-raum = [ebene('hinten', [(-13, -3, -10.5), (13, -3, -10.5), (13, 9, -10.5), (-13, 9, -10.5)], WAND), ebene('rechts', [(9, -3, -11), (9, -3, 11), (9, 9, 11), (9, 9, -11)], WAND), ebene('vorn', [(-13, -3, 10), (13, -3, 10), (13, 9, 10), (-13, 9, 10)], WAND), ebene('decke', [(-13, 8, -11), (13, 8, -11), (13, 8, 11), (-13, 8, 11)], KALK), ebene('grund', [(-13, -3, -11), (13, -3, -11), (13, -3, 11), (-13, -3, 11)], stoff('boden', (.45, .45, .45), .8))]
+# Raum: Arbeitsplatte bis zur Rückwand, links die Fensterwand, rechts und vorn helle Wände
+XL, XR, ZH, ZV, YO = -6, 9.5, -6.5, 6.5, 6
+WAND = stoff('wand', (.74, .74, .735), .8, spec=0); LACK = stoff('lack', (.82, .82, .815), .4, spec=0); RECHT = {}
+tisch = ebene('tisch', [(XL, TIEF, ZV), (XR, TIEF, ZV), (XR, TIEF, ZH), (XL, TIEF, ZH)], stoff('tisch', (.76, .752, .735), .5, spec=0))
+def kasten(name, a, b, st):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); p, q = P(*a), P(*b)
+    for v in bm.verts: v.co = Vector([(p[i] + q[i]) / 2 + v.co[i] * abs(q[i] - p[i]) for i in range(3)])
+    m = bpy.data.meshes.new(name); bm.to_mesh(m); m.materials.append(st); o = bpy.data.objects.new(name, m); C.objects.link(o); return o
+hinten = [ebene('hinten', [(XL, -3, ZH), (XR, -3, ZH), (XR, YO, ZH), (XL, YO, ZH)], WAND), kasten('leiste', (XL, TIEF, ZH), (XR, .02, ZH + .07), LACK)]
+rechts = [ebene('rechts', [(XR, -3, ZH), (XR, -3, ZV), (XR, YO, ZV), (XR, YO, ZH)], WAND)]
+rest = [ebene('vorn', [(XL, -3, ZV), (XR, -3, ZV), (XR, YO, ZV), (XL, YO, ZV)], WAND), ebene('decke', [(XL, YO, ZH), (XR, YO, ZH), (XR, YO, ZV), (XL, YO, ZV)], KALK)]
+# Fensterwand mit Leibung und Sprossen; Öffnung z -0,9..3,0, y 0,55..5,2
+FA, FB, FU, FO, DICK = -.9, 3.0, .55, 5.2, .32
+links = [kasten('l1', (XL - DICK, -3, ZH), (XL, YO, FA), WAND), kasten('l2', (XL - DICK, -3, FB), (XL, YO, ZV), WAND), kasten('l3', (XL - DICK, -3, FA), (XL, FU, FB), WAND), kasten('l4', (XL - DICK, FO, FA), (XL, YO, FB), WAND), kasten('bank', (XL - DICK, FU - .07, FA - .1), (XL + .16, FU, FB + .1), LACK)]
+for k in range(3): m_ = FA + (FB - FA) * k / 2; links.append(kasten('s', (XL - .20, FU, m_ - (.075 if k == 1 else .11)), (XL - .10, FO, m_ + (.075 if k == 1 else .11)), LACK))
+for k in range(4): m_ = FU + (FO - FU) * k / 3; b_ = .10 if k in (0, 3) else .04; links.append(kasten('q', (XL - .19, m_ - b_, FA), (XL - .11, m_ + b_, FB), LACK))
+HIMMEL = bpy.data.materials.new('himmel'); HIMMEL.use_nodes = True; e_ = HIMMEL.node_tree.nodes.new('ShaderNodeEmission'); e_.inputs[0].default_value = (.95, .98, 1, 1); e_.inputs[1].default_value = 4.5; HIMMEL.node_tree.links.new(e_.outputs[0], HIMMEL.node_tree.nodes['Material Output'].inputs[0])
+himmel = ebene('himmel', [(XL - 1.2, -2, -6), (XL - 1.2, -2, 8), (XL - 1.2, 8, 8), (XL - 1.2, 8, -6)], HIMMEL); himmel.visible_shadow = False
 
-# Vasen und Blattgrün, stehen weit hinten und sind immer unscharf
-KERAMIK = stoff('keramik', (.84, .84, .83), .28); GRUEN = stoff('blatt', (.17, .285, .125), .45); GRUEN2 = stoff('blatt2', (.27, .385, .19), .5)
-def richtung(g, r): return math.sin(math.radians(g)) * r, -math.cos(math.radians(g)) * r
-def vase(g, r, hoch, breit):
-    x, zz = richtung(g, r); prof = [(0, .55), (.08, .72), (.35, 1), (.62, .93), (.82, .52), (.90, .40), (1, .47)]; bm = bmesh.new(); n = 48; ringe = []
-    ys = np.linspace(0, 1, 40); rs = np.interp(ys, [p[0] for p in prof], [p[1] for p in prof]); rs = np.convolve(np.pad(rs, 3, 'edge'), np.ones(7) / 7, 'valid')
-    for y, q in zip(ys, rs): ringe.append([bm.verts.new(P(x + math.cos(i / n * 6.2832) * q * breit, TIEF + y * hoch, zz + math.sin(i / n * 6.2832) * q * breit)) for i in range(n)])
-    for a, b in zip(ringe, ringe[1:]):
-        for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
-    m = bpy.data.meshes.new('vase'); bm.to_mesh(m); m.materials.append(KERAMIK); m.shade_smooth(); o = bpy.data.objects.new('vase', m); C.objects.link(o); return x, TIEF + hoch, zz
-def zweige(x, y, zz, zahl, lang, blatt, seed, st, neig=.55):
-    q = np.random.default_rng(seed); bm = bmesh.new()
-    for s in range(zahl):
-        a = q.random() * 6.283; n = q.uniform(.15, neig); r = Vector((math.cos(a) * n, math.sin(a) * n, 1)).normalized(); o = P(x, y - .1, zz); L_ = lang * q.uniform(.6, 1)
-        for k in range(9):
-            t = .22 + .78 * k / 8; pt = o + r * L_ * t + Vector((r.x, r.y, -.35)) * L_ * .35 * t * t; w = a + k * 2.4 + q.uniform(-.4, .4); d = (Vector((math.cos(w), math.sin(w), q.uniform(.1, .7)))).normalized(); se = d.cross(Vector((0, 0, 1))).normalized(); bl = blatt * q.uniform(.7, 1.1) * (1 - .35 * t); breit = bl * .22
-            sp = [pt + d * bl * u + se * breit * v * math.sin(math.pi * min(u * 1.02, 1)) ** .7 + Vector((0, 0, -bl * .35 * u * u + abs(v) * breit * .4)) for u in np.linspace(0, 1, 7) for v in (-1, 0, 1)]
-            vs = [bm.verts.new(p) for p in sp]
-            for i in range(6):
-                for j in range(2): bm.faces.new((vs[i * 3 + j], vs[i * 3 + j + 1], vs[i * 3 + j + 4], vs[i * 3 + j + 3]))
-    m = bpy.data.meshes.new('gruen'); bm.to_mesh(m); m.materials.append(st); m.shade_smooth(); C.objects.link(bpy.data.objects.new('gruen', m))
-v1 = vase(-10.5, 6.0, 1.75, .66); zweige(*v1, 13, 2.3, .95, 3, GRUEN)
-v2 = vase(-20.5, 6.5, 1.15, .46); zweige(*v2, 12, 1.35, .55, 5, GRUEN2)
-v4 = vase(37, 6.4, 1.5, .58); zweige(*v4, 13, 1.7, .85, 8, GRUEN2)
-v3 = vase(8, 6.6, .95, .42); zweige(*v3, 9, 1.2, .7, 11, GRUEN)
+# Vasen, Pflanzen, Travertinblock, Instrumente (Formen: requisiten.py, stein.py)
+TEILE = {n: objekt(n, f'r_{n}', st) for n, st in (('keramik', stoff('keramik', (.83, .825, .81), .3, spec=0)), ('gummi', stoff('gummi', (.125, .215, .100), .45, spec=0)), ('olive', stoff('olive', (.235, .315, .185), .5, spec=0)), ('stahl', stoff('stahl', (.60, .60, .59), .25, 1)), ('block', travertin()))}
 
 # Licht: hohes Sprossenfenster links vorn, weiche Decke, heller Raum
 def flaeche(p, nach, w, h, e, farbe=(1, 1, 1)):
@@ -105,6 +97,7 @@ def fenster(g, r, y, w, h, e, farbe):
 fenster(-64, 6.2, 3.1, 3.2, 4.8, 900, (1, .985, .96))
 flaeche((1.5, 7.6, 1), (0, 0, 0), 7, 7, 300, (.97, .985, 1))
 flaeche((7.5, 3.4, 3.5), (0, .8, 0), 3, 4.5, 85, (.95, .975, 1))
+so = bpy.data.lights.new('sonne', 'SUN'); so.energy = 6.5; so.angle = math.radians(1.7); so.color = (1, .955, .88); s_ = bpy.data.objects.new('sonne', so); s_.rotation_euler = (P(.78, -.225, -.585)).to_track_quat('-Z', 'Y').to_euler(); C.objects.link(s_)  # fällt durchs Fenster auf die Rückwand, am Zahn vorbei
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.93, .96, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .25
 
 # CPU statt Metal: Metal-Kernel hingen bei parallelen Blender-Läufen, die Szene ist klein genug
@@ -126,12 +119,11 @@ def backen(o, bx, by, proben, name, art='COMBINED'):
 
 for w in WAS:
     t0 = time.time()
-    if w == 'probe':
-        cam.lens = 24 / (2 * math.tan(math.radians(12))); cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 24; cam.dof.use_dof = True; cam.dof.aperture_fstop = .22
-        for i, (az, el, ab, ziel) in enumerate([(32, 6, 5.1, (-.0, .80, 0)), (-4, 6, 5.0, (0, .8, 0)), (-24, 6, 5.0, (-.2, .8, 0))]):
-            a, e = math.radians(az), math.radians(el); k = P(*ziel) + P(math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)) * ab; co.location = k; co.rotation_euler = (P(*ziel) - k).to_track_quat('-Z', 'Y').to_euler(); cam.dof.focus_distance = ab - .3
-            cam.shift_x = [-.2, .3, .3][i]; rendern(f'probe{i}', 64, 960, 600)
-        cam.shift_x = 0; cam.dof.use_dof = False
+    if w == 'probe': # Blick wie im Browser bei 1920x1080
+        cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 24; cam.lens = 12 / math.tan(math.radians(11))
+        for name, az, el, ab, ziel, sx in (('a', 46, 7, 6.7, (0, .8, 0), .67), ('b', -4, 7, 5.4, (0, .79, 0), .285), ('c', -25, 7, 6.3, (-.4, .78, 0), .285)):
+            a, e = math.radians(az), math.radians(el); k = P(*ziel) + P(math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)) * ab; co.location = k; co.rotation_euler = (P(*ziel) - k).to_track_quat('-Z', 'Y').to_euler(); cam.shift_x = (.5 - sx) * 1920 / 1080; rendern(f'probe_{name}', 24, 960, 540)
+        cam.shift_x = 0
     if w == 'zahn':
         o = z; m = o.data; at = m.color_attributes.new('licht', 'FLOAT_COLOR', 'POINT'); m.color_attributes.active_color = at
         [x.select_set(False) for x in bpy.data.objects]; o.select_set(True); bpy.context.view_layer.objects.active = o; sc.cycles.samples = 48; sc.cycles.use_denoising = False
@@ -141,19 +133,33 @@ for w in WAS:
         bu = next(n for n in pl.data.materials[0].node_tree.nodes if n.type == 'BUMP'); bu.inputs['Strength'].default_value = 0
         backen(pl, 512, 640, 1, 'platte_glatt', 'NORMAL')
         backen(pl, 384, 480, 48, 'platte_ganz', {'DIRECT', 'INDIRECT'}); z.hide_render = True; zs.hide_render = False; backen(pl, 384, 480, 48, 'platte_schnitt', {'DIRECT', 'INDIRECT'}); z.hide_render = False; zs.hide_render = True
-    if w == 'tisch': backen(tisch, 192, 192, 48, 'tisch')
-    if w in ('panorama', 'umgebung'):
-        cam.type = 'PANO'
-        for ziel in (cam,):
-            for k, v in (('panorama_type', 'EQUIRECTANGULAR'), ('latitude_min', math.radians(-40 if w == 'panorama' else -90)), ('latitude_max', math.radians(50 if w == 'panorama' else 90)), ('longitude_min', math.radians(-90 if w == 'panorama' else -180)), ('longitude_max', math.radians(90 if w == 'panorama' else 180))):
-                if hasattr(ziel, k):
-                    try: setattr(ziel, k, v)
-                    except Exception as ex: print('PANO', ex)
+    if w == 'platte_licht': # nur das Licht neu, Farbe und Relief bleiben
+        next(n for n in pl.data.materials[0].node_tree.nodes if n.type == 'BUMP').inputs['Strength'].default_value = 0
+        backen(pl, 384, 480, 28, 'platte_ganz', {'DIRECT', 'INDIRECT'}); z.hide_render = True; zs.hide_render = False; backen(pl, 384, 480, 28, 'platte_schnitt', {'DIRECT', 'INDIRECT'}); z.hide_render = False; zs.hide_render = True
+    if w == 'block':
+        o = TEILE['block']; backen(o, 1168, 948, 2, 'block_farbe', {'COLOR'}); backen(o, 1168, 948, 1, 'block_relief', 'NORMAL')
+        next(n for n in o.data.materials[0].node_tree.nodes if n.type == 'BUMP').inputs['Strength'].default_value = 0; backen(o, 584, 474, 1, 'block_glatt', 'NORMAL'); backen(o, 292, 237, 28, 'block_licht', {'DIRECT', 'INDIRECT'})
+    if w.startswith('teile'): # teile oder teile:stahl
+        for name in w[6:].split('+') if ':' in w else ('keramik', 'gummi', 'olive', 'stahl'):
+            o = TEILE[name]; m = o.data; at = m.color_attributes.new('licht', 'FLOAT_COLOR', 'POINT'); m.color_attributes.active_color = at
+            [x.select_set(False) for x in bpy.data.objects]; o.select_set(True); bpy.context.view_layer.objects.active = o; sc.cycles.samples = 24; sc.cycles.use_denoising = False
+            if name == 'stahl': bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
+            else: bpy.ops.object.bake(type='COMBINED', pass_filter={'DIRECT', 'INDIRECT', 'DIFFUSE'}, target='VERTEX_COLORS')
+            a = np.empty(len(m.vertices) * 4, 'f4'); at.data.foreach_get('color', a); np.save(f'{A}/r_{name}_licht.npy', a.reshape(-1, 4)[:, :3]); print(name, flush=True)
+    if w == 'waende': # Flächen gerade von vorn aufnehmen (entrauscht); alles andere wirft nur Schatten
+        cam.type = 'ORTHO'; alle = [o for o in bpy.data.objects if o.type == 'MESH']
+        for name, zeigen, ort, nach, oben, bw, bh, px in (('tisch', [tisch], (1.75, 5, -1), (1.75, -1, -1), (0, 0, -1), 15.5, 11, 1400), ('wand', hinten, (1.75, 2.85, -1), (1.75, 2.85, -9), (0, 1, 0), 15.5, 6.3, 1400), ('links', links + [himmel], (3, 2.85, 0), (-9, 2.85, 0), (0, 1, 0), 13, 6.3, 800), ('rechts', rechts, (3, 2.85, 0), (20, 2.85, 0), (0, 1, 0), 13, 6.3, 390)):
+            for o in alle: o.visible_camera = o in zeigen
+            f = (P(*nach) - P(*ort)).normalized(); r = f.cross(P(*oben)).normalized(); from_ = Matrix((r, r.cross(f), -f)).transposed(); co.matrix_world = Matrix.Translation(P(*ort)) @ from_.to_4x4(); cam.sensor_fit = 'HORIZONTAL'; cam.ortho_scale = bw; rendern(name, 20, px, round(px * bh / bw))
+        for o in alle: o.visible_camera = True
+        cam.type = 'PERSP'
+    if w == 'umgebung': # Rundumbild für Spiegelungen, ohne Zahn und Metall
+        cam.type = 'PANO'; cam.sensor_fit = 'AUTO'
+        for k, v in (('panorama_type', 'EQUIRECTANGULAR'), ('latitude_min', math.radians(-90)), ('latitude_max', math.radians(90)), ('longitude_min', math.radians(-180)), ('longitude_max', math.radians(180))):
+            if hasattr(cam, k): setattr(cam, k, v)
         co.location = P(0, .8, 0); co.rotation_euler = (math.radians(90), 0, 0)
-        for o in (z, imp): o.hide_render = True
-        pl.hide_render = w == 'panorama'
-        if w == 'panorama': rendern('panorama', 28, 1280, 640)
-        else: rendern('umgebung', 90, 512, 256)
-        for o in (z, imp, pl): o.hide_render = False
+        for o in (z, imp, TEILE['stahl']): o.hide_render = True
+        rendern('umgebung', 40, 1024, 512)
+        for o in (z, imp, TEILE['stahl']): o.hide_render = False
         cam.type = 'PERSP'
     print('FERTIG', w, round(time.time() - t0), 's', flush=True)
