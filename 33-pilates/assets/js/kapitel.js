@@ -23,20 +23,34 @@
   const INNEN = .4;                   // Anteil von Schritt 1, nach dem die Innenansicht (innen.js) übernimmt; danach geht es mit Schritt 2 weiter
 
   function starte(fahrt) {
-  let start = fahrt.classList.contains('fahrt--koerper') ? .75 : .1;
-  const lagen = $$('.lage', fahrt).map((el, i) => {
-    const n = el.querySelectorAll('.schritte li').length, von = start;
-    const innen = window.HALTUNG && HALTUNG.innen ? HALTUNG.innen.starte(el) : null, mehr = innen ? innen.dauer - (1 - INNEN) * SCHRITT : 0;
-    const bis = von + n * SCHRITT + mehr;
-    start = bis + .75;
+  const lagen = $$('.lage', fahrt).map(el => {
+    const n = el.querySelectorAll('.schritte li').length, innen = window.HALTUNG && HALTUNG.innen ? HALTUNG.innen.starte(el) : null;
     return {
-      el, n, innen, mehr, plan: [i ? von - .7 : null, von, bis], kam: KAMERA[el.dataset.lage], rand: RAND[el.dataset.lage] || 0,
+      el, n, innen, kam: KAMERA[el.dataset.lage], rand: RAND[el.dataset.lage] || 0,
       kamera: el.querySelector('.kamera'), bild: el.querySelector('.lage__bild'), pfade: $$('path', el),
       hinweise: $$('.hinweis', el).map(h => ({ el: h, x: +h.dataset.x, y: +h.dataset.y })),
       schritte: $$('.schritte li', el), liste: el.querySelector('.schritte'), ist: -1
     };
   });
-  const ende = start;
+  let ende = 0;
+  function planen() {
+    let start = fahrt.classList.contains('fahrt--koerper') ? .75 : .1;
+    lagen.forEach((l, i) => {
+      const von = start; l.mehr = l.innen ? l.innen.dauer - (1 - INNEN) * SCHRITT : 0;
+      const bis = von + l.n * SCHRITT + l.mehr; l.plan = [i ? von - .7 : null, von, bis]; start = bis + .75;
+      // Die Kapitelhöhe in innen.css rechnet mit allen Innenansichten; fehlt eine, fällt ihr Scrollweg weg
+      const ort = l.el.querySelector('.innen'); if (ort && !l.innen) fahrt.style.setProperty('--innen-' + ort.dataset.innen, 0);
+    });
+    ende = start;
+  }
+  planen();
+  // Modell nicht ladbar: Das Kapitel läuft ohne Innenansicht weiter, der Leser bleibt an seiner Stelle
+  function ausfall(l) {
+    const zuviel = clamp((scrollY - oben) / vh - l.plan[1] - INNEN * SCHRITT, 0, l.mehr);
+    l.innen.weg(); l.innen = null; planen(); messen();
+    if (zuviel > 0) scrollTo({ top: scrollY - zuviel * vh, behavior: 'instant' });
+    s = -1; scroll();
+  }
 
   let vh = 1, bw = 1, bh = 1, w0 = 1, h0 = 1, hoch = false, flach = false, oben = 0;
   function messen() {
@@ -56,6 +70,7 @@
 
   function lage(l, s, naechste) {
     const [ab, von] = l.plan, bis = l.plan[2] - l.mehr;
+    if (l.innen && l.innen.nahe && s > von - l.innen.nahe && s < l.plan[2] + 1) l.innen.laden(() => ausfall(l), echt => { l.innen = echt; messen(); if (!laeuft) { s = -1; scroll(); } });
     if (ab !== null) HALTUNG.lamellen(l.el, clamp((s - ab) / WECHSEL), 'auf');
     const weg = naechste && s >= naechste.plan[0] + WECHSEL;
     if (weg || (ab !== null && s < ab)) { l.el.style.visibility = 'hidden'; return; }

@@ -496,3 +496,4 @@ a.lf-way--wa:hover, a.lf-way--wa:focus-visible { background: #b80f18; }
 .appgate__p { max-width: 52ch; color: rgb(241 238 232 / .75); margin: 0 0 22px; position: relative; z-index: 1; }
 .appgate__btns { display: flex; flex-wrap: wrap; gap: 10px; position: relative; z-index: 1; }
 .appgate__btns .btn:not(.btn--red) { color: var(--bg); border-color: rgb(241 238 232 / .35); }
+.ev__m .ev__txt { font: 400 17px/1.45 var(--sans, inherit); max-width: 62ch; }

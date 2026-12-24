@@ -35,11 +35,13 @@ h1{font-size:clamp(2.7rem,1.5rem + 5.2vw,6.6rem)}h2{font-size:clamp(2.1rem,1.4re
 .menue a:not(.glas){display:flex;align-items:center;min-height:58px;font-size:1.75rem;letter-spacing:-.02em;text-decoration:none;border-bottom:1px solid var(--stein)}.menue .knopf{margin-top:28px}
 
 /* Reise durch den Zahn */
-.reise{position:relative;height:780svh}.buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--stein)}
+.reise{position:relative;height:720svh}.buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--stein)}
 /* Produktbild: Mitte des Zahns bei --x/--y, Höhe --h. Die 3D-Kamera liest dieselben Rechtecke, darum passen Standbild und Echtzeit genau aufeinander. */
 .schicht{position:absolute;inset:0;opacity:0;--x:28.500vw;--y:50svh;--h:max(min(100svh,74vw),49.200vw)}.schicht.k1{opacity:1;--x:67vw}
 .schicht img{position:absolute;left:var(--x);top:var(--y);height:var(--h);width:auto;max-width:none;aspect-ratio:2.92;transform:translate(-50%,-50%)}
 .fahrt{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s linear}.fahrt.an{opacity:1}.fahrt.nachbild{transition:none;opacity:1}
+.namen{position:absolute;inset:0;pointer-events:none;color:var(--tinte)}.namen svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.namen path{fill:none;stroke:var(--tinte);stroke-width:1.2}.namen circle{fill:var(--bg);stroke:var(--tinte);stroke-width:1.4}.namen path,.namen circle{opacity:0}
+.namen span{position:absolute;left:0;top:0;font-size:clamp(.94rem,.8rem + .3vw,1.2rem);font-weight:600;line-height:1.3;white-space:nowrap;opacity:0;background:var(--karte);padding:3px 9px;border-radius:3px}
 .auftakt{position:absolute;left:var(--rand);top:50%;translate:0 -46%;max-width:min(40vw,760px)}
 .auftakt p{margin:24px 0 32px;max-width:25em}.auftakt>*{animation:rein .9s var(--kurve) .08s both}.auftakt>:nth-child(2){animation-delay:.2s}.auftakt>:nth-child(3){animation-delay:.32s}
 @keyframes rein{from{opacity:0;transform:translateY(24px)}}

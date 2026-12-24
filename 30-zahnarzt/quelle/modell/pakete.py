@@ -1,8 +1,7 @@
 """Gebackene Rohdaten in Webformate: Netze als Rohpuffer für packen.mjs, Bilder als WebP. Aufruf: pakete.py <arbeitsordner> <assets/3d>"""
 import sys, json, os, numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, zoom
-from scipy.signal import fftconvolve
+from scipy.ndimage import median_filter, gaussian_filter, zoom
 sys.path.insert(0, os.path.dirname(__file__)); import zahn as Z
 A, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True)
 da = lambda n: os.path.exists(f'{A}/{n}.npy')
@@ -31,46 +30,42 @@ ek = np.concatenate([tt[:, [0, 1]], tt[:, [1, 2]], tt[:, [2, 0]]]); ek = np.conc
 gw = np.clip((-.13 - q_[:, 1]) / .10, 0, 1)[:, None] * .8 # ausgefranste Unterkante glätten
 for _ in range(14): q_ = q_ * (1 - gw) + (K @ q_) * gw
 q_[zu].astype('f4').tofile(f'{A}/platte.pos'); d['n'].tofile(f'{A}/platte.nor'); d['t'].astype('u4').tofile(f'{A}/platte.idx'); d['uv'].tofile(f'{A}/platte.uv')
-# Stein, Tisch: Wurzel-kodiert, gemeinsamer Weißpunkt
-if da('platte_ganz'):
-    F, Rb, R0 = (np.load(f'{A}/platte_{n}.npy') for n in ('farbe', 'relief', 'glatt')); La = np.load(f'{A}/platte_ganz.npy')
+def stein(teil, licht): # Farbe, Relief und Licht zu einem Bild verrechnen
+    F, Rb, R0 = (np.load(f'{A}/{teil}_{n}.npy') for n in ('farbe', 'relief', 'glatt')); La = np.load(f'{A}/{licht}.npy')
     # Travertin: weniger Maserung, heller und neutraler, dazu feine Körnung und kleine Poren
     m_ = np.median(F.reshape(-1, 3), 0); z_ = np.random.default_rng(3); kn = lambda g: (lambda x: x / x.std())(gaussian_filter(z_.standard_normal(F.shape[:2]).astype('f4'), g)); F = m_ + (F - m_) * .62
     F = F * (1 + .035 * kn(1.1) + .045 * kn(3.2) + .035 * kn(16))[..., None]; po = np.clip(kn(2.1) - 2.75, 0, .6) / .6 + np.clip(kn(4.5) - 2.95, 0, .5) / .5; F = F * (1 - .42 * np.clip(gaussian_filter(po, .7), 0, 1))[..., None]
     fg = (F @ HELL)[..., None]; F = np.clip((fg + (F - fg) * .62) * 1.22, .02, .95)
-    La = np.stack([gaussian_filter(La[..., i], 1.0) for i in range(3)], -1)
-    La = np.stack([zoom(La[..., i], (F.shape[0] / La.shape[0], F.shape[1] / La.shape[1]), order=1) for i in range(3)], -1); La = np.maximum(La, .10 * np.median(La)); l = np.array([-.79, .47, .39])  # Fensterrichtung im Browserraum -> Blender (x,-z,y)
+    lh = np.maximum(La @ HELL, 1e-4); ld = np.stack([gaussian_filter(La[..., i], 9) for i in range(3)], -1); ld /= np.maximum(ld @ HELL, 1e-4)[..., None]; La = gaussian_filter(lh, 1.5)[..., None] * ld  # Farbrauschen der wenigen Proben glätten
+    La = np.minimum(La, 1.12 * median_filter(La, size=(15, 15, 1)))  # einzelne Lichtflecken aus Ritzen
+    if teil == 'block': La = heben(La, float(np.percentile(La, 97)), .62)
+    La = np.stack([zoom(La[..., i], (F.shape[0] / La.shape[0], F.shape[1] / La.shape[1]), order=1) for i in range(3)], -1); La = np.maximum(La, .34 * np.median(La) * np.array([1.06, 1., .90])); l = np.array([-.79, .47, .39])  # Fensterrichtung im Browserraum -> Blender (x,-z,y)
     R0 = np.stack([zoom(R0[..., i], (F.shape[0] / R0.shape[0], F.shape[1] / R0.shape[1]), order=1) for i in range(3)], -1)
-    l = np.array([l[0], -l[2], l[1]]); re = ((Rb * 2 - 1) @ l) - ((R0 * 2 - 1) @ l); P = F * La * np.clip(1 + 1.15 * re, .35, 1.7)[..., None]
-else: P = np.full((320, 256, 3), .5)
-T = np.load(f'{A}/tisch.npy') if da('tisch') else np.full((64, 64, 3), .5)
-T = heben(T, 2.2, .36, .55) if da('tisch') else T
-mass['stein'] = float(max(np.percentile(P, 99.95), np.percentile(T, 99.9))); w = lambda a: np.sqrt(np.clip(a / mass['stein'], 0, 1))
-S = w(P); S = S + .55 * (S - np.stack([gaussian_filter(S[..., i], 1.1) for i in range(3)], -1)); webp('stein', S, 80); webp('stein-m', S, 72, (1280, 1600)); webp('tisch', w(np.stack([gaussian_filter(T[..., i], 1.5) for i in range(3)], -1)), 80)
+    l = np.array([l[0], -l[2], l[1]]); re = ((Rb * 2 - 1) @ l) - ((R0 * 2 - 1) @ l); return F * La * np.clip(1 + (.8 if teil == 'block' else 1.15) * re, .35, 1.18 if teil == 'block' else 1.7)[..., None]
+P = stein('platte', 'platte_ganz') if da('platte_ganz') else np.full((320, 256, 3), .5)
+Q = stein('block', 'block_licht') if da('block_licht') else np.full((237, 292, 3), .5)
+scharf = lambda S, g=.55: S + g * (S - np.stack([gaussian_filter(S[..., i], 1.1) for i in range(3)], -1))
+def bild(name, a, q, gr=None, klein=None, wo=99.95, schaerfe=0): # Wurzel-kodiert, eigener Weißpunkt
+    mass[name] = float(np.percentile(a, wo)); S = np.sqrt(np.clip(a / mass[name], 0, 1)); S = scharf(S, schaerfe) if schaerfe else S; webp(name, S, q, gr)
+    if klein: webp(name + '-m', S, q - 8, klein)
+bild('stein', P, 80, None, (1280, 1600), schaerfe=.55); bild('block', Q, 80, None, (584, 474), schaerfe=.55)
+# Wände und Tisch: gerade von vorn gerechnet, Mitteltöne leicht angehoben
+for n, e in (('tisch', (1.35, .60)), ('wand', (1.35, .60)), ('links', (1.35, .60)), ('rechts', (1.35, .60))):
+    R = np.load(f'{A}/{n}.npy') if da(n) else np.full((64, 128, 3), .9); R = R.copy(); R[:10] = R[10] if n == 'tisch' and len(R) > 64 else R[:10]; R = heben(np.minimum(R, 6), *e, .75) if R.shape[0] > 64 else R; bild(n, R, 84, None, (R.shape[1] // 2, R.shape[0] // 2), 99.9)
+# Vasen, Pflanzen, Instrumente: Licht je Punkt
+Ls = {n: np.load(f'{A}/r_{n}_licht.npy') if da(f'r_{n}_licht') else np.full((len(np.load(f'{A}/r_{n}.npz')['v']), 3), .4 if n != 'stahl' else 1.) for n in ('keramik', 'gummi', 'olive', 'stahl')}
+for n in ('keramik', 'gummi', 'olive'): Ls[n] = heben(Ls[n], 1.0, .72, 1.05)
+mass['teile'] = float(np.percentile(np.concatenate([Ls[n].max(1) for n in ('keramik', 'gummi', 'olive')]), 99.95))
+for n, L_ in Ls.items():
+    d = np.load(f'{A}/r_{n}.npz'); w_ = np.sqrt(np.clip(L_ / (1 if n == 'stahl' else mass['teile']), 0, 1)); d['v'].tofile(f'{A}/{n}.pos'); d['n'].tofile(f'{A}/{n}.nor'); d['t'].tofile(f'{A}/{n}.idx'); d['uv'].tofile(f'{A}/{n}.uv')
+    np.round(np.concatenate([w_, np.ones((len(w_), 1))], 1) * 255).astype('u1').tofile(f'{A}/{n}.licht')
+d = np.load(f'{A}/r_block.npz'); d['v'].tofile(f'{A}/block.pos'); d['n'].tofile(f'{A}/block.nor'); d['t'].astype('u4').tofile(f'{A}/block.idx'); d['uv'].tofile(f'{A}/block.uv')
+# Feinzeichnung der Schnittfläche
+if da('fein'):
+    f_, b_ = np.load(f'{A}/fein.npy'), np.load(f'{A}/breit.npy'); g_ = lambda a: np.repeat(a[..., None], 3, -1); webp('fein', g_(f_), 74); webp('fein-m', g_(f_), 70, (f_.shape[1] // 2, f_.shape[0] // 2)); webp('breit', g_(b_), 80, (f_.shape[1], f_.shape[0] // 2)); webp('breit-m', g_(b_), 74, (f_.shape[1] // 2, f_.shape[0] // 4))
+else:
+    for n in ('fein', 'fein-m', 'breit', 'breit-m'): webp(n, np.full((8, 8, 3), .5))
 if da('platte_schnitt'):
     a, b = np.load(f'{A}/platte_schnitt.npy').mean(-1), np.load(f'{A}/platte_ganz.npy').mean(-1); q = gaussian_filter(a, 1.4) / np.maximum(gaussian_filter(b, 1.4), 1e-3); q[b < 1e-3] = 1; webp('schatten', np.repeat((np.clip(q, 0, 2) / 2)[..., None], 3, -1), 85)
 else: webp('schatten', np.full((8, 8, 3), .5))
-# Raum hinter dem Zahn: optische Unschärfe wie bei offener Blende (Scheibe, im linearen Licht)
-if da('panorama'):
-    R = np.load(f'{A}/panorama.npy'); r = round(15 * R.shape[1] / 2048) or 1; y, x = np.mgrid[-r:r + 1, -r:r + 1]; k = np.clip(r + .5 - np.hypot(x, y), 0, 1); k /= k.sum(); R = np.stack([fftconvolve(np.pad(np.minimum(R[..., i], 4), r, 'edge'), k, 'valid') for i in range(3)], -1)
-else: R = np.full((64, 128, 3), .5)
-if da('panorama'):
-    lo = np.linspace(-90, 90, R.shape[1]); t_ = np.clip((-lo - 42) / 14, 0, 1); R = heben(R * (1 + .9 * t_ * t_ * (3 - 2 * t_))[None, :, None], 2.2, .36, .55)
-mass['raum'] = float(np.percentile(R, 99.95)); q = np.sqrt(np.clip(R / mass['raum'], 0, 1)); webp('raum', q, 95); webp('raum-m', q, 94, (1280, 640))
-E_ = np.load(f'{A}/umgebung.npy') if da('umgebung') else np.full((256, 512, 3), .5)
-E_ = E_.reshape(256, 2, 512, 2, 3).mean((1, 3)) if E_.shape[0] == 512 else E_
-E_ = np.stack([gaussian_filter(E_[..., i], .8, mode=('nearest', 'wrap')) for i in range(3)], -1)
-E_ = heben(E_, 1.95, .62, .8) if da('umgebung') else E_
-# Lampenflächen sind für Cycles-Kamerastrahlen unsichtbar, in der Spiegelung gehören sie dazu (gleiche Maße wie in backen.py)
-ss = 3; H, W = 256 * ss, 512 * ss; la = (.5 - (np.arange(H) + .5) / H) * np.pi; lo = ((np.arange(W) + .5) / W - .5) * 2 * np.pi
-D = np.stack([np.cos(la)[:, None] * np.sin(lo)[None], np.repeat(np.sin(la)[:, None], W, 1), -np.cos(la)[:, None] * np.cos(lo)[None]], -1); M0 = np.array([0, .8, 0]); LF = np.zeros((H, W, 3)); TR = np.zeros((H, W))
-def lampe(m, nach, w, h, e, f):
-    m, nach = np.array(m, float), np.array(nach, float); n = nach - m; n /= np.linalg.norm(n); r = np.cross(n, [0, 1, 0]); r = r / np.linalg.norm(r) if np.linalg.norm(r) > .01 else np.array([1., 0, 0]); u = np.cross(r, n)
-    nn = D @ n; t = ((m - M0) @ n) / np.where(np.abs(nn) < 1e-5, 1e-5, nn); q = M0 + D * t[..., None] - m; tr = (t > 0) & (nn < 0) & (np.abs(q @ r) < w / 2) & (np.abs(q @ u) < h / 2); LF[tr] = np.array(f) * e / (np.pi * w * h); TR[tr] = 1
-g = np.radians(-64); mm = np.array([np.sin(g) * 6.2, 3.1, np.cos(g) * 6.2]); qq = np.array([np.cos(g), 0, -np.sin(g)])
-lampe((1.5, 7.6, 1), (0, 0, 0), 7, 7, 300, (.97, .985, 1)); lampe((7.5, 3.4, 3.5), (0, .8, 0), 3, 4.5, 85, (.95, .975, 1))
-for i in (-1, 1):
-    for j in (-1, 0, 1): lampe(mm + qq * i * 3.2 * .27 + np.array([0, j * 4.8 * .335, 0]), (0, .9, 0), 3.2 * .47, 4.8 * .29, 150, (1, .985, .96))
-LF = LF.reshape(256, ss, 512, ss, 3).mean((1, 3)); TR = TR.reshape(256, ss, 512, ss).mean((1, 3))[..., None]; E_ = E_ * (1 - TR) + LF
-mass['env'] = float(E_.max()); webp('licht', np.log2(1 + E_ * 16) / np.log2(1 + mass['env'] * 16), 92)
 mass['belichtung'] = float(os.environ.get('BELICHTUNG', .48)); json.dump(mass, open(f'{O}/mass.json', 'w')); print(mass)

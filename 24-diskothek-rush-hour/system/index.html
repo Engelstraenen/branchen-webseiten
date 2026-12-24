@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Club live · Rush Hour System</title>
+<meta name="theme-color" content="#121112">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/rh-mark.svg">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/archivo-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="system.css?v=1">
+<script type="importmap">
+{"imports":{
+  "./js/kern.js":"./js/kern.js?v=1",
+  "./js/daten.js":"./js/daten.js?v=1",
+  "./js/vorschau.js":"./js/vorschau.js?v=1",
+  "./js/redaktion.js":"./js/redaktion.js?v=1",
+  "./js/seiten/club.js":"./js/seiten/club.js?v=1",
+  "./js/seiten/inhalte.js":"./js/seiten/inhalte.js?v=1",
+  "./js/seiten/spotted.js":"./js/seiten/spotted.js?v=1",
+  "./js/seiten/bar.js":"./js/seiten/bar.js?v=1",
+  "./js/seiten/ziele.js":"./js/seiten/ziele.js?v=1",
+  "./js/seiten/statistik.js":"./js/seiten/statistik.js?v=1"
+}}
+</script>
+<script src="../daten/rh-cms.js?v=1"></script>
+<script type="module" src="js/start.js?v=1"></script>
+</head>
+<body>
+<a class="sprung" href="#inhalt" data-sprung>Zum Inhalt</a>
+
+<aside class="leiste">
+  <a class="leiste__logo" href="#club" aria-label="Rush Hour System, Club live"><img src="img/rh-logo-hell.svg" alt="" width="110" height="50"></a>
+  <nav aria-label="Bereiche"><ul class="nav"></ul></nav>
+  <div class="leiste__fuss">
+    <p>Beispieldaten</p>
+    <button type="button" data-zurueck><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5"/></svg><span>Vorschau zurücksetzen</span></button>
+  </div>
+</aside>
+
+<header class="kopf"><img src="img/rh-logo-hell.svg" alt="Rush Hour Dortmund" width="84" height="38"><p class="kopf__titel" aria-hidden="true"></p></header>
+
+<main id="inhalt" tabindex="-1"><noscript><p>Das System braucht JavaScript.</p></noscript></main>
+
+<nav class="tabs" aria-label="Wichtigste Bereiche"></nav>
+
+<dialog class="mehr" aria-labelledby="mehr-t"></dialog>
+<dialog class="frage" aria-labelledby="frage-t"></dialog>
+<div class="hinweis" role="status" aria-live="polite"></div>
+<div class="tipp" role="tooltip" id="tipp" hidden></div>
+</body>
+</html>

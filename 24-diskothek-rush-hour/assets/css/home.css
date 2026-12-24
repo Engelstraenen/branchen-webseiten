@@ -257,3 +257,20 @@ html:not(.js) .st, html:not(.js) .sheet { position: relative; inset: auto; opaci
   .st:has(.bday) .bday__n { min-height: 44px; }
   .squad { margin: 0; }
 }
+
+/* Diese Woche: Aktionen und Coupons aus der Verwaltung */
+.woche { padding: clamp(56px, 8vw, 120px) var(--gut) 0; padding-inline: max(var(--gut), calc((100% - var(--max)) / 2 + var(--gut))); position: relative; z-index: 2; background: var(--bg); }
+.woche__r { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.woche__a, .woche__c { display: grid; align-content: start; gap: 8px; min-height: 230px; padding: 24px; background: var(--ink); color: var(--bg); text-decoration: none; transition: transform .35s var(--ease); }
+.woche__a { background: #d7141e; color: #fff; }
+.woche__c { -webkit-mask: radial-gradient(circle 12px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 12px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat; }
+.woche__c:hover { transform: translateY(-6px); }
+.woche p, .woche small { margin: 0; font: 500 14px/1.3 var(--mono); }
+.woche h3 { margin: 0; font-weight: 800; font-stretch: 78%; font-size: clamp(30px, 2.6vw, 44px); line-height: .95; text-transform: uppercase; letter-spacing: -.015em; }
+.woche span { font-size: 17px; line-height: 1.35; } .woche small { align-self: end; }
+.woche__m { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-top: 12px; }
+.woche figure { margin: 0; position: relative; min-height: 300px; background: var(--ink); } .woche figure > :first-child { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.woche figcaption { position: absolute; left: 0; bottom: 0; background: #d7141e; color: #fff; padding: 10px 14px; font: 500 14px/1.2 var(--mono); }
+.woche ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); } .woche li { display: grid; gap: 4px; padding: 16px 0; border-bottom: 1px solid var(--line); } .woche li b { font-weight: 700; font-size: 20px; line-height: 1.2; }
+
+.woche .sec-head p { margin-top: 14px; } @media (max-width: 700px) { .woche__a, .woche__c { min-height: 168px; } }

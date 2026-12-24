@@ -6,7 +6,7 @@ const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches, leinwand =
 
 /* ---------- 3D-Bühne ---------- */
 function starte() {
-  let w; try { w = welt(leinwand, { ruhig, ansicht: leinwand.dataset.dreh ? { dreh: +leinwand.dataset.dreh } : null }); } catch (f) { document.documentElement.classList.add('ohne-3d'); return; }
+  let w; try { w = welt(leinwand, { ruhig, ansicht: leinwand.dataset.dreh ? { dreh: +leinwand.dataset.dreh, weit: innerWidth < innerHeight ? +leinwand.dataset.weit || 1 : 1 } : null }); } catch (f) { document.documentElement.classList.add('ohne-3d'); return; }
   const strecke = $('.strecke'), szenen = $$('.szene'), fest = leinwand.dataset.stand ? +leinwand.dataset.stand : null;
   const uhr = $('.raduhr'), nadel = $('.raduhr__nadel'), teile = $$('.raduhr a');
   let T = fest ?? 0, ziel = T, da = true, vorher = 0, drall = 0, zug = null;

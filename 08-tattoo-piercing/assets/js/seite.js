@@ -55,15 +55,36 @@ if (buehne) {
     { l: [.75, 1.01], w: [.8, .93] }];
   const wechsel = [.5, .75, .965];
   const filme = {};
+  /* Blick in die Haut: eingeschobene Strecke bei p = STELLE. teile() trennt den Scrollweg in p (Kapitel 1 bis 4) und u (0..1, Haut) */
+  const haut = $('.haut', buehne), hwort = $$('.hwort', buehne), hklein = $('.hklein', buehne), schatten = $('.schatten', buehne), bilder = $$('.hautbild img', buehne), STELLE = .465;
+  const HT = [[1.72, 2.42], [2.52, 3.06], [3.14, 3.74], [3.92, 4.84], [5, 5.64], [5.84, 6.6]], LANG = 6.6;   // Textfenster in Einheiten von haut3d
+  const masse = r => { const c = getComputedStyle(buehne), e = parseFloat(c.getPropertyValue('--haut')) || 0, g = r.height - innerHeight, E = haut ? r.height * e / (e + parseFloat(c.getPropertyValue('--hoehe'))) : 0; return { g, E, L: g - E }; };
+  const teile = r => { const { g, E, L } = masse(r), y = grenze(-r.top, 0, g), a = STELLE * L; return y <= a || !E ? { p: y / L, u: 0 } : y < a + E ? { p: STELLE, u: (y - a) / E } : { p: (y - E) / L, u: 1 }; };
+  buehne.anteil = p => { const { g, E, L } = masse(buehne.getBoundingClientRect()); return (p * L + (p > STELLE ? E : 0)) / g; };
+  const hautMalen = (p, u, mass) => {
+    if (!haut) return; const an = u > 0 && p < .5, k = u * LANG; schatten.style.opacity = an ? 1 - .85 * teil(k, .95, 1.6) : 1;
+    const da = haut.classList.contains('da'), letzt = hwort.length - 1;
+    haut.classList.toggle('sicht', an); haut.dispatchEvent(new CustomEvent('lauf', { detail: { h: u, an, mass } }));
+    hwort.forEach((e, i) => { const [a, b] = HT[i], o = !an ? 0 : teil(k, a, a + .14) * (i < letzt ? 1 - teil(k, b - .1, b) : 1 - teil(p, STELLE, STELLE + .014));
+      e.style.opacity = o; e.style.visibility = o > .01 ? 'visible' : 'hidden'; });
+    hklein.style.opacity = an ? teil(k, 1.72, 1.9) * (1 - teil(p, STELLE, STELLE + .014)) : 0;
+    if (!an || da) return;
+    // Ohne 3D (oder solange es laedt): Standbilder aus derselben Szene, ueberblendet
+    const wo = HT.findIndex(([, b]) => k < b), i = wo < 0 ? letzt : wo;
+    bilder.forEach((b, j) => { if ((j === i || j === i + 1) && !b.src) b.src = handy() ? b.dataset.m : b.dataset.d;
+      b.style.opacity = j > i ? 0 : j < i ? 1 : j ? teil(k, HT[j - 1][1], HT[j][0]) : teil(k, .7, 1.5); });
+  };
   malen = () => {
-    const r = buehne.getBoundingClientRect(), p = grenze(-r.top / (r.height - innerHeight));
-    if (r.bottom < -50 || r.top > innerHeight + 50) return p;
+    const r = buehne.getBoundingClientRect(), { p, u } = teile(r);
+    if (r.bottom < -50 || r.top > innerHeight + 50) { hautMalen(0, 0, 1); return p; }
     const h = handy(), zoom = weich(teil(p, .04, .27)), rein = teil(p, .2, .265);
     const f1 = filme.f1 && filme.f1.bereit;
     lage.forEach((e, i) => {
       const s = S[i]; let an = p >= s.l[0] && p < s.l[1], o = 1, t = '';
       if (i === 0) { const z = f1 ? 1 : 1 + zoom * (h ? 1.5 : 2.6); t = `scale(${z})`; e.style.transformOrigin = h ? '38% 18%' : '23.5% 44%'; if (f1) an = p < .5; }
-      if (i === 1) { if (f1) an = false; o = rein; t = `scale(${1.22 - .22 * weich(rein) + .06 * teil(p, .27, .5)})`; }
+      if (i === 1) { if (f1) an = false; o = rein; const m = f1 ? 1 : 1.22 - .22 * weich(rein) + .06 * teil(p, .27, .5), nah = haut && haut.dataset.still ? 0 : teil(u * LANG, 0, 1.5); hautMalen(p, u, m);
+        if (u * LANG > .05 && haut.classList.contains('da')) an = false;   // ab hier zeichnet die 3D-Leinwand das Foto selbst
+        t = `scale(${m * Math.exp(nah * nah * 1.9)})`; e.style.transformOrigin = nah ? (h ? '59.44% 40.99%' : '61.15% 55.27%') : ''; }   // Nadelspitze
       if (i > 1) { const q = teil(p, s.l[0], s.l[1]); t = `scale(${1.1 - .1 * weich(teil(q, 0, .35)) + .05 * teil(q, .35, 1)})`; }
       e.classList.toggle('sicht', an); if (an) { e.style.opacity = o; e.style.transform = t; }
     });
@@ -98,7 +119,7 @@ if (buehne) {
 const punkte = $$('.lichter a');
 const marken = punkte.map(a => ({ a, ziel: $(a.getAttribute('href')), anteil: +a.dataset.p || 0 }));
 const ort = m => { const r = m.ziel.getBoundingClientRect(), oben = r.top + scrollY;
-  return m.anteil ? oben + m.anteil * (r.height - innerHeight) : oben + (m.ziel.classList.contains('licht') ? innerHeight * .7 : 0); };
+  return m.anteil ? oben + (m.ziel.anteil ? m.ziel.anteil(m.anteil) : m.anteil) * (r.height - innerHeight) : oben + (m.ziel.classList.contains('licht') ? innerHeight * .7 : 0); };
 $$('a[data-p]').forEach(a => a.addEventListener('click', e => { const z = $(a.hash); if (!z) return; e.preventDefault(); scrollTo({ top: ort({ ziel: z, anteil: +a.dataset.p }), behavior: 'smooth' }); history.replaceState(null, '', a.hash); }));
 let wartet = false;
 function takt() { if (wartet) return; wartet = true; requestAnimationFrame(() => {
@@ -151,6 +172,16 @@ if (sm) {
     }, { rootMargin: '160% 0px' });
     io.observe(sm);
   }
+}
+
+/* Blick in die Haut: 3D laedt, sobald Kapitel 2 naht. Bei „Bewegung reduzieren“ bleiben die Standbilder */
+const ht = $('.haut');
+if (ht && matchMedia('(prefers-reduced-motion:reduce)').matches) ht.dataset.still = 1;      // nur ueberblenden, kein Hineinfahren
+else if (ht) {
+  const kann = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+  const pruefe = () => { const r = buehne.getBoundingClientRect(), y = -r.top / innerHeight; if (y < .9 || r.bottom < innerHeight * 3) return; removeEventListener('scroll', pruefe);
+    import(new URL(ht.dataset.skript, document.baseURI).href).then(m => m.start(ht)).then(takt).catch(f => { ht.classList.remove('da'); ht.dataset.still = 1; console.warn('Haut bleibt bei den Standbildern:', f.message); }); };
+  if (kann) { addEventListener('scroll', pruefe, { passive: true }); pruefe(); } else ht.dataset.still = 1;
 }
 
 /* ---------- 7 Heilung ---------- */

@@ -1,10 +1,10 @@
 /* Kapitel Rücken · Schwangerschaft · Reha: eine gepinnte Fahrt mit Lamellen-Wechsel */
 .fahrt{position:relative}
-.fahrt--koerper{height:calc(1070svh + var(--innen,0) * 100svh);margin-top:-200svh}
+.fahrt--koerper{height:calc(1070svh + (var(--innen-ruecken,0) + var(--innen-becken,0) + var(--innen-schulter,0)) * 100svh);margin-top:-200svh}
 .fahrt--platz{height:420svh}
 .fahrt--team{height:785svh}
 .marke{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
-.marke--ruecken{top:105svh}.marke--schwanger{top:calc(375svh + var(--innen,0) * 100svh)}.marke--reha{top:calc(665svh + var(--innen,0) * 100svh)}
+.marke--ruecken{top:105svh}.marke--schwanger{top:calc(375svh + var(--innen-ruecken,0) * 100svh)}.marke--reha{top:calc(665svh + (var(--innen-ruecken,0) + var(--innen-becken,0)) * 100svh)}
 .marke--ausbildung{top:382svh}
 .fahrt__buehne{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bg)}
 .lage{position:absolute;inset:0;isolation:isolate;background:var(--bg)}

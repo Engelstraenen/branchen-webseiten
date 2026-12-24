@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Baut die Weltrad-Seiten. Fachinhalte (Tabellen, Abläufe, Fragen, Bewerbung) kommen aus der Schwarm-Fassung: erst dort bauen."""
 import pathlib, re
-V = 1
+V = 2
 ZIEL = pathlib.Path(__file__).resolve().parent.parent
 QUELLE = ZIEL.parent / 'schwarm'
 NAV = [('land.html', 'Land'), ('see.html', 'See'), ('luft.html', 'Luft'), ('lager.html', 'Lager'), ('karriere.html', 'Karriere')]
@@ -64,7 +64,7 @@ rahmen('index.html', 'Lademeter Spedition · Wir bewegen die Welt', 'Spedition f
 {szene(2, 'Dach ab, bitte.', 'Hochregal, Kühlzone, fünf Tore. Was morgens ankommt, geht am selben Tag wieder raus.', link('lager.html', 'Lager und Kontraktlogistik'))}
 {szene(3, 'Hier endet die Straße.', 'Der Kran hebt den Container vom Lkw aufs Schiff. Ihre Papiere sind dann schon beim Zoll.')}
 {szene(4, 'Über den Berg aus Wasser.', 'Volle Container und Sammelladung nach Asien, Amerika und an den Golf.', link('see.html', 'Seefracht'))}
-{szene(5, 'Lage für Lage geplant.', 'Schweres nach unten, Eiliges nach oben. Im geöffneten Container stehen acht Paletten auf zwei Ebenen.')}
+{szene(5, 'Lage für Lage geplant.', 'Schweres nach unten, Eiliges nach oben. Im geöffneten Container stehen zwanzig Paletten, zwei nebeneinander.')}
 {szene(6, 'Aus Wellen werden Wolken.', 'Reicht die Zeit für das Schiff nicht, nehmen wir einen Teil der Ladung aus dem Container und fliegen ihn.')}
 {szene(7, 'Sieben Paletten im Hauptdeck.', 'Unter jedem Netz liegt eine Luftfrachtpalette. Gerechnet wird Gewicht oder Volumen, je nachdem, was höher ist.', link('luft.html', 'Luftfracht'))}
 {szene(8, 'Ausgerollt: drei Wege zum Ziel.', '', '', 'szene--schluss', SCHLUSS)}
@@ -96,7 +96,7 @@ for name, (t, h, dreh) in STAND.items():
     inhalt = ''.join(f'<section class="teil{" teil--platte" if i % 2 else ""}">{x}</section>' for i, x in enumerate(teile)).replace('index.html#rechner', 'index.html#planer').replace('Fracht anfragen</a>', 'Route planen</a>').replace('style="--w:', 'style="--w:')
     inhalt = re.sub(r' style="margin[^"]*"', '', inhalt)
     andere = ''.join(f'<a href="{d}">{n}</a>' for d, n in NAV if d != f'{name}.html')
-    rahmen(f'{name}.html', f'{h} · Lademeter Spedition', satz, f'<section class="kopfbild"><canvas class="buehne__bild" data-stand="{t}" data-dreh="{dreh}" role="img" aria-label="Miniaturwelt, Ausschnitt {h}"></canvas><div class="kopfbild__text"><h1>{h}</h1><p>{satz}</p>{link("index.html", "Zurück zum Rad")}</div><p class="kopfbild__hinweis">Ziehen dreht das Rad</p></section>{inhalt}<nav class="weiter" aria-label="Weitere Bereiche">{andere}</nav>')
+    rahmen(f'{name}.html', f'{h} · Lademeter Spedition', satz, f'<section class="kopfbild"><canvas class="buehne__bild" data-stand="{t}" data-dreh="{dreh}"{' data-weit="1.4"' if name == 'see' else ''} role="img" aria-label="Miniaturwelt, Ausschnitt {h}"></canvas><div class="kopfbild__text"><h1>{h}</h1><p>{satz}</p>{link("index.html", "Zurück zum Rad")}</div><p class="kopfbild__hinweis">Ziehen dreht das Rad</p></section>{inhalt}<nav class="weiter" aria-label="Weitere Bereiche">{andere}</nav>')
 for d, t in (('impressum.html', 'Impressum'), ('datenschutz.html', 'Datenschutz')):
     s = (QUELLE / d).read_text()
     rahmen(d, f'{t} · Lademeter Spedition', f'{t} der Demo-Seite.', aus('<section class="recht">', '</main>', s).replace('Sofia Sans', 'Archivo'))
