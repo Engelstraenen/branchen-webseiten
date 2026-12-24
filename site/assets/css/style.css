@@ -91,3 +91,5 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;p
 @media(max-height:560px){.wort{grid-template-columns:1fr 1fr;padding:70px var(--rand) 62px;gap:24px}.welt h2{font-size:34px}.text p{font-size:16px;line-height:1.35;margin-top:6px}.karte{min-height:0;padding-top:8px;font-size:16px;line-height:1.35}.wahl button{min-height:46px}.plan{bottom:6px}.plan svg{width:46px;height:46px}.schub{left:66px}
  .leiste{grid-template-columns:1.2fr auto auto;left:var(--rand);right:var(--rand);bottom:6px}.leiste p{padding:4px 14px}.leiste b{font-size:19px}.l-zeit{display:none}.leiste .knopf{grid-column:auto;min-height:46px}#suite .wort,[data-welt=suite] .wort{padding-bottom:70px}.mit{display:none}.menue ol a{height:auto}}
 @media(prefers-reduced-motion:reduce){.titel h1,.titel p{animation:none}}
+
+.fassung{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.3);padding-top:14px}

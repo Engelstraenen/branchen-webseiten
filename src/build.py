@@ -64,7 +64,7 @@ akz = f['akzent'][1:]
 <label class="feld">Name<input name="name" autocomplete="name"></label><label class="feld">E-Mail<input name="mail" type="email" autocomplete="email"></label>
 <button class="knopf" type="submit">Zimmer anfragen</button><p class="meldung" role="status"></p><p class="klein">Preise pro Zimmer mit Frühstück. Bis 18 Uhr am Vortag kostenfrei stornierbar.</p></form></div>
 <div class="stimmen"><p>Beispiele, noch keine echten Bewertungen</p><div class="band">{''.join(f'<blockquote>{e(b)}</blockquote>' for b in I['beispiele'])}</div></div></section></main>
-<footer class="fuss"><p class="marke">{e(I['name'])}</p><address><a href="mailto:{ko['mail']}">{ko['mail']}</a><br>{ko['ort']}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p></footer>
+<footer class="fuss"><p class="marke">{e(I['name'])}</p><address><a href="mailto:{ko['mail']}">{ko['mail']}</a><br>{ko['ort']}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p><p class="fassung"><a href="minimal/index.html">Dieselbe Seite in Ruhe lesen</a></p></footer>
 <dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I['name'])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{''.join(f'<li><a href="#{k["id"]}">{k["nav"]}</a></li>' for k in W)}<li><a href="anreise.html">Anreise</a></li></ol><a class="knopf" href="#buchen">Buchen</a></dialog>
 <script type="application/json" id="inhalt">{json.dumps(daten, ensure_ascii=False).replace('</', '<\\/')}</script>{drei}<script defer src="assets/js/tuer.js?v={V}"></script><script defer src="assets/js/buchung.js?v={V}"></script></body></html>''')
 print('ok')
