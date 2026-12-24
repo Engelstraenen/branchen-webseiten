@@ -1,10 +1,10 @@
 """Feinzeichnung der Schnittfläche (Ebene z = 0,24): Schmelzprismen, Dentinkanälchen, Wachstumslinien, Gefäßnetz des Zahnmarks.
-Aufruf: innen.py <arbeitsordner>. Ergebnis: fein.npy (Höhe/feine Linien) und breit.npy (Tonwert | Sonderzeichnung). Formeln wie in ../form.glsl.js."""
+Aufruf: innen.py <arbeitsordner> [x]: mit x wird quer geschnitten (Ebene x statt z, Ergebnis fein_quer.npy, breit_quer.npy; für seiten_form.py). Ergebnis: fein.npy (Höhe/feine Linien) und breit.npy (Tonwert | Sonderzeichnung). Formeln wie in ../form.glsl.js."""
 import sys, os, numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 import scipy.sparse as sp, scipy.sparse.linalg as sl
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import zahn as Z
-A = sys.argv[1]; X0, X1, Y0, Y1, D = -.66, .66, -.38, 1.72, 860; W, H = round((X1 - X0) * D), round((Y1 - Y0) * D); rng = np.random.default_rng(11)
+A = sys.argv[1]; X0, X1, Y0, Y1, D = -.66, .66, -.38, 1.72, 860; W, H = round((X1 - X0) * D), round((Y1 - Y0) * D); QUER = float(sys.argv[2]) if len(sys.argv) > 2 else None; rng = np.random.default_rng(11)
 smax, smin, st = Z.smax, Z.smin, Z.stufe
 
 def kern(p): # Dentinkörper: gleiche Form, um die Schmelzdicke kleiner, Höcker weicher
@@ -23,7 +23,7 @@ def pulpa(p):
     return smin(smin(k, np.minimum(d[0], d[1]), .09), d[2], .07)
 
 if __name__ == '__main__':
-    x, y = np.meshgrid(X0 + (np.arange(W) + .5) / D, Y1 - (np.arange(H) + .5) / D); p = [x, y, np.full_like(x, .24)]; T, K_, P = Z.aussen(p), kern(p), pulpa(p)
+    x, y = np.meshgrid(X0 + (np.arange(W) + .5) / D, Y1 - (np.arange(H) + .5) / D); p = [x, y, np.full_like(x, .24)] if QUER is None else [np.full_like(x, QUER), y, x]; T, K_, P = Z.aussen(p), kern(p), pulpa(p)
     def potential(innen, aussen, q=4): # Laplace zwischen zwei Rändern: ergibt die natürlichen Bahnen der Kanälchen und Prismen
         a, b = innen[::q, ::q], aussen[::q, ::q]; h, w = a.shape; frei = ~(a | b); nr = -np.ones((h, w), int); nr[frei] = np.arange(frei.sum()); i, j = np.nonzero(frei); r, c, v = [], [], []; rhs = np.zeros(len(i)); diag = np.zeros(len(i))
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -48,6 +48,8 @@ if __name__ == '__main__':
     a = .35 * np.sin(pe * 7 + y * 14); sy, sx = ey * np.cos(a) - ex * np.sin(a), ey * np.sin(a) + ex * np.cos(a)
     e1, e2, e3 = lic(N(.75), sy, sx, 24, 1.8), lic(N(2.6), sy, sx, 22, 3.), lic(N(8), ey, ex, 18, 5.); q = pe * .9 + y * 2.1 + .03 * N(30); retz = np.maximum(np.sin(q * 2 * np.pi * 9), 0) ** 8 * np.clip(N(26) * .5 + .6, 0, 1) + .5 * np.maximum(np.sin(q * 2 * np.pi * 23 + 1), 0) ** 6
     schm_f = .62 * e1 + .34 * e2 + .22 * N(.8); schm_t = .75 * e3 + .35 * e2 + .35 * N(50); print('Schmelz', flush=True)
+    if QUER is not None:
+        in_p, in_s = P < 0, (K_ > 0) & (P >= 0); m = .6 * N(1.6) + .5 * N(5); np.save(f'{A}/fein_quer.npy', np.clip(.5 + np.where(in_p, m, np.where(in_s, schm_f, dent_f)) * .155, 0, 1).astype('f4')); np.save(f'{A}/breit_quer.npy', np.concatenate([np.clip(.5 + np.where(in_p, N(9), np.where(in_s, schm_t, dent_t)) * .16, 0, 1), np.where(in_s, np.clip(retz, 0, 1), .5)], 1).astype('f4')); sys.exit()
     # Zahnmark: Bindegewebe längs der Kanäle, Gefäßbaum aus vielen feinen Ästen, dichtes Netz unter dem Rand
     canvas_a, canvas_v, nerv = (np.zeros((H, W), 'f4') for _ in range(3))
     def linie(ziel, pts, br, st_):

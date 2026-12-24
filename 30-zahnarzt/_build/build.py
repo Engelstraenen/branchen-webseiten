@@ -4,7 +4,7 @@ import html, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "8"
+V = "10"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 
@@ -44,6 +44,23 @@ def standbild(k, alt):
     d, m = f"assets/3d/k{k}.webp?v={V}", f"assets/3d/k{k}-m.webp?v={V}"
     if k == 1: return f'<picture><source media="{HOCH}" srcset="{m}" width="900" height="1800"><img src="{d}" alt="{alt}" width="2920" height="1000" decoding="async" fetchpriority="high"></picture>'
     return f'<picture><source media="{HOCH}" data-srcset="{m}" width="900" height="1800"><img data-src="{d}" alt="{alt}" width="2920" height="1000" decoding="async"></picture>'
+
+# Titelbilder der Unterseiten (quelle/modell/seiten.py): u-<seite>.webp breit, u-<seite>-m.webp fürs Handy. Fehlt eines, bleibt die Zeichnung.
+UBILD = {
+    "zahnersatz": ("Keramikkrone schwebt über einem beschliffenen Backenzahn mit umlaufender Stufe", "Krone über dem beschliffenen Zahn"),
+    "aligner": ("Zwei Backenzähne, über den Kronen sitzt eine dünne, durchsichtige Schiene", "Schiene"),
+    "bleaching": ("Obere Schneidezähne von vorn, ganz nah, darüber der Zahnfleischrand", "Zahnschmelz"),
+    "fuellungen": ("Aufgeschnittene Zahnkrone mit einer Füllung aus mehreren Schichten Kunststoff", "Füllung in Schichten"),
+    "kinder": ("Kaufläche eines Backenzahns von oben, die Furchen sind weiß versiegelt", "Versiegelte Furchen"),
+    "notfall": ("Schneidezahn liegt auf einer Steinplatte, links die weiße Krone, rechts die gelbliche Wurzel, dahinter ein Glas Milch", "Links die Krone: nur hier anfassen"),
+    "prophylaxe": ("Backenzähne am Zahnfleischrand, daran ein Polierkelch aus Gummi", "Politur am Zahnfleischrand"),
+    "wurzelbehandlung": ("Aufgeschnittener Backenzahn: Der linke Wurzelkanal ist mit Guttapercha gefüllt, im rechten steckt eine Feile", "Links gefüllt, rechts mit der Feile"),
+    "implantate": ("Aufgeschnittener Kieferknochen mit Titanimplantat, Aufbau im Zahnfleisch und Krone", "Implantat im Knochen"),
+}
+def titelbild(k, art):
+    if k not in UBILD or not (O / f"assets/3d/u-{k}.webp").exists(): return "", zahn(art)
+    alt, label = UBILD[k]; d, m = f"assets/3d/u-{k}.webp?v={V}", f"assets/3d/u-{k}-m.webp?v={V}"; f = f"assets/3d/u-{k}-f.webp?v={V}"
+    return " mitbild", f'<figure><picture><source media="{HOCH} and (max-height:780px), {HOCH} and (min-width:600px)" srcset="{f}" width="1000" height="640"><source media="{HOCH}" srcset="{m}" width="1000" height="1120"><img src="{d}" alt="{alt}" width="1920" height="1200" decoding="async" fetchpriority="high"></picture><figcaption>{label}</figcaption></figure>'
 
 def knopf(href, t, extra=""): return f'<a class="glas knopf" href="{href}"{extra}>{t}<i aria-hidden="true"></i></a>'
 MARKE = '<a class="marke" href="index.html" aria-label="Prisma Zahnärzte, Startseite"><b>PRISMA</b><span>Zahnärzte</span></a>'
@@ -115,13 +132,15 @@ REISE = {s[1] for s in ST}
 for n, l in enumerate(L):
     w = L[(n + 1) % len(L)]; summe = sum(a[0] for a in l["ablauf"])
     back = f'index.html#{l["id"]}' if l["id"] in REISE else ("index.html#angst" if l["id"] == "angst" else "index.html#leistungen")
-    seite(l["id"] + ".html", f'{l["k"]} | Prisma Zahnärzte Köln', html.escape(l["lead"][:155]), f'''<section class="titel"><div><p class="vorsatz">{l["wo"]}</p><h1>{l["h"]}</h1><p>{l["lead"]}</p>{knopf(f"termin.html?anliegen={l['id']}", "Termin buchen")}</div>{zahn(l["zahn"])}</section>
+    mit, bild = titelbild(l["id"], l["zahn"])
+    seite(l["id"] + ".html", f'{l["k"]} | Prisma Zahnärzte Köln', html.escape(l["lead"][:155]), f'''<section class="titel{mit}"><div><p class="vorsatz">{l["wo"]}</p><h1>{l["h"]}</h1><p>{l["lead"]}</p>{knopf(f"termin.html?anliegen={l['id']}", "Termin buchen")}</div>{bild}</section>
 <section class="ablauf"><h2>So läuft es ab</h2><div class="dauer" role="img" aria-label="Zusammen etwa {summe} Minuten">{"".join(f'<i style="flex:{a[0]};--n:{i}"></i>' for i, a in enumerate(l["ablauf"]))}</div><ol>{"".join(f"<li><b>{m} Minuten</b><div><h3>{t}</h3><p>{x}</p></div></li>" for m, t, x in l["ablauf"])}</ol></section>
 <section class="kosten"><h2>Wer bezahlt was?</h2><div><h3>Das übernimmt die Kasse</h3><p>{l["kasse"]}</p></div><div><h3>Das zahlen Sie selbst</h3><p>{l["selbst"]}</p>{'<a class="zeile" href="index.html#kosten">Eigenanteil berechnen</a>' if l["id"] in ("implantate", "zahnersatz") else ""}</div></section>
 <section class="fragen"><h2>Häufige Fragen</h2>{"".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in l["fragen"])}</section>
 <section class="weiter"><a class="zeile" href="{back}">Zurück zur Startseite, gleiche Stelle</a>{knopf(w["id"] + ".html", "Weiter: " + w["k"])}</section>''')
 seite("leistungen.html", "Leistungen und Kosten | Prisma Zahnärzte Köln", "Alle Behandlungen der Praxis mit Ablauf, Dauer und Kostenträger.", f'<section class="titel schlicht"><h1>Leistungen</h1><p>Jede Seite zeigt den Ablauf in Minuten, was die Kasse übernimmt und was Sie selbst zahlen.</p></section><section class="register"><ul>{reg()}</ul></section>')
-seite("notfall.html", "Notfall | Prisma Zahnärzte Köln", "Zahn ausgeschlagen, starke Schmerzen oder Schwellung: Was Sie jetzt tun und wo Sie anrufen.", f'''<section class="titel"><div><h1>Zahn ausgeschlagen? Nur an der Krone anfassen.</h1><p>Nicht abreiben, nicht desinfizieren. In eine Zahnrettungsbox legen oder in kalte H-Milch, dann sofort anrufen. Je schneller der Zahn versorgt wird, desto besser sind die Aussichten.</p><a class="glas knopf" href="{TEL_L}">{KREUZ}{TEL}</a></div>{zahn("greifen")}</section>
+NOT = titelbild("notfall", "greifen")
+seite("notfall.html", "Notfall | Prisma Zahnärzte Köln", "Zahn ausgeschlagen, starke Schmerzen oder Schwellung: Was Sie jetzt tun und wo Sie anrufen.", f'''<section class="titel{NOT[0]}"><div><h1>Zahn ausgeschlagen? Nur an der Krone anfassen.</h1><p>Nicht abreiben, nicht desinfizieren. In eine Zahnrettungsbox legen oder in kalte H-Milch, dann sofort anrufen. Je schneller der Zahn versorgt wird, desto besser sind die Aussichten.</p><a class="glas knopf" href="{TEL_L}">{KREUZ}{TEL}</a></div>{NOT[1]}</section>
 <section class="ablauf"><h2>Was gerade passiert</h2><ol><li><b>Sofort 112</b><div><h3>Atemnot, Schluckbeschwerden oder eine Schwellung bis zum Auge oder Hals</h3><p>Das kann lebensgefährlich werden. Nicht auf einen Zahnarzttermin warten.</p></div></li><li><b>Heute anrufen</b><div><h3>Starke Schmerzen, dicke Wange, abgebrochener Zahn</h3><p>Rufen Sie ab 8 Uhr an. Bruchstücke in Wasser oder Milch mitbringen, die Wange von außen kühlen.</p></div></li><li><b>Diese Woche</b><div><h3>Krone oder Füllung verloren, keine Schmerzen</h3><p>Krone aufheben und mitbringen, nicht selbst ankleben. Bis dahin auf der anderen Seite kauen.</p></div></li></ol></section>
 <section class="kosten"><h2>Außerhalb der Sprechzeiten</h2><div><h3>Zahnärztlicher Notdienst</h3><p>Den Notdienst in Köln vermittelt die Kassenzahnärztliche Vereinigung Nordrhein.</p><a class="zeile" href="https://www.kzvnr.de" rel="noopener">Zur KZV Nordrhein</a></div><div><h3>In der Praxis</h3><p>Montag bis Freitag ab 8 Uhr. Für Schmerzfälle halten wir jeden Tag Zeiten frei.</p><a class="zeile" href="termin.html?anliegen=notfall">Termin für heute anfragen</a></div></section>''')
 RAEUME = [("r1", "Empfang", "Ihre Karte lesen wir hier ein. Fragen zu Beschwerden stellen wir nicht am Tresen, sondern im Zimmer."), ("r2", "Wartezimmer", "Sechs Plätze. Wer lieber draußen wartet, bekommt eine SMS, wenn er dran ist."), ("r3", "Röntgen", "Digital, einzelne Zähne oder der ganze Kiefer. Das Bild ist nach Sekunden auf dem Monitor."), ("r4", "Aufbereitung", "Instrumente werden gereinigt, verpackt und im Dampfsterilisator bei 134 Grad behandelt.")]

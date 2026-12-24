@@ -19,6 +19,16 @@ Die Zahnform steht doppelt: `modell/zahn.py` und `modell/innen.py` (Netz, Feinze
 Zahnmaße: Wurzelspitze y = -0,34, Höcker 1,66. In den Raum kommt der Zahn mit `MASS` und `HUB` (`ablauf.js`, gleich in `modell/zahn.py` und `modell/backen.py`), dann stehen die Spitzen auf der Platte.
 Nur Stellung von Vasen oder Instrumenten geändert: `teile,waende,block,platte_licht` genügt, einzelne Teile mit `teile:stahl+olive`.
 
+## Titelbilder der Unterseiten
+Fertige Bilder aus demselben Raum (braucht die Dateien aus „Modell“ oben im Arbeitsordner):
+
+    python modell/innen.py <arbeit> .035     (zusätzlicher Querschnitt für „fuellungen“)
+    python modell/seiten_form.py <arbeit>/s <motiv>     (zahnersatz, aligner, implantate, fuellungen, wurzelbehandlung, kinder, notfall, bleaching, prophylaxe; prophylaxe braucht aligner)
+    GPU=1 Blender -b -P modell/seiten.py -- <arbeit> <motiv> breit 1920 40     (Handy: hoch 1000 40, kurze Handybildschirme bis 780 px Höhe: flach 1000 40)
+    python modell/seiten_bild.py <arbeit>/s/<motiv>-breit.npy ../assets/3d/u-<motiv>.webp 1920     (Handy: -hoch → u-<motiv>-m.webp, -flach → u-<motiv>-f.webp, je 1000)
+
+Kamera und Bildausschnitt je Motiv stehen in `seiten.py` (`BLICK`). Vasen hinter dem Titeltext nimmt das Skript selbst heraus. Text und alt-Text: `UBILD` in `_build/build.py`.
+
 ## Dateien
 `ablauf.js` Drehbuch und Kameratabelle, `szene.js` Laden, Zeichnen, Tiefenunschärfe, `stoffe.js` Materialien und Schnittfläche,
 `namen.js` Beschriftung am Modell, `implantat.js` Titanimplantat, `pruef.py` Bildschirmfotos je Reisestand.
