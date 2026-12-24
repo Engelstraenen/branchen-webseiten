@@ -6,7 +6,7 @@
  "zimmer":[
   {"id":"atrium","blick":"Atrium","etage":6,"name":"Zimmer zum Atrium","qm":38,"bett":"180 cm","preis":340,"pan":0.10,"text":"Nach innen, das ruhigste im Haus. Morgens fällt das Licht von oben auf die Galerie."},
   {"id":"altstadt","blick":"Altstadt","etage":6,"name":"Suite zur Altstadt","qm":82,"bett":"200 cm","preis":690,"pan":0.92,"text":"Vier Fenster nach Westen, davor die Türme. Das Bett steht so, dass Sie sie im Liegen sehen."},
-  {"id":"fluss","blick":"Fluss","etage":6,"name":"Suite zum Fluss","qm":74,"bett":"200 cm","preis":620,"pan":0.62,"text":"Eckzimmer mit Wanne am Fenster. Ab sechs Uhr fahren unten die ersten Schiffe."},
+  {"id":"fluss","blick":"Fluss","etage":6,"name":"Suite zum Fluss","qm":74,"bett":"200 cm","preis":620,"pan":0.62,"text":"Die Wanne steht am Fenster. Ab sechs Uhr fahren unten die ersten Schiffe."},
   {"id":"royal","blick":"Ganze Westseite","etage":12,"name":"Royal Suite","qm":190,"bett":"2 × 200 cm","preis":1950,"pan":0.5,"text":"Zwei Schlafzimmer, Terrasse, Flügel."}
  ],
  "saison":[0.8,0.8,0.9,1,1.1,1.1,1,1,1.15,1.05,0.9,1.25],

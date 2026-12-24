@@ -117,3 +117,6 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:3px solid #fff
 .raum .haus canvas{animation:einblenden .9s both}@keyframes einblenden{from{opacity:0}}
 .raum .etage{will-change:auto}.raum .bild{transform-origin:0 0;will-change:transform,clip-path}.raum .wort{z-index:2}.raum .tuer,.raum .decke,.raum .glas i{display:none}
 .raum #atrium .wort{background:radial-gradient(ellipse 60% 46% at 50% 56%,rgba(24,16,6,.52),transparent)}
+
+.text .mehr{display:inline-flex;align-items:center;min-height:48px;margin-top:6px;font-weight:600;text-underline-offset:5px;text-shadow:0 1px 12px rgba(20,14,4,.8)}@media(max-height:560px){.text .mehr{margin-top:0;min-height:44px}}
+.fassung{flex-basis:100%;border-top:1px solid rgba(255,255,255,.25);padding-top:14px}

@@ -12,16 +12,17 @@ def bedien(id):
     if id=='dach': return '<div class="sonne bedien"><p class="uhr" aria-hidden="true"></p><input type="range" id="stunde" min="7" max="22" step="0.5" value="18" aria-label="Uhrzeit auf dem Dach"><p class="sonne-text" aria-live="polite"></p><button type="button" class="knopf" id="pool">Diese Zeit vormerken</button></div>'
     return ''
 r=Z[3];LEISTE=f'<div class="leiste bedien" aria-label="Royal Suite buchen"><p><b>{r["name"]}</b><span>{r["etage"]}. Etage</span></p><p><b>{r["qm"]} m²</b><span>Bett {r["bett"]}</span></p><p><b class="royal-preis"></b><span>pro Nacht</span></p><button class="knopf" type="button" id="royal-nehmen">Buchen</button></div>'
+MEHR={'halle':('halle.html','Wann kommen Sie an?'),'restaurant':('restaurant.html','Speisekarte und Küche'),'bibliothek':('bibliothek.html','Ein Buch aussuchen'),'zimmer':('zimmer.html','Etagenplan ansehen'),'spa':('spa.html','Zeit im Spa planen'),'royal':('zimmer.html#royal','Mehr zur Suite'),'dach':('dach.html','Sonnenuntergang und Feste')}
 def etage(i,k):
     q,m=pfad(k['img']);h='h1' if i==0 else 'h2';erst=i==0
     b=f'<source media="{hoch}" srcset="{m}"><img src="{q}" alt="" fetchpriority="high" draggable="false">' if erst else f'<source media="{hoch}" data-srcset="{m}"><img data-src="{q}" alt="" draggable="false">'
     tuer='<div class="tuer links"></div><div class="tuer rechts"></div>' if k['id']=='dach' else ''
     decke=f'<div class="decke" aria-hidden="true"><span>{k["nr"]}</span></div>' if 0<i else ''
-    return f'<section class="etage" id="{k["id"]}" aria-label="{k["nav"]}" data-fx="{k["fx"]}"><div class="bild"><picture>{b}</picture></div>{tuer}<div class="wort"><div class="text"><{h}>{e(k["titel"])}</{h}>'+(f'<p>{e(k["text"])}</p>' if k['text'] else '')+f'</div>{bedien(k["id"])}</div>{decke}</section>'
+    return f'<section class="etage" id="{k["id"]}" aria-label="{k["nav"]}" data-fx="{k["fx"]}"><div class="bild"><picture>{b}</picture></div>{tuer}<div class="wort"><div class="text"><{h}>{e(k["titel"])}</{h}>'+(f'<p>{e(k["text"])}</p>' if k['text'] else '')+(f'<a class="mehr" href="{MEHR[k["id"]][0]}">{MEHR[k["id"]][1]}</a>' if k['id'] in MEHR else '')+f'</div>{bedien(k["id"])}</div>{decke}</section>'
 filme={k['img']:[f'assets/film/{k["img"]}.mp4?v={V}',f'assets/film/{k["img"]}{"-m" if (film/(k["img"]+"-m.mp4")).exists() else ""}.mp4?v={V}'] for k in E if (film/(k['img']+'.mp4')).exists()}
-daten=json.dumps({'etagen':E,'zimmer':Z,'saison':I['saison'],'filme':filme},ensure_ascii=False).replace('</','<\\/')
+daten=json.dumps({'etagen':E,'zimmer':Z,'saison':I['saison'],'tische':I['tische'],'filme':filme},ensure_ascii=False).replace('</','<\\/')
 q0,m0=pfad(E[0]['img'])
-FUSS=f'<footer class="fuss"><div><a class="marke" href="index.html">{e(I["name"])}</a><p>{e(I["zusatz"])}</p></div><address><a href="mailto:{ko["mail"]}">{ko["mail"]}</a><br>{ko["ort"]}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p></footer>'
+FUSS=f'<footer class="fuss"><div><a class="marke" href="index.html">{e(I["name"])}</a><p>{e(I["zusatz"])}</p></div><address><a href="mailto:{ko["mail"]}">{ko["mail"]}</a><br>{ko["ort"]}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p><p class="fassung"><a href="minimal/index.html">Dieselbe Seite in Ruhe lesen</a></p></footer>'
 (w/'site/index.html').write_text(f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(I["titel"])}</title><meta name="description" content="{e(I["beschreibung"])}"><meta name="theme-color" content="{f["akzent"]}">

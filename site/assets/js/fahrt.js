@@ -117,6 +117,8 @@
     const nacht = klemm(d / 1.6), hell = klemm(-d / 4); dach.style.setProperty('--licht', nacht ? '18 28 66' : '196 220 255'); dach.style.setProperty('--art', nacht ? 'multiply' : 'soft-light'); dach.style.setProperty('--staerke', (nacht ? nacht * .8 : hell * .75).toFixed(2)); };
   st.value = klemm(Math.round(unter * 2) / 2, 7, 22); st.oninput = licht; licht();
   $('#pool').onclick = e => { wahl.pool = wahl.pool === wahl._pool ? null : wahl._pool; e.target.textContent = wahl.pool ? `${wahl.pool} ist vorgemerkt` : 'Diese Zeit vormerken'; melden(); };
+  /* Auswahl aus den Unterseiten: ?zimmer=…&tisch=…&pool=… */
+  const q = new URLSearchParams(location.search), ausLink = () => { if (I.zimmer.some(z => z.id === q.get('zimmer'))) ZIMMER(q.get('zimmer')); if (I.tische.includes(q.get('tisch'))) $(`.zeiten button[value="${q.get('tisch')}"]`).click(); if (+q.get('pool') >= 7 && +q.get('pool') <= 22) { st.value = q.get('pool'); st.dispatchEvent(new Event('input')); $('#pool').click(); } }; addEventListener('load', ausLink, { once: true });
 
   const sb = $$('.stimmen blockquote'); let n = 0; sb[0].classList.add('an'); setInterval(() => { sb[n].classList.remove('an'); sb[n].setAttribute('aria-hidden', 'true'); n = (n + 1) % sb.length; sb[n].classList.add('an'); sb[n].removeAttribute('aria-hidden'); }, 6500);
   requestAnimationFrame(bild);
