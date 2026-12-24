@@ -27,7 +27,7 @@ function praegung(px, male, tinte = '#5d564c') {
   const f = bild('#fff', tinte); f.colorSpace = SRGBColorSpace; return [f, bild('#fff', '#000')];
 }
 function kreistext(k, text, r, m) {
-  [...text].forEach((z, i, a) => { const w = (i - 5) / a.length * Math.PI * 2; k.save(); k.translate(m + Math.sin(w) * r, m - Math.cos(w) * r); k.rotate(w); k.fillText(z, 0, 0); k.restore(); });
+  [...text].forEach((z, i, a) => { const w = (i - (a.length - 1) / 2) * .118; k.save(); k.translate(m + Math.sin(w) * r, m - Math.cos(w) * r); k.rotate(w); k.fillText(z, 0, 0); k.restore(); });
 }
 const NUMMER = '48217';
 /* Innenwand, verschlossene Aschekapsel und Schamottstein (Vorlagen: film/recherche.md) */
@@ -39,16 +39,35 @@ function inhalt(stoff) {
   dazu(new LatheGeometry([[.212, .645], [.214, .668], [.209, .673], [.203, .671], [.200, .663], [.196, .6605]].map(a => new Vector2(...a)), 96), new MeshStandardMaterial({ ...blech, side: DoubleSide }));
   const [f, h] = praegung(1024, (k, n) => {
     const m = n / 2, s = (t, y, g) => { k.font = `600 ${g}px "Helvetica Neue",Arial,sans-serif`; k.fillText(t, m, y); };
-    k.font = '600 46px "Helvetica Neue",Arial,sans-serif'; kreistext(k, 'KREMATORIUM  \u00b7  KREMATORIUM  \u00b7  ', 440, m);
+    k.font = '600 46px "Helvetica Neue",Arial,sans-serif'; kreistext(k, 'KREMATORIUM HOHENLINN', 440, m);
     k.lineWidth = 4; k.beginPath(); k.arc(m, m, 392, 0, 7); k.stroke();
     s(NUMMER, 300, 112); s('JOHANNA LINDNER', 440, 66); s('GEB. 04.03.1941', 546, 50); s('GEST. 02.11.2026', 622, 50); s('EINGE\u00c4SCHERT 10.11.2026', 716, 44);
   });
   const platte = dazu(new CircleGeometry(.197, 96), new MeshStandardMaterial({ ...blech, map: f, bumpMap: h, bumpScale: 1.6 }), .6606); platte.rotation.x = -Math.PI / 2;
-  const [sf, sh] = praegung(512, (k, n) => { k.font = '700 150px "Helvetica Neue",Arial,sans-serif'; k.fillText(NUMMER, n / 2, n / 2 + 8); }, '#b9a78a');
+  /* Ziffern einzeln eingeschlagen: gleicher Abstand, nur Licht und Schatten der Vertiefung, keine Farbe */
+  const ziffern = (k, n, dx, dy) => {
+    k.font = '700 142px "Helvetica Neue",Arial,sans-serif'; k.textAlign = 'left';
+    const m = [...NUMMER].map(z => k.measureText(z)), b = m.map(a => a.actualBoundingBoxLeft + a.actualBoundingBoxRight);
+    let x = (n - b.reduce((a, c) => a + c + 13, -13)) / 2;
+    [...NUMMER].forEach((z, i) => { k.fillText(z, x + m[i].actualBoundingBoxLeft + dx, n / 2 + 8 + dy); x += b[i] + 13; });
+  };
+  const poren = (k, n, hoehe) => { let a = 7; const z = () => (a = a * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 2600; i++) { k.globalAlpha = z() * (hoehe ? .5 : .2); k.fillStyle = z() > .35 ? '#6d5c42' : '#fff'; k.beginPath(); k.arc(z() * n, z() * n, .6 + z() * z() * 3.4, 0, 7); k.fill(); } k.globalAlpha = 1; };
+  const [sf, sh] = [0, 1].map(hoehe => { const [t] = praegung(512, (k, n) => {
+    poren(k, n, hoehe);
+    if (hoehe) { k.fillStyle = '#555'; ziffern(k, n, 0, 0); return; }
+    k.fillStyle = '#fffdf6'; ziffern(k, n, 3.5, 3); k.fillStyle = '#75695a'; ziffern(k, n, -2.5, -2.5); k.fillStyle = '#e6e2da'; ziffern(k, n, 0, 0);
+  }); if (hoehe) t.colorSpace = ''; return t; });
   const schamott = { color: '#dccdb2', roughness: 1 }, stein = new Group();
   const rand = new Mesh(new LatheGeometry(umriss([[0, 0], [.094, 0], [.102, .005], [.104, .02], [.101, .037], [.094, .042], [.09, .0425]]), 64), new MeshStandardMaterial(schamott));
-  const oben = new Mesh(new CircleGeometry(.0915, 64), new MeshStandardMaterial({ ...schamott, map: sf, bumpMap: sh, bumpScale: 9 })); oben.rotation.x = -Math.PI / 2; oben.position.y = .0426;
+  const oben = new Mesh(new CircleGeometry(.0915, 64), new MeshStandardMaterial({ ...schamott, map: sf, bumpMap: sh, bumpScale: 2.2 })); oben.rotation.x = -Math.PI / 2; oben.position.y = .0426;
   [rand, oben].forEach(n => { n.castShadow = n.receiveShadow = true; stein.add(n); });
+  /* Auflage: enge dunkle Kante und weicher Schatten vom Licht weg */
+  const sc = document.createElement('canvas'); sc.width = sc.height = 256; const q = sc.getContext('2d');
+  [[128, 128, 74, 98, .8], [142, 118, 50, 112, .5]].forEach(([x, y, r, R, a]) => { const v = q.createRadialGradient(x, y, r, x, y, R); v.addColorStop(0, `rgba(52,38,22,${a})`); v.addColorStop(1, 'rgba(52,38,22,0)'); q.fillStyle = v; q.fillRect(0, 0, 256, 256); });
+  const st = new CanvasTexture(sc); st.colorSpace = SRGBColorSpace;
+  const schatten = new Mesh(new PlaneGeometry(.31, .31), new MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  schatten.rotation.x = -Math.PI / 2; schatten.position.set(-.1, .006, .46); g.add(schatten);
   stein.position.set(-.1, .004, .46); stein.rotation.y = .16; g.add(stein);
   return g;
 }
@@ -210,7 +229,7 @@ export async function starten(canvas, pfad, version = '', platz = null, innen = 
     kamera.lookAt(blick.lerpVectors(bv, bn, f));
     /* Deckel: hoch, zur Seite, neben der Urne auf den Stein; zum Schluss zurueck */
     const auf = i === 0 ? smoothstep(t, .06, .8) : i === 1 ? 1 : 1 - smoothstep(t - 2, .12, .72);
-    const heb = smoothstep(auf, 0, .4), quer = smoothstep(auf, .25, .8), ab = smoothstep(auf, .62, 1), dx = quer * .86, dz = -quer * .12;
+    const heb = smoothstep(auf, 0, .4), quer = smoothstep(auf, .25, .8), ab = smoothstep(auf, .62, 1), dx = quer * 1.25, dz = -quer * .12;
     deckel.position.set(Math.cos(1.1) * dx - Math.sin(1.1) * dz, heb * .34 - ab * 1.128, Math.sin(1.1) * dx + Math.cos(1.1) * dz);
     const az = rad(lerp(-46, -14, t / 3)), el = rad(lerp(38, 50, Math.sin(Math.PI * t / 3)));
     sonne.position.set(Math.sin(az) * Math.cos(el) * 6, Math.sin(el) * 6 + .5, Math.cos(az) * Math.cos(el) * 6);

@@ -3,7 +3,7 @@
 <name>.webp (quer) und <name>-m.webp (hochkant)."""
 import json, pathlib, html
 W = pathlib.Path(__file__).resolve().parent.parent
-V='14'
+V='16'
 TEL, TELZ = '+492214710240', '0221 4710 240'   # Nummernblock der Bundesnetzagentur fuer Medien (0221 4710 000-999)
 
 ARTEN = {
@@ -189,7 +189,7 @@ def kosten(k):
     return f'<p>Unsere Grundleistung kostet {eur(a["ab"])}. Darin stecken Beratung, Überführung in Köln, Versorgung und Einkleiden, {ENTHALTEN[k]} und alle Wege zum Standesamt.</p><p>{a["fremd"]}</p><a class="mehr" href="index.html?art={k}#kosten">{a["name"]} durchrechnen</a>'
 
 INNEN = [('Die Schmuckurne', f'Diese Keramikurne kostet {eur(160)} mehr als die Naturstoffurne im Grundpreis. Die Asche liegt darin in einer eigenen Kapsel.'),
- ('Die Aschekapsel', 'Das Krematorium verschließt sie. Auf dem Deckel stehen eine Nummer, der Name, die Lebensdaten und der Tag der Einäscherung.'),
+ ('Die Aschekapsel', 'Das Krematorium verschließt sie. Auf dem Deckel stehen eine Nummer, der Name, die Lebensdaten und der Tag der Einäscherung. Name und Daten hier sind ein Beispiel.'),
  ('Der Stein', 'Ein Stein wie dieser liegt bei der Einäscherung auf dem Sarg und kommt danach mit in die Kapsel. Er trägt dieselbe Nummer wie der Deckel.'),
  ('Wieder geschlossen', 'Die Kapsel bleibt zu. Wir setzen sie in die Schmuckurne und bringen sie zur Beisetzung. Auf Wunsch sind Sie dabei.')]
 BLICK = f'''<section class="innen" aria-labelledby="innen-titel"><div class="innen-fenster"><div class="bild raum"><picture><source media="(max-width:767px) and (orientation:portrait)" srcset="assets/3d/innen-m.webp?v={V}"><img src="assets/3d/innen.webp?v={V}" alt="Geöffnete Urne von oben, darin die verschlossene Aschekapsel mit beschriftetem Metalldeckel" loading="lazy" decoding="async"></picture><canvas aria-hidden="true"></canvas></div>

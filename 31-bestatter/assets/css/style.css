@@ -26,7 +26,7 @@ p+p{margin-top:.9em}
 
 /* Kopf */
 .kopf{position:fixed;inset:0 0 auto;z-index:40;height:var(--kopf);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 var(--rand);transition:background .5s,box-shadow .5s}
-.kopf.fest{background:rgba(248,244,236,.96);box-shadow:0 1px 0 var(--haar)}
+.kopf.fest{background:rgb(248,244,236);box-shadow:0 1px 0 var(--haar)}
 .marke{font:400 28px/1 var(--titel);letter-spacing:.09em;color:var(--er-tief);text-decoration:none;display:grid;gap:5px;min-height:44px;align-content:center}
 .marke small{font:500 14px/1 var(--text);letter-spacing:.06em;color:var(--leise)}
 .kopf-r{display:flex;align-items:stretch;height:48px}
