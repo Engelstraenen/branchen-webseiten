@@ -51,6 +51,7 @@
   });
   HALTUNG.innen.szene('becken', {
     foto: { b: 2048, h: 1136 },
+    nah: { src: 'assets/img/schwanger-nah', x: 848, y: 380, b: 1092, h: 756 }, // Ausschnitt desselben Fotos in doppelter Auflösung, bei neuem Foto mit austauschen
     ebenen: [], modell,
     grau: [1.2, 1.7],
     kamera: [

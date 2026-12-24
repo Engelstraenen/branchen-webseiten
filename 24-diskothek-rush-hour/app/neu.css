@@ -175,5 +175,5 @@
 .np__u { position: absolute; z-index: 2; left: 18px; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 11px; justify-items: start; } .np__u > .tx, .np__u > .b, .np__z { width: 100%; } .np h1 { margin: 0; font: italic 800 54px/.95 "Archivo"; font-stretch: 78%; text-transform: uppercase; } .np h1 em { font-weight: 400; } .np .chb { margin: 0; } .np__z { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-height: 500px) { .np > img { width: 45%; height: 100%; } .np::before { background: linear-gradient(90deg, transparent 20%, var(--ink) 45%); } .np__u { left: 48%; bottom: 10px; gap: 6px; } .np h1 { font-size: 32px; } .nz header { height: 64px; } .nz h1 { left: 60px; font-size: 30px; } .nz__p { display: none; } }
 .nc__s button { text-align: center; } .t__eur small { font-size: 14px; }
-@media (max-height: 500px) and (orientation: landscape) { .v video { max-width: 560px; } }
+@media (max-height: 500px) and (orientation: landscape) { .vd__k { flex: 0 0 200px; } .hx video { object-position: 50% 30%; } }
 @media (max-height: 500px) and (orientation: landscape) { .nc__l { grid-template-columns: repeat(3, 1fr); } .nr span b { font-size: 26px; } .nz header img { max-width: 560px; } .nz header { background: var(--ink); } }
