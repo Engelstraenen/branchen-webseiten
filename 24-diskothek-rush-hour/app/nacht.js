@@ -16,7 +16,7 @@
   const alle = () => RHCMS.liste('events', 'app').slice().sort((a, b) => a.iso.localeCompare(b.iso));
   const jetzt = () => alle().find(e => zeitVon(e) <= new Date() && new Date() < bis(e)), naechste = () => alle().find(e => zeitVon(e) > new Date());
   let probe = new URLSearchParams(location.search).has('nacht');
-  RH.nacht = () => probe || !!jetzt();
+  RH.nacht = () => probe || !!jetzt(); RH.naechste = naechste;
   const bereich = () => store.get('nc_teil', '') || (RH.nacht() ? 'chat' : 'wisch');
   const kopfzeile = () => `<div class="nc__s" role="tablist">${[['chat', 'Night-Chat'], ['wisch', 'Wischen']].map(x => `<button role="tab" aria-selected="${bereich() === x[0]}" data-nct="${x[0]}">${x[1]}${x[0] === 'chat' && RH.nacht() ? '<i></i>' : ''}</button>`).join('')}</div>`;
   const rest = d => { let s = Math.max(0, (d - Date.now()) / 1e3); const t = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return [[t, t === 1 ? 'Tag' : 'Tage'], [h, 'Std'], [m, 'Min']]; };

@@ -1,19 +1,39 @@
-/* Spotted: Karten wischen, Treffer, Chat, Anstupsen mit Frage, Cheers (Drink schicken) mit Sammlung.
+/* Spotted: Personen, Chat, Anstupsen mit Frage, Cheers (Drink schicken) mit Sammlung. Karten, Steckbrief und Treffer stehen in wischen.js.
    Vorschau: Personen und Antworten sind Beispiele, es wird nichts gesendet und nichts abgebucht. */
 (() => {
   const { $, esc, store, toast, V, full, voll, zu, ic, merke, banner } = RH;
 
+  /* f = Sätze mit Vorschlägen zum Antworten, t = Frage bei einem Treffer (Frage, zwei Antworten, welche die Person nimmt), r = ihre Reaktion darauf.
+     % ist der Wochentag der nächsten Nacht aus dem Kalender. */
   const LEUTE = [
-    { id: 'jonas', c: [3, 2, 0, 1, 0], n: 'Jonas', a: 23, g: 'm', h: 'Arena', m: 'Hip-Hop', z: 'Zum dritten Mal hier', da: 1, ok: 1, mag: 1, pos: '52% 0', bilder: ['jonas', 'arenahoch'], f: [['Man findet mich', 'Vorne links in der Arena, bis das Licht angeht.'], ['Mein Song', 'Alles, was auf Amapiano läuft.']] },
-    { id: 'sara', c: [5, 1, 4, 3, 1], n: 'Sara', a: 22, g: 'w', h: 'Velvet', m: 'Latin', z: 'Mit drei Mädels da', da: 1, ok: 1, mag: 1, pos: '50% 30%', bilder: ['sara', 'gruppe'], f: [['Sprich mich an, wenn', 'du beim zweiten Refrain noch mitsingst.'], ['Nach der Party', 'Pommes. Immer.']] },
-    { id: 'lea', c: [4, 0, 3, 2, 2], n: 'Lea', a: 21, g: 'w', h: 'Latino', m: 'Reggaeton', z: 'Zum ersten Mal hier', da: 1, ok: 1, mag: 1, pos: '50% 20%', bilder: ['lea', 'rhl-6'], f: [['Zieh mich auf die Tanzfläche', 'dann vergesse ich, dass ich müde bin.']] },
-    { id: 'tim', c: [1, 2, 0, 0, 0], n: 'Tim', a: 24, g: 'm', h: 'Golden Club', m: 'House', z: 'Zum achten Mal hier', da: 1, ok: 0, mag: 0, pos: '40% 30%', bilder: ['tim', 'rhv-3'], f: [['Größte Stärke', 'Ich finde jeden Freund wieder, auch ohne Netz.']] },
-    { id: 'noah', c: [2, 3, 0, 1, 0], n: 'Noah', a: 25, g: 'm', h: 'Tutti Frutti', m: 'Charts', z: 'War am 12.12. da', da: 0, ok: 1, mag: 0, pos: '50% 20%', bilder: ['noah', 'sofa'], f: [['Ich bin der mit', 'dem weißen Shirt. Jedes Mal.']] },
-    { id: 'emma', c: [6, 1, 5, 4, 2], n: 'Emma', a: 20, g: 'w', h: 'Arena', m: 'Afrobeats', z: 'War am 19.12. da', da: 0, ok: 1, mag: 1, pos: '50% 30%', bilder: ['emma', 'gruppe'], f: [['Zwei Wahrheiten, eine Lüge', 'Ich tanze gut, ich komme pünktlich, ich mag Techno.']] },
-    { id: 'mia', c: [3, 0, 2, 2, 1], n: 'Mia', a: 22, g: 'w', h: 'Arena', m: 'Hip-Hop', z: 'Zum zweiten Mal hier', da: 1, ok: 1, mag: 1, pos: '50% 30%', bilder: ['mia'], f: [['Erkennungszeichen', 'Ich lache lauter als die Anlage.']] },
+    { id: 'jonas', c: [3, 2, 0, 1, 0], n: 'Jonas', a: 23, g: 'm', h: 'Arena', m: 'Hip-Hop', z: 'Zum dritten Mal hier', da: 1, ok: 1, mag: 1, pos: '52% 0', nah: '50% 8%', bilder: ['jonas'], sa: '%? Klar, wir sind zu fünft.', song: ['Not Like Us', 'Kendrick Lamar'],
+      f: [['Man findet mich', 'Vorne links in der Arena, bis das Licht angeht.', ['Dann sind wir Nachbarn.', 'Und wo danach?', 'Halt mir einen Platz frei.']], ['Das kann ich richtig gut', 'Taxis finden, wenn es regnet.', ['Dich nehme ich mit.', 'Rekordzeit?', 'Ich kann Schirme verlieren.']]],
+      t: ['Wer sucht den Song aus?', 'Ich', 'Du', 1], r: ['Okay, aber wehe, es ist Schlager.', 'Dann wird es Hip-Hop. Beschwer dich nicht.'] },
+    { id: 'sara', c: [5, 1, 4, 3, 1], n: 'Sara', a: 22, g: 'w', h: 'Velvet', m: 'Latin', z: 'Mit drei Mädels da', da: 1, ok: 1, mag: 1, pos: '82% 30%', nah: '80% 30%', bilder: ['sara', 'gruppe'], gruppe: '82% 40%', sa: '% mit drei Mädels.', song: ['Danza Kuduro', 'Don Omar'],
+      f: [['Sprich mich an, wenn', 'du beim zweiten Refrain noch mitsingst.', ['Ich kann sogar den dritten.', 'Laut oder richtig?', 'Welcher Song?']], ['Nach der Party', 'Pommes. Immer.', ['Rot oder weiß?', 'Ich kenne den Laden dafür.', 'Teilst du?']]],
+      t: ['Pommes rot oder weiß?', 'Rot', 'Weiß', 0], r: ['Endlich jemand mit Geschmack.', 'Weiß? Darüber reden wir noch.'] },
+    { id: 'lea', c: [4, 0, 3, 2, 2], n: 'Lea', a: 21, g: 'w', h: 'Latino', m: 'Reggaeton', z: 'Zum ersten Mal hier', da: 1, ok: 1, mag: 1, pos: '50% 20%', nah: '50% 14%', bilder: ['lea'], sa: '% bin ich im Latino.', song: ['Gasolina', 'Daddy Yankee'],
+      f: [['Zieh mich auf die Tanzfläche', 'dann vergesse ich, dass ich müde bin.', ['Mach ich. %.', 'Auch bei Reggaeton?', 'Ich bin immer wach.']], ['Mein Fächer', 'ist keine Deko. Im Latino wird es warm.', ['Leihst du ihn mir?', 'Ich stelle mich daneben.', 'Wo gibt es den?']]],
+      t: ['Wer führt beim Tanzen?', 'Ich', 'Du', 0], r: ['Das sagen alle. Zeig mal.', 'Gut, dann halt dich fest.'] },
+    { id: 'tim', c: [1, 2, 0, 0, 0], n: 'Tim', a: 24, g: 'm', h: 'Golden Club', m: 'House', z: 'Zum achten Mal hier', da: 1, ok: 0, mag: 0, pos: '84% 30%', nah: '84% 24%', bilder: ['tim'], sa: '% weiß ich noch nicht.', song: ['One More Time', 'Daft Punk'],
+      f: [['Größte Stärke', 'Ich finde jeden Freund wieder, auch ohne Netz.', ['Find mich mal.', 'Ich bin immer an der Garderobe.', 'Wie machst du das?']], ['Ich warte auf', 'den Moment, wenn der Bass kurz weg ist.', ['Und dann alle Hände hoch.', 'Gänsehaut, jedes Mal.', 'Ich auch.']]],
+      t: ['Früh oder spät?', 'Ab 23 Uhr', 'Ab eins', 0], r: ['Bin dabei.', 'Dann bin ich schon warm.'] },
+    { id: 'noah', c: [2, 3, 0, 1, 0], n: 'Noah', a: 25, g: 'm', h: 'Tutti Frutti', m: 'Charts', z: 'War am 12.12. da', da: 0, ok: 1, mag: 0, pos: '14% 50%', nah: '20% 44%', bilder: ['noah'], sa: '% habe ich frei.', song: ['Mr. Brightside', 'The Killers'],
+      f: [['Ich bin der mit', 'dem weißen Shirt. Jedes Mal.', ['Hast du nur eins?', 'Dann erkenne ich dich.', 'Rotwein ist nicht dein Freund.']], ['Frag mich nach', 'dem Abend, an dem meine Garderobenmarke weg war.', ['Erzähl.', 'Hast du die Jacke wieder?', 'Meine war mal im Schuh.']]],
+      t: ['Bleiben oder losziehen?', 'Bleiben', 'Losziehen', 0], r: ['Bis das Licht angeht.', 'Wohin denn?'] },
+    { id: 'emma', c: [6, 1, 5, 4, 2], n: 'Emma', a: 20, g: 'w', h: 'Arena', m: 'Afrobeats', z: 'War am 19.12. da', da: 0, ok: 1, mag: 1, pos: '6% 46%', nah: '10% 24%', bilder: ['emma', 'gruppe'], gruppe: '100% 40%', sa: '% bin ich ab halb zwölf da.', song: ['Water', 'Tyla'],
+      f: [['Zwei Wahrheiten, eine Lüge', 'Ich tanze gut, ich komme pünktlich, ich mag Techno.', ['Pünktlich ist gelogen.', 'Techno? Beweis es.', 'Das mit dem Tanzen will ich sehen.']], ['Das bringt mich zum Lachen', 'Leute, die den Refrain falsch mitsingen und es nicht merken.', ['Also ich.', 'Welcher Refrain war es zuletzt?', 'Ich singe sogar die Strophe falsch.']]],
+      t: ['Was machen wir zuerst?', 'Tanzen', 'An die Bar', 0], r: ['Gut. Ich stehe vorne links in der Arena.', 'Aber nur einen, dann ziehst du mich nach vorne.'] },
+    { id: 'mia', c: [3, 0, 2, 2, 1], n: 'Mia', a: 22, g: 'w', h: 'Arena', m: 'Hip-Hop', z: 'Zum zweiten Mal hier', da: 1, ok: 1, mag: 1, pos: '50% 28%', nah: '50% 24%', bilder: ['mia'], sa: '% bin ich dabei.', song: ['HUMBLE.', 'Kendrick Lamar'],
+      f: [['Erkennungszeichen', 'Ich lache lauter als die Anlage.', ['Dann höre ich dich ja.', 'Worüber zuletzt?', 'Ich lache mit.']], ['Ich bin zuerst', 'an der Garderobe. Gelernt ist gelernt.', ['Stell mich mit an.', 'Und wer ist die Letzte?', 'Respekt.']]],
+      t: ['Erste Reihe oder hinten?', 'Vorne', 'Hinten', 0], r: ['Bis gleich.', 'Da ist mehr Platz.'] },
   ];
   /* „Heute hier“ gibt es nur in einer Öffnungsnacht */
   LEUTE.forEach(p => Object.defineProperty(p, 'hier', { get: () => !!p.da && !!(RH.nacht && RH.nacht()) }));
+  /* Nächste Nacht aus dem Kalender (nacht.js), ohne Eintrag gilt der Samstag */
+  const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const tag = () => { const e = RH.naechste && RH.naechste(); return e ? TAGE[new Date(e.iso + 'T12:00').getDay()] : 'Samstag'; };
+  const mitTag = t => t.replace(/%/g, tag());
   const HALLEN = ['Alle', 'Arena', 'Latino', 'Velvet', 'Golden Club', 'Tutti Frutti'];
   const person = id => LEUTE.find(p => p.id === id);
   const er = p => (p.g === 'm' ? { wer: 'Er', ihm: 'ihm', ihn: 'ihn' } : { wer: 'Sie', ihm: 'ihr', ihn: 'sie' });
@@ -32,75 +52,27 @@
       ${id === 'ich' ? '<p class="sh__p">Andere sehen Anzahl und Sorte, nie von wem. Ausschalten kannst du das im Spotted-Profil.</p><button class="b b--wide" data-sprofil>Spotted-Profil</button>' : `<p class="sh__p">So oft hat ${p.n} schon einen Drink bekommen. Wer ihn geschickt hat, sieht nur ${er(p).wer.toLowerCase()} selbst.</p><button class="b b--red b--wide" data-spgl="${id}">${ic('glass')}Cheers schicken</button>`}<p class="fine">Beispielzahlen.</p>`); };
 
   /* Stapel */
-  const stapel = () => {
+  const stapel = (schon = weg()) => {
     const me = RH.ich(), p = profil() || {}, h = store.get('sp_halle', 'Alle');
-    return LEUTE.filter(x => !(me && me.demo && x.id === 'mia') && !weg().includes(x.id) && !store.get('sp_block', []).includes(x.id)
+    return LEUTE.filter(x => !(me && me.demo && x.id === 'mia') && !schon.includes(x.id) && !store.get('sp_block', []).includes(x.id)
       && (h === 'Alle' || x.h === h) && (!p.sucht || p.sucht === 'alle' || x.g === p.sucht));
   };
-  const karte = (p, i) => `<article class="sk" data-sk="${p.id}" style="--i:${i}" aria-label="${p.n}, ${p.a}">
-    <img class="sk__b" src="img/${p.bilder[0]}.webp" alt="${p.n}" style="object-position:${p.pos}" draggable="false">
-    <div class="sk__st" aria-hidden="true">${p.bilder.concat(p.f).map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>
-    <div class="sk__v"></div>
-    <b class="sk__ja" aria-hidden="true">Spotted</b><b class="sk__no" aria-hidden="true">Weiter</b>
-    <div class="sk__t"><span class="sk__h${p.hier ? '' : ' sk__h--n'}">${p.hier ? 'Heute hier' : p.da ? 'War am 19.12. da' : p.z}</span><h2>${p.n} <em>${p.a}</em>${p.ok ? ic('shield') : ''}</h2>
-      <p class="sk__p"><span>${p.h} · ${p.m}</span><span>${p.da ? p.z : 'Samstag wieder?'}</span></p><button class="chb" data-samml="${p.id}">${ic('glass')}<b>${summe(p.c)}</b> Cheers</button></div>
-  </article>`;
-  V.spotted = () => {
-    if (!store.get('sp_start', false)) return intro();
-    const l = stapel(), n = treffer().length;
-    return `<div class="sp"><div class="sp__top"><div class="sp__ha" role="tablist" aria-label="Halle">${HALLEN.map(h => `<button role="tab" aria-selected="${h === store.get('sp_halle', 'Alle')}" data-sph="${h}">${h}</button>`).join('')}</div>
-        <button class="sp__ch" data-spchats aria-label="${n} Treffer öffnen">${ic('chat')}${n ? `<b>${n}</b>` : ''}</button></div>
-      <div class="sp__k" id="sp-k">${l.length ? l.slice(0, 3).map(karte).reverse().join('') : `<div class="sp__leer"><h2>Alle<br>gesehen.</h2><p>Mehr Leute siehst du, sobald die nächsten an der Tür gescannt werden.</p><button class="b b--red" data-spneu>Noch mal von vorn</button><button class="b" data-sprofil>Profil und Suche</button></div>`}</div>
-      ${l.length ? `<div class="sp__b"><button class="rd rd--g" data-sw="-1" aria-label="Weiter">${ic('x')}</button><button class="rd" data-spst aria-label="Anstupsen">${ic('poke')}</button><button class="rd rd--r" data-spgl aria-label="Cheers schicken">${ic('glass')}</button><button class="rd rd--g rd--r" data-sw="1" aria-label="Gefällt mir">${ic('heart')}</button></div>` : ''}</div>`;
-  };
-  const intro = () => `<div class="si"><img src="img/login.webp" alt=""><div class="si__in"><p class="kick">Neu · freiwillig · ab 18</p><h1>Wer war<br>das denn?</h1>
+  V.spotted = () => `<div class="si"><img src="img/login.webp" alt=""><div class="si__in"><p class="kick">Neu · freiwillig · ab 18</p><h1>Wer war<br>das denn?</h1>
       <p>Finde die Person wieder, die dir gestern an der Bar aufgefallen ist. Du siehst nur Leute, die wirklich im Rush Hour waren.</p>
       <button class="b b--red b--wide" data-sprofil>Profil anlegen</button><button class="b b--wide b--hell" data-spstart>Erst ansehen</button>
       <p class="fine">Beispielprofile. Sichtbar bist du erst mit eigenem Profil, löschen geht jederzeit.</p></div></div>`;
   const neu = () => { if (RH.wo() === 'spotted') RH.zeige('spotted'); };
-  const oben = () => { const k = document.querySelectorAll('#sp-k .sk'); return k[k.length - 1]; };
-
-  /* Wischen: Karte folgt dem Finger, dreht sich leicht, ab einem Drittel der Breite entschieden */
-  let zug = null;
-  const lage = (k, x, y = 0) => { const w = k.offsetWidth; k.style.transform = `translate(${x}px, ${y}px) rotate(${x / w * 14}deg)`;
-    k.querySelector('.sk__ja').style.opacity = Math.max(0, Math.min(1, x / (w * .28))); k.querySelector('.sk__no').style.opacity = Math.max(0, Math.min(1, -x / (w * .28)));
-    $('#sp-k').style.setProperty('--zug', Math.min(1, Math.abs(x) / (w * .5))); };
-  document.addEventListener('pointerdown', e => { const k = e.target.closest('.sk'); if (!k || e.target.closest('.chb') || k !== oben() || k.dataset.raus) return; zug = { k, x: e.clientX, y: e.clientY, t: Date.now(), dx: 0, dy: 0 }; k.classList.add('zieht'); });
-  document.addEventListener('pointermove', e => { if (!zug) return; zug.dx = e.clientX - zug.x; zug.dy = e.clientY - zug.y; if (Math.abs(zug.dx) > 4) { try { zug.k.setPointerCapture(e.pointerId); } catch { /* Finger schon weg */ } } lage(zug.k, zug.dx, zug.dy * .25); });
-  const los = e => { if (!zug) return; const { k, dx, dy, t, x } = zug; zug = null; k.classList.remove('zieht'); const w = k.offsetWidth, tempo = Math.abs(dx) / Math.max(1, Date.now() - t);
-    if (Math.abs(dx) > w * .3 || (tempo > .55 && Math.abs(dx) > 40)) return raus(dx > 0 ? 1 : -1);
-    lage(k, 0); if (e.type === 'pointerup' && Math.abs(dx) < 6 && Math.abs(dy) < 6) blaettern(k, x - k.getBoundingClientRect().left > w / 2 ? 1 : -1); };
-  document.addEventListener('pointerup', los); document.addEventListener('pointercancel', los);
-  function blaettern(k, r) {
-    const p = person(k.dataset.sk), n = p.bilder.length + p.f.length; let i = Math.max(0, Math.min(n - 1, (+k.dataset.b || 0) + r)); k.dataset.b = i;
-    k.querySelectorAll('.sk__st i').forEach((s, j) => s.classList.toggle('on', j <= i));
-    const f = p.f[i - p.bilder.length], b = k.querySelector('.sk__b');
-    b.src = `img/${p.bilder[Math.min(i, p.bilder.length - 1)]}.webp`; b.style.objectPosition = i ? '50% 40%' : p.pos;
-    k.classList.toggle('ist-frage', !!f); k.querySelector('.sk__p').innerHTML = f ? `<span>${esc(f[0])}</span><b>${esc(f[1])}</b>` : `<span>${p.h} · ${p.m}</span><span>${p.z}</span>`;
-  }
-  function raus(r) {
-    const k = oben(); if (!k || k.dataset.raus) return;
-    if (r > 0 && !RH.ich()) { lage(k, 0); return RH.anmelden(); }
-    const p = person(k.dataset.sk); k.dataset.raus = 1; lage(k, r * k.offsetWidth * 1.5, 40);
-    store.set('sp_weg', [...weg(), p.id]);
-    if (r > 0) { merke('like', { an: p.n }); if (p.mag) setTimeout(() => treff(p), 260); }
-    setTimeout(neu, 300);
-  }
+  const oben = () => { const k = document.querySelectorAll('#sp-k .sk:not(.geht)'); return k[k.length - 1]; };
 
   /* Treffer */
   const verbinden = p => { if (!treffer().some(t => t.id === p.id)) { store.set('sp_treffer', [{ id: p.id, zeit: Date.now() }, ...treffer()]); merke('treffer', { mit: p.n }); } if (!weg().includes(p.id)) store.set('sp_weg', [...weg(), p.id]); };
-  function treff(p) {
-    verbinden(p); navigator.vibrate?.([40, 60, 90]); const me = RH.ich();
-    voll(`<div class="fx fx--rot"><h1 class="fx__t fx__t--m">Beide<br>gespotted</h1><div class="paar"><img src="img/${p.bilder[0]}.webp" alt="${p.n}" style="object-position:${p.pos}"><img src="${me && me.bild || (me && me.demo ? 'img/mia.webp' : 'img/arenahoch.webp')}" alt="Du"></div>
-      <div class="fx__u"><p>${p.n} und du, ${p.hier ? 'ihr seid beide heute hier.' : 'ihr wart beide schon hier.'}</p>
-      <form class="tx" data-tx="${p.id}"><input name="t" maxlength="200" placeholder="Schreib was …" aria-label="Nachricht an ${p.n}" autocomplete="off"><button aria-label="Senden">${ic('chat')}</button></form>
-      <button class="b b--ink b--wide" data-treff="${p.id}">Treffpunkt: Bar ${p.h}</button><button class="lk" data-zu>Weiter wischen</button></div></div>`);
-  }
 
   /* Chat */
   const chat = id => store.get('chat_' + id, []);
   const sag = (id, m) => { store.set('chat_' + id, [...chat(id), { ...m, z: uhr() }].slice(-60)); const c = $('#chat'); if (c && c.dataset.id === id) { c.innerHTML = blasen(id); c.scrollTop = c.scrollHeight; } };
-  const blasen = id => `<p class="ch__d">Beispielchat, es wird nichts gesendet</p>` + chat(id).map(m => `<p class="bl${m.ich ? ' bl--i' : ''}${m.k ? ' bl--k' : ''}">${m.k ? `<b>${esc(m.k)}</b>` : ''}${esc(m.t)}<small>${m.z}</small></p>`).join('');
+  /* „Später antworten“ beim Treffer: Die Frage wartet oben im Chat */
+  const offeneFrage = id => { if (!store.get('sp_frage', []).includes(id)) return ''; const f = person(id).t; return `<div class="ch__fr"><small>${esc(f[0])}</small><div class="ch__fz">${[0, 1].map(n => `<button data-spfr="${id}:${n}">${esc(f[n + 1])}</button>`).join('')}</div></div>`; };
+  const blasen = id => `<p class="ch__d">Beispielchat, es wird nichts gesendet</p>` + offeneFrage(id) + chat(id).map(m => m.fr ? `<div class="ch__fr"><small>${esc(m.k)}</small><p><img class="av" src="${RH.bild()}" alt=""><span>Du: <b>${esc(m.du)}</b></span></p><p>${kopf(id)}<span>${person(id).n}: <b>${esc(m.sie)}</b></span></p></div>` : `<p class="bl${m.ich ? ' bl--i' : ''}${m.k ? ' bl--k' : ''}">${m.k ? `<b>${esc(m.k)}</b>` : ''}${esc(m.t)}<small>${m.z}</small></p>`).join('');
   const ANT = { jonas: ['Ha, ich wusste es. Bist du noch da?', 'Bin vorne links, komm rüber.', 'Geil, bis gleich.'], sara: ['Hi! Du warst das neben dem DJ, oder?', 'Wir sind im Velvet, zweite Lounge.', 'Okay, ich warte auf dich.'], lea: ['Na endlich schreibt mal wer.', 'Tanzt du überhaupt?', 'Dann Latino, in fünf Minuten.'], emma: ['Hey, warst du Samstag auch da?', 'Nächste Woche bin ich wieder im Rush.', 'Dann sehen wir uns da.'], mia: ['Hi du.', 'Ich steh an der Bar.', 'Bis gleich.'], noah: ['Yo, alles gut?', 'Bin nächsten Samstag wieder da.', 'Passt.'], tim: ['Hey, danke fürs Schreiben.', 'Golden Club, Lounge 4.', 'Alles klar.'] };
   const antworte = (id, t, ms = 1700) => { const c = $('#chat'); if (c && c.dataset.id === id) { c.insertAdjacentHTML('beforeend', '<p class="bl bl--w" aria-label="schreibt"><i></i><i></i><i></i></p>'); c.scrollTop = c.scrollHeight; }
     setTimeout(() => { const n = chat(id).filter(m => !m.ich && !m.k).length; const text = t || (ANT[id] || ANT.noah)[n % 3]; sag(id, { t: text }); if (!$('#chat')) banner(id, person(id).n, text, () => oeffne(id)); }, ms); };
@@ -110,12 +82,12 @@
       <div class="ch__q"><button data-treff="${id}">Treffpunkt</button><button data-spst="${id}">Stupsen</button><button data-spgl="${id}">Cheers</button></div>
       <form class="tx" data-tx="${id}"><input name="t" maxlength="200" placeholder="Schreib was …" aria-label="Nachricht an ${p.n}" autocomplete="off"><button aria-label="Senden">${ic('send')}</button></form></div>`);
     const c = $('#chat'); c.scrollTop = c.scrollHeight; }
-  const chats = () => { const t = treffer().filter(x => !store.get('sp_block', []).includes(x.id));
-    RH.open(`<p class="kick">Spotted</p><h2 class="sh__t">Deine Treffer</h2>${t.length ? `<ul class="li">${t.map(x => { const p = person(x.id), m = chat(x.id).slice(-1)[0]; return `<li><button data-chat="${x.id}">${kopf(x.id)}<span><b>${p.n}, ${p.a}</b><small>${m ? esc(m.t) : 'Noch nichts geschrieben'}</small></span>${ic('chat')}</button></li>`; }).join('')}</ul>` : '<p class="sh__p">Noch keiner. Wenn ihr euch beide spottet, steht ihr hier und könnt schreiben.</p>'}
+  const chats = () => { const g = RH.spotted.gegen(), t = treffer().filter(x => !store.get('sp_block', []).includes(x.id));
+    RH.open(`<p class="kick">Spotted</p><h2 class="sh__t">Deine Treffer</h2>${g ? `<button class="w-lm" data-spgegen="${g.id}">${kopf(g.id)}<span><b>${person(g.id).n} mag ${g.was}</b><small>${esc(g.sagt)}</small></span>${ic('heart')}</button>` : ''}${t.length ? `<ul class="li">${t.map(x => { const p = person(x.id), m = chat(x.id).slice(-1)[0]; return `<li><button data-chat="${x.id}">${kopf(x.id)}<span><b>${p.n}, ${p.a}</b><small>${m ? esc(m.t) : 'Noch nichts geschrieben'}</small></span>${ic('chat')}</button></li>`; }).join('')}</ul>` : '<p class="sh__p">Noch keiner. Wenn ihr euch beide spottet, steht ihr hier und könnt schreiben.</p>'}
       <button class="b b--wide" data-sprofil>Mein Spotted-Profil</button>`); };
 
   /* Anstupsen mit Frage */
-  const FRAGEN = p => !p.hier ? [['Samstag dabei?', 'Ich bin ab 23 Uhr da'], ['Erste Runde?', 'Treffpunkt Bar ' + p.h], ['Zusammen hin?', 'Im Gratis-Bus'], ['Dein Song?', 'Ich merk ihn mir']] : [['Tanzfläche?', p.h + ', vorne links'], ['An die Bar?', 'Ich steh schon da'], ['Kurz raus?', 'Luft schnappen'], ['Foto zusammen?', 'An der Fotowand']];
+  const FRAGEN = p => !p.hier ? [[`${tag()} dabei?`, 'Ich bin ab 23 Uhr da'], ['Erste Runde?', 'Treffpunkt Bar ' + p.h], ['Zusammen hin?', 'Im Gratis-Bus'], ['Dein Song?', 'Ich merk ihn mir']] : [['Tanzfläche?', p.h + ', vorne links'], ['An die Bar?', 'Ich steh schon da'], ['Kurz raus?', 'Luft schnappen'], ['Foto zusammen?', 'An der Fotowand']];
   const heute = () => new Date().toDateString();
   function stups(id) { if (!RH.ich()) return RH.anmelden(); const p = person(id), g = store.get('stups', {});
     if (g[id] === heute()) return toast(`${p.n} hast du heute schon angestupst. Einmal pro Tag.`);
@@ -185,7 +157,6 @@
     const q = s => e.target.closest(s), k = oben(), da = x => (x || (k && k.dataset.sk)); let b;
     if (q('[data-spstart]')) { store.set('sp_start', true); neu(); return besuch(); }
     if (b = q('[data-sph]')) { store.set('sp_halle', b.dataset.sph); return neu(); }
-    if (b = q('[data-sw]')) return raus(+b.dataset.sw);
     if (b = q('[data-spst]')) return stups(da(b.dataset.spst));
     if (b = q('[data-samml]')) return RH.ich() || b.dataset.samml !== 'ich' ? sammlung(b.dataset.samml) : RH.anmelden();
     if (b = q('[data-spgl]')) { RH.close(); return theke(da(b.dataset.spgl)); }
@@ -213,5 +184,7 @@
     setTimeout(() => { if (full.classList.contains('is-on')) return store.set('sp_bsp', n); const id = n ? 'tim' : (RH.ich().demo ? 'jonas' : 'lea'); n ? banner(id, 'Cheers von Tim', 'Longdrink für dich, abholen an der Bar', () => bekommen(id)) : banner(id, `${person(id).n}: Tanzfläche?`, `${person(id).h}, vorne links. Kommst du?`, () => gestupst(id)); navigator.vibrate?.([30, 40, 30]); }, n ? 16000 : 7000); }
   addEventListener('hashchange', () => { if (location.hash === '#spotted' && store.get('sp_start', false)) besuch(); });
 
-  RH.spotted = { summe: () => summe(meine()), sammlung, person, LEUTE, oeffne, verbinden, sag, kopf, theke, stups, treff, bekommen, gestupst, prost };
+  /* treff und gegen kommen aus wischen.js dazu */
+  RH.spotted = { summe: () => summe(meine()), sammlung, person, LEUTE, oeffne, verbinden, sag, kopf, theke, stups, treff: () => {}, gegen: () => null, bekommen, gestupst, prost,
+    innen: { HALLEN, SORTEN, summe, stapel, weg, treffer, profil, er, tag, mitTag, neu, antworte } };
 })();
