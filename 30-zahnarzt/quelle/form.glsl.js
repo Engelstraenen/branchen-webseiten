@@ -18,20 +18,13 @@ float kau(vec2 q){
   h=smax(h,1.475-(sqrt((q.x+.47)*(q.x+.47)+.0049)-.07)-.28*q.y*q.y,.06);
   return smax(h,1.475-(sqrt((q.x-.47)*(q.x-.47)+.0049)-.07)-.28*q.y*q.y,.06);
 }
-// Wie nah liegt der Punkt am Grund einer Fissur (0 bis 1): Abstand zwischen weicher und scharfer Hüllfläche der Höcker
-float rille(vec2 q){
-  float a=hoecker(q,vec4(-.275,.275,1.655,.185)),b=hoecker(q,vec4(.265,.285,1.615,.175)),c=hoecker(q,vec4(-.215,-.250,1.660,.215)),d=hoecker(q,vec4(.285,-.285,1.560,.180));
-  vec2 A=vec2(-.205,-.255),B=vec2(.255,.290);float t=clamp(dot(q-A,B-A)/dot(B-A,B-A),0.,1.);float dl=length(q-A-t*(B-A));
-  float l=1.655-.03*t-.1944*pow(max(sin(3.14159265*t),0.),.8)-1.05*(sqrt(dl*dl+.0036)-.06);
-  float m=max(max(max(a,b),max(c,d)),l),n=-9.;n=a<m?max(n,a):n;n=b<m?max(n,b):n;n=c<m?max(n,c):n;n=d<m?max(n,d):n;n=l<m?max(n,l):n;
-  float r=clamp(1.-(m-n)/.034,0.,1.);return r*r*smoothstep(1.56,1.47,m);
-}
-// Flache Nebenfurchen, die von den Höckerspitzen in die Hauptfissur hinabziehen (0 bis 1, am Grund am tiefsten)
-float furche(vec2 q){
-  vec4 h[4];h[0]=vec4(-.275,.275,1.655,.185);h[1]=vec4(.265,.285,1.615,.175);h[2]=vec4(-.215,-.250,1.660,.215);h[3]=vec4(.285,-.285,1.560,.180);
-  float b=-9.,b2=-9.;vec4 c=h[0];float nr=0.;for(int i=0;i<4;i++){float w=hoecker(q,h[i]);if(w>b){b2=b;b=w;c=h[i];nr=float(i);}else b2=max(b2,w);}
-  vec2 v=q-c.xy;float d=length(v),innen=dot(v/max(d,1e-3),-normalize(c.xy)),w=atan(v.y,v.x)*(5.+nr*.7)+nr*1.9+3.2*(vn(q*8.+nr*7.)-.5);
-  return max(pow(.5+.5*cos(w),7.),.55*pow(.5+.5*cos(w*2.+1.3+4.*vn(q*14.)),9.))*smoothstep(.07,.21,d)*smoothstep(-.15,.55,innen)*smoothstep(.004,.055,b-b2);
+// Kaufläche mit wählbar weichen Übergängen: großes k rundet die Fissuren zu Tälern aus
+float kauWeich(vec2 q,float k){
+  float h=smax(smax(hoecker(q,vec4(-.275,.275,1.655,.185)),hoecker(q,vec4(.265,.285,1.615,.175)),k),smax(hoecker(q,vec4(-.215,-.250,1.660,.215)),hoecker(q,vec4(.285,-.285,1.560,.180)),k),k);
+  vec2 a=vec2(-.205,-.255),b=vec2(.255,.290);float t=clamp(dot(q-a,b-a)/dot(b-a,b-a),0.,1.);float dl=length(q-a-t*(b-a));
+  h=smax(h,1.655-.03*t-.1944*pow(max(sin(3.14159265*t),0.),.8)-1.05*(sqrt(dl*dl+.0036)-.06),max(k,.05));
+  h=smax(h,1.475-(sqrt((q.x+.47)*(q.x+.47)+.0049)-.07)-.28*q.y*q.y,max(k,.06));
+  return smax(h,1.475-(sqrt((q.x-.47)*(q.x-.47)+.0049)-.07)-.28*q.y*q.y,max(k,.06));
 }
 // Achse und Halbmesser der drei Wurzeln: 0 vorn, 1 hinten (beide zur Wange), 2 zum Gaumen
 vec3 achse(float t,int i){

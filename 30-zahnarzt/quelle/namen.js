@@ -4,7 +4,7 @@ const LISTE = [
   { wort: 'Schmelz', von: 1.78, bis: 2.44, punkt: [-.465, 1.27, .24], quer: [-.70, 1.40, .24], hoch: [-.50, 1.60, .24], seite: -1 },
   { wort: 'Dentin', von: 1.88, bis: 2.20, punkt: [.345, 1.02, .24], quer: [.70, .92, .24], hoch: [.50, .52, .24], seite: 1 },
   { wort: 'Dentin', von: 2.20, bis: 2.44, punkt: [.345, 1.02, .24], quer: [.70, .92, .24], seite: 1 },
-  { wort: 'Pulpa', von: 1.98, bis: 2.50, punkt: [-.16, .87, .24], quer: [-.70, .84, .24], hoch: [-.50, .30, .24], seite: -1 },
+  { wort: 'Pulpa', von: 1.90, bis: 2.50, punkt: [-.16, .87, .24], quer: [-.70, .84, .24], hoch: [-.50, .30, .24], seite: -1 },
   { wort: 'Füllung', von: 2.10, bis: 2.46, punkt: [.045, 1.42, .24], quer: [.70, 1.44, .24], hoch: [.0, 1.79, .24], seite: 1, mittig: true },
   { wort: 'Wurzelkanal', von: 2.18, bis: 2.86, punkt: [-.335, .40, .24], quer: [-.70, .30, .24], hoch: [-.50, .12, .24], seite: -1 },
   { wort: 'Guttapercha', von: 2.80, bis: 3.42, punkt: [.352, .36, .24], quer: [.70, .34, .24], hoch: [.50, -.08, .24], seite: 1 },

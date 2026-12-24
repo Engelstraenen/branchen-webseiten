@@ -144,5 +144,5 @@ export async function starte(leinwand, { basis, version = '', klein = false, bes
   await gl.compileAsync(sz, cam); if (kaputt) throw new Error('Shader');
   // Metall spiegelt den Zahn, den Stein und die Vasen, jedes Teil von seinem Platz aus
   gem.uOben.value = 1.8; titan.material.envMap = aufnahme(ORT[0], .95, ORT[1], [titan, stahl]); stahl.material.envMap = aufnahme(1.75, .35, -1.35, [stahl]); pm.dispose(); wuerfel.dispose(); umg = null;
-  return { male, groesse, punkt, gl, gem, cam, schluss, langsamer() { if (faktor < .62) return false; faktor *= .82; groesse(B, H, rahmen); return true; } };
+  return { male, groesse, punkt, gl, gem, cam, schluss, langsamer() { if (faktor < .62) return false; const s = letztes; faktor *= .82; groesse(B, H, rahmen); if (s >= 0) male(s, true); return true; } };
 }

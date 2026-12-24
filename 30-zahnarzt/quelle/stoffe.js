@@ -16,6 +16,40 @@ vec3 v33(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 o=vec2(0,1); //
   return mix(mix(mix(h33(i),h33(i+o.yxx),f.x),mix(h33(i+o.xyx),h33(i+o.yyx),f.x),f.y),mix(mix(h33(i+o.xxy),h33(i+o.yxy),f.x),mix(h33(i+o.xyy),h33(i+o.yyy),f.x),f.y),f.z)-.5;}
 float fbm(vec2 p){return vn(p)*.55+vn(p*2.13+7.1)*.29+vn(p*4.31+3.7)*.16;}`;
 
+/* Kaufläche als Makroaufnahme: Fissuren als runde Täler, feuchte Fältchen nur im Relief, Tiefe warm, Höcker kühl */
+const MAKRO = /* glsl */`
+float falten(vec2 q,vec4 c,float nr,float nah){ // feine Züge, die von der Höckerspitze ins Tal laufen und dabei abreißen
+  vec2 v=q-c.xy;v+=(vec2(vn(q*11.),vn(q*11.+17.))-.5)*.10+(vec2(vn(q*37.),vn(q*37.+5.))-.5)*.012;float r=length(v);vec2 d=v/max(r,1e-4);
+  float a=vn3(vec3(d*6.5+nr,r*7.)),b=vn3(vec3(d*17.+nr,r*26.)),e=vn3(vec3(d*39.+nr,r*64.)),k=vn3(vec3(d*70.,r*150.+nr)),j=vn3(vec3(q*250.,nr));
+  float riss=smoothstep(.35,.75,vn(q*19.+nr));return a*.0070+b*.0036+(1.-abs(2.*e-1.))*.0024*nah*(.25+.75*riss)+(k*.0017+j*.0007)*nah;}
+void makro(vec3 p,vec3 strahl,float px,float m,inout vec3 n,inout vec3 dn,inout vec3 c,inout float ao,out vec3 glanz){
+  const float e=.004;vec2 q=p.xz,ex=vec2(e,0.),ey=vec2(0.,e);
+  float s0=kauWeich(q,.13),h0=kau(q);
+  vec2 gs=vec2(kauWeich(q+ex,.13)-s0,kauWeich(q+ey,.13)-s0)/e,gh=vec2(kau(q+ex)-h0,kau(q+ey)-h0)/e;
+  float flach=smoothstep(.10,.55,n.y),tal=clamp((s0-h0)/.0325,0.,1.),innen0=smoothstep(.52,.36,pow(pow(abs(q.x),2.7)+pow(abs(q.y),2.7),.37037)),tief=smoothstep(1.60,1.40,p.y)*mix(.22,1.,innen0)*smoothstep(.12,.50,n.y);tal*=innen0;
+  vec3 rund=normalize(n+(normalize(vec3(-gs.x,1.,-gs.y))-normalize(vec3(-gh.x,1.,-gh.y)))*flach*m);
+  vec4 hk[4];hk[0]=vec4(-.275,.275,1.655,.185);hk[1]=vec4(.265,.285,1.615,.175);hk[2]=vec4(-.215,-.250,1.660,.215);hk[3]=vec4(.285,-.285,1.560,.180);
+  vec4 cc=hk[0];float best=-9.,zwei=-9.,nr=0.;for(int i=0;i<4;i++){float w=hoecker(q,hk[i]);if(w<=best)zwei=max(zwei,w);else{zwei=best;best=w;cc=hk[i];nr=float(i)*7.3;}}
+  float nah=smoothstep(.0026,.0010,px);const float e2=.0014;
+  float f0=falten(q,cc,nr,nah);vec2 gf=vec2(falten(q+vec2(e2,0.),cc,nr,nah)-f0,falten(q+vec2(0.,e2),cc,nr,nah)-f0)/e2;
+  float hang=smoothstep(.02,.16,length(q-cc.xy))*flach*innen0*(.22+.78*tief)*(1.-.40*tal)*(.25+.75*smoothstep(.0,.014,best-zwei));
+  vec3 fn=normalize(rund-vec3(gf.x,0.,gf.y)*hang*m*RELIEF);
+  // Licht im Schmelz: weich gestreut, im Tal mehrfach gefärbt, an den Höckerkanten bläulich durchscheinend
+  vec3 fenster=normalize(vec3(-.72,.52,.44)),hinten=normalize(vec3(.22,.62,-.75)),blick=-strahl;
+  vec3 wd=normalize(mix(rund,fn,.28));
+  float l=.36+.47*clamp(dot(wd,fenster)*.65+.35,0.,1.)+.42*clamp(dot(wd,hinten)*.65+.35,0.,1.);
+  vec3 ton=mix(vec3(.925,.943,.972),vec3(.965,.930,.880),smoothstep(.10,.75,tief));
+  ton=mix(ton,vec3(.940,.745,.500),smoothstep(.30,1.,tief)*(.35+.65*tal));
+  float rand=pow(1.-clamp(dot(rund,blick),0.,1.),2.2);ton=mix(ton,vec3(.88,.94,1.04),rand*.7*(1.-tief));
+  c=mix(c,ton*l*GRUND*mix(vec3(1.),vec3(.80,.66,.50),tal*tief*.8),m);ao=mix(ao,1.,m*.8);
+  // Feuchter Film: zwei Lichtflächen, scharf auf den Fältchen, breit darunter
+  vec3 h1=normalize(fenster+blick),h2=normalize(hinten+blick);
+  float a1=max(dot(fn,h1),0.),a2=max(dot(fn,h2),0.);
+  float scharf=smoothstep(.989,.9992,a1)*.6+smoothstep(.986,.9988,a2)*(1.05-.45*tal),breit=pow(a1,40.)*.09+pow(a2,36.)*.13;
+  glanz=(scharf*vec3(1.,.995,.985)+breit*vec3(.95,.98,1.03))*m*GRUND;
+  n=rund;dn=mix(dn,fn-rund,m);
+}`;
+
 export function zahnStoff(gem, env, t) {
   const m = new MeshPhysicalMaterial({ color: 0xffffff, roughness: .34, metalness: 0, ior: 1.52, clearcoat: 1, clearcoatRoughness: .15, side: DoubleSide, envMap: env });
   m.onBeforeCompile = (s) => {
@@ -28,6 +62,9 @@ export function zahnStoff(gem, env, t) {
       varying vec4 vLicht; varying vec3 vOrt; varying vec3 vNorm;
       uniform sampler2D tFein,tBreit,tFeld; uniform float uPx,uOben,uSchnitt,uHohl,uFuell,uBohr,uGewebe,uGutta,uAufbau,uNah,uLicht; uniform vec3 uKamera;
       ${SCHARF}${RAUSCH}${FORM}
+#define GRUND 1.6
+#define RELIEF 1.
+${MAKRO}
       float hohlform(vec3 p){return kasten(p-vec3(0.,1.50,.10),vec3(.128,.185,.27)*uHohl,.06*uHohl);}
       float zugang(vec3 p){float w=1.+max(p.y-.85,0.)*.22;vec2 q=(p.xz-vec2(0.,.10))/vec2(.098,.165)/w;float l=pow(pow(abs(q.x),3.)+pow(abs(q.y),3.),.33333);return max((l-1.)*.095,uBohr-p.y);}
       // Leerraum: Bohrungen und Kanäle, soweit gerade nichts drinsteckt
@@ -103,7 +140,7 @@ export function zahnStoff(gem, env, t) {
         return t;
       }`)
       .replace('#include <clearcoat_normal_fragment_maps>', `#include <clearcoat_normal_fragment_maps>
-      vec3 gebacken=vLicht.rgb*vLicht.rgb*uLicht; float ao=vLicht.a; float lack=1.; vec3 innenFarbe=vec3(0.); float innenTeil=0.;
+      vec3 gebacken=vLicht.rgb*vLicht.rgb*uLicht; float ao=vLicht.a; float lack=1.; vec3 nahglanz=vec3(0.); float nahteil=0.; vec3 innenFarbe=vec3(0.); float innenTeil=0.;
       vec3 strahl=normalize(vOrt-uKamera); vec3 ort=vOrt; vec3 wn=normalize(vNorm); bool rein=false; float px=uPx*distance(vOrt,uKamera);
       if(ort.z>uSchnitt&&ort.y>uOben)discard; // der abgetragene Teil
       if(gl_FrontFacing){
@@ -116,21 +153,15 @@ export function zahnStoff(gem, env, t) {
           float hals=ort.y-zement(ort),wz=smoothstep(.030,-.022,hals+.012*(vn(ort.xz*22.)-.5)),nah=smoothstep(.0042,.0012,px);lack=1.-.72*wz;
           float dick=smoothstep(.02,.115,kern(ort)); // dünner Schmelz lässt das Dentin warm durchscheinen, dicker wirkt kühl und tief
           gebacken*=mix(mix(vec3(1.0,.965,.90),vec3(.975,.99,1.0),dick),vec3(.95,.865,.735)*(.90+.12*vn(vec2(ort.x*26.+ort.z*26.,ort.y*7.))+.08*vn3(ort*vec3(60.,24.,60.))),wz);
-          gebacken*=.955+.085*vn3(ort*vec3(9.,3.5,9.));{float wi=atan(ort.z,ort.x),ri=abs(vn(vec2(wi*2.6+5.,ort.y*1.3))-.5);gebacken*=1.-.075*smoothstep(.010,.0,ri)*nah*(1.-wz)*smoothstep(.3,.7,vn(vec2(wi*3.,ort.y*2.+9.)));} // feine Schmelzsprünge
+          gebacken*=.955+.085*vn3(ort*vec3(9.,3.5,9.));if(uNah<.6){float wi=atan(ort.z,ort.x),ri=abs(vn(vec2(wi*2.6+5.,ort.y*1.3))-.5);gebacken*=1.-.075*smoothstep(.010,.0,ri)*nah*(1.-wz)*(1.-uNah/.6)*smoothstep(.3,.7,vn(vec2(wi*3.,ort.y*2.+9.)));} // feine Schmelzsprünge
           float steil=1.-smoothstep(.30,.72,abs(wn.y));vec3 dn=v33(ort*6.5)*.075;
           dn+=v33(ort*15.)*.022*nah;
           // Perikymatien: feine Wachstumswellen rund um die Krone, zum Zahnhals hin enger
           float ph=ort.y*(300.+260.*smoothstep(1.35,.85,ort.y))+2.2*vn(vec2(atan(ort.z,ort.x)*3.,ort.y*6.));
           dn.y+=cos(ph)*.055*steil*nah*(1.-wz)*(.35+.65*vn(vec2(atan(ort.z,ort.x)*7.,ort.y*11.)));
-          dn+=v33(ort*vec3(95.,38.,95.))*.055*nah*mix(.16,1.,wz);dn+=v33(ort*150.)*.12*uNah*smoothstep(.0022,.0009,px);dn+=v33(ort*vec3(58.,40.,58.))*.085*uNah;
-          if(uNah>.01&&ort.y>1.15){ // Kaufläche aus der Nähe: feine Nebenrillen, die in die Hauptfissur laufen, keine Streifen
-            vec2 q=ort.xz+.030*(vec2(vn(ort.xz*13.),vn(ort.xz*13.+31.))-.5);float r0=rille(q);const float e=.0025;
-            vec2 re=vec2(rille(q+vec2(e,0.))-r0,rille(q+vec2(0.,e))-r0)/e*.0058;
-            float f0=furche(q);re-=vec2(furche(q+vec2(e,0.))-f0,furche(q+vec2(0.,e))-f0)/e*-.0028;gebacken*=mix(vec3(1.),vec3(.91,.86,.77),f0*uNah*.75);float w0=vn(ort.xz*17.),st=smoothstep(.12,.45,length(wn.xz));
-            re-=vec2(vn((ort.xz+vec2(e,0.))*17.)-w0,vn((ort.xz+vec2(0.,e))*17.)-w0)/e*.0030*st;
-            wn=normalize(wn+vec3(re.x,0.,re.y)*uNah);gebacken*=mix(vec3(1.),vec3(.70,.54,.37),r0*r0*.72*uNah);ao*=1.-.50*r0*uNah;
-            float grube=1.-smoothstep(.0,.30,ort.y-1.36);gebacken*=mix(vec3(1.),vec3(1.05,.955,.82),grube*grube*uNah*.75);gebacken*=mix(vec3(1.),vec3(1.05,1.07,1.10),(1.-grube)*uNah);
-          }
+          dn+=v33(ort*vec3(95.,38.,95.))*.055*nah*mix(.16,1.,wz);
+          float oben=uNah*smoothstep(1.20,1.36,ort.y);
+          nahteil=oben;lack*=1.-.88*oben;if(oben>.004)makro(ort,strahl,px,oben,wn,dn,gebacken,ao,nahglanz);
           wn=normalize(wn+dn);
           normal=normalize((viewMatrix*vec4(wn,0.)).xyz);
           #ifdef USE_CLEARCOAT
@@ -166,10 +197,11 @@ export function zahnStoff(gem, env, t) {
       material.clearcoat*=lack;`)
       .replace('#include <opaque_fragment>', `
       float verd=clamp(ao*ao*1.15,0.,1.);
-      outgoingLight=totalDiffuse*ao*mix(vec3(1.),vec3(1.04,.99,.92),1.-ao)+gebacken+totalSpecular*verd;
+      outgoingLight=totalDiffuse*ao*mix(vec3(1.),vec3(1.04,.99,.92),1.-ao)+gebacken+totalSpecular*verd*(1.-.7*nahteil);
       #ifdef USE_CLEARCOAT
-        outgoingLight=outgoingLight*(1.-material.clearcoat*Fcc)+(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat*verd*(1.+.9*uNah);
+        outgoingLight=outgoingLight*(1.-material.clearcoat*Fcc)+(clearcoatSpecularDirect+clearcoatSpecularIndirect)*material.clearcoat*verd;
       #endif
+      outgoingLight+=nahglanz;
       #include <opaque_fragment>
       gl_FragColor.a=kreis(-(viewMatrix*vec4(ort,1.)).z);`);
   };
