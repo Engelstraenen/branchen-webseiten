@@ -13,6 +13,7 @@ def foto(id, alt, klasse=''):
     return f'<figure class="{klasse}"><picture>{m}<img src="../assets/img/{id}.webp?v={V}" alt="{alt}" width="2560" height="1440" loading="lazy"></picture></figure>'
 
 def alter(k):
+    if k['id'] == 'sachkunde': return 'vor dem Einzug'
     if k['bis'] > 24: return f"ab {k['von']} Monaten"
     return f"{k['von']} bis {k['bis']} Monate"
 

@@ -1,7 +1,7 @@
 """Baut index.html und das-viertel/index.html. Bilder erscheinen erst, wenn assets/img/<ID>.webp existiert (Handy: <ID>-m.webp)."""
 from pathlib import Path
 W = Path(__file__).resolve().parent.parent
-V = '5'
+V = '6'
 
 def bild(id, alt, tief='', eilig=False):
     if not (W/f'assets/img/{id}.webp').exists(): return '<div class="bild"></div>'

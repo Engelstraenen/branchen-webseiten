@@ -5,7 +5,7 @@ const $$ = (s, w = document) => [...w.querySelectorAll(s)];
 const KURSE = [
   { id: 'welpe', name: 'Welpengruppe', von: 2, bis: 5, text: 'Höchstens sechs Welpen. Untergründe, Geräusche, Pausen und der erste Rückruf.', start: '16.01.2027', umfang: '6 × 45 Min.', preis: 129, frei: 3 },
   { id: 'erstgespraech', name: 'Erstbesuch zu Hause', von: 2, bis: 5, text: 'Schlafplatz, Stubenreinheit, Alleinbleiben. Wir kommen, solange noch alles neu ist.', start: 'nach Absprache', umfang: '1 × 75 Min.', preis: 85, frei: 4 },
-  { id: 'sachkunde', name: 'Sachkundenachweis', von: 2, bis: 4, text: 'Zwei Theorieabende und die Praxisprüfung draußen, für alle, die ihren ersten Hund haben.', start: '19.01.2027', umfang: '2 Abende + Praxis', preis: 149, frei: 5 },
+  { id: 'sachkunde', name: 'Sachkundenachweis', von: 2, bis: 4, text: 'Für den ersten Hund: zwei Theorieabende, am besten vor dem Einzug, und die Praxisprüfung im ersten Jahr.', start: '19.01.2027', umfang: '2 Abende + Praxis', preis: 149, frei: 5 },
   { id: 'junghund', name: 'Junghundekurs', von: 5, bis: 14, text: 'Wenn plötzlich nichts mehr klappt: Leine, Impulskontrolle, Begegnungen.', start: '23.01.2027', umfang: '8 × 60 Min.', preis: 199, frei: 4 },
   { id: 'alltag', name: 'Alltagstraining', von: 6, bis: 99, text: 'Café, Bahnsteig, Markt. Wir üben da, wo es im Alltag hakt.', start: '30.01.2027', umfang: '6 × 90 Min.', preis: 179, frei: 6 },
   { id: 'rueckruf', name: 'Rückruf intensiv', von: 6, bis: 99, text: 'Mit zehn Metern Schleppleine, bis das Kommen auch bei Wild und Joggern sitzt.', start: '06.02.2027', umfang: '5 × 60 Min.', preis: 149, frei: 3 },
