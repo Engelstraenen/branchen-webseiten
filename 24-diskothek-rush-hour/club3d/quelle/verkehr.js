@@ -24,7 +24,7 @@ class Pfad {
 }
 const gehwegN = []; for (let z = -150; z < -15; z += 9) gehwegN.push([41.35 + spur(z), z]);
 export const HAUPT = new Pfad([...gehwegN, [41.35, -14], [41.35, 42.2], [40.6, 43.3], [38, 43.3], [37.2, 42.4], [37.2, 37.4], [36.95, 36], [36.95, 20.6], [36.4, 19.9], [35.75, 19.9], [35.2, 20.6], [35.2, 26.9]]);
-const FUSS = HAUPT.naechst(37.2, 41.6), LUECKE = 0.76, TEMPO = 1.5;
+const FUSS = HAUPT.naechst(37.2, 41.6), OBEN_AN = HAUPT.naechst(37.2, 37.0), LUECKE = 0.76, TEMPO = 1.5;
 const RAUS = new Pfad([[33.45, 25.2], [33.45, 20.4], [34.7, 17.2], [37.1, 14.2], [37.1, -14.6], [38.1, -15.6], [40.1, -16.4], ...gehwegN.slice().reverse().filter((p) => p[1] < -19).map((p) => [p[0] - 1.35, p[1]])]);
 const SUED = new Pfad([[spur(118) + 40.4, 118], [spur(95) + 40.4, 95], [40.4, 70], [40.2, 47.5], [38.4, 45.8], [37.9, 43.3]]);
 const PLATZ = [{ x: 32.35, z: 26.05, tuer: 26.3, wer: 0 }, { x: 32.35, z: 27.95, tuer: 27.05, wer: 1 }];
@@ -118,7 +118,10 @@ export class Verkehr {
   stich(pfad) { return { pfad, l: [], ziel: HAUPT.naechst(...pfad.p[pfad.p.length - 1]) }; }
   einreihen(s, v = 1, p = this.person()) { if (!p) return null; let k = this.reihe.findIndex((q) => q.s < s); if (k < 0) k = this.reihe.length; const vor = this.reihe[k - 1], nach = this.reihe[k]; p.s = s; p.v = v; p.seite = vor ? -vor.seite : nach ? -nach.seite : 1; this.reihe.splice(k, 0, p); return p; }
   melden(text) { this.meldungen.unshift({ text, zeit: this.zeit }); this.meldungen.length = Math.min(8, this.meldungen.length); for (const h of this.horcher) h(text); }
-  get stats() { const n = this.neu, b = this.basis, rein = b.rein + n.rein, ab = b.ab + n.ab; return { drin: rein - b.gegangen, rein, abgewiesen: ab, wartend: this.reihe.filter((p) => p.s > FUSS - 0.5).length, unterwegs: this.an ? 2 : 0, quote: rein / Math.max(1, rein + ab), seitStart: { ...n, quote: n.rein / Math.max(1, n.rein + n.ab) } }; }
+  get stats() { const n = this.neu, b = this.basis, rein = b.rein + n.rein, ab = b.ab + n.ab; return { drin: rein - b.gegangen, rein, abgewiesen: ab, wartend: this.wartende().length, unterwegs: this.an ? 2 : 0, quote: rein / Math.max(1, rein + ab), seitStart: { ...n, quote: n.rein / Math.max(1, n.rein + n.ab) } }; }
+
+  // Wer wartet: alle auf der Terrasse bis zur Kontrolle, dazu wer davor schon in der Schlange steht. Nur Figuren, die man auch sieht
+  wartende() { const da = (p) => !p.ez || this.zeit > p.ez + 0.15; return [...this.reihe.filter((p) => da(p) && (p.s > OBEN_AN || (p.s > FUSS - 6 && p.v < 0.3))), ...this.platz.filter((q) => q.p).map((q) => q.p)]; }
 
   // Person an neuen Pfad übergeben, ohne Sprung: Abstand klingt aus
   gleiten(p, x, z) { p.vx = p.x - x; p.vz = p.z - z; }
@@ -159,14 +162,14 @@ export class Verkehr {
           else if (!this.raus.some((a) => a.s < 5) && !this.platz.some((a) => a !== q && a.lage === 'hin' && a.p)) { this.beutel.pop(); this.raus.push(p); p.s = 0; p.seite = 0; p.vor = q.wer ? new Pfad([[q.x, q.z], [33.6, 27.3], [33.65, 25.8], [33.45, 24.6]], 2) : new Pfad([[q.x, q.z], [33.2, 25.3], [33.45, 24.6]], 2); p.sv = 0; this.neu.ab++; tor.halt = t + 1.6; this.sperre = t + 4.2; q.p = null; this.melden('ab'); } } }
     }
     // 4. Hinein: durch die offene Tür in den dunklen Vorraum
-    this.innen = this.innen.filter((p) => { p.s += 1.3 * dt; const [x, z, d] = p.weg.ort(p.s); this.stellen(p, x, z, d, dt); p.arm = mix(p.arm, 0, dt * 5); if (x < 29.4) p.k = klemme((x - 27.05) / 0.9, 0.001, 1); if (p.s >= p.weg.lang) { this.weg(p); return false; } return true; });
+    this.innen = this.innen.filter((p) => { p.s += 1.3 * dt; const [x, z, d] = p.weg.ort(p.s); this.stellen(p, x, z, d, dt); p.arm = mix(p.arm, 0, dt * 5); if (p.s >= p.weg.lang) { this.weg(p); return false; } return true; });
     // 5. Freundlich abgewiesen: an der Halle entlang, Nordtreppe hinunter, Gehweg Richtung Brücke
     const s0 = RAUS.naechst(33.45, 24.6);
     this.raus = this.raus.filter((p, k) => { if (p.sv !== null && p.sv < p.vor.lang) { p.sv += 1.2 * dt; const [x, z, d] = p.vor.ort(p.sv); this.stellen(p, x, z, d, dt); if (p.sv >= p.vor.lang) { p.sv = null; p.s = s0; const [a, b] = RAUS.ort(s0); this.gleiten(p, a, b); } }
       else { const vor = this.raus[k - 1]; let v = 1.35; if (vor && vor.sv === null && vor.s - p.s < 1.2 && vor.s > p.s) v = 0.6; p.s += v * dt; const [x, z, d] = RAUS.ort(p.s); this.stellen(p, x, z, d, dt); } p.arm = mix(p.arm, 0, dt * 3); if (p.s >= RAUS.lang - 0.2) { this.weg(p); return false; } return true; });
     // Türsteher
     this.tuersteher.forEach((p, i) => {
-      if (!this.an || p.s < p.weg.lang) { if (this.an || p.s > 0) { p.s = klemme(p.s + (this.an ? 1.25 : -1.25) * dt, 0, p.weg.lang); const [x, z, d] = p.weg.ort(p.s); this.stellen(p, x, z, d, dt); p.k = klemme((x - 27.05) / 0.9, 0.001, 1); p.arm = mix(p.arm, 0, dt * 5); p.armL = mix(p.armL, 0, dt * 5); } return; }
+      if (!this.an || p.s < p.weg.lang) { if (this.an || p.s > 0) { p.s = klemme(p.s + (this.an ? 1.25 : -1.25) * dt, 0, p.weg.lang); const [x, z, d] = p.weg.ort(p.s); this.stellen(p, x, z, d, dt); p.k = 1; p.arm = mix(p.arm, 0, dt * 5); p.armL = mix(p.armL, 0, dt * 5); } return; }
       p.y = BODEN; p.gang = 0; const an = this.platz[i].p; let d = p.grund; if (an) d = Math.atan2(an.x - p.x, an.z - p.z); let a = d - p.d; p.d += Math.atan2(Math.sin(a), Math.cos(a)) * dt * 3; const wink = p.wink > t, halt = p.halt > t; if (this.platz[i].lage !== 'pruefen' || !an) p.arm = mix(p.arm, wink ? 0.7 : halt ? 1.45 : 0.12, dt * 5); p.armL = mix(p.armL, halt ? 0.5 : wink ? 1.1 : 0.12, dt * 5); });
     this.fahren(dt); this.fussgaenger -= dt;
     const voll = R.length + zub.reduce((s, z) => s + z.l.length, 0);

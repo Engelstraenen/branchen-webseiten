@@ -8,6 +8,8 @@ export function zeitpunkt(iso, uhr) { const soll = Date.parse(`${iso}T${uhr.padS
 const form = (o) => { const f = new Intl.DateTimeFormat('de-DE', { timeZone: ZONE, ...o }); return (ms) => f.format(ms); };
 export const wochentag = form({ weekday: 'long' }), uhrzeit = form({ hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const kurz = form({ weekday: 'short' }), datum = form({ day: '2-digit', month: '2-digit' });
+const lang = form({ weekday: 'long', day: 'numeric', month: 'long' });
+export const tagLang = (ms) => lang(ms);
 export const amTag = (ms) => `${kurz(ms).replace('.', '')} ${datum(ms)}`;
 
 function naechte() {

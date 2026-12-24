@@ -20,35 +20,40 @@ const DACH = { auf: 1, dunst: [96, 160], tief: 70, unsch: 7, vx: -0.165, vy: -0.
 const LOOKS = { tag: TAG, nacht: NACHT, tagOffen: { ...TAG, ...DACH, vx: -0.2 }, nachtOffen: { ...NACHT, ...DACH, him: 0, schein: 0, kegel: 0.26, party: 1, bloom: 0.42 } };
 const zahl = ['nacht', 'auf', 'sk', 'umg', 'bunt', 'ao', 'bloom', 'schwelle', 'bel', 'tief', 'unsch', 'dach', 'schein', 'kegel', 'him', 'party', 'lampe', 'sw', 'sh', 'vx', 'vy'], ton = ['bg', 'sonne', 'ton'];
 
-export async function start(leinwand, { schilder, nacht = false, offen = false, nachtstart = null, ruhig = false, halt = false, vorlauf = 0, dichte: dichteWunsch } = {}) {
+export async function start(leinwand, { schilder, nacht = false, offen = false, nachtstart = null, ruhig = false, halt = false, vorlauf = 0, dichte: dichteWunsch, stufe } = {}) {
   const B = await bilder(); if (document.fonts) await Promise.all([document.fonts.load('800 40px Archivo'), document.fonts.ready]);
   const klein = Math.min(innerWidth, innerHeight) < 620, hoch = () => leinwand.clientWidth < leinwand.clientHeight;
-  const gl = new WebGLRenderer({ canvas: leinwand, antialias: false, powerPreference: 'high-performance', stencil: false });
+  // Handy und Tablet bekommen die leichte Stufe: weniger Bildpunkte, kleinere Schatten, keine teure Nachbearbeitung
+  const leicht = stufe ? stufe === 'leicht' : klein || matchMedia('(pointer: coarse)').matches;
+  // Selbst nach WebGL fragen: Ist die Grafikkarte belegt, kommt ein schon verlorener Kontext zurück, daran stürzt Three.js ab
+  const kontext = leinwand.getContext('webgl2', { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: 'high-performance' });
+  if (!kontext || kontext.isContextLost() || !kontext.getShaderPrecisionFormat(kontext.VERTEX_SHADER, kontext.HIGH_FLOAT)) throw new Error('kein WebGL');
+  const gl = new WebGLRenderer({ canvas: leinwand, context: kontext, antialias: false, stencil: false });
   gl.shadowMap.enabled = true; gl.shadowMap.type = PCFShadowMap; gl.info.autoReset = true;
-  let dichte = dichteWunsch || Math.min(devicePixelRatio || 1, klein ? 1.5 : 1.6, Math.sqrt(3e6 / (innerWidth * innerHeight)));
+  let dichte = dichteWunsch || Math.min(devicePixelRatio || 1, leicht ? 1.25 : 1.6, Math.sqrt(3e6 / (innerWidth * innerHeight)));
   const szene = new Scene(), kamera = new PerspectiveCamera(26, 1, 12, 620); szene.background = new Color(); szene.fog = new Fog('#fff', 90, 150);
   const uhr = { zeit: { value: 0 }, takt: { value: 0 } }, uNacht = { value: 0 };
 
   /* Umgebungslicht: gezeichneter Himmel mit weichen Lichtflächen, einmal Abendlicht, einmal Nacht */
-  const pm = new PMREMGenerator(gl);
+  let pm = new PMREMGenerator(gl);
   const himmelbild = (oben, mitte, unten, lichter) => { const s = new Scene(); s.add(new Mesh(new SphereGeometry(50, 32, 24), new ShaderMaterial({ side: BackSide, uniforms: { a: { value: new Color(oben) }, b: { value: new Color(mitte) }, c: { value: new Color(unten) } }, vertexShader: 'varying vec3 v; void main(){ v=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 a,b,c; varying vec3 v; void main(){ float y=normalize(v).y; vec3 f=y>0.?mix(b,a,pow(y,.55)):mix(b,c,pow(-y,.4)); gl_FragColor=vec4(f,1.); }' })));
     for (const [x, y, z, b, h, f, k] of lichter) { const m = new Mesh(new PlaneGeometry(b, h), new MeshBasicMaterial({ color: new Color(f).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); } return pm.fromScene(s, 0.03).texture; };
-  const envTag = himmelbild('#cdd4e8', '#f6f2ee', '#cfc9c0', [[30, 16, -18, 22, 12, '#fff0e0', 6], [-10, 34, 10, 24, 24, '#f0f3ff', 2.2], [12, 14, 36, 26, 9, '#e8ecff', 2.4]]);
-  const envNacht = himmelbild('#1a2446', '#3a3b52', '#1a1512', [[30, 10, -14, 16, 4, '#8fb0ff', 4], [18, 5, 34, 14, 3, '#ffc78a', 3.4], [0, 38, 0, 26, 26, '#5f78c8', 0.9]]);
+  let envTag, envNacht; const himmel = () => { envTag = himmelbild('#cdd4e8', '#f6f2ee', '#cfc9c0', [[30, 16, -18, 22, 12, '#fff0e0', 6], [-10, 34, 10, 24, 24, '#f0f3ff', 2.2], [12, 14, 36, 26, 9, '#e8ecff', 2.4]]);
+    envNacht = himmelbild('#1a2446', '#3a3b52', '#1a1512', [[30, 10, -14, 16, 4, '#8fb0ff', 4], [18, 5, 34, 14, 3, '#ffc78a', 3.4], [0, 38, 0, 26, 26, '#5f78c8', 0.9]]); }; himmel();
   const hemi = new HemisphereLight('#fff', '#888', 0.5), sonne = new DirectionalLight('#fff', 3); szene.add(hemi, sonne, sonne.target);
-  sonne.castShadow = true; sonne.shadow.mapSize.setScalar(klein ? 2048 : 4096); sonne.shadow.bias = -0.0004; sonne.shadow.normalBias = 0.09; sonne.shadow.radius = 3.2;
+  sonne.castShadow = true; sonne.shadow.mapSize.setScalar(leicht ? 1024 : 4096); sonne.shadow.bias = -0.0004; sonne.shadow.normalBias = 0.09; sonne.shadow.radius = leicht ? 1.6 : 3.2;
   { const c = sonne.shadow.camera, r = 108; c.left = -r; c.right = r; c.bottom = -r * 0.86; c.top = r * 0.86; c.near = 10; c.far = 420; sonne.target.position.set(6, 0, 0); }
 
   clubStoffe(B); fahrzeugStoffe(B);
   const C = club(); szene.add(C.fest, C.deckel);
   const U = umfeld(B, uNacht); szene.add(U.gruppe); const gurte = absperrung(U.gruppe);
   const Z = zug(); szene.add(Z.gruppe);
-  const I = innen(uhr, klein); I.gruppe.visible = false; szene.add(I.gruppe);
-  const leute = new Leute(210, uhr); szene.add(leute.netz);
+  const I = innen(uhr, leicht); I.gruppe.visible = false; szene.add(I.gruppe);
+  const leute = new Leute(210, uhr, { grob: leicht }); szene.add(leute.netz);
   const V = new Verkehr(szene, leute, U.kreis);
 
   // Punktlichter für die Nacht: Eingang, Front, Terrasse
-  const lampen = [[37.4, 6.9, 26, '#ffd3a0', 76, 22], [43.5, 8.2, 9, '#d9e0ff', 105, 26], [43.5, 8.2, -6, '#d9e0ff', 95, 26], [40.5, 6.2, 34, '#ffc58c', 60, 20], [44, 9, -16, '#ffd2a4', 84, 30], [27, 13, 24, '#9db2ff', 70, 26]].slice(0, klein ? 4 : 6).map(([x, y, z, f, k, d]) => { const l = new PointLight(f, 0, d, 1.7); l.position.set(x, y, z); l.k = k; szene.add(l); return l; });
+  const lampen = [[37.4, 6.9, 26, '#ffd3a0', 76, 22], [43.5, 8.2, 9, '#d9e0ff', 105, 26], [43.5, 8.2, -6, '#d9e0ff', 95, 26], [40.5, 6.2, 34, '#ffc58c', 60, 20], [44, 9, -16, '#ffd2a4', 84, 30], [27, 13, 24, '#9db2ff', 70, 26]].slice(0, leicht ? 4 : 6).map(([x, y, z, f, k, d]) => { const l = new PointLight(f, 0, d, 1.7); l.position.set(x, y, z); l.k = k; szene.add(l); return l; });
   // Feine Lote von den Hallenecken zum abgehobenen Dach
   const lot = new CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0), lotNetze = [[29.9, -18.2], [35.1, 13.4], [30.3, 18], [-29, 18], [-34.8, 13.9], [-35.1, -13.7]].map(([x, z]) => { const m = new Mesh(lot, holStoff('blauHell')); m.position.set(x, 4.6, z); m.visible = false; m.frustumCulled = false; szene.add(m); return m; }), auf = new Vector3(0, 1, 0), ri = new Vector3();
   const lote = (a) => { ri.set(HUB[0], HUB[1], HUB[2]).multiplyScalar(a); const l = ri.length(); for (const m of lotNetze) { m.visible = a > 0.02; if (m.visible) { m.scale.set(0.075, l, 0.075); m.quaternion.setFromUnitVectors(auf, ri.clone().divideScalar(l)); } } };
@@ -78,17 +83,20 @@ export async function start(leinwand, { schilder, nacht = false, offen = false, 
     U.lichtkreise.opacity = L.nacht * 0.36; V.licht.opacity = Math.max(0, L.nacht - 0.35) * 0.92; for (const l of lampen) l.intensity = l.k * L.lampe;
     const a = weich(L.auf); I.gruppe.visible = a > 0.02; C.deckel.position.set(HUB[0] * a, HUB[1] * a, HUB[2] * a); lote(a); rahmen();
   }
-  const bild = new Nachbild(gl, klein, halt);
+  const bild = new Nachbild(gl, klein, halt, leicht);
   function look_(n, sofort = false, dauer = 1.5) { name = n; const ziel = auspacken(LOOKS[n]); if (sofort || ruhig) { L = ziel; wechsel = null; anwenden(); } else wechsel = { a: { ...L, ...Object.fromEntries(['bg', 'sonne', 'ton', 'h1', 'h2'].map((k) => [k, L[k].clone()])) }, b: ziel, t: 0, dauer }; document.documentElement.toggleAttribute('data-dach-auf', n.endsWith('Offen')); const z = blick(n); sofort ? setzKam(z) : fliege(z, dauer); }
 
   /* Schildchen */
   const kisten = [], p3 = new Vector3(); let anker = 0;
+  const nahe = () => V.taxis.filter((t) => t.lage !== 'weg' && Math.abs(t.z) < 62);
+  // Umriss eines Busses auf dem Schirm, damit das Taxi-Schild nie wie dessen Beschriftung wirkt
+  const umriss = (w, b, h) => { const l = w.g.userData.laenge / 2 + 0.4, r = [1e9, 1e9, -1e9, -1e9]; for (const x of [-1.5, 1.5]) for (const y of [0, 3.4]) for (const z of [-l, l]) { p3.set(w.x + x + spur(w.z), y, w.z + z).project(kamera); const u = (p3.x * 0.5 + 0.5) * b, v = (-p3.y * 0.5 + 0.5) * h; r[0] = Math.min(r[0], u); r[1] = Math.min(r[1], v); r[2] = Math.max(r[2], u); r[3] = Math.max(r[3], v); } return r; };
   const TAFELN = [
     { id: 'club', titel: 'Rush Hour', ort: () => [2, 17.6, 0], rang: 1, wann: () => !zustand.offen, art: 'haupt', zusatz: () => 'Im Spähenfelde 51' },
     { id: 'einlass', titel: 'Einlass', ort: () => [31.5, 8, 26.6], rang: 2, wann: () => V.an, zusatz: (s) => (s.rein ? Math.round(s.quote * 100) + ' % kommen rein' : 'gerade geöffnet') },
     { id: 'schlange', titel: 'Schlange', ort: () => { const s = HAUPT.lang - Math.max(1, V.stats.wartend * 0.55) * 0.76; anker = halt ? s : mix(anker || s, s, 0.04); const [x, z] = HAUPT.ort(anker); return [x, BODEN + 0.9, z]; }, rang: 3, unten: 13, wann: () => V.an && V.stats.wartend > 0, zusatz: (s) => s.wartend + ' warten' },
-    { id: 'bus', titel: 'Partybus', ort: () => { const w = V.bus, da = w.lage === 'halt' || (w.lage !== 'weg' && Math.abs(w.z) < 60), b = da ? w : V.bus2; return da || Math.abs(b.z) < 60 ? [b.x, 3.4, b.z] : null; }, rang: 4, wann: () => V.an, zusatz: () => (V.bus.lage === 'halt' ? 'Gäste steigen aus' : 'unterwegs') },
-    { id: 'taxis', titel: 'Taxis', ort: () => { const w = V.taxis.filter((t) => t.lage !== 'weg' && Math.abs(t.z) < 62).sort((a, b) => (b.lage === 'halt') - (a.lage === 'halt') || b.z - a.z)[0]; return w ? [w.x, 0.7, w.z] : null; }, rang: 5, unten: 2.4, wann: () => V.an, zusatz: () => { const n = V.taxis.filter((t) => t.lage === 'halt').length; return n ? n + (n === 1 ? ' hält' : ' halten') : 'unterwegs'; } },
+    { id: 'bus', titel: 'Partybus', ort: () => { const w = V.bus, da = w.lage === 'halt' || (w.lage !== 'weg' && Math.abs(w.z) < 60), b = da ? w : V.bus2; return da || Math.abs(b.z) < 60 ? [b.x, 3.4, b.z] : null; }, rang: 4, darunter: 3.2, wann: () => V.an, zusatz: () => (V.bus.lage === 'halt' ? 'Gäste steigen aus' : 'unterwegs') },
+    { id: 'taxis', titel: 'Taxis', name: () => (nahe().length === 1 ? 'Taxi' : 'Taxis'), ort: () => { const w = nahe().sort((a, b) => (b.lage === 'halt') - (a.lage === 'halt') || b.z - a.z)[0]; return w ? [w.x, 0.7, w.z] : null; }, rang: 5, unten: 2.4, wann: () => V.an, zusatz: () => { const n = V.taxis.filter((t) => t.lage === 'halt').length; return !n ? 'unterwegs' : nahe().length === 1 ? 'hält' : n + (n === 1 ? ' hält' : ' halten'); } },
     ...[54813240, 53588246, 'buero'].map((d, i) => ({ id: 'partner' + (i + 1), titel: 'Partner folgt', ort: () => { const [x, y, z] = U.daecher[d]; return [x, y, z]; }, rang: 7 + i, art: 'leer', mitte: true })),
     ...RAEUME.map((r, i) => ({ id: r.id, titel: r.name, ort: () => [(r.x[0] + r.x[1]) / 2, r.y + (r.oben ? 2.8 : 5.4), r.oben ? r.z[0] + 1 : (r.z[0] + r.z[1]) / 2 + 1], rang: 2.1 + i * 0.1, wann: () => zustand.offen, art: 'raum', farbe: r.f, zusatz: () => (r.name.endsWith('OG') ? '' : r.oben ? 'OG' : 'UG') })),
   ];
@@ -96,13 +104,13 @@ export async function start(leinwand, { schilder, nacht = false, offen = false, 
   let sperrig = [], schildTakt = 0;
   function schilderSetzen(dt, hart) {
     if (!schilder) return; const b = leinwand.clientWidth, h = leinwand.clientHeight, s = V.stats; kisten.length = 0; schildTakt -= dt;
-    if (schildTakt <= 0) { schildTakt = 0.4; const r0 = leinwand.getBoundingClientRect(); sperrig = [...document.querySelectorAll('[data-sperre]')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [r.left - r0.left - 6, r.top - r0.top - 6, r.right - r0.left + 6, r.bottom - r0.top + 6]; }); for (const t of TAFELN) { const z = t.zusatz ? t.zusatz(s) : ''; if (t.s.textContent !== z) { t.s.textContent = z; t.b = 0; } } }
+    if (schildTakt <= 0) { schildTakt = 0.4; const r0 = leinwand.getBoundingClientRect(); sperrig = [...document.querySelectorAll('[data-sperre]')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return [r.left - r0.left - 6, r.top - r0.top - 6, r.right - r0.left + 6, r.bottom - r0.top + 6]; }); for (const t of TAFELN) { const z = t.zusatz ? t.zusatz(s) : ''; if (t.s.textContent !== z) { t.s.textContent = z; t.b = 0; } const nm = t.name ? t.name() : t.titel; if (t.nm !== nm) { t.nm = nm; t.e.querySelector('b').textContent = nm; t.b = 0; } } melde('stand', s); }
     for (const t of [...TAFELN].sort((a, c) => a.rang - c.rang)) {
       let an = !t.wann || t.wann(); if (wechsel && t.wann) an = an && wechsel.t > 0.7; const o = an && t.ort(); let x = 0, y = 0; if (o) { p3.set(...o); if (o[0] > 40) p3.x += spur(o[2]); p3.project(kamera); x = (p3.x * 0.5 + 0.5) * b; y = (-p3.y * 0.5 + 0.5) * h; if (p3.z > 1) an = false; } else an = false;
-      if (!t.b) { t.b = t.e.offsetWidth; t.h = t.e.offsetHeight; } const w = t.b / 2 + 4, hh = t.h, x0 = x, meter = h / (2 * Math.tan(13 * G) * kamera.position.distanceTo(st.target)); let yy = y - 14, unter = false;
+      if (!t.b) { t.b = t.e.offsetWidth; t.h = t.e.offsetHeight; } const w = t.b / 2 + 4, hh = t.h, fest = t.id === 'taxis' && an ? [...kisten, ...[V.bus, V.bus2].filter((a) => a.lage !== 'weg' && Math.abs(a.z) < 90).map((a) => umriss(a, b, h))] : kisten, x0 = x, meter = h / (2 * Math.tan(13 * G) * kamera.position.distanceTo(st.target)); let yy = y - 14, unter = false;
       // Erst die Wunschseite, sonst die andere: ausweichen seitlich, dann senkrecht
-      const setze = (tief) => { const start = yy = t.mitte ? y + hh / 2 : tief ? y + Math.max(16, t.unten * meter) + hh : y - 14; x = x0; const stoesst = (k) => x - w < k[2] && x + w > k[0] && yy - hh - 3 < k[3] && yy + 3 > k[1]; const eng = kisten.find(stoesst); if (eng && !t.mitte) { for (const d of [eng[2] + w + 1 - x, eng[0] - w - 1 - x].sort((a, c) => Math.abs(a) - Math.abs(c))) if (Math.abs(d) < Math.min(56, w * 0.7)) { x = x0 + d; if (!kisten.some(stoesst)) break; x = x0; } for (let i = 0; i < 6; i++) { const k = kisten.find(stoesst); if (!k) break; yy = tief ? k[3] + hh + 5 : k[1] - 5; } } t.dx = x - x0; unter = tief; return !(x < w + 6 || x > b - w - 6 || yy < hh + 4 || yy > h - 6 || sperrig.some(stoesst) || kisten.some(stoesst) || Math.abs(yy - start) > 56); };
-      if (an) an = t.unten ? setze(true) || setze(false) : setze(false);
+      const setze = (tief) => { const start = yy = t.mitte ? y + hh / 2 : tief ? y + Math.max(16, (t.unten || t.darunter) * meter) + hh : y - 14; x = x0; const stoesst = (k) => x - w < k[2] && x + w > k[0] && yy - hh - 3 < k[3] && yy + 3 > k[1]; const eng = fest.find(stoesst); if (eng && !t.mitte) { for (const d of [eng[2] + w + 1 - x, eng[0] - w - 1 - x].sort((a, c) => Math.abs(a) - Math.abs(c))) if (Math.abs(d) < Math.min(56, w * 0.7)) { x = x0 + d; if (!fest.some(stoesst)) break; x = x0; } for (let i = 0; i < 6; i++) { const k = fest.find(stoesst); if (!k) break; yy = tief ? k[3] + hh + 5 : k[1] - 5; } } t.dx = x - x0; unter = tief; return !(x < w + 6 || x > b - w - 6 || yy < hh + 4 || yy > h - 6 || sperrig.some(stoesst) || fest.some(stoesst) || Math.abs(yy - start) > 56); };
+      if (an) an = t.unten ? setze(true) || setze(false) : setze(false) || (t.darunter && setze(true));
       if (an && t.unter !== unter) { t.unter = unter; t.e.classList.toggle('unter', unter); t.yy = undefined; }
       if (an) kisten.push([x - w, yy - hh - 2, x + w, yy + 2]);
       t.da = hart ? +an : klemme(t.da + (an ? dt : -dt) * 5); t.e.style.opacity = t.da; t.e.style.visibility = t.da > 0.01 ? 'visible' : 'hidden'; if (o) { t.yy = hart || t.yy === undefined || !t.da ? yy : mix(t.yy, yy, Math.min(1, dt * 12)); t.e.style.transform = `translate(${(x - (t.dx || 0) + (hart ? t.dx || 0 : t.xx || 0)).toFixed(1)}px,${t.yy.toFixed(1)}px) translate(-50%,-100%)`; t.xx = hart || t.xx === undefined || !t.da ? t.dx || 0 : mix(t.xx, t.dx || 0, Math.min(1, dt * 12)); t.e.style.setProperty('--dx', -t.xx + 'px'); t.e.style.setProperty('--faden', Math.max(6, t.unter ? t.yy - hh - y : y - t.yy) + 'px'); }
@@ -128,11 +136,20 @@ export async function start(leinwand, { schilder, nacht = false, offen = false, 
   }
   let zugStart = 150;
   let bildNr = 0; gl.shadowMap.autoUpdate = false; // Schatten im Lauf nur jedes zweite Bild neu
-  function zeichne() { if (halt || bildNr++ % 2 === 0) gl.shadowMap.needsUpdate = true; bild.zeichnen(szene, kamera, { ao: L.ao, bloom: L.bloom, schwelle: L.schwelle, fokus: kamera.position.distanceTo(st.target), tief: L.tief * kamera.position.distanceTo(st.target) / 148, unschaerfe: L.unsch, belichtung: L.bel, nacht: L.nacht }, zeit); }
+  function zeichne() { if (halt || bildNr++ % (leicht ? 3 : 2) === 0) gl.shadowMap.needsUpdate = true; bild.zeichnen(szene, kamera, { ao: L.ao, bloom: L.bloom, schwelle: L.schwelle, fokus: kamera.position.distanceTo(st.target), tief: L.tief * kamera.position.distanceTo(st.target) / 148, unschaerfe: L.unsch, belichtung: L.bel, nacht: L.nacht }, zeit); }
 
+  // Kontext weg (Speicher knapp, App im Hintergrund): Standbild zeigen, sparsamer weitermachen, sobald er zurück ist
+  let verloren = false, ausfaelle = 0, zuletzt = 0;
+  leinwand.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const n = performance.now(); ausfaelle = n - zuletzt > 9e4 ? 1 : ausfaelle + 1; zuletzt = n; verloren = true; melde('bild', false);
+    // Alte Puffer jetzt wegräumen, solange sie noch zum Kontext gehören, und für die Rückkehr sparsamer einstellen
+    if (!dichteWunsch) dichte = Math.max(0.8, dichte - 0.25); sonne.shadow.mapSize.setScalar(1024); if (sonne.shadow.map) { sonne.shadow.map.dispose(); sonne.shadow.map = null; } envTag?.dispose(); envNacht?.dispose(); groesse(); });
+  leinwand.addEventListener('webglcontextrestored', () => {
+    if (ausfaelle > 3) return; // dreimal hintereinander: beim Standbild bleiben
+    pm = new PMREMGenerator(gl); himmel(); anwenden(); verloren = false; letzte = 0; zaehler = 0; langsam = 0; gl.shadowMap.needsUpdate = true; zeichne(); schilderSetzen(1, true); if (!verloren) melde('bild', true);
+  });
   let letzte = 0, langsam = 0, zaehler = 0, sichtbar = true; const mess = { ms: [], fps: 0 };
   function bildschleife(jetzt) { requestAnimationFrame(bildschleife); if (!sichtbar || document.hidden) { letzte = 0; return; } const dt = letzte ? Math.min(0.1, (jetzt - letzte) / 1000) : 1 / 60; if (letzte) { mess.ms.push(jetzt - letzte); if (mess.ms.length > 120) mess.ms.shift(); } letzte = jetzt;
-    rechne(dt); zeichne(); schilderSetzen(dt);
+    rechne(dt); if (verloren) return; zeichne(); schilderSetzen(dt);
     if (++zaehler > 20) { langsam = langsam * 0.95 + dt * 0.05; if (langsam > 0.027 && dichte > 0.8 && !dichteWunsch) { dichte = Math.max(0.8, dichte - 0.2); langsam = 0.018; groesse(); } } }
 
   const strahler = new Raycaster(), zeiger = new Vector2(); let gedrueckt = null;
@@ -141,7 +158,7 @@ export async function start(leinwand, { schilder, nacht = false, offen = false, 
 
   const api = {
     // { nacht, offen } setzen, was fehlt, bleibt. Dauer in Sekunden: 6 für Tag und Nacht, 1,5 fürs Dach
-    zustand(neu, dauer) { const vor = zustand; zustand = { ...zustand, ...neu }; if (zustand.nacht === vor.nacht && zustand.offen === vor.offen) return; look_(heisst(zustand.nacht, zustand.offen), false, dauer ?? (zustand.nacht !== vor.nacht ? 6 : 1.5)); }, get aktuell() { return { ...zustand }; }, verkehr: V, get stats() { return V.stats; }, get meldungen() { return V.meldungen; },
+    zustand(neu, dauer) { const vor = zustand; zustand = { ...zustand, ...neu }; if (zustand.nacht === vor.nacht && zustand.offen === vor.offen) return; look_(heisst(zustand.nacht, zustand.offen), false, dauer ?? (zustand.nacht !== vor.nacht ? 6 : 1.5)); }, get aktuell() { return { ...zustand }; }, leicht, verkehr: V, get stats() { return V.stats; }, get meldungen() { return V.meldungen; },
     an: (a, f) => { (hoerer[a] ||= []).push(f); }, fokus(id) { if (id === null || id === undefined) return fliege(blick(name)); const t = TAFELN.find((x) => x.id === id), o = t && t.ort(); if (!o) return; const k = jetztKam(); fliege({ w: k.w, h: k.h, d: hoch() ? 105 : 78, z: new Vector3(o[0], Math.max(0, o[1] - 5), o[2]) }); },
     zoom(f) { const k = jetztKam(); k.d = klemme(k.d * f, st.minDistance, st.maxDistance); fliege(k, 0.5); }, versatz(x, y) { versatz = [x, y]; rahmen(); if (halt) { zeichne(); schilderSetzen(1, true); } }, groesse, mess, wetter: null,
     // Für Prüfung und Standbilder
@@ -150,6 +167,8 @@ export async function start(leinwand, { schilder, nacht = false, offen = false, 
   window.RH3D = api;
   if (nachtstart) V.beginne({ ...nachtstart, hart: true }); groesse(); look_(name, true); for (let t = 0; t < vorlauf; t += SCHRITT) V.schritt(SCHRITT);
   addEventListener('resize', () => { const vor = hoch(); groesse(); void vor; }); new ResizeObserver(groesse).observe(leinwand); new IntersectionObserver((e) => { sichtbar = e[0].isIntersecting; }).observe(leinwand);
+  // Shader im Hintergrund übersetzen lassen, damit die Seite dabei bedienbar bleibt
+  gl.setRenderTarget(bild.bild); await Promise.race([gl.compileAsync(szene, kamera).catch(() => {}), new Promise((f) => setTimeout(f, 6000))]); gl.setRenderTarget(null); if (kontext.isContextLost()) throw new Error('WebGL beim Start verloren');
   if (halt) { rechne(1 / 30); zeichne(); schilderSetzen(1, true); } else requestAnimationFrame(bildschleife);
   return api;
 }

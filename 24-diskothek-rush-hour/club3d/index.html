@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rush Hour Dortmund · Club live</title><meta name="theme-color" content="#121112"><meta name="robots" content="noindex">
-<link rel="icon" href="assets/rh-mark.svg"><link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/seite.css?v=2">
+<link rel="icon" href="assets/rh-mark.svg"><link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/seite.css?v=3">
 <script>if(self!==top)document.documentElement.classList.add("im-rahmen")</script>
 </head>
 <body>
@@ -12,25 +12,25 @@
 <header class="leiste" data-sperre>
   <a class="logo" href="#" aria-label="Rush Hour Dortmund"><img src="assets/rh-logo-hell.svg" alt="Rush Hour Dortmund" width="99" height="45"></a>
   <nav class="reiter" aria-label="Bereiche"><button aria-current="page">Club live</button><button>Webseite</button><button>App</button><button>Spotted</button><button>Coupons</button><button>Statistik</button></nav>
-  <p class="stand"><span data-uhr="tag"></span> <b data-uhr="kurz"></b></p><p class="probe">Beispieldaten</p>
+  <p class="stand"><span class="lang"></span><span class="kurz"></span> <b></b></p><p class="probe">Beispieldaten</p>
 </header>
 <div class="oben">
-  <div class="vorschau" data-sperre><button data-vorschau-an>Partynacht zeigen</button><p>Vorschau <span data-uhr="kurz">00:30</span></p><button data-vorschau-aus>Zurück zu jetzt</button></div>
-  <p class="schema" data-sperre><b>Schema</b> Lage der Räume nicht bestätigt</p>
+  <div class="vorschau" data-sperre><button data-vorschau-an>Partynacht zeigen</button><p>Vorschau <span>00:30</span></p><button data-vorschau-aus>Zurück zu jetzt</button></div>
+  <p class="schema" data-sperre><b>Schema</b> Lage<i> der Räume</i> nicht bestätigt<span>, Figuren symbolisch</span></p>
   <p class="quelle" data-sperre>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap<span>-Mitwirkende</span></a></p>
 </div>
-<aside class="verlauf" data-sperre aria-label="Verlauf der Nacht"><h2><i></i><span>Live</span><time data-uhr="voll"></time></h2><ol></ol></aside>
-<div class="ansicht" data-sperre role="group" aria-label="Ansicht"><button class="dach" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="dach__deckel" d="M3 12.5 12 7l9 5.5"/><path d="M5 15v5h14v-5"/></svg><span>Dach auf</span></button><button data-zoom="+" aria-label="Näher">+</button><button data-zoom="-" aria-label="Weiter weg">–</button><button data-zoom="0">Zurück</button></div>
+<aside class="verlauf" data-sperre aria-label="Verlauf der Nacht"><h2><i></i><span>Live</span><time></time></h2><ol></ol></aside>
+<div class="ansicht" data-sperre role="group" aria-label="Ansicht"><button class="dach" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="dach__deckel" d="M3 12.5 12 7l9 5.5"/><path d="M5 15v5h14v-5"/></svg><span>Dach auf</span></button><button data-zoom="+" aria-label="Näher">+</button><button data-zoom="-" aria-label="Weiter weg">–</button><button class="neu" data-zoom="0" aria-label="Ansicht zurücksetzen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4.5 9.5A8 8 0 1 1 4 13"/><path d="M4 4.5v5.2h5.2"/></svg><span>Ansicht zurücksetzen</span></button></div>
 <dl class="werte" data-sperre data-fuss>
   <div><dt>Im Club</dt><dd data-zahl="drin">–</dd></div><div><dt>In der Schlange</dt><dd data-zahl="wartend">–</dd></div><div><dt>Eingelassen</dt><dd data-zahl="rein">–</dd><dd class="neben" data-zahl="quote"></dd></div><div class="ab"><dt>Abgewiesen</dt><dd data-zahl="abgewiesen">–</dd></div><div><dt>Busse unterwegs</dt><dd data-zahl="busse">–</dd></div>
 </dl>
 <section class="zu" data-sperre data-fuss aria-label="Der Club ist geschlossen">
-  <div class="zu__jetzt"><h3><span data-uhr="tag"></span> <time data-uhr="kurz"></time></h3><b>Geschlossen</b></div>
+  <div class="zu__jetzt"><h3></h3><b>Geschlossen</b></div>
   <div class="zu__naechste"><h3>Nächste Nacht</h3><b></b><span></span></div>
   <div class="zu__rest"><h3>Einlass in</h3><b></b></div>
   <div class="zu__letzte"><h3>Letzte Nacht</h3><dl><div><dt>Gäste</dt><dd data-letzte="rein"></dd></div><div><dt>Abgewiesen</dt><dd data-letzte="ab"></dd></div><div><dt>Höchststand</dt><dd data-letzte="hoechst"></dd></div></dl><p>Beispielzahlen</p></div>
 </section>
 <script src="../daten/rh-cms.js?v=3"></script>
-<script type="module" src="assets/club3d.js?v=2"></script>
+<script type="module" src="assets/club3d.js?v=3"></script>
 </body>
 </html>

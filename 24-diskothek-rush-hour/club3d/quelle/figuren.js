@@ -68,9 +68,10 @@ export class Leute {
     this.uBunt = { value: 1 }; this.uLicht = { value: 0 }; if (raumlicht) g.setAttribute('iLicht', this.iLicht = neu(3));
     const haken = (farbig) => (s) => {
       s.uniforms.uZeit = uhr.zeit; s.uniforms.uTakt = uhr.takt; s.uniforms.uBunt = this.uBunt; s.uniforms.uLicht = this.uLicht;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + KOPF + (raumlicht && farbig ? 'attribute vec3 iLicht; varying vec3 vRaum;' : ''))
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDa;' + KOPF + (raumlicht && farbig ? 'attribute vec3 iLicht; varying vec3 vRaum;' : ''))
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 pP=position; haltung(pP,objectNormal);' + (farbig ? FARBE + (raumlicht ? 'vRaum=iLicht*(.55+.45*smoothstep(.2,1.7,pP.y))*(.72+.28*sin(uTakt*6.2832+iPose.w*2.));' : '') : ''))
-        .replace('#include <begin_vertex>', farbig ? 'vec3 transformed=pP;' : 'vec3 nN=vec3(0.,1.,0.); vec3 transformed=position; haltung(transformed,nN);');
+        .replace('#include <begin_vertex>', (raumlicht ? 'vDa=1.;' : 'vec3 wo=instanceMatrix[3].xyz; vDa=wo.z>24.&&wo.z<29.6?smoothstep(30.65,31.4,wo.x):1.;') + (farbig ? 'vec3 transformed=pP;' : 'vec3 nN=vec3(0.,1.,0.); vec3 transformed=position; haltung(transformed,nN);'));
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDa;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(vDa<.999&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=vDa) discard;');
       if (farbig) s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKleid; uniform float uBunt;' + (raumlicht ? 'varying vec3 vRaum; uniform float uLicht;' : ''))
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + (raumlicht ? '\ntotalEmissiveRadiance += (diffuseColor.rgb*.7+.12)*vRaum*uLicht;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat grau=dot(vKleid,vec3(.3,.59,.11)); diffuseColor.rgb=mix(vec3(mix(grau,.62,.35)),vKleid,uBunt);');
