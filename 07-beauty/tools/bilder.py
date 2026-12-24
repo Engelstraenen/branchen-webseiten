@@ -10,7 +10,7 @@ web(g.crop((1250,0,3450,2016)),'gesicht-m',1300,80); web(g.crop((1250,0,3450,201
 mitte = {2:.56,3:.72,4:.70,5:.62,6:.58}; namen={2:'brauen',3:'augen',4:'lippen',5:'haut',6:'koerper'}
 for n,u in mitte.items():
     im = Image.open(f'{src}/p{n}.png').convert('RGB')
-    web(im,namen[n],2560,78); x=int(min(max(u*3584-800,0),3584-1600)); web(im.crop((x,0,x+1600,2016)),namen[n]+'-m',1000,78)
+    web(im,namen[n],3584 if n==6 else 2560,74 if n==6 else 78); b=2076 if n==3 else 1600; x=int(min(max(u*3584-b/2,0),3584-b)); web(im.crop((x,0,x+b,2016)),namen[n]+'-m',1600 if n==6 else round(b/1.6),78)  # Körper größer: die Seite fährt in das Foto hinein
 # Brauen entfernen: Stirnhaut 150 px darueber per Poisson-Klon ueber die Braue legen
 a = cv2.cvtColor(np.array(g), cv2.COLOR_RGB2BGR); nackt = a.copy()
 brauen = [[(1782,655),(1800,560),(1880,490),(1960,455),(2080,470),(2200,495),(2255,560),(2260,618),(2200,612),(2080,592),(1960,560),(1890,570),(1850,655)],

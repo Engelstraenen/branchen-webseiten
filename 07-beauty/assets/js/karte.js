@@ -16,6 +16,24 @@
   });
   const box = Object.fromEntries(reihe.map(k => { const x = Z[k].map(p => p[0]), y = Z[k].map(p => p[1]); const a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y); return [k, { x: (a + b) / 2, y: (c + d) / 2, w: b - a, h: d - c }]; }));
 
+  // Filme: laufen, solange ihre Zone offen ist. Quelle wird genau einmal gesetzt, einer lädt nach dem anderen.
+  const film = {};
+  function filmeLaden() {
+    const v0 = document.createElement('video'), art = v0.canPlayType('video/mp4; codecs="av01.0.12M.08"') === 'probably' ? '.av1' : v0.canPlayType('video/mp4; codecs="hvc1.1.6.L150.90"') ? '.hevc' : '';
+    const g = hoch ? 'm' : 'd', offen = [...window.ELAN.filme];
+    const weiter = () => {
+      if (!offen.length) return; const jetzt = plan.findIndex(s => ist <= s.e); offen.sort((a, b) => Math.abs(reihe.indexOf(a) - jetzt) - Math.abs(reihe.indexOf(b) - jetzt));
+      const k = offen.shift(), v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      let art2 = art, fertig = 0; const n = () => { if (!fertig++) weiter(); };
+      v.addEventListener('canplaythrough', n, { once: true }); v.addEventListener('error', () => { if (art2) { art2 = ''; v.src = `assets/film/${k}-${g}.mp4`; } else n(); });
+      v.addEventListener('playing', () => v.classList.add('laeuft'), { once: true });
+      v.src = `assets/film/${k}-${g}${art2}.mp4`; $('picture', nah[reihe.indexOf(k)]).after(v); film[k] = v; zeichnen(ist);
+    };
+    weiter();
+  }
+  const spiele = (k, an) => { const v = film[k]; if (!v) return; if (an && v.paused) { const p = v.play(); if (p) p.catch(() => {}); } else if (!an && !v.paused) v.pause(); };
+  addEventListener('pointerdown', () => { const k = Object.keys(film).find(k => k === letzterOrt); if (k) spiele(k, true); }, { passive: true });
+
   let vw, vh, hoch, s0, ax, ay, kopf, plan, laenge, ist = -1, soll = 0;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, glatt = t => t * t * (3 - 2 * t);
   function messen() {
@@ -28,12 +46,12 @@
     svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
     // Fahrplan in Bildschirmhöhen
     const f = hoch ? .8 : 1; let p = .2; plan = [];
-    reihe.forEach((k, i) => { const s = { k, i, a: p }; s.b = s.a + .6 * f; s.c = s.b + .55 * f; s.d = s.c + .95 * f; s.e = s.d + .45 * f; p = s.e; plan.push(s); });
+    reihe.forEach((k, i) => { const s = { k, i, a: p }; s.b = s.a + .6 * f; s.c = s.b + .55 * f; s.d = s.c + .95 * f; s.h = s.d + (k === 'koerper' ? Haut.laenge * (hoch ? .86 : 1) : 0); s.e = s.h + .45 * f; p = s.e; plan.push(s); });
     plan.labor = { a: p, b: p + .7 * f, d: p + .7 * f + 1.1 }; laenge = plan.labor.d;
     karte.style.height = (laenge + 1) * vh + 'px';
     const L = kLabor(), ls = s0 * L.z, m = hoch ? ax : clamp(ax - L.x * ls, vw - W * ls, 0) + 2350 * ls, halb = Math.min(vw - m, 720 * ls);
     regler.style.left = m - halb + 'px'; regler.style.width = halb * 2 + 'px';
-    ist = -1; lesen();
+    Haut.messen(vw, vh, hoch); ist = -1; lesen();
   }
   const kStart = () => hoch ? { x: 2350, y: (ay - kopf) / s0, z: 1 } : { x: (ax - Math.min(0, Math.max(vw - W * s0, vw * .655 - 2350 * s0))) / s0, y: ay / s0, z: 1 };
   const kZone = k => { const b = box[k], z = clamp(Math.min((hoch ? .84 : .52) * vw / (b.w * s0), (hoch ? .4 : .5) * vh / (b.h * s0)), hoch ? 1 : 1.25, hoch ? 3 : 3.4); return { x: b.x, y: b.y, z }; };
@@ -49,7 +67,8 @@
       if (p <= s.b) return { kam: fahrt(vor, hier, (p - s.a) / (s.b - s.a), s.i ? .38 : 0), offen: 0, ort: s.i ? 'fahrt' : p < s.a + .22 ? 'start' : 'fahrt', s };
       if (p <= s.c) { const t = (p - s.b) / (s.c - s.b); return { kam: naeher(hier, 1 + (hoch ? .12 : .3) * t), offen: glatt(t), ort: s.k, s, halt: 0 }; }
       if (p <= s.d) return { kam: hier, offen: 1, ort: s.k, s, halt: (p - s.c) / (s.d - s.c) };
-      const t = (p - s.d) / (s.e - s.d); return { kam: naeher(hier, 1 + (hoch ? .12 : .3) * (1 - t)), offen: 1 - glatt(t), ort: s.k, s, halt: 1 };
+      if (p < s.h) return { kam: hier, offen: 1, ort: s.k, s, halt: 1, haut: (p - s.d) / (s.h - s.d) };
+      const t = (p - s.h) / (s.e - s.h); return { kam: naeher(hier, 1 + (hoch ? .12 : .3) * (1 - t)), offen: 1 - glatt(t), ort: s.k, s, halt: 1 };
     }
     const L = plan.labor, t = clamp((p - L.a) / (L.b - L.a), 0, 1);
     return { kam: fahrt(kZone(reihe.at(-1)), kLabor(), t, .1), offen: 0, ort: t > .72 ? 'labor' : 'fahrt', labor: clamp((t - .35) / .4, 0, 1) };
@@ -82,14 +101,16 @@
       const [l, c] = fuehrung[z]; l.style.opacity = c.style.opacity = sicht;
       l.setAttribute('x1', X(m[0])); l.setAttribute('y1', Y(m[1])); l.setAttribute('x2', mx); l.setAttribute('y2', my); c.setAttribute('cx', X(m[0])); c.setAttribute('cy', Y(m[1]));
     }
-    nah.forEach((n, i) => { const an = aktiv === reihe[i] && Zt.offen > .001; if (!an) n.style.visibility = 'hidden'; else n.style.setProperty('--o', clamp((Zt.offen - .35) / .35, 0, 1).toFixed(3)), $('picture', n).style.transform = `scale(${(mix(1.4, 1, Zt.offen) + .07 * (Zt.halt || 0)).toFixed(4)})`; });
+    nah.forEach((n, i) => { const an = aktiv === reihe[i] && Zt.offen > .001; spiele(reihe[i], an); if (!an) n.style.visibility = 'hidden'; else { n.style.setProperty('--o', clamp((Zt.offen - .35) / .35, 0, 1).toFixed(3)); const m = mix(1.4, 1, Zt.offen) + .07 * (Zt.halt || 0), g = reihe[i] === 'koerper' ? Haut.zeichne(Zt.haut ?? null, m) : `scale(${m.toFixed(4)})`; $('picture', n).style.transform = g; if (film[reihe[i]]) film[reihe[i]].style.transform = g; } });
+    if (aktiv !== 'koerper') Haut.zeichne(null, 1);
+    if (p > plan.at(-2).a) Haut.lade();
     // Brauen-Vorschau
     const q = Zt.labor || 0; labor.style.visibility = q ? 'visible' : 'hidden'; labor.style.opacity = q;
     labor.style.transform = `translate3d(${X(1740)}px,${Y(380)}px,0) scale(${s})`;
     const d = +regler.value / 100, tx = parseFloat(regler.style.left) + 23 + d * (parseFloat(regler.style.width) - 46);
     neu.style.clipPath = `inset(0 0 0 ${clamp((tx - X(1740)) / (1240 * s) * 100, 0, 100)}%)`;
     teiler.style.transform = `translateX(${tx}px)`; const tz = Zt.ort === 'labor'; teiler.style.visibility = regler.style.visibility = tz ? 'visible' : 'hidden';
-    if (Zt.ort === aktiv && Zt.offen < .74) ort('fahrt'); else ort(Zt.ort);
+    if (Zt.ort === aktiv && Zt.offen < .74) ort('fahrt'); else ort(Zt.haut ? 'haut3d' : Zt.ort);
     schild(Zt); kompass.classList.toggle('kompass--an', Zt.ort !== 'start');
     $$('path', kompass).forEach(e => e.classList.toggle('hier', Zt.labor ? e.dataset.z === 'brauen' : !!Zt.s && e.dataset.z === Zt.s.k));
   }
@@ -101,7 +122,7 @@
     if (o === letzterOrt) return; letzterOrt = o;
     const an = (e, w) => { e.classList.toggle('tafel--an', w); e.inert = !w; };
     an(tStart, o === 'start'); an(tLabor, o === 'labor'); tafel.forEach((e, i) => an(e, reihe[i] === o));
-    const nm = $('span', kompass); if (window.ELAN.namen[o]) nm.textContent = window.ELAN.namen[o]; else if (o === 'labor') nm.textContent = 'Augenbrauen';
+    const nm = $('span', kompass); if (window.ELAN.namen[o]) nm.textContent = window.ELAN.namen[o]; else if (o === 'haut3d') nm.textContent = window.ELAN.namen.koerper; else if (o === 'labor') nm.textContent = 'Augenbrauen';
     regler.tabIndex = o === 'labor' ? 0 : -1;
   }
   function lesen() { soll = clamp(-karte.getBoundingClientRect().top / vh, 0, laenge); anstossen(); }
@@ -131,10 +152,10 @@
   form.addEventListener('change', brauenMalen);
   form.addEventListener('submit', e => { e.preventDefault(); dispatchEvent(new CustomEvent('buche', { detail: window.ELAN.look })); });
   $$('[data-form]', form).forEach(e => e.insertAdjacentHTML('beforeend', Brauen.symbol(e.dataset.form)));
-  messen(); brauenMalen();
+  Haut.init(); messen(); brauenMalen();
   const m = location.hash.match(/^#karte-(\w+)/); if (m && (reihe.includes(m[1]) || m[1] === 'labor')) requestAnimationFrame(() => geh(m[1], true));
   // Nahaufnahmen nach dem Hero laden
-  const lade = () => nah.forEach(n => $$('[data-src],[data-srcset]', n).forEach(e => { if (e.dataset.srcset) e.srcset = e.dataset.srcset; if (e.dataset.src) e.src = e.dataset.src; }));
+  const lade = () => { filmeLaden(); nah.forEach(n => $$('[data-src],[data-srcset]', n).forEach(e => { if (e.dataset.srcset) e.srcset = e.dataset.srcset; if (e.dataset.src) e.src = e.dataset.src; })); };
   // Für die Kamerafahrt das Gesicht in voller Auflösung nachladen
   const scharf = () => { lade(); const u = `assets/img/gesicht-${hoch ? 'ml' : 'l'}.webp`, i = new Image(); i.src = u; i.decode().then(() => { i.className = 'gesicht'; i.alt = gesicht.alt; i.style.cssText = gesicht.style.cssText; gesicht.closest('picture').replaceWith(i); gesicht = i; }).catch(() => {}); };
   if (document.readyState === 'complete') scharf(); else addEventListener('load', scharf);

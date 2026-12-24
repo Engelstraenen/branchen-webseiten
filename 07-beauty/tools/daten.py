@@ -28,8 +28,10 @@ B={
  'hydra':('haut','Hydrafacial',129,60,'4 Wochen',4,'129 €',[('Wiederholen','alle 4–6 Wochen')],'Hautanalyse vor der ersten Behandlung',4,'Nach ein bis zwei Tagen ist jede Rötung weg.'),
  'peeling':('haut','Chemisches Peeling',89,45,'4 Wochen',4,'89 €',[('Kur','4 Termine im Abstand von 2 Wochen')],'Hautanalyse vor der ersten Behandlung',21,'Die Haut schuppt bis zu sieben Tage. Danach Sonnenschutz 50.'),
  'needling':('haut','Microneedling',159,75,'5 Wochen',5,'159 €',[('Kur','3–4 Termine im Abstand von 4–6 Wochen')],'Hautanalyse vor der ersten Behandlung',28,'Kollagen baut sich über Wochen auf, nicht über Nacht.'),
- 'laser':('koerper','Diodenlaser Unterschenkel',99,30,'nach 6–8 Sitzungen',52,'99 €',[('Sitzungen','6–8 im Abstand von 6–8 Wochen'),('Pflege','1–2 Sitzungen pro Jahr')],'Probeimpuls und Hauttyp-Bestimmung vorab',330,'Der Laser trifft nur Haare in der Wachstumsphase. Das braucht mehrere Runden.'),
+ 'laser':('koerper','Diodenlaser Oberschenkel',99,30,'nach 6–8 Sitzungen',52,'99 €',[('Sitzungen','6–8 im Abstand von 6–8 Wochen'),('Pflege','1–2 Sitzungen pro Jahr')],'Probeimpuls und Hauttyp-Bestimmung vorab',330,'Der Laser trifft nur Haare in der Wachstumsphase. Das braucht mehrere Runden.'),
  'waxing':('koerper','Waxing Unterschenkel',29,30,'3–4 Wochen',3.5,'29 €',[('Wiederholen','ab 5 mm Haarlänge')],'Kein Test nötig',2,'Einen Tag Pause für gereizte Haarwurzeln.'),
 }
 FELD=('zone','name','preis','min','haelt','wochen','wieder','plan','test','vorlauf','warum')
 BEH={k:dict(zip(FELD,v)) for k,v in B.items()}
+# Zonen, deren Film fertig in assets/film/<zone>-{d,m}{.av1,.hevc,}.mp4 liegt
+FILME=['augen']

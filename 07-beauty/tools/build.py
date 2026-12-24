@@ -2,10 +2,10 @@
 import json, re, sys, math
 sys.path.insert(0,'tools')
 from daten import *
-V='9'
+V='11'
 reihe=list(ZONEN)
 def d(p): return 'M'+'L'.join(f'{a} {b}' for a,b in p)+'Z'
-open('assets/js/daten.js','w').write('window.ELAN='+json.dumps(dict(zonen=ZONEN,reihe=reihe,namen=NAMEN,beh=BEH),ensure_ascii=False,separators=(',',':'))+';')
+open('assets/js/daten.js','w').write('window.ELAN='+json.dumps(dict(zonen=ZONEN,reihe=reihe,namen=NAMEN,beh=BEH,filme=FILME),ensure_ascii=False,separators=(',',':'))+';')
 PFEIL='<svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M24 6H1M6 1L1 6l5 5"/></svg>'
 SOC={'Instagram':'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/>','TikTok':'<path d="M13.5 3v11.6a3.6 3.6 0 1 1-3.6-3.6M13.5 3c.3 2.9 2.2 4.8 5 5"/>','WhatsApp':'<path d="M3.5 20.5l1.3-4.2a8.6 8.6 0 1 1 3.2 3.1zM8.8 8.2c-.6 2.8 3.6 7.3 6.8 7l.7-1.9-2.2-1.1-1 1c-1-.4-2-1.4-2.4-2.5l1-.9-.9-2.2z"/>'}
 def seite(datei,titel,text,inhalt,skripte='',kopf='',start=False):
@@ -68,7 +68,15 @@ tafeln=(tafel('brauen','Microblading','Feine Schnitte, 0,3 Millimeter tief, jede
  +tafel('augen','Wimpern und Permanent Make-up','Drei Wege zu dichteren Wimpern. Welcher passt, hängt davon ab, wie viel Zeit du morgens hast.',[('Wimpernlifting','69 €'),('Dauer','60 Minuten'),('Hält','6–8 Wochen')],' id="wimpernwerte" aria-live="polite"')
  +tafel('lippen','Lip Blush','Pigment in hauchdünnen Schichten, vom Rand zur Mitte. Die Lippen wirken durchblutet, nicht geschminkt.',[('Dauer','150 Minuten'),('Hält','18–24 Monate'),('Nachbehandlung','inklusive')])
  +tafel('haut','Erst messen, dann behandeln','Vor der ersten Behandlung sehen wir uns deine Haut unter der Lupe an. Danach steht fest, was sie verträgt.',[('Hydrafacial','129 €'),('Chemisches Peeling','89 €'),('Microneedling','159 €')])
- +tafel('koerper','Haare weg, für lange','Diodenlaser für Hauttyp I bis V, bedient mit Fachkunde nach NiSV. Für den schnellen Weg gibt es Waxing.',[('Laser Unterschenkel','99 € je Sitzung'),('Sitzungen','6–8'),('Waxing Unterschenkel','29 €')]))
+ +tafel('koerper','Haare weg, für lange','Diodenlaser für Hauttyp I bis V, bedient mit Fachkunde nach NiSV. Für den schnellen Weg gibt es Waxing.',[('Laser Oberschenkel','99 € je Sitzung'),('Sitzungen','6–8'),('Waxing Unterschenkel','29 €')]))
+def hauttafel(i,h,p,extra=''): return f'<article class="tafel tafel--haut" inert>{h}{p}{extra}</article>'
+hauttafeln=(hauttafel(0,'<h2>Dem Haar nach</h2>','<p>Rasieren kürzt nur die Spitze. Der Rest steckt in einem schmalen Kanal in der Haut und schiebt von unten nach.</p>')
+ +hauttafel(1,'<h2>Die Wurzel</h2>','<p>Hier entsteht das Haar. Die Wurzel ist voll mit dunklem Farbstoff, und den erwärmt das Laserlicht. Blondes oder graues Haar hat zu wenig davon.</p>')
+ +hauttafel(2,'<h2>Jedes vierte Haar wächst</h2>','<p>So ist es bei Frauen am Oberschenkel. Nur ein wachsendes Haar hängt fest an seiner Wurzel. Die anderen ziehen sich zurück oder ruhen.</p>','<p class="quelle">22 von 84 Tagen Wachstum. Seago und Ebling, British Journal of Dermatology 1985</p>')
+ +hauttafel(3,'<h2>Ein Lichtimpuls</h2>','<p>Die Wärme läuft am dunklen Haar nach unten. Beim wachsenden Haar kommt sie an der Wurzel an, danach fällt es aus. Bei den anderen endet sie vorher.</p>')
+ +hauttafel(4,'<h2 class="zaehler"><span>Sitzung</span> <b id="haut-nr">1</b></h2>','<p>Acht Wochen später wachsen andere Haare. Jetzt erreicht der Laser auch sie.</p>','<div class="haarzahl" aria-hidden="true">'+'<i></i>'*9+'</div><p class="haarrest">Von <span id="haut-alle">24</span> Haaren <span id="haut-verb">kommen</span> noch <b id="haut-rest">18</b> nach.</p>')
+ +hauttafel(5,'<h2>Darum 6 bis 8 Termine</h2>','<p>Danach wachsen dauerhaft weniger Haare nach. Dass gar keins mehr kommt, ist selten. Ein bis zwei Sitzungen im Jahr halten den Stand.</p>','<p class="quelle">Vereinfachtes Modell. Wie viele Termine du brauchst, hängt von Haarfarbe, Hauttyp und Körperstelle ab.</p>'))
+haut3d=f'''<div class="haut3d" aria-hidden="true"><picture><source media="(max-aspect-ratio:9/10)" data-srcset="assets/img/haut3d-m.webp?v={V}"><source media="(max-height:500px)" data-srcset="assets/img/haut3d-q.webp?v={V}"><img data-src="assets/img/haut3d.webp?v={V}" alt="" decoding="async"></picture><canvas></canvas>'''+''.join(f'<p class="haut3d__marke"><span>{a}</span><span>{b}</span></p>' for a,b in [('wächst','erreicht'),('zieht sich zurück','nicht erreicht'),('ruht','nicht erreicht')])+'''</div>'''
 formen=[('natur','Natürlich'),('weich','Weicher Bogen'),('hoch','Hoher Bogen'),('gerade','Gerade'),('voll','Voll')]
 farben=[('espresso','Espresso','#33231c'),('mokka','Mokka','#4a3226'),('kastanie','Kastanie','#67402b'),('haselnuss','Haselnuss','#7d5a3f'),('taupe','Taupe','#65574e'),('asche','Asche','#49433f')]
 labor=f'''<form class="tafel tafel--labor" id="brauenwahl" inert><h2>Dein Look, deine Wahl</h2>
@@ -87,13 +95,14 @@ start=f'''<section class="karte" id="karte" aria-label="Behandlungen im Gesicht"
   <div class="brauen" aria-hidden="true"><img src="assets/img/brauen-vorher.webp?v={V}" alt="" loading="lazy"><div class="brauen__neu"><img src="assets/img/brauen-ohne.webp?v={V}" alt="" loading="lazy"><canvas></canvas></div></div>
   <div class="schleier"></div>
   {nah('brauen','Microblading: Handstück zeichnet feine Härchen in die Augenbraue')}{nah('augen','Auge mit verdichteten Wimpern und feinem Lidstrich')}{nah('lippen','Lippen beim Pigmentieren mit dem PMU-Gerät')}{nah('haut','Hydrafacial-Handstück auf der Wange')}{nah('koerper','Diodenlaser am Bein über dem Knie')}
+  {haut3d}
   <svg class="linien" aria-hidden="true"></svg>
   {marker}
   <input class="regler" type="range" min="0" max="100" value="50" aria-label="Vorher und nachher vergleichen">
   <div class="teiler" aria-hidden="true"><span>vorher</span><span>nachher</span></div>
   <div class="tafel tafel--start tafel--an"><h1>Ein Gesicht, eine Karte</h1><p>Wähle eine Zone. Wir zeigen dir, was dort möglich ist, was es kostet und wie lange es hält.</p><p class="ort">Ratingen, Lintorfer Straße 16</p><a class="knopf" href="#termin">Termin buchen</a><div class="zonenwahl">{''.join(f'<button type="button" data-ziel="{k}">{NAMEN[k]}</button>' for k in reihe)}</div></div>
   <p class="wegweiser" aria-hidden="true"><span>Zone 1 von 5</span><b>Augenbrauen</b></p>
-  {tafeln}
+  {tafeln}{hauttafeln}
   {labor}
   <a class="kompass" href="#karte" data-ziel="start" aria-label="Zurück zur ganzen Karte"><span>Augenbrauen</span><svg viewBox="1500 300 1720 1760" aria-hidden="true">{''.join(f'<path data-z="{k}" d="{d(ZONEN[k][::3])}"/>' for k in reihe)}</svg></a>
 </div>
@@ -121,6 +130,6 @@ start=f'''<section class="karte" id="karte" aria-label="Behandlungen im Gesicht"
 <div class="stimmen__fuss"><button class="knopf knopf--leer" type="button" id="stimmeweiter">Nächste Stimme</button><button class="knopf knopf--leer" type="button" id="stimmehalt">Anhalten</button><p>Später erscheinen hier nur Bewertungen aus den Portalen, mit Note, Anzahl und Link zum Profil. Wir prüfen, ob die Person einen Termin hatte.</p></div></section>
 </div>'''
 seite('index.html','Atelier Élan Ratingen: Microblading, Wimpern, Lip Blush, Haut, Laser','Beauty- und Ästhetikstudio in Ratingen. Behandlungen direkt am Gesicht auswählen, Preise und Haltbarkeit vergleichen, Termin buchen.',start,
- f'<script src="assets/js/karte.js?v={V}" defer></script>\n',f'<link rel="preload" as="image" href="assets/img/gesicht-m.webp?v={V}" media="(max-aspect-ratio:9/10)" fetchpriority="high">\n<link rel="preload" as="image" href="assets/img/gesicht.webp?v={V}" imagesrcset="assets/img/gesicht-s.webp?v={V} 1600w, assets/img/gesicht.webp?v={V} 2880w" imagesizes="100vw" media="(min-aspect-ratio:9/10)" fetchpriority="high">\n',True)
+ f'<script src="assets/js/haut.js?v={V}" defer></script>\n<script src="assets/js/karte.js?v={V}" defer></script>\n',f'<link rel="preload" as="image" href="assets/img/gesicht-m.webp?v={V}" media="(max-aspect-ratio:9/10)" fetchpriority="high">\n<link rel="preload" as="image" href="assets/img/gesicht.webp?v={V}" imagesrcset="assets/img/gesicht-s.webp?v={V} 1600w, assets/img/gesicht.webp?v={V} 2880w" imagesizes="100vw" media="(min-aspect-ratio:9/10)" fetchpriority="high">\n',True)
 
 exec(open('tools/unterseiten.py').read())

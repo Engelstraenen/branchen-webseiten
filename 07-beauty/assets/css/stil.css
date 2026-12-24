@@ -73,10 +73,12 @@ button{cursor:pointer}
 .marker:hover,.marker.heiss{background:var(--akzent-text);color:#fff}
 .nah{position:absolute;inset:0;background:var(--bg);visibility:hidden;will-change:clip-path}
 .nah picture,.nah video{position:absolute;inset:0;transform-origin:62% 50%;will-change:transform}
+.nah video{opacity:0;transition:opacity .35s}
+.nah video.laeuft{opacity:1}
 .nah img,.nah video{width:100%;height:100%;object-fit:cover;object-position:60% 40%}
 .nah::after{content:"";opacity:var(--o,1);position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 16%,rgba(var(--bg-rgb),.93) 32%,rgba(var(--bg-rgb),0) 53%)}
 .nah[data-zone=augen]{background:color-mix(in srgb,var(--bg) calc(var(--o,1)*100%),#c69883)}
-.nah[data-zone=augen] picture,.nah[data-zone=augen] video{right:16vw}
+.nah[data-zone=augen] picture{right:16vw}.nah[data-zone=augen] video{width:calc(100% - 16vw)}
 .nah[data-zone=augen] img,.nah[data-zone=augen] video{object-position:100% 40%}
 .tafel{position:absolute;left:var(--rand);top:calc(var(--kopf) + (100% - var(--kopf))/2);translate:0 -50%;width:min(29vw,470px);visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
 .wegweiser{position:absolute;left:var(--rand);bottom:clamp(20px,6vh,70px);opacity:0;transition:opacity .25s;pointer-events:none;color:var(--titel)}
@@ -107,6 +109,26 @@ button{cursor:pointer}
 .wimpernproben button span{position:absolute;left:12px;bottom:8px;font-size:15px}
 .wimpernproben button[aria-pressed=true]{border-color:var(--akzent-text)}
 .wimpernproben [aria-pressed=true] span{color:var(--akzent-tief);font-weight:600}
+
+/* Blick in die Haut: 3D-Kapitel in der Zone Körper */
+.haut3d{position:absolute;inset:0;visibility:hidden;opacity:0;background:var(--bg);pointer-events:none;overflow:hidden}
+.haut3d canvas,.haut3d img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.haut3d canvas{opacity:0}.haut3d--an canvas{opacity:1}
+.haut3d img{object-fit:cover;object-position:100% 50%}.haut3d--an picture{display:none}
+.haut3d::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 15%,rgba(var(--bg-rgb),.92) 29%,rgba(var(--bg-rgb),0) 45%)}
+.haut3d__marke{position:absolute;left:0;top:10px;z-index:1;display:grid;padding:3px 11px 4px;border-radius:3px;background:rgba(var(--bg-rgb),.92);color:var(--akzent-tief);font-size:15px;line-height:1.35;white-space:nowrap;opacity:0;transition:opacity .3s}
+.haut3d__marke::before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:var(--l,10px);background:var(--akzent-text)}
+.haut3d--an[data-schritt="2"] .haut3d__marke,.haut3d--an[data-schritt="3"] .haut3d__marke{opacity:1}
+.haut3d[data-schritt="3"] .haut3d__marke span:first-child,.haut3d:not([data-schritt="3"]) .haut3d__marke span:last-child{display:none}
+.haut3d[data-schritt="3"] .haut3d__marke:nth-of-type(1){background:var(--akzent-text);color:#fff}
+.tafel--haut p{text-wrap:pretty}
+.tafel--haut .quelle{font-size:15px;line-height:1.45;color:var(--tinte-2)}
+.zaehler{display:flex;align-items:baseline;gap:.22em}
+.zaehler b{font-weight:500;font-size:1.9em;line-height:.8;min-width:.6em;font-variant-numeric:lining-nums tabular-nums}
+.haarzahl{display:flex;align-items:flex-end;gap:clamp(8px,.9vw,15px);height:clamp(48px,10vh,92px);margin-top:clamp(14px,3vh,32px);border-bottom:1px solid var(--akzent)}
+.haarzahl i{flex:1;height:calc(var(--h,1)*100%);background:var(--linie);opacity:.45;transform-origin:50% 100%;transform:scaleY(.06);transition:transform .45s var(--aus),background .3s,opacity .3s}
+.haarzahl .da{transform:none;opacity:1;background:var(--akzent)}.haarzahl .jetzt{background:var(--akzent-tief)}
+.haarrest b{font:500 1.5em/1 var(--serif);color:var(--titel);font-variant-numeric:lining-nums tabular-nums}
 
 /* Brauen-Vorschau (Panel 7) */
 .brauen{position:absolute;left:0;top:0;width:1240px;height:300px;transform-origin:0 0;visibility:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
@@ -306,8 +328,8 @@ details p{padding:0 40px 24px 0;max-width:62ch}
   .marke{font-size:19px}.marke small{font-size:14px;letter-spacing:.09em;margin-top:4px}
   .buehne{background:var(--bg)}
   .linien{-webkit-mask:linear-gradient(#000 48%,transparent 59%);mask:linear-gradient(#000 48%,transparent 59%)}
-  .nah[data-zone=augen] picture,.nah[data-zone=augen] video{right:0}.nah[data-zone=augen] img,.nah[data-zone=augen] video{object-position:50% 50%}
-  .tafel[data-zone=augen] p,.tafel[data-zone=augen] .pfad{display:none}.nah[data-zone=augen] picture,.nah[data-zone=augen] video{height:47%}
+  .nah[data-zone=augen] picture{right:0}.nah[data-zone=augen] video{width:100%}.nah[data-zone=augen] img,.nah[data-zone=augen] video{object-position:50% 50%}
+  .tafel[data-zone=augen] p,.tafel[data-zone=augen] .pfad{display:none}.nah[data-zone=augen] picture,.nah[data-zone=augen] video{height:58%;top:calc(64px - 16.7%)}.nah[data-zone=augen]::after{background:linear-gradient(rgba(var(--bg-rgb),0) 37%,var(--bg) 49.5%)}
   .wegweiser{left:20px;bottom:auto;top:calc(64% + 10px)}.wegweiser b{font-size:clamp(56px,17.5vw,130px)}
   .tafel--start,.tafel--labor{width:auto}
   .gesicht:not([style]){top:64px;height:60%;object-position:50% 0}
@@ -317,6 +339,9 @@ details p{padding:0 40px 24px 0;max-width:62ch}
   .nah picture,.nah video{inset:64px 0 auto;height:54%;transform-origin:50% 50%}
   .nah img,.nah video{object-position:50% 50%}
   .nah[data-zone]{background:var(--bg)}
+  .haut3d::after{background:linear-gradient(rgba(var(--bg-rgb),0) 46%,var(--bg) calc(54% + 62px))}
+  .haut3d img{object-position:50% 0}
+  .haut3d[data-schritt]:not([data-schritt="-1"])~.kompass{opacity:0;visibility:hidden}
   .nah::after{opacity:1;background:linear-gradient(rgba(var(--bg-rgb),0) 42%,var(--bg) calc(54% + 62px))}
   .tafel{top:auto;translate:none;left:20px;right:20px;width:auto;bottom:calc(22px + env(safe-area-inset-bottom))}
   .tafel:not(.tafel--start)::before{content:"";position:absolute;z-index:-1;inset:-64px -20px -30px;background:linear-gradient(rgba(var(--bg-rgb),0),rgba(var(--bg-rgb),.94) 76px,var(--bg) 130px)}
@@ -373,6 +398,8 @@ details p{padding:0 40px 24px 0;max-width:62ch}
   .tafel .wahl{gap:5px;flex-wrap:nowrap}.wahl--form label,.wahl--farbe label{height:44px;width:44px;min-width:44px}
   .tafel .wahl--text label{padding:0 11px;font-size:15px}
   .kompass span,.weiter{display:none}
+  .haut3d::after{background:linear-gradient(90deg,var(--bg) 40%,rgba(var(--bg-rgb),0) 52%)}
+  .haut3d[data-schritt]:not([data-schritt="-1"])~.kompass{opacity:0;visibility:hidden}
   .wimpernproben{width:112px;right:92px;gap:5px;top:60px;bottom:8px}.wimpernproben button{padding:0 4px 20px}.wimpernproben button span{bottom:1px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){
