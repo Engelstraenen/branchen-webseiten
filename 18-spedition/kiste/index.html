@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lademeter Spedition · Land. See. Luft.</title>
+<meta name="description" content="Spedition für Land, See und Luft. Maße eingeben, sehen, wo die Kiste hineinpasst, Preisrahmen bekommen.">
+<meta name="theme-color" content="#eadfd8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath fill='%23b98f63' d='M0 0h26v26H0z'/%3E%3Cpath fill='%230f5e6b' d='M4 4h7.500v18H4zM14.500 4H22v18h-7.500z'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/schrift/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/stil.css?v=1">
+<link rel="modulepreload" href="assets/kiste.js?v=1">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<header class="kopf"><a class="marke" href="#inhalt"><svg viewBox="0 0 26 26" aria-hidden="true"><path fill="#b98f63" d="M0 0h26v26H0z"/><path fill="#0f5e6b" d="M4 4h7.500v18H4zM14.500 4H22v18h-7.500z"/></svg>Lademeter</a>
+<nav aria-label="Hauptmenü"><a href="land.html">Land</a><a href="see.html">See</a><a href="luft.html">Luft</a><a href="lager.html">Lager</a><a href="karriere.html">Karriere</a><a href="#stimmen">Stimmen</a></nav><a class="knopf" href="#kiste">Fracht anfragen</a><button class="kopf__knopf" type="button" aria-expanded="false" aria-controls="menue">Menü</button></header>
+<nav class="menue" id="menue" aria-label="Menü" hidden><a href="land.html">Land</a><a href="see.html">See</a><a href="luft.html">Luft</a><a href="lager.html">Lager</a><a href="karriere.html">Karriere</a><a href="#sendung">Sendung</a><a href="#stimmen">Stimmen</a><a href="#kiste">Fracht anfragen</a></nav>
+<main id="inhalt">
+
+<div class="strecke"><div class="buehne"><picture class="vorab"><source media="(max-width: 767px) and (orientation: portrait)" srcset="assets/vorab-m.webp"><img src="assets/vorab.webp" width="1600" height="900" fetchpriority="high" alt=""></picture><canvas class="buehne__bild" aria-hidden="true"></canvas>
+<section class="szene szene--auftakt an"><div class="szene__text"><h1><span>Land.</span> <span>See.</span> <span>Luft.</span></h1><p>Folgen Sie dieser Kiste um die halbe Welt.</p></div><p class="runter">Scrollen</p></section>
+<section class="szene szene--weiss szene--schmal" data-kopf=hell><div class="szene__text"><h2>Tür auf, Kiste rein.</h2><p>Der Auflieger ist innen 2,45 Meter breit und 13,6 Meter lang. Ihre Kiste zahlt nur den Platz, den sie belegt.</p></div></section>
+<section class="szene szene--rechts" data-kopf=links><div class="szene__text"><h2>Morgens über die Alpen.</h2><p>Nach viereinhalb Stunden Fahrt ist Pause, nach neun ist Schluss. Unsere Laufzeiten rechnen das ein.</p><a class="mehr" href="land.html">Landverkehr</a></div></section>
+<section class="szene szene--weiss szene--schmal" data-kopf=hell><div class="szene__text"><h2>Am Haken.</h2><p>Im Hafen wechselt die Kiste das Fahrzeug. Zollpapiere und Gewichtsmeldung sind vorher raus.</p></div></section>
+<section class="szene "><div class="szene__text"><h2>Jetzt fährt sie zur See.</h2><p>Als voller Container oder als ein paar Kubikmeter in der Sammelladung.</p><a class="mehr" href="see.html">Seefracht</a></div></section>
+<section class="szene "><div class="szene__text"><h2>Wo steckt sie gerade?</h2><p>Sie sehen es, ohne anzurufen. Muss das Schiff ums Kap, melden wir uns vorher.</p></div><ol class="route"><li>Hamburg</li><li>Suezkanal</li><li>Singapur</li></ol></section>
+<section class="szene "><div class="szene__text"><h2>Eilt es, fliegt sie.</h2><p>Tage statt Wochen. Oft reicht es, einen Teil zu fliegen und den Rest aufs Schiff zu geben.</p><a class="mehr" href="luft.html">Luftfracht</a></div></section>
+<section class="szene szene--schmal"><div class="szene__text"><h2>Bug auf.</h2><p>Durch die Nase des Frachters passen lange Teile, die an der Seitentür nicht um die Ecke kommen.</p></div></section>
+<section class="szene szene--ziel" data-kopf="links"><form class="zettel"><h2>Fracht anfragen</h2><p>Preisrahmen sofort, Angebot am selben Tag.</p><div class="zettel__orte"><label class="feld">Von<select id="z-von" data-orte="Hamburg"></select></label><label class="feld">Nach<select id="z-nach" data-orte="Singapur"></select></label></div><label class="feld">Frachtart<select id="z-art"><option>Kiste</option><option>Maschine</option><option>Ersatzteil</option><option>Anlagenteil</option></select></label><button class="knopf">Preisrahmen zeigen</button></form></section>
+<nav class="weg" aria-label="Zu einem Abschnitt der Reise springen"><a href="land.html" data-zu="1"><span>Land</span></a><a href="see.html" data-zu="4"><span>See</span></a><a href="luft.html" data-zu="6"><span>Luft</span></a><div class="weg__bahn" aria-hidden="true"><i class="weg__kiste"></i></div></nav>
+</div></div>
+
+<section class="teil" id="kiste"><h2>Wie groß ist Ihre Kiste?</h2>
+<form class="mass" novalidate>
+<div class="koerper" aria-hidden="true"><div class="quader"><i class="boden"></i><i class="seite"></i><i class="oben"></i><i class="vorn"></i></div><p class="koerper__daten"></p></div>
+<div class="mass__regler"><label class="feld">Länge <output id="m-l-wert"></output><input id="m-l" type="range" min="40" max="600" step="10" value="120"></label><label class="feld">Breite <output id="m-b-wert"></output><input id="m-b" type="range" min="40" max="300" step="10" value="80"></label><label class="feld">Höhe <output id="m-h-wert"></output><input id="m-h" type="range" min="20" max="300" step="10" value="100"></label><label class="feld">Gewicht <output id="m-kg-wert"></output><input id="m-kg" type="range" min="20" max="12000" step="10" value="350"></label>
+<div class="mass__orte"><label class="feld">Von<select id="m-von" data-orte="Hamburg"></select></label><label class="feld">Nach<select id="m-nach" data-orte="Singapur"></select></label></div>
+<div class="proben"><button type="button" data-kiste="Kiste">Kiste</button><button type="button" data-kiste="Maschine">Maschine</button><button type="button" data-kiste="Ersatzteil">Ersatzteil</button><button type="button" data-kiste="Anlagenteil">Anlagenteil</button></div></div>
+<div class="mass__aus"><div><h3>Hier passt sie hinein</h3><ul class="passt"></ul></div><div><h3>Das kostet der Weg</h3><div class="strecken" aria-live="polite"></div></div>
+<div class="mass__ab"><label class="feld">E-Mail für das Angebot<input id="m-mail" type="email" autocomplete="email" required placeholder="name@firma.de"></label><button class="knopf">Angebot anfordern</button><p class="mass__danke" role="status"></p><p class="klein">Beispielrechnung dieser Demo, kein echter Tarif. Lademaße sind übliche Werte, vor der Buchung prüft sie die Disposition.</p></div></div>
+</form></section>
+
+<section class="teil teil--teal" id="sendung"><div class="spur"><div class="spur__kopf"><h2>Wo ist meine Kiste?</h2><div><form><input id="nummer" aria-label="Sendungsnummer" value="LM-4711" autocomplete="off"><button class="knopf">Suchen</button></form>
+ <div class="spur__proben"><button type="button" data-nr="LM-4711">LM-4711 See</button><button type="button" data-nr="LM-2033">LM-2033 Land</button><button type="button" data-nr="LM-0815">LM-0815 Luft</button></div></div></div><div class="spur__aus" aria-live="polite"></div><p class="klein">Drei Beispielsendungen zum Ausprobieren.</p></div></section>
+
+<section class="teil teil--paar" id="karriere"><div><h2>Kisten bewegen sich nicht von selbst.</h2><p>Wir suchen Fahrerinnen und Fahrer, Disponenten und Leute fürs Lager. Fünf Fragen, kein Lebenslauf. Am nächsten Werktag rufen wir an.</p><a class="mehr" href="karriere.html">Alle Stellen</a></div><form class="bewerbung" aria-label="Kurzbewerbung"><p class="bewerbung__zeile"><span class="bewerbung__stand"></span><span class="bewerbung__uhr">0 s</span></p><fieldset><legend>Welchen Führerschein haben Sie?</legend><label class="wahl"><input type="radio" name="klasse" value="CE">CE</label><label class="wahl"><input type="radio" name="klasse" value="C">C</label><label class="wahl"><input type="radio" name="klasse" value="Noch keinen, ich will ihn machen">Noch keinen, ich will ihn machen</label></fieldset><fieldset><legend>Schlüsselzahl 95 eingetragen?</legend><label class="wahl"><input type="radio" name="sz95" value="Ja">Ja</label><label class="wahl"><input type="radio" name="sz95" value="Nein">Nein</label><label class="wahl"><input type="radio" name="sz95" value="Läuft bald ab">Läuft bald ab</label></fieldset><fieldset><legend>Wie möchten Sie fahren?</legend><label class="wahl"><input type="radio" name="tour" value="Nahverkehr, abends daheim">Nahverkehr, abends daheim</label><label class="wahl"><input type="radio" name="tour" value="Fernverkehr, Wochenende daheim">Fernverkehr, Wochenende daheim</label><label class="wahl"><input type="radio" name="tour" value="Beides ist in Ordnung">Beides ist in Ordnung</label></fieldset><fieldset><legend>Wann können Sie anfangen?</legend><label class="wahl"><input type="radio" name="start" value="Sofort">Sofort</label><label class="wahl"><input type="radio" name="start" value="In ein bis drei Monaten">In ein bis drei Monaten</label><label class="wahl"><input type="radio" name="start" value="Ich will erst reden">Ich will erst reden</label></fieldset><fieldset><legend>Wohin rufen wir zurück?</legend><label class="feld">Name<input name="name" autocomplete="name" required></label><label class="feld">Telefon<input name="telefon" type="tel" autocomplete="tel" required></label><button class="knopf">Abschicken</button></fieldset><button class="textknopf" type="button" data-zurueck>Eine Frage zurück</button></form></section>
+
+<section class="teil teil--platte" id="stimmen"><h2>Was Kunden sagen würden.</h2><div class="stimmen"><blockquote class="stimme">Drei Paletten nach Lyon, freitags angefragt, montags im Regal. Den Preisrahmen hatte ich schon, bevor ich telefoniert habe.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Einkauf, Maschinenbau</footer></blockquote><blockquote class="stimme">Früher habe ich zweimal am Tag angerufen, wo der Container steckt. Jetzt schaue ich nach und lasse es.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Logistikleitung, Möbelimport</footer></blockquote><blockquote class="stimme">Ein Ersatzteil musste nach New York. Die Disposition hat uns Luftfracht empfohlen und beim Rest zur See geraten.<footer>Beispiel, noch keine echte Bewertung. Gedacht für: Service, Medizintechnik</footer></blockquote></div>
+ <div class="schalter"><button type="button" data-stimme="-1">Zurück</button><button type="button" data-stimme="1">Weiter</button></div>
+</section>
+</main>
+<footer class="fuss"><div class="fuss__oben"><p class="fuss__satz">Eine Kiste.<br>Ein Ansprechpartner.</p>
+<div><h3>Disposition</h3><address>Lademeter Spedition<br>Hafenstraße 136, Dortmund<br><a href="tel:+4923100000">0231 / 000 00</a><br>Beispielnummer</address></div>
+<div><h3>Bewertungen</h3><p>Google und Trustpilot: noch keine Bewertungen, weil dieser Betrieb erfunden ist.</p><a href="#stimmen">Beispielstimmen lesen</a></div>
+<div><h3>Kanäle</h3><p>LinkedIn, Instagram, YouTube: @lademeter<br>In der Demo nicht verlinkt.</p></div></div>
+<div class="fuss__unten"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="minimal/">Ruhige Fassung</a><span>Fiktive Demo-Spedition</span></div></footer>
+<script type="module" src="assets/kiste.js?v=1"></script>
+</body>
+</html>
