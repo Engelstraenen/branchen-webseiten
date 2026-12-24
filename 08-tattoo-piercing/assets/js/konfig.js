@@ -8,12 +8,19 @@ const z = { art: 'tattoo', tattoo: D.tattoo.stellen[0], piercing: D.piercing.ste
 const mass = { h: 1, x: .5, y: .5 };
 const SEITE = { koerper: 16 / 9, ohr: 2 / 3 };
 
+/* Fuer den Zoom die volle Vorlage (3584 px) nachladen, erst wenn sie gebraucht wird */
+let geholt = false;
+function scharf() {
+  if (geholt) return; geholt = true; const alt = koerper.querySelector('img'), neu = new Image(); neu.src = alt.dataset.nah;
+  neu.decode().then(() => { const q = koerper.querySelector('source'); if (q) q.remove(); alt.src = neu.src; }).catch(() => { geholt = false; });
+}
+
 /* Kamera: die Welt ist so hoch wie die Bühne, verschoben auf den Zielpunkt */
 function kamera() {
   const B = buehne.clientWidth, H = buehne.clientHeight, schmal = B < 700, t = z.art === 'tattoo';
   const welt = t ? koerper : ohr, s = z[z.art], seite = SEITE[t ? 'koerper' : 'ohr'];
   let zoom = t ? (z.nah ? Math.min(3.4, .62 / (z.cm * D.tattoo.cm)) : 1) : (z.nah ? 1.7 : 1);
-  zoom = Math.max(1, zoom);
+  zoom = Math.max(1, zoom); if (t && zoom > 1.2) scharf();
   const b = H * seite, zx = z.nah ? s.x : (t ? (s.x < .5 ? .285 : .715) : .5), zy = z.nah ? s.y : .5;
   const mitte = schmal ? B / 2 : B * .48;
   const ty = Math.min(0, Math.max(H - H * zoom, H / 2 - zy * H * zoom));

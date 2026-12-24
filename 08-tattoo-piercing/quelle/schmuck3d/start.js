@@ -241,7 +241,8 @@ export async function start(sektion) {
 
   const r0 = sektion.getBoundingClientRect(); kreis = clamp((innerHeight * .3 - r0.top) / (innerHeight * .85), 0, 1); zielK = k = clamp(clamp(-r0.top / Math.max(1, r0.height - innerHeight), 0, 1) * T() / (T() - .8), 0, 1) * 5.5;
   foto.append(leinwand); messen();
-  if (renderer.compileAsync) await Promise.all([renderer.compileAsync(szene, kamera), renderer.compileAsync(vorn, kamera)]);
+  // Die Lade wird ins Zwischenziel A gezeichnet, der Ring auf den Schirm: jeweils die passende Shaderfassung vorwaermen
+  renderer.setRenderTarget(A); const w1 = renderer.compileAsync(szene, kamera); renderer.setRenderTarget(null); await Promise.all([w1, renderer.compileAsync(vorn, kamera)]);
   // Jede Szene einmal unsichtbar zeichnen, damit beim Scrollen nichts mehr nachgeladen wird
     for (const x of [.5, 1.25, 1.7, 3.6, 4.6, 5.05]) { k = x; raumNeu = true; male(); await atem(); }
   k = zielK; raumNeu = true; bereit = true; male(); sektion.classList.add('raum-da'); los();
