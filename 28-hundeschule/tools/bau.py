@@ -1,7 +1,7 @@
 """Baut index.html und das-viertel/index.html. Bilder erscheinen erst, wenn assets/img/<ID>.webp existiert (Handy: <ID>-m.webp)."""
 from pathlib import Path
 W = Path(__file__).resolve().parent.parent
-V = '4'
+V = '5'
 
 def bild(id, alt, tief='', eilig=False):
     if not (W/f'assets/img/{id}.webp').exists(): return '<div class="bild"></div>'
@@ -29,7 +29,7 @@ def fuss(h='', viertel='das-viertel/'):
 <div><h2>Seiten</h2><a href="{h}#kurse">Kurse</a><a href="{viertel}">Das Viertel</a><a href="{h}#buchen">Anfrage</a></div>
 <div><h2>Bewertungen</h2><p>Google und ProvenExpert: noch keine, weil es den Betrieb nicht gibt.</p><a href="{h}#stimmen">Beispielstimmen lesen</a></div>
 <div><h2>Kanäle</h2><p>Instagram, TikTok, YouTube und Facebook: @leinenlos.linden<br>In der Demo nicht verlinkt.</p></div>
-<div class="recht"><a href="{h or './'}rechtliches/">Impressum und Datenschutz</a></div></footer></body></html>'''
+<div class="recht"><a href="{h or './'}rechtliches/">Impressum und Datenschutz</a><a href="{h or './'}minimal/">Ruhige Fassung</a></div></footer></body></html>'''
 
 def szene(id, bilder, seite, titel, text, extra='', dunkel=''):
     return f'<section class="szene" id="{id}">{bilder}<div class="wort {seite} {dunkel}"><h2>{titel}</h2><p>{text}</p>{extra}</div></section>'

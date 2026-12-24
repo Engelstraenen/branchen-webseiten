@@ -127,7 +127,7 @@ form textarea{min-height:120px;resize:vertical}
 .fuss h2{font-size:1.0625rem;font-weight:700;letter-spacing:0;line-height:1.4;color:var(--weiss);margin-bottom:8px}
 .fuss p{max-width:24rem}
 .fuss a:not(.marke){display:block;width:fit-content;line-height:44px}
-.fuss .recht{grid-column:1/-1;border-top:1px solid rgb(220 223 221/.25);padding-top:14px}
+.fuss .recht{grid-column:1/-1;border-top:1px solid rgb(220 223 221/.25);padding-top:14px;display:flex;flex-wrap:wrap;gap:0 32px}
 .recht-text{padding:clamp(120px,18vh,190px) var(--rand) clamp(70px,9vw,140px);max-width:calc(46rem + 2*var(--rand))}
 .recht-text h1{font-size:clamp(2.1rem,5vw,4rem);line-height:1.02;letter-spacing:-.035em;font-weight:750}
 .recht-text h2{font-size:1.5rem;margin:44px 0 10px}
