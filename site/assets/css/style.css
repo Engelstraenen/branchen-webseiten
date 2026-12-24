@@ -169,3 +169,4 @@ table{width:100%;border-collapse:collapse}caption{text-align:left;padding-bottom
 .raum .kap-innen>div:first-child :is(h2,p,a){text-shadow:0 0 2px rgba(14,22,40,.35),0 2px 22px rgba(14,22,40,.6)}
 @media(max-width:900px) and (orientation:portrait){.raum #suite .kap-innen::before{background:linear-gradient(180deg,transparent,rgba(14,22,40,.16) 18%,rgba(14,22,40,.34) 36%,rgba(14,22,40,.20) 56%,transparent 80%)}}
 @media(max-height:500px){.raum #suite .kap-innen::before{background:linear-gradient(78deg,rgba(14,22,40,.5),rgba(14,22,40,.16) 34%,transparent 56%)}}
+@media(min-width:901px){body[data-kap=suite] .lauf [aria-current] span{opacity:0}}

@@ -139,8 +139,8 @@
   /* Meer: Monat wählen, die Buchung springt mit */
   const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const stab = $$('.saeulen i'), zeigeMonat = m => { stab.forEach((s, i) => s.classList.toggle('an', i === m)); $('.grad').textContent = I.meer[m].toLocaleString('de-DE', { minimumFractionDigits: 1 }) + ' °C'; $('#monat-aus').textContent = MON[m]; $('#monat').setAttribute('aria-valuetext', `${MON[m]}, ${I.meer[m]} Grad`); };
-  $('#monat').oninput = e => { wahl.monat = e.target.value - 1; zeigeMonat(wahl.monat); melden(); }; zeigeMonat(5);
-  new IntersectionObserver((e, o) => e[0].isIntersecting && ($('.saeulen').style.setProperty('--auf', 1), o.disconnect())).observe($('.saeulen'));
+  if ($('#monat')) { $('#monat').oninput = e => { wahl.monat = e.target.value - 1; zeigeMonat(wahl.monat); melden(); }; zeigeMonat(5);
+  new IntersectionObserver((e, o) => e[0].isIntersecting && ($('.saeulen').style.setProperty('--auf', 1), o.disconnect())).observe($('.saeulen')); }
 
   /* Sprünge: in die Mitte des Kapitels, wo der Text steht */
   const menue = $('.menue');
