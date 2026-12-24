@@ -220,17 +220,20 @@ export function starte(o) {
     const fov = m(A.fov, Bk.fov);
     if (Math.abs(kamera.fov - fov) > 1e-4) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
     const a = m(A.sicht, Bk.sicht) * D, cx = mix(a, WOCHE - a, T);
-    kamera.position.set(cx + m(A.pos[0], Bk.pos[0]), m(A.pos[1], Bk.pos[1]), m(A.pos[2], Bk.pos[2]));
+    kamera.position.set(cx + m(A.pos[0], Bk.pos[0]), m(A.pos[1], Bk.pos[1]) * (1 - 0.5 * tauch), m(A.pos[2], Bk.pos[2]) * (1 - 0.3 * tauch));
     blick.set(cx + m(A.ziel[0], Bk.ziel[0]), m(A.ziel[1], Bk.ziel[1]), m(A.ziel[2], Bk.ziel[2]));
     kamera.lookAt(blick);
     sonne.position.set(cx - 8, 10, -5); sonne.target.position.set(cx, 0, 0.5);
   };
 
   /* ---------- Zustand ---------- */
-  let ziel = 0, T = 0, sichtbar = false, auf = ruhig ? 1 : 0, gestartet = false, vorher = performance.now(), hover = -1, fokus = -1;
+  // Nachlauf: letzte Strecke der Bahn, in der das nächste Kapitel über die Bühne steigt und die Kamera abtaucht
+  const NACH = +bahn.dataset.nachlauf || 0, wegVon = (r) => r.height - innerHeight * (1 + NACH);
+  let tauch = 0, ziel = 0, T = 0, sichtbar = false, auf = ruhig ? 1 : 0, gestartet = false, vorher = performance.now(), hover = -1, fokus = -1;
   const lies = () => {
-    const r = bahn.getBoundingClientRect(), weg = r.height - innerHeight;
+    const r = bahn.getBoundingClientRect(), weg = wegVon(r);
     ziel = weg > 0 ? klemme(-r.top / weg) : 0;
+    tauch = NACH && !ruhig ? weich(klemme((-r.top - weg) / (innerHeight * NACH))) : 0;
     sichtbar = r.top < innerHeight + 60 && r.bottom > -60; if (sichtbar) gestartet = true;
     if (ruhig) ziel = Math.round(ziel * 6) / 6;
   };
@@ -338,7 +341,7 @@ export function starte(o) {
 
   return {
     zuTag(tag) {
-      const r = bahn.getBoundingClientRect(), weg = r.height - innerHeight, top = scrollY + r.top + (tag / 6) * weg + 2;
+      const r = bahn.getBoundingClientRect(), weg = wegVon(r), top = scrollY + r.top + (tag / 6) * weg + 2;
       scrollTo({ top, behavior: ruhig ? 'auto' : 'smooth' });
     },
   };

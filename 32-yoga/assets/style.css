@@ -329,3 +329,22 @@ p{margin:0 0 1em}
 @media (prefers-reduced-motion:reduce){
   .welle__leinwand,.welle-3d .stunde-info,.perlschild{transition:none}
 }
+
+/* Übergänge: das nächste Kapitel steigt als Welle über das vorige, die Atemlinie ist der Kamm (app.js setzt clip-path) */
+.strecke{position:relative}
+.strecke .hero{position:sticky;top:0;z-index:1}
+.kapitel--korrektur{z-index:2;max-width:none;padding-inline:max(var(--rand),calc((100vw - var(--max)) / 2 + var(--rand)));background:var(--bg)}
+.stile{position:relative;padding-top:0}
+.stil{position:sticky;top:0}
+.stil-weitere{position:relative;background:var(--bg)}
+.kante{position:absolute;left:0;top:0;width:100%;z-index:6;pointer-events:none;overflow:visible}
+.kante path{fill:none;stroke:var(--or);stroke-width:3;stroke-linecap:round}
+.welle-3d .stunden{padding-bottom:0}
+.welle-3d .stundenliste{margin:0 auto var(--s3)}
+.welle-3d .welle-bahn{height:430svh}
+.welle-3d .stile{margin-top:-100svh;z-index:5}
+@media (max-width:767px){
+  .kapitel--korrektur{padding-inline:0}
+  .welle-3d .welle-bahn{height:400svh}
+}
+@media (max-height:560px){.strecke .hero,.stil{position:relative}}

@@ -10,7 +10,8 @@
 <link rel="preload" as="image" imagesrcset="assets/img/hero-m.webp" media="(max-width: 767px)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="assets/img/hero-1440.webp 1440w, assets/img/hero-2560.webp 2560w" imagesizes="100vw" media="(min-width: 768px)" fetchpriority="high">
 <link rel="stylesheet" href="fonts.css?v=2">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -40,7 +41,7 @@
     <a href="#stimmen">Bewertungen</a>
     <a href="probestunde.html" class="menue__cta">Probestunde buchen</a>
   </nav>
-  <p class="menue__fuss">Lindenstraße 7 · Mo–Fr 6:45–21:30 · Sa/So 8:30–18:00</p>
+  <p class="menue__fuss">Lindenstraße 7 · Mo–Fr 6:30–22:15 · Sa/So 8:15–18:15</p>
 </div>
 
 <!-- Die Atemlinie: läuft durch die ganze Seite, atmet im 10-Sekunden-Takt -->
@@ -48,6 +49,7 @@
 
 <main id="inhalt">
 
+<div class="strecke">
 <!-- P1 + P2: Hero „Einatmen.“ -->
 <section class="hero" aria-labelledby="hero-titel" data-szene="hero">
   <div class="hero__bild">
@@ -70,7 +72,7 @@
 </section>
 
 <!-- P3: Korrektur -->
-<section class="kapitel kapitel--korrektur" data-wechsel aria-labelledby="k-titel" data-szene>
+<section class="kapitel kapitel--korrektur" data-kante aria-labelledby="k-titel" data-szene>
   <figure class="kapitel__bild kapitel__bild--breit">
     <picture>
       <source media="(max-width: 767px)" srcset="assets/img/korrektur-m.webp">
@@ -81,7 +83,7 @@
   <div class="kapitel__text">
     <p class="kicker">Ausatmen</p>
     <h2 id="k-titel">Zwei Hände auf den Schulterblättern. <em>Zehn Sekunden, dann sitzt der Hund.</em></h2>
-    <p>Wir begrenzen jede Stunde auf 14 Matten. Bei sieben Lehrerinnen und Lehrern heißt das: Jede und jeder bekommt pro Stunde mindestens einmal eine Korrektur, wenn sie oder er das möchte. Wer keine Berührung will, legt den Block quer neben die Matte. Dann korrigieren wir nur mit Worten.</p>
+    <p>Wir begrenzen jede Stunde auf 14 Matten. Bei uns heißt das: Jede und jeder bekommt pro Stunde mindestens einmal eine Korrektur, wenn sie oder er das möchte. Wer keine Berührung will, legt den Block quer neben die Matte. Dann korrigieren wir nur mit Worten.</p>
     <dl class="zahlen">
       <div><dt data-zahl="14">14</dt><dd>Matten pro Stunde, nie mehr</dd></div>
       <div><dt data-zahl="32">32</dt><dd>Stunden in der Woche</dd></div>
@@ -90,6 +92,8 @@
   </div>
 </section>
 
+</div>
+
 <!-- P4: Stundenplan als Welle (3D aus assets/welle3d.js, ohne WebGL bleibt die SVG-Welle) -->
 <section class="stunden" data-wechsel id="stunden" aria-labelledby="s-titel">
   <div class="stunden__kopf">
@@ -97,7 +101,11 @@
     <h2 id="s-titel">Wann passt es dir?</h2>
     <p>Jede Erhebung ist eine Stunde: je höher die Welle, desto fordernder. Scroll durch die Woche und tippe eine Perle an, dann siehst du, wer unterrichtet und wie viele der 14&nbsp;Matten noch frei sind.</p>
   </div>
-  <div class="welle-bahn" data-bahn>
+  <details class="stundenliste" data-stundenliste>
+    <summary>Alle Stunden als Liste</summary>
+    <div class="stundenliste__tage" data-liste></div>
+  </details>
+  <div class="welle-bahn" data-bahn data-nachlauf="1">
     <div class="welle-stage" data-stage>
       <div class="filter" role="group" aria-label="Stunden filtern" data-filter>
         <button type="button" aria-pressed="true" data-stil="alle">Alle</button>
@@ -123,16 +131,12 @@
       </div>
     </div>
   </div>
-  <details class="stundenliste" data-stundenliste>
-    <summary>Alle Stunden als Liste</summary>
-    <div class="stundenliste__tage" data-liste></div>
-  </details>
 </section>
 
 <!-- P5 + P6: Stile -->
-<section class="stile" data-wechsel id="stile" aria-labelledby="stile-titel">
+<section class="stile" id="stile" aria-labelledby="stile-titel">
   <h2 id="stile-titel" class="sr">Stile</h2>
-  <article class="stil stil--yin" data-szene>
+  <article class="stil stil--yin" data-szene data-kante>
     <figure class="stil__bild">
       <picture>
         <source media="(max-width: 767px)" srcset="assets/img/yin-m.webp">
@@ -147,7 +151,7 @@
       <a class="link-pfeil" href="stile.html#yin">Wie Yin wirkt</a>
     </div>
   </article>
-  <article class="stil stil--praenatal" data-szene>
+  <article class="stil stil--praenatal" data-szene data-kante>
     <figure class="stil__bild">
       <picture>
         <source media="(max-width: 767px)" srcset="assets/img/praenatal-m.webp">
@@ -162,12 +166,12 @@
       <a class="link-pfeil" href="stile.html#praenatal">Ablauf und Voraussetzungen</a>
     </div>
   </article>
-  <ul class="stil-raster" aria-label="Weitere Stile">
+  <div class="stil-weitere" data-kante><ul class="stil-raster" aria-label="Weitere Stile">
     <li><a href="stile.html#hatha"><b>Hatha</b><span>ruhig, ausgerichtet, ideal zum Anfangen</span></a></li>
     <li><a href="stile.html#vinyasa"><b>Vinyasa</b><span>fließend, Bewegung im Takt des Atems</span></a></li>
-    <li><a href="stile.html#power"><b>Power</b><span>Kraft und Schweiß, 75 Minuten</span></a></li>
+    <li><a href="stile.html#power"><b>Power</b><span>Kraft und Schweiß, 45 bis 75 Minuten</span></a></li>
     <li><a href="stile.html#einsteiger"><b>Einsteigerkurs</b><span>8 Wochen, feste Gruppe, § 20 zertifiziert</span></a></li>
-  </ul>
+  </ul></div>
 </section>
 
 <!-- P7: Preise + Krankenkasse -->
@@ -257,7 +261,7 @@
   </div>
 </footer>
 
-<script>window.MS_V=6;window.MS_FILME={hero:{d:"assets/film/hero-d",m:"assets/film/hero-m"},korrektur:{d:"assets/film/korrektur-d",m:"assets/film/korrektur-m"}};</script>
-<script src="assets/app.js?v=6" defer></script>
+<script>window.MS_V=7;window.MS_FILME={hero:{d:"assets/film/hero-d",m:"assets/film/hero-m"},korrektur:{d:"assets/film/korrektur-d",m:"assets/film/korrektur-m"}};</script>
+<script src="assets/app.js?v=7" defer></script>
 </body>
 </html>

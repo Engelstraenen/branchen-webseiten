@@ -81,6 +81,35 @@
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(baueLinie, 200); });
   new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(baueLinie, 200); }).observe(document.body);
 
+  /* Übergänge: Oberkante der Kapitel als Welle, flacht ab, sobald das Kapitel oben ankommt */
+  const NS = 'http://www.w3.org/2000/svg';
+  const kanten = $$('[data-kante]').map((el, n) => {
+    const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    s.setAttribute('class', 'kante'); s.setAttribute('aria-hidden', 'true'); s.append(p); el.append(s);
+    return { el, p, n, zu: false, verdeckt: false };
+  });
+  const davor = { 0: $('.hero__film'), 2: $('.stil--yin video') };
+  const welleKanten = () => {
+    const h = innerHeight, w = document.documentElement.clientWidth;
+    kanten.forEach(k => {
+      const top = k.el.getBoundingClientRect().top, zu = top <= 1, film = davor[k.n];
+      if (film && zu !== k.verdeckt) { k.verdeckt = zu; if (zu) film.pause(); else if (film.src) film.play().catch(() => {}); }
+      if (top > h * 1.2) return;
+      if (zu) { if (!k.zu) { k.zu = true; k.el.style.clipPath = ''; k.p.setAttribute('d', ''); } return; }
+      k.zu = false;
+      const rest = Math.min(1, top / h), zug = rest * 2.6 + k.n * 1.7;
+      const A = Math.min(150, h * 0.17) * Math.sin(Math.PI * Math.min(1, 0.12 + rest * 0.7)) * Math.min(1, rest * 6);
+      let d = '';
+      for (let i = 0; i <= 28; i++) {
+        const u = i / 28, y = A * (0.5 + 0.34 * Math.sin(u * 5.2 + zug) + 0.16 * Math.sin(u * 9.4 - zug * 1.3));
+        d += `${i ? 'L' : 'M'}${(u * w).toFixed(1)} ${y.toFixed(1)}`;
+      }
+      k.p.setAttribute('d', d);
+      k.el.style.clipPath = `path('${d}L${w} 9999L0 9999Z')`;
+    });
+  };
+  addEventListener('scroll', welleKanten, { passive: true }); addEventListener('resize', welleKanten); welleKanten();
+
   /* Szenen einblenden */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('sichtbar'); io.unobserve(e.target); } }), { threshold: 0.25 });
   $$('[data-szene]').forEach(s => io.observe(s));
