@@ -1,6 +1,6 @@
 /* Ruhige Fassung: gleiche Farben, Schriften und Glas-Knöpfe, dafür Weißraum, ein festes Raster und keine Bewegung beim Scrollen. */
 .mini{--bg:#fafbfb;--stein:#e3e6e7;--luft:clamp(84px,11vw,184px);background:var(--bg)}
-.mini h1,.mini h2{letter-spacing:-.024em}.mini h2{font-size:clamp(2.1rem,1.5rem + 2.2vw,3.7rem)}
+.mini h1,.mini h2{letter-spacing:-.042em}.mini h2{font-size:clamp(2.1rem,1.5rem + 2.2vw,3.7rem)}
 .mini .kopf.weg .marke{opacity:0}
 
 /* Startbild sitzt mit denselben Maßen wie der Auftakt der 3D-Fassung (.schicht, .auftakt in prisma.css) */
@@ -18,7 +18,7 @@
 .mini .buchung{border:1px solid var(--stein)}
 
 /* Unterseiten */
-.mini .ablauf ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:40px clamp(24px,3vw,56px);margin-top:clamp(36px,4vw,64px)}.mini .ablauf li{display:block;border-top:1px solid var(--stein-tief);padding:18px 0 0}.mini .ablauf li>b{display:block;margin-bottom:22px;font:300 2rem/1.1 "Newsreader",Georgia,serif;letter-spacing:-.02em}.mini .ablauf h3+p{margin-top:8px}.mini .ablauf .dauer{display:none}
+.mini .ablauf ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:40px clamp(24px,3vw,56px);margin-top:clamp(36px,4vw,64px)}.mini .ablauf li{display:block;border-top:1px solid var(--stein-tief);padding:18px 0 0}.mini .ablauf li>b{display:block;margin-bottom:22px;font:400 2rem/1.1 "Mona Titel","Mona Sans",sans-serif;letter-spacing:-.022em}.mini .ablauf h3+p{margin-top:8px}.mini .ablauf .dauer{display:none}
 .mini .kosten h3,.mini .kosten div+div h3{border-top:1px solid var(--stein-tief)}
 .mini .fragen{display:grid;grid-template-columns:5fr 7fr;gap:0 clamp(32px,5vw,96px)}.mini .fragen h2{grid-row:1/span 9}.mini .fragen details{grid-column:2}.mini .weiter{background:none;border-top:1px solid var(--stein)}
 .mini .fuss{background:var(--stein)}

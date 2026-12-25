@@ -4,7 +4,7 @@ import html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "15"
+V = "17"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 
@@ -86,7 +86,7 @@ def schreibe(datei, titel, besch, inhalt, start, mini=False):
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{titel}</title><meta name="description" content="{besch}"><meta name="theme-color" content="#f3f4f4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6272'/%3E%3Cpath d='M12 25V7h5.500a5.500 5.500 0 0 1 0 11H12' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/newsreader-display.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>{pre}
+<link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>{pre}
 <link rel="stylesheet" href="assets/css/prisma.css?v={V}">{MINI_CSS if mini else ""}<script type="application/ld+json">{ld}</script></head>
 <body class="{'mini ' if mini else ''}{'vorlaeufig' if (IMG / '_STELLVERTRETER').exists() else ''}"><a class="sprung" href="#inhalt">Zum Inhalt</a>
 <header class="kopf">{MARKE}<nav class="glas pille" aria-label="Hauptmenü">{nav}</nav><button class="glas burger" aria-expanded="false" aria-controls="menue" aria-label="Menü"><div><span></span><span></span></div></button></header>
