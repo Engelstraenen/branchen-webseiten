@@ -65,7 +65,7 @@ h1{font-size:clamp(3rem,1.68rem + 5.8vw,7.4rem)}h2{font-size:clamp(2.35rem,1.55r
 .ergebnis dl{margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:9px 18px}.ergebnis dd{font-variant-numeric:tabular-nums;font-weight:600}.klein{font-size:1rem;color:var(--leise)}.ergebnis .klein{margin-top:22px;color:#41525a}
 
 /* Leistungen als Register */
-.register{padding:0 var(--rand) clamp(88px,11vw,180px)}.register h2{max-width:13em;margin-bottom:clamp(32px,4vw,64px)}
+.register{padding:clamp(88px,11vw,180px) var(--rand) 0}.titel.schlicht+.register{padding-block:0 clamp(88px,11vw,180px)}.register h2{max-width:13em;margin-bottom:clamp(32px,4vw,64px)}
 .register li{border-top:1px solid var(--stein-tief)}.register li:last-child{border-bottom:1px solid var(--stein-tief)}
 .register a{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.8fr);gap:28px;align-items:baseline;padding:22px 0;text-decoration:none;transition:padding .5s var(--kurve),background .3s}.register b{font-size:clamp(1.7rem,1.2rem + 1.25vw,2.6rem);letter-spacing:-.02em;line-height:1.12}.register em{font-style:normal;color:var(--akzent-tief);font-weight:550}
 @media(hover:hover){.register a:hover{padding-left:26px;background:#fff}}
@@ -75,7 +75,7 @@ h1{font-size:clamp(3rem,1.68rem + 5.8vw,7.4rem)}h2{font-size:clamp(2.35rem,1.55r
 .bild .text{position:relative;margin-left:var(--rand);width:min(36vw,560px);padding:90px 0}.bild .text h2{margin:12px 0 20px}.bild .text .knopf{margin-top:28px}
 .bild .text.karte{padding:clamp(24px,2.6vw,48px)}.bild .notfall{position:absolute;right:var(--rand);top:112px}.kreuz{width:24px;height:24px;flex:none;color:var(--akzent-tief)}
 .bild.hoch .text{width:min(40vw,560px)}
-.zeichen{padding:clamp(88px,11vw,180px) var(--rand);display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(36px,7vw,130px);background:var(--hauch)}.zeichen ol{counter-reset:z}.zeichen li{padding:20px 0;border-top:1px solid #a9c3c9;display:grid;grid-template-columns:5.5em 1fr;gap:18px}.zeichen li b{font-weight:600;color:var(--akzent-tief)}.zeichen .zeile{margin-top:22px}
+.zeichen{padding:clamp(88px,11vw,180px) var(--rand);display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(36px,7vw,130px);background:var(--hauch)}.zeichen ol{counter-reset:z}.zeichen li{padding:20px 0;border-top:1px solid #a9c3c9;display:grid;grid-template-columns:7em 1fr;gap:18px}.zeichen li b{font-weight:600;color:var(--akzent-tief)}.zeichen .zeile{margin-top:22px}
 
 /* Termin */
 .termin{padding:clamp(80px,10vw,170px) var(--rand);display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(32px,6vw,110px);align-items:start}.termin-kopf{position:sticky;top:120px}.termin-kopf p{margin-top:20px;max-width:26em}

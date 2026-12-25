@@ -4,7 +4,7 @@ import html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "14"
+V = "15"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 
@@ -125,10 +125,10 @@ rechner = f'''<section class="rechner" id="kosten"><div><div class="rechner-kopf
 <fieldset class="feld" id="tarif-feld" hidden><legend>Ihr Tarif erstattet Zahnersatz zu</legend><div class="wahl">{radio("tarif", [(60, "60 %"), (75, "75 %"), (90, "90 %")])}</div></fieldset></div>
 <div class="ergebnis" aria-live="polite"><p>Bleibt voraussichtlich bei Ihnen</p><output>0 €</output><div class="balken" aria-hidden="true"><i></i><i></i></div><dl><dt>Beispielpreis gesamt</dt><dd id="r-gesamt"></dd><dt id="r-traeger"></dt><dd id="r-anteil"></dd></dl><p class="klein">Beispielrechnung mit erfundenen Praxispreisen, bei verblendeten Kronen ohne den Zuschlag für sichtbare Zähne. Verbindlich ist der Heil- und Kostenplan. <a href="https://www.g-ba.de/richtlinien/27/" rel="noopener">Festzuschuss-Richtlinie des G-BA</a></p></div></section>'''
 start = f'''<section class="reise" aria-label="Vom Schmelz bis zur Wurzel"><div class="buehne">{schichten}<div class="auftakt"><h1>Klar bis<br>zur Wurzel.</h1><p>Zahnarztpraxis in der Kölner Südstadt. Sie wissen vor jeder Behandlung, was wir tun, wie lange es dauert und was es kostet.</p>{knopf("termin.html", "Termin buchen")}</div>{karten}</div>{"".join(f'<span class="anker" id="{i}"></span>' for i, *_ in ST)}</section>
-{rechner}
-<section class="register" id="leistungen"><h2>Zehn Behandlungen und wer sie bezahlt</h2><ul>{reg()}</ul></section>
 <section class="bild" id="praxis">{pic("p7", "Zahnarzt und Assistentin behandeln eine Patientin")}<div class="text"><p class="vorsatz">Zwei Zahnärzte, sechs Assistentinnen, drei Zimmer</p><h2>In guten Händen.</h2><p>Sie sehen Röntgenbild und Kamerabild auf dem Monitor neben dem Stuhl. Erst danach reden wir über die Behandlung.</p>{knopf("praxis.html", "Praxis ansehen")}</div></section>
 <section class="zeichen" id="angst"><div><h2>Hand hoch heißt Stopp.</h2><a class="zeile" href="angst.html">Was bei Zahnarztangst hilft</a></div><ol><li><b>Vorher</b><span>Der erste Termin ist ein Gespräch, in einem Raum ohne Behandlungsstuhl.</span></li><li><b>Dabei</b><span>Sie heben die Hand, wir hören auf. Weiter geht es erst, wenn Sie nicken.</span></li><li><b>Auf Wunsch</b><span>Lachgas oder Dämmerschlaf mit Anästhesist. Die Preise stehen auf der Seite.</span></li></ol></section>
+<section class="register" id="leistungen"><h2>Zehn Behandlungen und wer sie bezahlt</h2><ul>{reg()}</ul></section>
+{rechner}
 <section class="bild pur" aria-label="Termin auf dem Handy">{pic("p8", "Hand hält ein Handy mit der Webseite der Praxis Prisma")}</section>
 <section class="termin" id="termin"><div class="termin-kopf"><h2>Termin online, auch nachts um drei.</h2><p>Vier Schritte. Wenn Sie wissen, welcher Zahn sich meldet, tippen Sie ihn an, dann planen wir gleich genug Zeit ein.</p></div>{buchung()}</section>
 <section class="bild hoch" id="jobs">{pic("p9", "Lächelnde Zahnmedizinische Fachangestellte im weißen Kasack")}<a class="glas knopf notfall" href="notfall.html">{KREUZ}Notfall</a><div class="text karte"><p class="vorsatz">Und Auszubildende ab August 2027</p><h2>ZFA gesucht</h2><p>Vier-Tage-Woche mit 36 Stunden, der Dienstplan steht sechs Wochen im Voraus. Bewerben geht ohne Lebenslauf.</p>{knopf("jobs.html", "Jetzt bewerben")}</div></section>
