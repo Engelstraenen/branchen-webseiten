@@ -23,7 +23,7 @@ Nur Stellung von Vasen oder Instrumenten geändert: `teile,waende,block,platte_l
 Fertige Bilder aus demselben Raum (braucht die Dateien aus „Modell“ oben im Arbeitsordner):
 
     python modell/innen.py <arbeit> .035     (zusätzlicher Querschnitt für „fuellungen“)
-    python modell/seiten_form.py <arbeit>/s <motiv>     (zahnersatz, aligner, implantate, fuellungen, wurzelbehandlung, kinder, notfall, bleaching, prophylaxe; prophylaxe braucht aligner)
+    python modell/seiten_form.py <arbeit>/s <motiv>     (zahnersatz, aligner, implantate, fuellungen, wurzelbehandlung, kinder, notfall, bleaching, prophylaxe)
     GPU=1 Blender -b -P modell/seiten.py -- <arbeit> <motiv> breit 1920 40     (Handy: hoch 1000 40, kurze Handybildschirme bis 780 px Höhe: flach 1000 40)
     python modell/seiten_bild.py <arbeit>/s/<motiv>-breit.npy ../assets/3d/u-<motiv>.webp 1920     (Handy: -hoch → u-<motiv>-m.webp, -flach → u-<motiv>-f.webp, je 1000)
 

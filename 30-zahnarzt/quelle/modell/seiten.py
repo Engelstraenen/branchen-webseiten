@@ -18,10 +18,10 @@ def material(name, rau, sss=0, radius=(1, .72, .5), skala=.06, metall=0, spec=.5
 def relief(m, skala, staerke, weite=.004, streck=(1, 1, 1)):
     t = m.node_tree; k = t.nodes.new('ShaderNodeTexCoord'); mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = [s * skala for s in streck]; n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = 4
     b = t.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = staerke; b.inputs['Distance'].default_value = weite; t.links.new(k.outputs['Object'], mp.inputs[0]); t.links.new(mp.outputs[0], n.inputs[0]); t.links.new(n.outputs[0], b.inputs['Height']); t.links.new(b.outputs[0], t.nodes['Principled BSDF'].inputs['Normal']); return m
-def klar(name, rand_=False):
+def klar(name, rand_=False, ior=1.38):
     """Klarer Kunststoff, der ohne Luftschicht auf dem Zahn liegt: Blickstrahlen werden gebrochen und treffen gleich den Zahn, Licht und Schatten gehen hindurch, darum bleibt der Zahn hell."""
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; N = t.nodes.new; L = t.links.new; t.nodes.remove(t.nodes['Principled BSDF'])
-    g = N('ShaderNodeBsdfGlass'); g.inputs['Roughness'].default_value = .02; g.inputs['IOR'].default_value = 1.38; g.inputs['Color'].default_value = (.985, .993, .996, 1); l = N('ShaderNodeLightPath'); d = N('ShaderNodeBsdfTransparent'); d.inputs[0].default_value = (.985, .992, .995, 1); x = N('ShaderNodeMath'); x.operation = 'MAXIMUM'; L(l.outputs['Is Shadow Ray'], x.inputs[0]); L(l.outputs['Is Diffuse Ray'], x.inputs[1])
+    g = N('ShaderNodeBsdfGlass'); g.inputs['Roughness'].default_value = .02; g.inputs['IOR'].default_value = ior; g.inputs['Color'].default_value = (.985, .993, .996, 1); l = N('ShaderNodeLightPath'); d = N('ShaderNodeBsdfTransparent'); d.inputs[0].default_value = (.985, .992, .995, 1); x = N('ShaderNodeMath'); x.operation = 'MAXIMUM'; L(l.outputs['Is Shadow Ray'], x.inputs[0]); L(l.outputs['Is Diffuse Ray'], x.inputs[1])
     mm = N('ShaderNodeMixShader'); L(x.outputs[0], mm.inputs[0]); aussen_ = g
     if rand_:  # Folie (unter 1 mm): keine Brechung, sonst wirkt sie am Rand dick; dazu Glanzschicht, die am streifenden Rand zunimmt, und eine leicht milchige Schnittkante
         f = N('ShaderNodeLayerWeight'); f.inputs[0].default_value = .5; pw = N('ShaderNodeMath'); pw.operation = 'POWER'; L(f.outputs['Facing'], pw.inputs[0]); pw.inputs[1].default_value = 3; q = N('ShaderNodeMath'); q.operation = 'MULTIPLY_ADD'; L(pw.outputs[0], q.inputs[0]); q.inputs[1].default_value = .34; q.inputs[2].default_value = .06
@@ -66,11 +66,6 @@ def teil(name, st_, heben=0, kippen=(0, 0), um=(0, 0, 0), schnitt=None):
         bm.to_mesh(m); bm.free()
         if m.has_custom_normals: bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.mesh.customdata_custom_splitnormals_clear(); o.select_set(False)
     return o
-def stellen(namen, ort, hoch, quer):
-    """Instrument: Objektachse y zeigt nach hoch, x nach quer"""
-    y = P(*hoch).normalized(); x = P(*quer); x = (x - y * x.dot(y)).normalized(); M = Matrix((x, -x.cross(y), y)).transposed().to_4x4(); M.translation = P(*ort)
-    for o in namen: o.matrix_world = M
-
 TON = {'fuellungen': .90, 'kinder': .92, 'bleaching': 1.12, 'prophylaxe': .90, 'notfall': .92, 'wurzelbehandlung': .92}  # Belichtung: helle Nahaufnahmen etwas dunkler
 # Blick: Drehung, Höhe, Abstand, Ziel, Platz des Ziels im Bild (0..1 von links / von oben), Blende, Schärfepunkt vor dem Ziel
 if MOTIV == 'zahnersatz':
@@ -90,18 +85,19 @@ if MOTIV == 'wurzelbehandlung':
     teil('feile', fest('feile', (.66, .655, .64), .22, 1)); teil('stopp', fest('stopp', (.10, .30, .47), .5)); teil('griff', fest('griff', (.10, .30, .47), .38)); gruppe.rotation_euler[2] = math.radians(-6)
     BLICK = {'breit': (25, 9, 6.7, (0, 1.0, 0), .72, .54, .03, .2), 'hoch': (25, 9, 6.5, (0, .99, 0), .5, .52, .03, .2)}
 if MOTIV == 'kinder':
-    teil('zahn_k', NATUR); si = fest('siegel', (.945, .95, .94), .10, coat=.6); t_ = si.node_tree; at = t_.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'farbe'; t_.links.new(at.outputs['Fac'], t_.nodes['Principled BSDF'].inputs['Alpha']); teil('siegel', si); gruppe.rotation_euler[2] = math.radians(-24)
-    BLICK = {'breit': (14, 70, 3.5, (0, 1.62, 0), .73, .50, .03, .15), 'hoch': (14, 70, 4.0, (0, 1.62, 0), .5, .52, .035, .15)}
+    teil('rose_k', FLEISCH); teil('zahn_k', NATUR); si = fest('siegel', (.945, .95, .94), .10, coat=.6); t_ = si.node_tree; at = t_.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'farbe'; t_.links.new(at.outputs['Fac'], t_.nodes['Principled BSDF'].inputs['Alpha']); teil('siegel', si).visible_shadow = False; gruppe.rotation_euler[2] = math.radians(180); gruppe.location = P(.7, 0, 0); TEILE['block'].hide_render = TEILE['stahl'].hide_render = True
+    BLICK = {'breit': (-20, 56, 4.8, (.1, 1.60, 0), .67, .53, .035, .15), 'hoch': (-20, 56, 5.2, (.25, 1.60, 0), .5, .54, .035, .15)}
 if MOTIV == 'notfall':
-    o = teil('zahn_n', NATUR); o.rotation_euler[2] = math.radians(20); o.location = P(-.02, 0, .25); g = teil('glas', klar('glas')); m_ = teil('milch', fest('milch', (.95, .925, .87), .25, sss=.3, skala=.1)); g.location = m_.location = P(.62, TIEF, -2.05); TEILE['block'].hide_render = TEILE['stahl'].hide_render = True
-    BLICK = {'breit': (6, 21, 7.4, (0, .45, 0), .70, .60, .05, .2), 'hoch': (6, 21, 8.0, (0, .60, 0), .5, .58, .05, .2)}
+    rosa = klar('loesung', ior=1.33); t_ = rosa.node_tree; va = t_.nodes.new('ShaderNodeVolumeAbsorption'); va.inputs['Color'].default_value = (.95, 0, .10, 1); va.inputs['Density'].default_value = .20      # Nährlösung: klares Rosarot, auf 35 mm Weg bleiben rund 98/67/69 %
+    t_.links.new(va.outputs[0], next(n for n in t_.nodes if n.type == 'OUTPUT_MATERIAL').inputs['Volume'])
+    o = teil('zahn_n', NATUR); o.rotation_euler[2] = math.radians(7); o.location = P(0, 3.65 * .058, .40); b_ = teil('becher', klar('becher')); l_ = teil('loesung', rosa); teil('teller', KERAMIK); b_.location = l_.location = P(0, 2.23 * .058, 0); d_ = teil('deckel_n', fest('deckel_n', (.085, .27, .31), .42)); d_.location = P(1.40, 0, -2.10); TEILE['block'].hide_render = TEILE['stahl'].hide_render = True
+    BLICK = {'breit': (6, 17, 9.7, (0, 1.0, 0), .775, .53, .05, .5), 'hoch': (6, 17, 8.8, (.1, 1.05, 0), .5, .55, .05, .5)}
 if MOTIV == 'bleaching':
     teil('reihe', NATUR); teil('rose', FLEISCH); li = bpy.data.lights.new('fuell', 'AREA'); li.energy = 26; li.size = 3.2; lo = bpy.data.objects.new('fuell', li); sc.collection.objects.link(lo); lo.location = P(3.2, .9, 4.6); lo.rotation_euler = (P(0, 1.6, 0) - lo.location).to_track_quat('-Z', 'Y').to_euler(); gruppe.rotation_euler = (0, math.pi, math.radians(8)); gruppe.location = P(-.2, 3.1, .3)  # Oberkiefer: Zahnfleisch oben, Kanten unten
-    BLICK = {'breit': (40, -3, 5.3, (.0, 1.62, .1), .77, .53, .045, .25), 'hoch': (30, -3, 5.5, (-.05, 1.60, .1), .5, .52, .045, .25)}
+    BLICK = {'breit': (34, -3, 5.4, (.05, 1.62, .1), .76, .53, .045, .25), 'hoch': (30, -3, 5.5, (-.05, 1.60, .1), .5, .52, .045, .25)}
 if MOTIV == 'prophylaxe':
-    for k, n_ in ((-1, 'zahn_b'), (0, 'zahn_a'), (1, 'zahn_b'), (2, 'zahn_a')): o = teil(n_, NATUR); o.location.x = {-1: -2, 0: 0, 1: 0, 2: 2}[k] * 1.085 * .92 
-    teil('saum', FLEISCH); stellen((teil('kelch', fest('kelch', (.36, .47, .50), .6)), teil('winkelstueck', fest('winkel', (.62, .62, .61), .24, 1))), (.34, 1.13, .50), (.38, .10, .90), (1, .42, .25)); gruppe.location = P(-.4, 0, 0)
-    BLICK = {'breit': (-26, 13, 5.6, (-.05, 1.36, .3), .73, .52, .04, .15), 'hoch': (-26, 13, 5.9, (-.1, 1.30, .3), .5, .52, .04, .15)}
+    teil('zaehne_p', NATUR); teil('saum', FLEISCH); teil('kelch', fest('kelch', (.10, .27, .33), .5)); teil('winkelstueck', fest('winkel', (.62, .62, .61), .24, 1)); gruppe.location = P(.1, 0, 0)
+    BLICK = {'breit': (-24, 14, 5.4, (-.10, 1.36, .3), .70, .52, .04, .15), 'hoch': (-24, 14, 5.9, (-.1, 1.30, .3), .5, .52, .04, .15)}
 if ART == 'flach': b_ = BLICK['hoch']; BLICK['flach'] = b_[:2] + (b_[2] * .92,) + b_[3:5] + (.54,) + b_[6:]  # kurze Handybildschirme
 az, el, ab, ziel, sx, sy, blende, vor = BLICK[ART]; bx, by = BREITE, round(BREITE * {'breit': .625, 'hoch': 1.12, 'flach': .64}[ART])
 a, e = math.radians(az), math.radians(el); k = P(*ziel) + P(math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)) * ab; co.location = k; co.rotation_euler = (P(*ziel) - k).to_track_quat('-Z', 'Y').to_euler()
@@ -120,7 +116,7 @@ if ART == 'breit':  # Vasen und Pflanzen, die hinter dem Titeltext stünden, kom
         if o in (TEILE['gummi'], TEILE['olive']): # ein Blatt gehört zum zuletzt angelegten Stiel (Stiele beginnen im Vasenhals und stehen im Netz vor ihren Blättern)
             stiel = np.nonzero(zahl > 40)[0]; aus = aus[stiel[np.maximum(np.searchsorted(stiel, np.arange(len(zahl)), 'right') - 1, 0)]]
         bm = bmesh.new(); bm.from_mesh(m); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(aus[nr])[0]], context='VERTS'); bm.to_mesh(m); bm.free()
-sc.cycles.max_bounces = 10; sc.cycles.transmission_bounces = 10; sc.cycles.transparent_max_bounces = 8; sc.cycles.glossy_bounces = 5; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .02
+sc.cycles.max_bounces = 16 if MOTIV == 'notfall' else 10; sc.cycles.transmission_bounces = 16 if MOTIV == 'notfall' else 10; sc.cycles.transparent_max_bounces = 32 if MOTIV == 'notfall' else 8; sc.cycles.glossy_bounces = 5; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .02
 if os.environ.get('GPU'):
-    pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices(); [setattr(d_, 'use', True) for d_ in pr.devices]; sc.cycles.device = 'GPU'
+    pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'METAL'; pr.get_devices(); [setattr(d_, 'use', d_.type == 'METAL') for d_ in pr.devices]; sc.cycles.device = 'GPU'
 t0 = time.time(); rendern(f's/{MOTIV}-{ART}', PROBEN, bx, by); np.save(f'{A}/s/{MOTIV}-{ART}.npy', np.load(f'{A}/s/{MOTIV}-{ART}.npy') * TON.get(MOTIV, 1)); print('BILD', MOTIV, ART, round(time.time() - t0), 's', flush=True)

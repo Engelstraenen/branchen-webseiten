@@ -4,7 +4,7 @@ import html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "11"
+V = "14"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 
@@ -51,9 +51,9 @@ UBILD = {
     "aligner": ("Zwei Backenzähne, über den Kronen sitzt eine dünne, durchsichtige Schiene", "Schiene"),
     "bleaching": ("Obere Schneidezähne von vorn, ganz nah, darüber der Zahnfleischrand", "Zahnschmelz"),
     "fuellungen": ("Aufgeschnittene Zahnkrone mit einer Füllung aus mehreren Schichten Kunststoff", "Füllung in Schichten"),
-    "kinder": ("Kaufläche eines Backenzahns von oben, die Furchen sind weiß versiegelt", "Versiegelte Furchen"),
-    "notfall": ("Schneidezahn liegt auf einer Steinplatte, links die weiße Krone, rechts die gelbliche Wurzel, dahinter ein Glas Milch", "Links die Krone: nur hier anfassen"),
-    "prophylaxe": ("Backenzähne am Zahnfleischrand, daran ein Polierkelch aus Gummi", "Politur am Zahnfleischrand"),
+    "kinder": ("Backenzahn in der Zahnreihe von oben, die Furchen der Kaufläche sind weiß versiegelt", "Versiegelte Furchen"),
+    "notfall": ("Ausgeschlagener Schneidezahn liegt in der rosaroten Nährlösung einer offenen Zahnrettungsbox, links die weiße Krone, rechts die gelbliche Wurzel", "In der Zahnrettungsbox"),
+    "prophylaxe": ("Seitenzähne im Zahnfleisch, ein Polierkelch aus Gummi sitzt am Zahnfleischrand eines Backenzahns", "Politur am Zahnfleischrand"),
     "wurzelbehandlung": ("Aufgeschnittener Backenzahn: Der linke Wurzelkanal ist mit Guttapercha gefüllt, im rechten steckt eine Feile", "Links gefüllt, rechts mit der Feile"),
     "implantate": ("Aufgeschnittener Kieferknochen mit Titanimplantat, Aufbau im Zahnfleisch und Krone", "Implantat im Knochen"),
 }
@@ -159,7 +159,7 @@ for n, l in enumerate(L):
 <section class="weiter"><a class="zeile" href="{back}">Zurück zur Startseite, gleiche Stelle</a>{knopf(w["id"] + ".html", "Weiter: " + w["k"])}</section>''')
 seite("leistungen.html", "Leistungen und Kosten | Prisma Zahnärzte Köln", "Alle Behandlungen der Praxis mit Ablauf, Dauer und Kostenträger.", f'<section class="titel schlicht"><h1>Leistungen</h1><p>Jede Seite zeigt den Ablauf in Minuten, was die Kasse übernimmt und was Sie selbst zahlen.</p></section><section class="register"><ul>{reg()}</ul></section>')
 NOT = titelbild("notfall", "greifen")
-seite("notfall.html", "Notfall | Prisma Zahnärzte Köln", "Zahn ausgeschlagen, starke Schmerzen oder Schwellung: Was Sie jetzt tun und wo Sie anrufen.", f'''<section class="titel{NOT[0]}"><div><h1>Zahn ausgeschlagen? Nur an der Krone anfassen.</h1><p>Nicht abreiben, nicht desinfizieren. In eine Zahnrettungsbox legen oder in kalte H-Milch, dann sofort anrufen. Je schneller der Zahn versorgt wird, desto besser sind die Aussichten.</p><a class="glas knopf" href="{TEL_L}">{KREUZ}{TEL}</a></div>{NOT[1]}</section>
+seite("notfall.html", "Notfall | Prisma Zahnärzte Köln", "Zahn ausgeschlagen, starke Schmerzen oder Schwellung: Was Sie jetzt tun und wo Sie anrufen.", f'''<section class="titel{NOT[0]}"><div><h1 class="schmal">Zahn ausgeschlagen? Nur an der Krone anfassen.</h1><p>Nicht abreiben, nicht desinfizieren. In eine Zahnrettungsbox legen oder in kalte H-Milch, dann sofort anrufen. Je schneller der Zahn versorgt wird, desto besser sind die Aussichten.</p><a class="glas knopf" href="{TEL_L}">{KREUZ}{TEL}</a></div>{NOT[1]}</section>
 <section class="ablauf"><h2>Wie eilig ist es?</h2><ol><li><b>Sofort 112</b><div><h3>Atemnot, Schluckbeschwerden oder eine Schwellung bis zum Auge oder Hals</h3><p>Das kann lebensgefährlich werden. Nicht auf einen Zahnarzttermin warten.</p></div></li><li><b>Heute anrufen</b><div><h3>Starke Schmerzen, dicke Wange, abgebrochener Zahn</h3><p>Rufen Sie ab 8 Uhr an. Bruchstücke in Wasser oder Milch mitbringen, die Wange von außen kühlen.</p></div></li><li><b>Diese Woche</b><div><h3>Krone oder Füllung verloren, keine Schmerzen</h3><p>Krone aufheben und mitbringen, nicht selbst ankleben. Bis dahin auf der anderen Seite kauen.</p></div></li></ol></section>
 <section class="kosten"><h2>Außerhalb der Sprechzeiten</h2><div><h3>Zahnärztlicher Notdienst</h3><p>Den Notdienst in Köln vermittelt die Kassenzahnärztliche Vereinigung Nordrhein.</p><a class="zeile" href="https://www.kzvnr.de" rel="noopener">Zur KZV Nordrhein</a></div><div><h3>In der Praxis</h3><p>Montag bis Freitag ab 8 Uhr. Für Schmerzfälle halten wir jeden Tag Zeiten frei.</p><a class="zeile" href="termin.html?anliegen=notfall">Termin für heute anfragen</a></div></section>''')
 RAEUME = [("r1", "Empfang", "Ihre Karte lesen wir hier ein. Über Beschwerden sprechen wir erst im Zimmer, wo niemand mithört."), ("r2", "Wartezimmer", "Sechs Plätze. Wer lieber draußen wartet, bekommt eine SMS, wenn er dran ist."), ("r3", "Röntgen", "Digital, einzelne Zähne oder der ganze Kiefer. Das Bild ist nach Sekunden auf dem Monitor."), ("r4", "Aufbereitung", "Instrumente werden gereinigt, verpackt und im Dampfsterilisator bei 134 Grad behandelt.")]
