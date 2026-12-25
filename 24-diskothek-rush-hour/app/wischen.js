@@ -12,7 +12,7 @@
   const ZEICHEN = { undo: 'M9 5 4.500 9.500 9 14M5 9.500h9a5 5 0 0 1 0 10h-3', hoch: 'M6 14l6-6 6 6', play: 'M8 5v14l11-7z', pause: 'M8 5v14M16 5v14' };
   const ic = n => ZEICHEN[n] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ZEICHEN[n]}"/></svg>` : RH.ic(n);
   /* Gläser, die sich füllen: Umriss, Füllung, Füllhöhe voll und leer */
-  const GLAS = { shot: ['M28 22h44l-7 68H35z', 'M31 24h38l-6.400 63H37.400z', 24, 88], bier: ['M30 12h40l-4 78H34z', 'M32.500 15h35l-3.600 72H36.100z', 15, 88], sekt: ['M38 8h24l-3 44q-9 10-18 0zM50 57v31M37 90h26', 'M40.300 11h19.400l-2.700 40q-7 8-14 0z', 11, 56], long: ['M32 10h36l-4 82H36z', 'M34.500 13h31l-3.700 76H38.200z', 13, 89], cock: ['M18 18h64L50 56zM50 56v32M34 90h32', 'M25 21h50L50 52z', 21, 52] };
+  const GLAS = { shot: ['M28 22h44l-7 68H35z', 'M31 24h38l-6.400 63H37.400z', 24, 88], bier: ['M30 12h40l-4 78H34z', 'M32.500 15h35l-3.600 72H36.100z', 15, 88], sekt: ['M38 8h24l-3 44q-9 10-18 0zM50 57v31M37 90h26', 'M40.300 11h19.400l-2.700 40q-7 8-14 0z', 11, 56], long: ['M32 10h36l-4 82H36z', 'M34.500 13h31l-3.700 76H38.200z', 13, 89], lillet: ['M28 10h44l-3 26q-4 18-19 18T31 36zM50 54v34M34 90h32', 'M30.500 13h39l-2.700 23q-4 15-16.800 15T33.200 36z', 13, 51] };
   let nr = 0;
   const glas = art => { const g = GLAS[art], id = `wgl${++nr}`; return `<svg class="w-glas" viewBox="0 0 100 100" data-voll="${g[2]}" data-leer="${g[3]}" aria-hidden="true"><clipPath id="${id}"><rect x="0" width="100" height="100" y="${g[3]}"/></clipPath><path class="w-glas__f" d="${g[1]}" clip-path="url(#${id})"/><path class="w-glas__u" d="${g[0]}"/></svg>`; };
   const fuell = (svg, q) => svg.querySelector('rect').setAttribute('y', misch(+svg.dataset.leer, +svg.dataset.voll, klemm(q)).toFixed(2));

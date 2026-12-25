@@ -497,3 +497,12 @@ a.lf-way--wa:hover, a.lf-way--wa:focus-visible { background: #b80f18; }
 .appgate__btns { display: flex; flex-wrap: wrap; gap: 10px; position: relative; z-index: 1; }
 .appgate__btns .btn:not(.btn--red) { color: var(--bg); border-color: rgb(241 238 232 / .35); }
 .ev__m .ev__txt { font: 400 17px/1.45 var(--sans, inherit); max-width: 62ch; }
+
+/* Cuba Garden: Fläche ohne eigene Unterseite */
+.fp__a { position: relative; display: block; aspect-ratio: 12 / 5; overflow: hidden; color: #fff; background: var(--ink); isolation: isolate; }
+.fp__a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .42), transparent 26%, transparent 48%, rgb(0 0 0 / .85)); }
+.fp--garden img { object-position: 50% 34%; }
+.fp--garden { scroll-margin-top: 90px; }
+.fp__txt { max-width: 46ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.45; }
+@media (max-width: 1080px) { .fp__a { aspect-ratio: 16 / 9; } }
+@media (max-width: 640px) { .fp__a { aspect-ratio: 4 / 5; } }

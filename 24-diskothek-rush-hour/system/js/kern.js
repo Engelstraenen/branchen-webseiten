@@ -51,6 +51,8 @@ export const sys = {
   bei: f => { hoerer.add(f); return () => hoerer.delete(f); },
 };
 addEventListener('storage', e => { if (e.key === K || e.key === 'rh_book') hoerer.forEach(f => f()); });
+/* Alte Beispielpreise (mit Cocktail) durch die belegten ersetzen */
+if (alles().getraenke?.some(g => g.id === 'cocktail')) try { const { getraenke, gaben, ...rest } = alles(); localStorage.setItem(K, JSON.stringify(rest)); } catch { /* privates Fenster */ }
 /* Startwerte einmal ablegen, damit die App die Getränkepreise von Anfang an lesen kann */
 if (!alles().getraenke || !alles().stupse) try { localStorage.setItem(K, JSON.stringify({ getraenke: START.getraenke, stupse: START.stupse, ...alles() })); } catch { /* privates Fenster: läuft mit Startwerten */ }
 

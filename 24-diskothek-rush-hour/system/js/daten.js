@@ -34,21 +34,21 @@ export const STAT = {
 export const START = {
   getraenke: [
     { id: 'shot', t: 'Shot', eur: 2.5, fest: true, an: true },
-    { id: 'bier', t: 'Bier', eur: 4.5, bsp: true, an: true },
-    { id: 'sekt', t: 'Sekt', eur: 6, bsp: true, an: true },
-    { id: 'longdrink', t: 'Longdrink', eur: 8.5, bsp: true, an: true },
-    { id: 'cocktail', t: 'Cocktail', eur: 10, bsp: true, an: true },
+    { id: 'bier', t: 'Bier', eur: 3.5, q: 'Getränkekarte 2018', an: true },
+    { id: 'sekt', t: 'Prosecco', eur: 4.5, q: 'Getränkekarte 2018', an: true },
+    { id: 'lillet', t: 'Lillet Wildberry', eur: 6, q: 'Aktion vom 19.09.2026', an: true },
+    { id: 'longdrink', t: 'Longdrink', eur: 8, q: 'laut Gästen 2026', an: true },
   ],
   /* Pakete zum Nachkaufen, ein Stups am Tag ist immer frei */
   stupse: [{ id: 'p5', n: 5, eur: 1.99, an: true }, { id: 'p15', n: 15, eur: 4.99, an: true }, { id: 'p40', n: 40, eur: 9.99, an: true }],
   gaben: [
-    { id: 'g1', zeit: '01:12', von: 'Jonas', vonF: 'jonas', an: 'Mia', anF: 'mia', t: 'Longdrink', eur: 8.5, st: 'offen', ort: 'Treffpunkt Bar Arena, 01:30' },
+    { id: 'g1', zeit: '01:12', von: 'Jonas', vonF: 'jonas', an: 'Mia', anF: 'mia', t: 'Longdrink', eur: 8, st: 'offen', ort: 'Treffpunkt Bar Arena, 01:30' },
     { id: 'g2', zeit: '01:04', von: 'Tim', vonF: 'tim', an: 'Sara', anF: 'sara', t: 'Shot', eur: 2.5, st: 'offen', ort: 'holt allein ab' },
-    { id: 'g3', zeit: '00:58', von: 'Lea', vonF: 'lea', an: 'Ben', anF: 'ben', t: 'Cocktail', eur: 10, st: 'abgeholt', ort: 'Bar Velvet, 01:06' },
-    { id: 'g4', zeit: '00:41', von: 'Noah', vonF: 'noah', an: 'Emma', anF: 'emma', t: 'Bier', eur: 4.5, st: 'abgeholt', ort: 'Bar Arena, 00:49' },
-    { id: 'g5', zeit: '00:35', von: 'Ben', vonF: 'ben', an: 'Nina', anF: 'nina', t: 'Sekt', eur: 6, st: 'zurueck', ort: 'Nina hat abgelehnt' },
+    { id: 'g3', zeit: '00:58', von: 'Lea', vonF: 'lea', an: 'Ben', anF: 'ben', t: 'Lillet Wildberry', eur: 6, st: 'abgeholt', ort: 'Bar Velvet, 01:06' },
+    { id: 'g4', zeit: '00:41', von: 'Noah', vonF: 'noah', an: 'Emma', anF: 'emma', t: 'Bier', eur: 3.5, st: 'abgeholt', ort: 'Bar Arena, 00:49' },
+    { id: 'g5', zeit: '00:35', von: 'Ben', vonF: 'ben', an: 'Nina', anF: 'nina', t: 'Prosecco', eur: 4.5, st: 'zurueck', ort: 'Nina hat abgelehnt' },
     { id: 'g6', zeit: '00:22', von: 'Emma', vonF: 'emma', an: 'Jonas', anF: 'jonas', t: 'Shot', eur: 2.5, st: 'abgeholt', ort: 'Bar Latino, 00:30' },
-    { id: 'g7', zeit: '26.11.', von: 'Nina', vonF: 'nina', an: 'Lea', anF: 'lea', t: 'Longdrink', eur: 8.5, st: 'zurueck', ort: '30 Tage nicht abgeholt' },
+    { id: 'g7', zeit: '26.11.', von: 'Nina', vonF: 'nina', an: 'Lea', anF: 'lea', t: 'Longdrink', eur: 8, st: 'zurueck', ort: '30 Tage nicht abgeholt' },
   ],
   tische: [
     { id: 't1', iso: '2026-12-26', name: 'Selin K.', tisch: 'Quallen Lounge VIP 1', halle: 'Arena', p: 8, eur: 200, vk: true, st: 'neu', wunsch: 'Geburtstag, 21 Jahre' },

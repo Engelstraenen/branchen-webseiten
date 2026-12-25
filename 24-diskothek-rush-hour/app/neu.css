@@ -263,3 +263,5 @@
 .bv__b { display: block; position: relative; margin-bottom: 26px; } .bv__b > .ge { width: 100%; max-height: 46svh; } .bv__g { position: absolute; right: -6px; bottom: -22px; width: 40%; border: 3px solid #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .6); }
 @media (max-height: 500px) and (orientation: landscape) { .bv__b { width: 180px; } }
 .w-tr__u > p { margin-bottom: 14px; } .w-tr__a .av { translate: 0 -10px; }
+
+.me__s { display: flex; gap: 10px; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); } .me__s a { width: 56px; height: 56px; display: grid; place-items: center; background: var(--ink); color: #fff; transition: background .2s; } .me__s a:active, .me__s a:hover, .me__s a:focus-visible { background: var(--red); } .me__s svg { width: 27px; height: 27px; }
