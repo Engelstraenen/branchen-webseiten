@@ -1,17 +1,17 @@
 /*
- * „Und jetzt kurz / in die / Manufaktur.“ als Holzlettern im Gang. Zwei Zeilen hängen an Traversen, die dritte steht auf dem Boden.
+ * „Gebaut / werden sie / nebenan.“ als Holzlettern im Gang. Zwei Zeilen hängen an Traversen, die dritte steht auf dem Boden.
  * Alles hängt nur vom Stand u ab: Die oberen Zeilen schwingen von der Decke herab, die unteren Buchstaben richten sich auf.
  * Geht man weiter, heben sich die oberen Zeilen wieder und die untere geht auf wie eine zweiflügelige Tür.
  */
 import * as T from '../vendor/three-halle-r188.min.js';
+import { LETTERN as Z } from './hallenweg.js?v=7';
 
-const Z = -17;
-/* Querformat: drei Zeilen aus einer Schriftgröße. Hochformat: vier Zeilen im Block, jede auf volle Breite gesetzt (zeile/ab/bis: Stelle im Text). */
+/* Querformat: drei Zeilen aus einer Schriftgröße. Hochformat: jede Zeile auf volle Breite gesetzt. */
 const SATZ = {
-  quer: { links: -3.1, breit: 5, stange: 3.7, traverse: [-3.4, 2.35], staebe: [-1.9, 0.2, 2.3], reihen: [{ zeile: 0, y: 2.62, z: Z + 0.02, ab_u: 3.36 }, { zeile: 1, y: 1.33, z: Z - 0.17, ab_u: 3.5 }, { zeile: 2, y: 0, z: Z, ab_u: 3.6 }] },
-  hoch: { links: -1.725, breit: 2.25, stange: 3.8, traverse: [-1.86, 0.66], staebe: [-1.4, 0.2], block: true, reihen: [{ zeile: 0, bis: 8, y: 2.97, z: Z + 0.02, ab_u: 3.36 }, { zeile: 0, ab: 8, y: 1.68, z: Z - 0.2, ab_u: 3.44 }, { zeile: 1, y: 0.66, z: Z - 0.42, ab_u: 3.52 }, { zeile: 2, y: 0, z: Z, ab_u: 3.6 }] },
+  quer: { links: -3.1, breit: 5, stange: 3.7, traverse: [-3.4, 2.35], staebe: [-1.9, 0.2, 2.3], reihen: [{ zeile: 0, y: 2.55, z: Z + 0.02, ab_u: 3.36 }, { zeile: 1, y: 1.3, z: Z - 0.17, ab_u: 3.5 }, { zeile: 2, y: 0, z: Z, ab_u: 3.6 }] },
+  hoch: { links: -1.725, breit: 2.25, stange: 3.6, traverse: [-1.86, 0.66], staebe: [-1.4, 0.2], block: true, reihen: [{ zeile: 0, y: 1.95, z: Z + 0.02, ab_u: 3.36 }, { zeile: 1, y: 1.05, z: Z - 0.2, ab_u: 3.48 }, { zeile: 2, y: 0, z: Z, ab_u: 3.6 }] },
 };
-const BIEGE = 5;                                        // „Manuf|aktur.“: Buchstaben im linken Türflügel
+const BIEGE = 4;                                        // „nebe|nan.“: Buchstaben im linken Türflügel
 const ZU = (87 * Math.PI) / 180;
 const klemme = (x) => Math.min(1, Math.max(0, x));
 const weich = (x) => x * x * (3 - 2 * x);
@@ -37,7 +37,7 @@ void main() {
   }
   vec3 l = vec3(.52, .48, .435) * (1. + .1 * N.z) + vec3(.5, .5, .5) * max(N.y, 0.) - vec3(.26, .24, .21) * max(-N.y, 0.) + vec3(.2, .13, .07) * max(N.x, 0.);
   l *= mix(.6, 1., smoothstep(-.02, .55, vP.y)) * mix(.86, 1.12, smoothstep(.4, 3.6, vP.y));
-  float nv = clamp(abs(dot(N, V)), 0., 1.), fr = .035 + .5 * pow(1. - nv, 5.); vec3 um = mix(vec3(.42, .39, .35), vec3(.95, .94, .92), smoothstep(-.4, .7, R.y)) * .55;
+  l *= uTag; float nv = clamp(abs(dot(N, V)), 0., 1.), fr = .035 + .5 * pow(1. - nv, 5.); vec3 um = mix(vec3(.42, .39, .35), vec3(.95, .94, .92), smoothstep(-.4, .7, R.y)) * .55;
   schreibe(l * f * (1. - fr) + um * fr, vP.y);
 }`;
 
@@ -49,6 +49,7 @@ export function lies(puffer) {
 
 export function baueLettern(daten, lage) {
   const { links: LINKS, breit: BREIT, stange: STANGE, traverse, staebe, block, reihen: REIHEN } = SATZ[lage], unterste = REIHEN.length - 1;
+  daten.breite = Math.max(...daten.reihen.map((r) => r.breite));                       // die längste Zeile gibt im Querformat die Schriftgröße vor
   const po = [], no = [], ho = [], idx = [], teile = [];
   const quader = (nr, a, b) => {                        // Seile und Traversen
     for (let k = 0; k < 3; k++) for (const s of [0, 1]) {
@@ -60,7 +61,7 @@ export function baueLettern(daten, lage) {
   const rand = (q, seite) => { const [ab, n] = daten.glyphen[q.z]; let x = seite * -9; for (let j = 0; j < n; j++) x = seite < 0 ? Math.min(x, daten.ort(ab + j, 0)) : Math.max(x, daten.ort(ab + j, 0)); return q.x + x; };
   REIHEN.forEach(({ zeile, ab: erst = 0, bis, y, z, ab_u }, reihe) => {
     const r = daten.reihen[zeile], zeichen = r.zeichen.slice(erst, bis), haengt = reihe < unterste, vorn = block ? rand(zeichen[0], -1) : 0;
-    const em = BREIT / (block ? rand(zeichen.at(-1), 1) - vorn : reihe === 0 ? r.breite : daten.reihen[2].breite);
+    const em = BREIT / (block ? rand(zeichen.at(-1), 1) - vorn : daten.breite);
     zeichen.forEach((q, i) => {
       const [ab, n, iab, m] = daten.glyphen[q.z], nr = teile.length, eck = po.length / 3; let oben = 0, l = 9, re = -9;
       const dx = (q.x - vorn) * em, unten = haengt ? y - STANGE : 0, tief = haengt ? 0 : (daten.tiefe * em) / 2;   // Drehpunkt: Traverse bzw. hintere Unterkante

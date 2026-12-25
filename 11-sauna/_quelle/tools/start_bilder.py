@@ -7,10 +7,10 @@ with sync_playwright() as p:
     g = p.chromium.launch().new_page(viewport=dict(width=w, height=h)); f = []
     g.on('console', lambda m: f.append(m.text) if m.type == 'error' else None); g.on('pageerror', lambda e: f.append(str(e)))
     g.goto(B + '/'); g.wait_for_timeout(500); b = []
-    halte = [0, .5, 1, 2, 2.5, 3, 4, 5, 5.6]
+    weg = g.evaluate("document.getElementById('gang').offsetHeight - innerHeight") / h; halte = [weg * i / 24 for i in range(25)]   # der ganze Gang
     for i, s in enumerate(halte): 
-        g.evaluate(f'scrollTo(0,{s*h})'); g.wait_for_timeout(180); g.screenshot(path=f'{O}/s{w}-{i}.png'); b.append(Image.open(f'{O}/s{w}-{i}.png').convert('RGB'))
-    sp = 3 if w > h else 9; k = 660 / w if w > h else 250 / w; W, H = int(w*k), int(h*k)
+        g.evaluate(f'scrollTo(0,{s*h})'); g.wait_for_timeout(400); g.screenshot(path=f'{O}/s{w}-{i}.png'); b.append(Image.open(f'{O}/s{w}-{i}.png').convert('RGB'))
+    sp = 5 if w > h else 9; k = 660 / w if w > h else 250 / w; W, H = int(w*k), int(h*k)
     c = Image.new('RGB', (sp*(W+6), -(-len(b)//sp)*(H+6)), 'red')
     for i, x in enumerate(b): c.paste(x.resize((W, H)), (i % sp*(W+6), i//sp*(H+6)))
     c.save(f'{O}/gang-{w}.png')

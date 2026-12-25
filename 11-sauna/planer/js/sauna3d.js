@@ -3,9 +3,9 @@
  * Maße in Metern, Front zeigt nach +z, Boden liegt auf y = 0.
  */
 import * as T from '../vendor/three-r188.min.js';
-import { FARBEN, HOELZER } from './daten.js?v=6';
-import { holztafel, BRETTER } from './holz.js?v=6';
-import { grundriss, ofenplatz } from './flaeche.js?v=6';
+import { FARBEN, HOELZER } from './daten.js?v=7';
+import { holztafel, BRETTER } from './holz.js?v=7';
+import { grundriss, ofenplatz } from './flaeche.js?v=7';
 
 const TAFEL = 2.1; // Meter Holz auf einer Texturbreite
 const V = 1 / BRETTER;

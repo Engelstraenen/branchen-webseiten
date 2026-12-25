@@ -11,7 +11,9 @@ def halle(name, alt, erstes=False):
     laden = 'fetchpriority="high"' if erstes else 'loading="lazy" decoding="async"'
     return f'''<picture class="station__bild"><source media="(orientation: portrait)" srcset="{satz(name, 'hoch')}" sizes="{HOCH}"><img src="../assets/halle/{name}-quer-1600.webp?v={V}" srcset="{satz(name, 'quer')}" sizes="{QUER}" width="2560" height="1440" alt="{alt}" {laden}></picture>'''
 
-mini = lambda k, alt='': f'<img src="../assets/halle/mini-{k}.webp?v={V}" width="720" height="540" alt="{alt}" loading="lazy">'
+def ort(name, alt):
+    """Ansicht aus dem Planer (gerendert von quelle/halle/orte.py): Sauna im Raum, mit den Abständen, die der Planer misst."""
+    return f'<picture><source media="(max-width: 860px) and (orientation: portrait)" srcset="../assets/orte/{name}-m.webp?v={V}"><img src="../assets/orte/{name}.webp?v={V}" width="1440" height="{1079 if name != "garten" else 1862}" alt="{alt}" loading="lazy" decoding="async"></picture>'
 
 # Startbild vorab laden, damit es ohne Skript und vor allem anderen steht
 VORAB = ''.join(f'<link rel="preload" as="image" media="(orientation: {o})" imagesrcset="{satz("eingang", a)}" imagesizes="{s}" fetchpriority="high">\n  ' for o, a, s in (('landscape', 'quer', QUER), ('portrait', 'hoch', HOCH)))
@@ -19,13 +21,30 @@ VORAB = ''.join(f'<link rel="preload" as="image" media="(orientation: {o})" imag
 def inhalt(M, bild, abpreis, de):
     masse = lambda m: f'{m["b"]} × {m["t"]} × {m["h"]} cm'
 
-    def karte(k, knopf):
-        m = M[k]
-        return f'''<div class="schild"><h2 class="strich">{m["name"]}</h2>
-      <p>{masse(m)}<br>{m["klima"][0].upper() + m["klima"][1:]}<br>Ofen {m["anschluss"]}</p>
-      <p class="schild__preis">{abpreis(k)}<small>inkl. MwSt. und Lieferung</small></p>{knopf}</div>'''
+    # Die GARTEN gibt es in zwei Größen, der Preis im Datensatz gilt ab der kleinen
+    zeilen = {'garten': ('2 × 2 oder 3 × 2,5&nbsp;m, 2,40&nbsp;m&nbsp;hoch', 'Elektroofen 9 oder 15&nbsp;kW, 400&nbsp;Volt, oder&nbsp;Holzofen')}
 
-    halte = ['Eingang', 'KUBUS', 'PANORAMA', 'Manufaktur']   # Leiste unten; wo sie im Weg liegen, steht in start.js
+    def karte(k, seite=''):
+        m = M[k]
+        gross, strom = zeilen.get(k, (masse(m), ('Anschluss ' if k == 'infrarot' else 'Ofen ') + m['anschluss']))
+        ziel = 'In meinem Garten ansehen' if k == 'garten' else 'In meinem Zuhause ansehen'
+        return f'''<div class="schild{seite}"><h2 class="strich">{m["name"]}</h2>
+      <p>{gross}<br>{m["klima"][0].upper() + m["klima"][1:]}<br>{strom}</p>
+      <p class="schild__preis">{abpreis(k)}<small>inkl. MwSt. und Lieferung</small></p><a class="schild__link" href="../planer/?modell={k}">{ziel}</a></div>'''
+
+    links = ' schild--links'
+    stationen = ''.join(f'''<div class="station station--{k}" id="{k}">{halle(k, alt)}
+      {karte(k, s)}</div>
+    ''' for k, alt, s in [
+        ('kubus', 'KUBUS von vorn mit offener Glastür, Steinofen und Bänken auf zwei Höhen', ''),
+        ('panorama', 'PANORAMA über Eck, zwei Wände aus Glas vom Boden bis zur Decke', ''),
+        ('infrarot', 'INFRAROT von vorn, an der Rückwand glühen drei Strahler', links),
+        ('bio', 'BIO von vorn, über den Steinen des Verdampfers steht Dampf', ''),
+        ('eck', 'ECK mit der Tür in der abgeschrägten Front, leicht von oben gesehen', links),
+        ('garten', 'GARTEN mit eigenem Dach, in der abgedunkelten Halle leuchtet sie von innen', ''),
+    ])
+
+    halte = ['Eingang', 'KUBUS', 'PANORAMA', 'INFRAROT', 'BIO', 'ECK', 'GARTEN', 'Manufaktur']   # Leiste unten; wo sie im Weg liegen, steht in start.js
     weg = ''.join(f'<button type="button" data-halt="{i}">{n}</button>' for i, n in enumerate(halte))
 
     schritte = [
@@ -37,7 +56,11 @@ def inhalt(M, bild, abpreis, de):
     ]
     liste = ''.join(f'<li><b>{t}</b><span>{x}</span></li>' for t, x in schritte)
 
-    karten = ''.join(f'''<li><a href="../planer/?modell={k}">{mini(k, m["name"] + " in der Ausstellung")}<b>{m["name"]}</b><span>{masse(m)}</span><i>{abpreis(k)}</i></a></li>''' for k, m in M.items())
+    orte = ''.join(f'''<li class="ort ort--{o}"><a href="../planer/?ort={o}&amp;modell={k}">{ort(o, alt)}<b>{titel}</b></a><p>{text}</p></li>''' for o, k, titel, alt, text in [
+        ('garten', 'garten', 'Im Garten', 'Planer: GARTEN auf dem Rasen mit Abstand zu Hecke, Beet und Terrasse', 'Draußen steht nur die GARTEN. Sie bekommt ein Fundament, der Kran setzt sie fertig darauf ab.'),
+        ('wohnung', 'infrarot', 'In der Wohnung', 'Planer: INFRAROT im Badezimmer zwischen Dusche und Waschtisch', 'Die INFRAROT braucht 1,8 Quadratmeter und eine normale Steckdose.'),
+        ('haus', 'eck', 'Im Haus', 'Planer: ECK in der freien Raumecke', 'Die ECK steht in der Raumecke und lässt den Weg vor der Tür frei. Den Anschluss mit 400 Volt legt Ihr Elektriker.'),
+    ])
 
     stimmen = [
         'Hier steht später, wie der Aufbau lief und ob die Maße gepasst haben.',
@@ -53,16 +76,12 @@ def inhalt(M, bild, abpreis, de):
       <div class="station__text"><h1>Sechs Saunen.<br>Ein Gang.</h1>
         <p>Alle sechs stehen angeheizt in unserer Halle in Ratingen. Am Ende des Gangs sehen Sie durch eine Glaswand in die Werkstatt, in der wir sie bauen.</p>
         <div class="knoepfe"><a class="knopf" href="../termin/">Probesitzen</a><a class="knopf knopf--hell" href="../planer/">Bei mir zuhause ansehen</a></div></div></div>
-    <div class="station station--kubus" id="kubus">{halle('kubus', 'KUBUS von vorn mit offener Glastür, Bänke auf zwei Höhen und Steinofen')}
-      {karte('kubus', '<a class="schild__link" href="../planer/?modell=kubus">In meinem Zuhause ansehen</a>')}</div>
-    <div class="station station--panorama" id="panorama">{halle('panorama', 'PANORAMA über Eck mit Glas auf zwei Seiten, dahinter weitere Saunen')}
-      {karte('panorama', '<a class="schild__link" href="../planer/?modell=panorama">In meinem Zuhause ansehen</a>')}</div>
-    <div class="station station--schrift">{halle('schrift', 'Große Holzlettern im Gang vor der Glaswand: Und jetzt kurz in die Manufaktur.')}
-      <h2 class="sr-only">Und jetzt kurz in die Manufaktur.</h2></div>
+    {stationen}    <div class="station station--schrift">{halle('schrift', 'Große Holzlettern im Gang vor der Glaswand: Gebaut werden sie nebenan.')}
+      <h2 class="sr-only">Gebaut werden sie nebenan.</h2></div>
     <div class="station station--werkstatt" id="werkstatt">{halle('werkhalle', 'Werkhalle mit Werkbänken, Maschinen, Holzstapeln und einer halb fertigen Kabine')}
       <div class="schild schild--werk"><h2 class="strich">Hier bauen wir Ihre Sauna</h2><p>Zuschnitt, Rahmen, Dämmung und Bänke kommen aus dieser Halle. Sechs Wochen nach dem Aufmaß steht sie bei Ihnen.</p><a class="knopf knopf--gross" href="../manufaktur/">In die Manufaktur</a></div></div>
   </div>
-  <nav class="weg" aria-label="Stationen im Gang"><div class="weg__linie"><i></i></div>{weg}<p class="weg__jetzt" aria-hidden="true"></p></nav>
+  <nav class="weg" aria-label="Stationen im Gang"><div class="weg__linie"><i></i></div>{weg}<button type="button" class="weg__pfeil" data-schritt="-1" aria-label="Eine Station zurück"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button><p class="weg__jetzt"></p><button type="button" class="weg__pfeil" data-schritt="1" aria-label="Eine Station weiter"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button></nav>
   </div>
 </section>
 
@@ -72,10 +91,9 @@ def inhalt(M, bild, abpreis, de):
     <svg class="stempel" viewBox="0 0 200 200" role="img" aria-label="Gebaut in Ratingen"><defs><path id="bogen" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="60"/><g class="stempel__ring"><text><textPath href="#bogen" textLength="476">HOLMBERG SAUNAMANUFAKTUR · SECHS WOCHEN BAUZEIT · </textPath></text></g><text class="stempel__mitte" x="100" y="94">Gebaut in</text><text class="stempel__mitte" x="100" y="120">Ratingen</text></svg></div>
 </div></section>
 
-<section class="zuhause"><div class="zuhause__raster breit">
-  <div><h2 class="strich">Ihre Sauna für zuhause</h2><p>Blättern Sie durch die sechs Modelle und tippen Sie eins an. Es steht dann in 3D in einem Garten, einer Wohnung oder einem Haus, und Sie schieben es dorthin, wo bei Ihnen Platz ist.</p><a class="knopf" href="../planer/">Planer öffnen</a></div>
-  <div class="geraet"><p class="marke">HOLMBERG<span>Saunamanufaktur</span></p><ul class="karten" id="karten" tabindex="0" aria-label="Sechs Modelle zum Blättern">{karten}</ul>
-    <div class="geraet__fuss"><button type="button" id="karte-vor" aria-label="Voriges Modell"><svg viewBox="0 0 48 24"><path d="M46 12H3m8-8-8 8 8 8"/></svg></button><span id="karte-nr" role="status">1 / 6</span><button type="button" id="karte-weiter" aria-label="Nächstes Modell"><svg viewBox="0 0 48 24"><path d="M2 12h43m-8-8 8 8-8 8"/></svg></button></div></div>
+<section class="zuhause"><div class="breit">
+  <div class="zuhause__kopf"><h2 class="strich">Und wo steht sie bei Ihnen?</h2><div><p>Der Planer stellt sie im richtigen Maßstab auf. Sie schieben, bis die Abstände passen, und sehen gleich, wo es eng wird.</p><a class="knopf" href="../planer/">Planer öffnen</a></div></div>
+  <ul class="orte">{orte}</ul>
 </div></section>
 
 <section class="besuch"><div class="besuch__raster breit">

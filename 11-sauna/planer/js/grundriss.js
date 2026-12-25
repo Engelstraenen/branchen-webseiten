@@ -2,8 +2,8 @@
  * Grundriss von oben als SVG: 2D-Ansicht und zugleich Ersatz, wenn der Browser kein WebGL kann.
  * Hat dieselben Umrechnungen wie Raum (projiziere, aufBoden), damit Ziehen in beiden Ansichten gleich funktioniert.
  */
-import { grundriss, dreheUndSetze, ofenplatz } from './flaeche.js?v=6';
-import { grundmass } from './rechnen.js?v=6';
+import { grundriss, dreheUndSetze, ofenplatz } from './flaeche.js?v=7';
+import { grundmass } from './rechnen.js?v=7';
 
 const RAD = Math.PI / 180;
 const zahl = (x) => Math.round(x * 10) / 10;

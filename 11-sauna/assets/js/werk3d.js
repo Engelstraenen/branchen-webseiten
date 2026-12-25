@@ -4,8 +4,8 @@
  * und für jeden Bauzustand liegt ein eigenes Licht vor. Dazwischen wird gemischt. Was wann passiert, steht in werkregie.js.
  */
 import * as T from '../vendor/three-werk-r188.min.js';
-import { BUEHNE, LINIE } from './werklagen.js?v=6';
-import { zeichnung } from './werklinien.js?v=6';
+import { BUEHNE, LINIE } from './werklagen.js?v=7';
+import { zeichnung } from './werklinien.js?v=7';
 
 const ORT = new URL('../werk/', import.meta.url), VER = new URL(import.meta.url).search;
 const TB = 2048;

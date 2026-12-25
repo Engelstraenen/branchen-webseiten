@@ -1,5 +1,5 @@
 /* Reine Rechenlogik ohne DOM: Auswahl prüfen, Preis, Annuität. */
-import { MODELLE, HOELZER, OEFEN, SPERREN, FINANZIERUNG, MWST, START, ORTE } from './daten.js?v=6';
+import { MODELLE, HOELZER, OEFEN, SPERREN, FINANZIERUNG, MWST, START, ORTE } from './daten.js?v=7';
 
 export const groesse = (w) =>
   MODELLE[w.modell].groessen.find((g) => g.id === w.groesse) ?? MODELLE[w.modell].groessen[0];

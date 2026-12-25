@@ -4,10 +4,10 @@
  * Meter, Boden auf y = 0, Front nach +z, jede Sauna steht im Nullpunkt eines hellen Studios.
  */
 import * as T from '/planer/vendor/three-r188.min.js';
-import { Sauna } from '/planer/js/sauna3d.js?v=6';
-import { MODELLE } from '/planer/js/daten.js?v=6';
-import { grundriss, ofenplatz } from '/planer/js/flaeche.js?v=6';
-import { BRETTER } from '/planer/js/holz.js?v=6';
+import { Sauna } from '/planer/js/sauna3d.js?v=7';
+import { MODELLE } from '/planer/js/daten.js?v=7';
+import { grundriss, ofenplatz } from '/planer/js/flaeche.js?v=7';
+import { BRETTER } from '/planer/js/holz.js?v=7';
 
 /* Holztafel (holz.py): je Art 8 Zeilen */
 const ARTEN = ['innen', 'fichte', 'kelo', 'thermo'], GRUND = ['#efd8b2', '#dec092', '#978a7c', '#75543f'];

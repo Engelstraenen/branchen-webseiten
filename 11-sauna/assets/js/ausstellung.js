@@ -3,8 +3,8 @@
  * Jede Sauna steht zuerst fertig da und lässt sich drehen, zeigt dann ihre Besonderheit, wird von oben zum eigenen Grundriss,
  * und aus diesem Grundriss wächst die nächste. Das Zeichnen selbst macht saunen3d.js, die Planmaße kommen aus riss.js.
  */
-import { MODELLE, OEFEN } from '../../planer/js/daten.js?v=6';
-import { riss, garten, ecke, SCHNITTHOEHE } from './riss.js?v=6';
+import { MODELLE, OEFEN } from '../../planer/js/daten.js?v=7';
+import { riss, garten, ecke, SCHNITTHOEHE } from './riss.js?v=7';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const klemme = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), teil = (x, a, b) => klemme((x - a) / (b - a)), weich = (x) => x * x * (3 - 2 * x), sanft = (x) => x * x * x * (x * (x * 6 - 15) + 10), misch = (a, b, t) => a + (b - a) * t;
@@ -276,7 +276,7 @@ new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; if (sichtbar) w
 function ohne3d(grund) { console.info('Ausstellung ohne 3D:', grund?.message ?? grund); buehne = null; document.documentElement.classList.remove('mit3d'); for (const e of $$('[inert]')) e.inert = false; }
 vermesse(); zeigeVergleich(); wecke();
 if (/[?&]ohne3d/.test(location.search)) ohne3d('Test');
-else import('./saunen3d.js?v=6').then(async (m) => {
+else import('./saunen3d.js?v=7').then(async (m) => {
   const sparsam = matchMedia('(pointer: coarse)').matches || W < 900; buehne = window.__buehne = await m.baueBuehne(flaeche, { sparsam, dichte: sparsam ? 1.75 : 2 });
   buehne.skizze('garten', garten(!quer)); buehne.skizze('ecke', ecke(buehne.meta.SCHRAEGE)); buehne.renderer.domElement.addEventListener('webglcontextlost', () => ohne3d('Grafikkontext verloren'));
   const jetzt = Math.floor(scrollstand()), folge = [...new Set([...brauche(scrollstand()), ...NAMEN.slice(Math.max(0, jetzt - 1)), ...NAMEN])];

@@ -3,9 +3,9 @@
  * Foto laden, vier Ecken eines Rechtecks mit bekannten Maßen anfassen, Kamera berechnen lassen,
  * Licht einstellen, Werte nach js/daten.js kopieren.
  */
-import { insFoto, kameraAusEcken } from './kamera.js?v=6';
-import { freieMasse } from './flaeche.js?v=6';
-import { ORTE } from './daten.js?v=6';
+import { insFoto, kameraAusEcken } from './kamera.js?v=7';
+import { freieMasse } from './flaeche.js?v=7';
+import { ORTE } from './daten.js?v=7';
 
 const REGLER = [
   ['Kamera', 'kamera', [['neigung', 10, 90, 0.1], ['drehung', -180, 180, 0.1], ['brennweite', 14, 200, 0.1], ['massstab', 0.02, 0.4, 0.0005], ['mitte.0', 0, 1, 0.001], ['mitte.1', 0, 1, 0.001]]],
@@ -15,7 +15,7 @@ const REGLER = [
 export function starteKalibrierung(buehne, wahl, aendere) {
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('../css/kalibrieren.css?v=6', import.meta.url).href;
+  css.href = new URL('../css/kalibrieren.css?v=7', import.meta.url).href;
   document.head.append(css);
   document.body.dataset.kalibrieren = '';
   buehne.formatFest = new URLSearchParams(location.search).get('format') === 'hoch' ? 'hoch' : 'quer';

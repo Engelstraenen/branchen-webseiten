@@ -1,9 +1,9 @@
-"""Holzlettern für „Und jetzt kurz in die Manufaktur.“ aus der Titelschrift der Seite, als Körper mit gebrochener Kante.
+"""Holzlettern für „Gebaut werden sie nebenan.“ aus der Titelschrift der Seite, als Körper mit gebrochener Kante.
 python3 quelle/halle/lettern.py http://127.0.0.1:4472   → site/assets/halle/lettern.bin (gzip: Länge, JSON, Ecken je 12 Byte, Dreiecke)"""
 import sys, json, gzip, struct
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-W = Path(__file__).parents[2]; ZEILEN = ['Und jetzt kurz', 'in die', 'Manufaktur.']; STAERKE, TIEFE, FASE = 560, .13, .010
+W = Path(__file__).parents[2]; ZEILEN = ['Gebaut', 'werden sie', 'nebenan.']; STAERKE, TIEFE, FASE = 560, .13, .010
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen

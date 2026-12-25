@@ -1,13 +1,11 @@
 """Schritt 3: Standbilder der Halle, aus derselben Szene wie auf der Seite (deckungsgleich).
-python3 quelle/halle/standbilder.py http://127.0.0.1:4472 [name,name]   → site/assets/halle/<name>-<quer|hoch>-<breite>.webp, mini-<modell>.webp"""
+python3 quelle/halle/standbilder.py http://127.0.0.1:4472 [name,name]   → site/assets/halle/<name>-<quer|hoch>-<breite>.webp"""
 import base64, io, sys, time
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 Z = Path(__file__).parents[2] / 'site/assets/halle'; NUR = sys.argv[2].split(',') if len(sys.argv) > 2 else None
-HALTE = {'eingang': 0, 'kubus': 1, 'panorama': 3, 'schrift': 4, 'werkhalle': 5}
-# Modell: u (für die Tür), Abstand vor der Front, Versatz den Gang entlang, Blick, Weite
-MINI = {'kubus': (1, 3.35, 1.35, 66, .7, -.17), 'panorama': (2, 3.5, 1.95, 60, .68, -.13), 'infrarot': (1, 3.3, 1.3, 66, .66, -.12), 'bio': (2, 3.5, 1.5, 65, .68, -.06), 'eck': (2, 3.5, 1.75, 63, .64, -.05), 'garten': (2, 4.0, 1.9, 63, .7, -.03)}
+HALTE = {'eingang': 0, 'kubus': 1, 'panorama': 2, 'infrarot': 4, 'bio': 5, 'eck': 6, 'garten': 7, 'schrift': 8, 'werkhalle': 9}
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'])
     def halle(w, h, d):
@@ -29,8 +27,5 @@ with sync_playwright() as p:
             else: sys.exit(f'{n}-{art} bleibt schwarz')
             for x in breiten: i.resize((x, round(x * h / w)), Image.LANCZOS).save(Z / f'{n}-{art}-{x}.webp', quality=80, method=6)
         s.close()
-    if not NUR or 'mini' in NUR:
-        s = halle(720, 540, 3); pl = s.evaluate("fetch('/assets/halle/halle.json?' + Date.now()).then(r => r.json()).then(m => m.plaetze)")
-        for n, (u, ab, dz, blick, weite, sx) in MINI.items(): foto(s, dict(u=u, kamera=[2.2 - ab, 1.35, pl[n] + dz, blick, weite, sx, .1])).resize((720, 540), Image.LANCZOS).save(Z / f'mini-{n}.webp', quality=80, method=6)
     b.close()
 print(sum(f.stat().st_size for f in Z.glob('*.webp')) // 1024, 'KB')

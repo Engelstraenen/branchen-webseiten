@@ -10,7 +10,7 @@ SEITE = '<!doctype html><style>body{margin:0}canvas{width:100vw;height:100vh;dis
 def werk(b, w, h, d, sparsam=False):
     s = b.new_page(viewport=dict(width=w, height=h)); s.on('pageerror', lambda e: print('FEHLER', e)); s.on('console', lambda m: m.type in ('error', 'warning') and print(m.type, m.text[:600])); s.set_default_timeout(300000)
     s.route('**/__werk', lambda r: r.fulfill(content_type='text/html', body=SEITE)); s.goto(sys.argv[1] + '/__werk')
-    s.evaluate("([d, sp]) => Promise.all([import('/assets/js/werk3d.js?v=6'), import('/assets/js/werkregie.js?v=6')]).then(async ([m, r]) => { window.w = await m.ladeWerk(document.getElementById('c'), { dichte: d, sparsam: sp }); window.bei = r.regisseur(w); return 1 })", [d, sparsam]); return s
+    s.evaluate("([d, sp]) => Promise.all([import('/assets/js/werk3d.js?v=7'), import('/assets/js/werkregie.js?v=7')]).then(async ([m, r]) => { window.w = await m.ladeWerk(document.getElementById('c'), { dichte: d, sparsam: sp }); window.bei = r.regisseur(w); return 1 })", [d, sparsam]); return s
 def foto(s, q, format):
     r = s.evaluate("([q, f]) => { w.stelle(bei(q, f)); w.zeichne(); return document.getElementById('c').toDataURL('image/png') }", [q, format]); return Image.open(io.BytesIO(base64.b64decode(r.split(',')[1]))).convert('RGB')
 if __name__ == '__main__':

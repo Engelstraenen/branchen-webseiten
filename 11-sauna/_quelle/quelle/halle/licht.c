@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 typedef struct { float x, y, z; } V;
+enum { G = 3 };
 static inline V v(float x, float y, float z) { V r = {x, y, z}; return r; }
 static inline V add(V a, V b) { return v(a.x + b.x, a.y + b.y, a.z + b.z); }
 static inline V sub(V a, V b) { return v(a.x - b.x, a.y - b.y, a.z - b.z); }
@@ -80,7 +81,7 @@ static int frei(V a, V b) { V d = sub(b, a); float l = sqrtf(dot(d, d)), t = l *
 /* Je Raumzelle, welche Lichter dort wichtig sind */
 static float *gw; static int gx, gy, gz; static V g0;
 static void lichtgitter(void) {
-  g0 = v(-9.5, 0, -39.5); gx = 21; gy = 6; gz = 54; gw = malloc(sizeof(float) * gx * gy * gz * nL);
+  g0 = v(-9.5, 0, -46.5); gx = 21; gy = 6; gz = 60; gw = malloc(sizeof(float) * gx * gy * gz * nL);
   for (int z = 0; z < gz; z++) for (int y = 0; y < gy; y++) for (int x = 0; x < gx; x++) {
     float *w = gw + (size_t)(x + gx * (y + gy * z)) * nL, su = 0; V c = add(g0, v(x + .5f, y + .5f, z + .5f));
     for (int i = 0; i < nL; i++) { Licht *l = &L[i]; float A = 4 * sqrtf(dot(l->hu, l->hu) * dot(l->hv, l->hv)); V d = sub(c, l->m); w[i] = A * (l->rad.x + l->rad.y + l->rad.z) / fmaxf(.6f, dot(d, d)); su += w[i]; }
@@ -96,10 +97,10 @@ static V direkt(V p, V n, Zuf *z, int *gr) {
   float A = 4 * sqrtf(dot(l->hu, l->hu) * dot(l->hv, l->hv));
   return mul(l->rad, c1 * c2 * A / (fmaxf(d2, 4e-4f) * pdf * (float)M_PI));
 }
-/* Ergebnis: E/pi je Lichtgruppe (0 Halle, 1 Saunen) */
-static void hell(V p, V n, int zahl, uint64_t saat, V aus[2]) {
+/* Ergebnis: E/pi je Lichtgruppe (0 Halle, 1 Saunen, 2 Infrarotstrahler) */
+static void hell(V p, V n, int zahl, uint64_t saat, V aus[G]) {
   Zuf z = {saat * 0x9E3779B97F4A7C15ull ^ 0xD1B54A32D192ED03ull}; for (int i = 0; i < 4; i++) zuf(&z);
-  double s[2][3] = {{0}};
+  double s[G][3] = {{0}};
   V t = fabsf(n.y) < .9f ? norm(cross(v(0, 1, 0), n)) : v(1, 0, 0), b = cross(n, t); if (fabsf(n.y) >= .9f) { t = norm(cross(b, n)); }
   int m = (int)sqrtf(zahl); zahl = m * m;
   for (int i = 0; i < zahl; i++) {
@@ -116,7 +117,7 @@ static void hell(V p, V n, int zahl, uint64_t saat, V aus[2]) {
       tt = fabsf(nn.y) < .9f ? norm(cross(v(0, 1, 0), nn)) : v(1, 0, 0); bb = cross(nn, tt); if (fabsf(nn.y) >= .9f) tt = cross(bb, nn);
     }
   }
-  for (int g = 0; g < 2; g++) aus[g] = v(s[g][0] / zahl, s[g][1] / zahl, s[g][2] / zahl);
+  for (int g = 0; g < G; g++) aus[g] = v(s[g][0] / zahl, s[g][1] / zahl, s[g][2] / zahl);
 }
 int main(int ac, char **av) {
   FILE *f = fopen(av[1], "rb"); int32_t kopf[5]; fread(kopf, 4, 5, f); nE = kopf[0]; nD = kopf[1]; nK = kopf[2]; nL = kopf[3]; nC = kopf[4];
@@ -153,11 +154,11 @@ int main(int ac, char **av) {
   int da = 0; for (int i = 0; i < nD; i++) da += sicht[i]; printf("sichtbar %d von %d\n", da, nD); fflush(stdout);
   uint8_t *brauch = calloc(nE, 1); for (int i = 0; i < nD; i++) if (sicht[i]) brauch[D[i].a] = brauch[D[i].b] = brauch[D[i].c] = 1;
   int *li = malloc(4 * nE), nl = 0; for (int i = 0; i < nE; i++) if (brauch[i]) li[nl++] = i;
-  V *hE = calloc(nE * 2, sizeof(V)); printf("Ecken %d\n", nl); fflush(stdout); int BE = 64;
-  dispatch_apply((nl + BE - 1) / BE, q, ^(size_t b) { for (int i = b * BE; i < nl && i < (int)(b + 1) * BE; i++) { int e = li[i]; hell(E[e].probe, E[e].n, sE, e + 1, &hE[e * 2]); } });
-  FILE *a = fopen(av[2], "wb"); fwrite(sicht, 1, nD, a); fwrite(hE, sizeof(V), nE * 2, a); printf("Ecken fertig\n"); fflush(stdout);
-  for (int i = 0; i < nK; i++) { Karte k = K[i]; int w = k.w, h = k.h; V *m = calloc(w * h * 2, sizeof(V));
-    dispatch_apply(h, q, ^(size_t y) { for (int x = 0; x < w; x++) hell(add(k.o, add(add(mul(k.u, (x + .5f) / w), mul(k.v, (y + .5f) / h)), mul(k.n, .002f))), k.n, sK, y * w + x + 99, &m[(y * w + x) * 2]); });
-    fwrite(m, sizeof(V), w * h * 2, a); free(m); printf("Karte %d %dx%d\n", i, w, h); fflush(stdout); }
+  V *hE = calloc(nE * G, sizeof(V)); printf("Ecken %d\n", nl); fflush(stdout); int BE = 64;
+  dispatch_apply((nl + BE - 1) / BE, q, ^(size_t b) { for (int i = b * BE; i < nl && i < (int)(b + 1) * BE; i++) { int e = li[i]; hell(E[e].probe, E[e].n, sE, e + 1, &hE[e * G]); } });
+  FILE *a = fopen(av[2], "wb"); fwrite(sicht, 1, nD, a); fwrite(hE, sizeof(V), nE * G, a); printf("Ecken fertig\n"); fflush(stdout);
+  for (int i = 0; i < nK; i++) { Karte k = K[i]; int w = k.w, h = k.h; V *m = calloc(w * h * G, sizeof(V));
+    dispatch_apply(h, q, ^(size_t y) { for (int x = 0; x < w; x++) hell(add(k.o, add(add(mul(k.u, (x + .5f) / w), mul(k.v, (y + .5f) / h)), mul(k.n, .002f))), k.n, sK, y * w + x + 99, &m[(y * w + x) * G]); });
+    fwrite(m, sizeof(V), w * h * G, a); free(m); printf("Karte %d %dx%d\n", i, w, h); fflush(stdout); }
   fclose(a); return 0;
 }

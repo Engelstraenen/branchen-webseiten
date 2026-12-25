@@ -3,7 +3,7 @@
  * Die freie Fläche ist konvex. Verschiebt man jede Kante um die Ausdehnung der gedrehten Sauna nach innen,
  * bleibt genau die Fläche übrig, auf der ihr Mittelpunkt liegen darf.
  */
-import { TUERRAUM } from './daten.js?v=6';
+import { TUERRAUM } from './daten.js?v=7';
 
 const RAD = Math.PI / 180;
 

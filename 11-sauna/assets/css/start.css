@@ -2,7 +2,7 @@
 .kopf { z-index: 12; }
 
 /* ---------- Der Gang ---------- */
-.gang { height: 1080svh; background: var(--bg); }
+.gang { height: 1300svh; background: var(--bg); }
 .gang__buehne { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #d9d6d0; }
 .gang__bahn { height: 100%; }
 /* Reihenfolge: Standbild, darüber die 3D-Halle, darüber ein ruhiger Grund, dann die Schrift */
@@ -21,11 +21,13 @@
 .station--eingang .station__text { width: min(58vw, 900px); }
 .station__text h1 { font-size: clamp(3.2rem, 7.2vw, 8.2rem); white-space: nowrap; }
 .station__text p { max-width: 27em; margin-block: 1.7em; font-size: 1.125rem; }
+.station--eingang .station__text p { max-width: min(27em, 35vw); }
 .station__text h1::after { content: ''; display: block; width: 56px; height: 2px; margin-top: .42em; background: var(--or); }
 .station--eingang::before { background: linear-gradient(90deg, rgb(241 239 235 / .9) 12%, rgb(241 239 235 / .55) 38%, rgb(241 239 235 / 0) 60%); }
 
 /* Preisschild */
 .schild { position: absolute; right: var(--rand); top: 50%; width: clamp(290px, 25vw, 400px); padding: clamp(26px, 2.6vw, 42px); translate: 0 -50%; transform: translate3d(calc(var(--d) * 9vw), 0, 0); border-radius: 6px; background: var(--paper); box-shadow: 0 24px 60px -24px rgb(28 27 29 / .38); }
+.schild--links { right: auto; left: var(--rand); transform: translate3d(calc(var(--d) * -9vw), 0, 0); }
 .schild h2 { font-size: clamp(2rem, 2.9vw, 3.1rem); }
 .schild p { margin-top: 1.3em; }
 .schild__preis { font: 400 clamp(1.9rem, 2.4vw, 2.6rem)/1.1 var(--serif); }
@@ -43,7 +45,7 @@
 .weg button { min-height: 48px; padding: 8px 0; border: 0; background: none; font-size: .9375rem; }
 .weg button[aria-current] { font-weight: 700; }
 .weg button:hover { text-decoration: underline; text-underline-offset: .3em; }
-.weg__jetzt { display: none; }
+.weg__jetzt, .weg .weg__pfeil { display: none; }
 
 /* ---------- So entsteht Ihre Sauna ---------- */
 .entsteht { padding-block: clamp(80px, 10vw, 170px); }
@@ -63,27 +65,20 @@
 @supports (animation-timeline: view()) { .stempel__ring { animation: drehen linear both; animation-timeline: view(); } }
 @keyframes drehen { to { transform: rotate(150deg); } }
 
-/* ---------- Blättern ---------- */
-.zuhause { background: var(--bg); overflow: hidden; }
-.zuhause__raster { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 110px); align-items: center; }
-.zuhause p { max-width: 30em; margin-block: 1.6em; }
-.geraet { --karte: 250px; position: relative; width: auto; margin: clamp(56px, 7vw, 110px) calc(var(--rand) * -1) 0 0; padding: 38px 0 26px; text-align: center; }
-.geraet::before { content: ''; position: absolute; left: 50%; top: 0; bottom: -40px; width: 344px; translate: -50% 0; border: 9px solid var(--ink); border-bottom: 0; border-radius: 52px 52px 0 0; background: var(--paper); }
-.geraet > * { position: relative; }
-.geraet .marke { margin: 0 auto 20px; font-size: 1.25rem; }
-.karten { display: flex; gap: 14px; padding: 10px calc(50% - var(--karte) / 2) 26px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.karten::-webkit-scrollbar { display: none; }
-.karten li { flex: 0 0 var(--karte); scroll-snap-align: center; transform: scale(.93); transition: transform .35s var(--weich); }
-.karten .vorn { transform: none; }
-.karten a { display: flex; flex-direction: column; align-items: center; height: 100%; padding: 26px 16px 22px; border-radius: 14px; background: #fff; box-shadow: 0 14px 34px -14px rgb(28 27 29 / .4); text-decoration: none; }
-.karten img { height: auto; aspect-ratio: 4 / 3; width: 100%; margin-bottom: 20px; object-fit: cover; border-radius: 8px; }
-.karten b { font: 400 1.625rem/1.1 var(--serif); }
-.karten span { margin-top: 6px; color: var(--ink-2); font-size: .9375rem; }
-.karten i { margin-top: 14px; padding: 7px 18px; border-radius: 30px; background: var(--bg); font-style: normal; font-weight: 600; }
-.geraet__fuss { display: flex; align-items: center; justify-content: center; gap: 26px; font-variant-numeric: tabular-nums; }
-.geraet__fuss button { width: 60px; height: 48px; padding: 0; border: 0; background: none; }
-.geraet__fuss button:disabled { opacity: .3; }
-.geraet__fuss svg { width: 44px; fill: none; stroke: currentColor; stroke-width: 1.5; vertical-align: middle; }
+/* ---------- Wo steht sie ---------- */
+.zuhause__kopf { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(32px, 6vw, 110px); align-items: end; }
+.zuhause__kopf p { max-width: 32em; margin-bottom: 1.4em; }
+.orte { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 3.4vw, 60px) clamp(20px, 2.4vw, 44px); margin-top: clamp(40px, 5vw, 84px); }
+.ort--garten { grid-row: span 2; }
+.ort a { display: block; text-decoration: none; }
+.ort picture { display: block; overflow: hidden; border-radius: 6px; background: #ebe8e1; }
+.ort img { display: block; width: 100%; height: auto; transition: transform .7s var(--weich); }
+.ort--garten { display: flex; flex-direction: column; }
+.ort--garten a, .ort--garten picture { flex: 1; display: flex; flex-direction: column; }
+.ort--garten img { flex: 1; min-height: 0; object-fit: cover; }
+.ort b { display: inline-block; margin-top: 18px; font: 400 clamp(1.6rem, 2.1vw, 2.3rem)/1.1 var(--serif); text-decoration: underline; text-decoration-color: var(--or); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+.ort p { max-width: 30em; margin-top: 10px; color: var(--ink-2); }
+@media (hover: hover) { .ort a:hover img { transform: scale(1.025); } }
 
 /* ---------- Besuch ---------- */
 .besuch { padding-block: clamp(80px, 10vw, 170px); }
@@ -104,39 +99,41 @@
 /* ---------- Handy hochkant ---------- */
 @media (max-width: 860px) and (orientation: portrait) {
   .station__text { top: 96px; right: var(--rand); width: auto; translate: none; }
+  .station--eingang .station__text p { max-width: 27em; }
   .station--eingang .station__text { width: auto; bottom: calc(82px + env(safe-area-inset-bottom)); }
   .station__text h1 { font-size: clamp(2.8rem, 14.2vw, 6.4rem); }
   .station__text p { margin-block: 1em; font-size: 1.0625rem; }
   .station--eingang .knoepfe { position: absolute; inset: auto 0 0; display: grid; }
   .station--eingang .knopf--hell { background: var(--paper); }
-  .schild { left: var(--rand); right: var(--rand); top: auto; bottom: calc(82px + env(safe-area-inset-bottom)); width: auto; padding: 22px 22px 20px; translate: none; }
+  .schild { left: var(--rand); right: var(--rand); top: auto; transform: translate3d(0, calc(max(var(--d), var(--d) * -1) * 5vh), 0); bottom: calc(82px + env(safe-area-inset-bottom)); width: auto; padding: 22px 22px 20px; translate: none; }
   .schild p { margin-top: .8em; line-height: 1.45; }
   .schild .strich::after { margin-top: .35em; }
   .schild .knopf { margin-top: 16px; }
   .schild__link { margin-top: 4px; }
-  .weg { display: block; padding-block: 14px calc(14px + env(safe-area-inset-bottom)); }
-  .weg button { display: none; }
-  .weg__jetzt { display: block; font-size: .9375rem; line-height: 24px; }
-  .entsteht__raster, .zuhause__raster, .besuch__raster { grid-template-columns: minmax(0, 1fr); }
+  .weg { align-items: center; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); }
+  .weg [data-halt] { display: none; }
+  .weg .weg__pfeil { display: grid; place-items: center; width: 56px; min-height: 48px; padding: 0; }
+  .weg__pfeil:disabled { opacity: .3; }
+  .weg__pfeil svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .weg__jetzt { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .entsteht__raster, .zuhause__kopf, .orte, .besuch__raster { grid-template-columns: minmax(0, 1fr); }
   .entsteht__bild > .stempel:only-child { width: 190px; justify-self: start; }
   .zuhause { padding-top: clamp(72px, 10vw, 120px); }
-  .geraet { margin: 0 calc(var(--rand) * -1); }
 }
 
 @media (max-width: 860px) and (orientation: portrait) {
-  .gang { height: 930svh; }
+  .gang { height: 1120svh; }
   .station--eingang::before { background: linear-gradient(rgb(241 239 235 / .92) 20%, rgb(241 239 235 / .5) 42%, rgb(241 239 235 / 0) 58%); }
 }
 
 /* niedriges Handy: Schild quer, damit die Sauna darüber ganz zu sehen ist */
 @media (max-width: 860px) and (max-height: 740px) and (orientation: portrait) {
-  .schild { bottom: calc(64px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 8px; padding: 14px 18px; }
+  .schild { bottom: calc(64px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; padding: 14px 18px; }
   .schild--werk { display: block; }
-  .schild h2 { grid-column: 1 / -1; }
-  .schild p { margin-top: 0; }
+  .schild p { grid-column: 1 / -1; margin-top: 0; }
+  .schild p.schild__preis { grid-area: 1 / 2; }
   .schild__preis { font-size: clamp(1.3rem, 6.9vw, 1.9rem); text-align: right; white-space: nowrap; }
   .schild__preis small { max-width: 8em; margin-left: auto; font-size: .875rem; white-space: normal; }
-  @media (max-width: 345px) { .schild p:not(.schild__preis) { font-size: .875rem; } }
   .schild :is(.knopf, .schild__link) { grid-column: 1 / -1; margin-top: 0; }
   .schild .knopf { margin-top: 14px; }
   .station--eingang .knoepfe { grid-template-columns: auto 1fr; gap: 10px; }

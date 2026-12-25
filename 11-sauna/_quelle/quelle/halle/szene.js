@@ -4,13 +4,14 @@
  * Gang: Blick nach -z, Saunen rechts (+x), Glaswand am Ende. Meter, Boden auf y = 0.
  */
 import * as T from '/planer/vendor/three-r188.min.js';
-import { Sauna } from '/planer/js/sauna3d.js?v=6';
-import { MODELLE } from '/planer/js/daten.js?v=6';
-import { ofenplatz } from '/planer/js/flaeche.js?v=6';
-import { holztafel, BRETTER } from '/planer/js/holz.js?v=6';
+import { Sauna } from '/planer/js/sauna3d.js?v=7';
+import { MODELLE } from '/planer/js/daten.js?v=7';
+import { ofenplatz } from '/planer/js/flaeche.js?v=7';
+import { PLATZ, ENDE } from '/assets/js/hallenweg.js';
+import { holztafel, BRETTER } from '/planer/js/holz.js?v=7';
 
-export const HALLE = { xl: -3.4, xr: 5.35, za: 13, ze: -21, h: 4.2, front: 2.2 };
-const W = { xl: -9, xr: 11, za: -21.16, ze: -39, h: 5.8 };   // Werkstatt
+export const HALLE = { xl: -3.4, xr: 5.35, za: 13, ze: ENDE, h: 4.2, front: 2.2 };
+const W = { xl: -9, xr: 11, za: ENDE - 0.16, ze: ENDE - 18, h: 5.8 };   // Werkstatt
 const { xl, xr, za, ze, h: H } = HALLE;
 
 /* ---------- Holz: eine Tafel für alle, je Holzart 8 Zeilen, unten eine weiße Zeile ---------- */
@@ -159,9 +160,10 @@ function licht(mitte, hu, hv, n, farbe, gruppe) { lichter.push({ mitte, hu, hv, 
 
 /* ---------- Saunen ---------- */
 export const PLAETZE = {
-  garten: { z: 4.75, holz: 'thermo', b: 3 }, kubus: { z: 0, holz: 'kelo' }, panorama: { z: -4.6, holz: 'fichte', spiegel: true },
-  bio: { z: -8.9, holz: 'fichte' }, eck: { z: -12.7, holz: 'thermo' }, infrarot: { z: -17, holz: 'fichte' },
+  kubus: { holz: 'kelo' }, panorama: { holz: 'fichte', spiegel: true }, infrarot: { holz: 'fichte' },
+  bio: { holz: 'fichte' }, eck: { holz: 'thermo' }, garten: { holz: 'thermo' },
 };
+for (const k in PLAETZE) PLAETZE[k].z = PLATZ[k];
 const WARM = [1.22, 0.78, 0.4];
 const warm = (k) => WARM.map((x) => x * k);
 
@@ -204,6 +206,8 @@ function stelleSauna(k) {
     const istInnen = !!mat.emissiveMap;
     if (k === 'kubus' && istInnen && geo.type === 'BoxGeometry' && P.height === 0.08) return;   // Lehne ersetzt die Relieftafel
     if ('#' + mat.color?.getHexString() === '#5f5a54') return;   // Boden kommt unten
+    // Infrarotstrahler: eigenes Licht (Gruppe 2), das auf der Seite erst beim Näherkommen angeht
+    if (k === 'infrarot' && '#' + mat.color?.getHexString() === '#2b2626') { const h = (a, l) => v3(...a).transformDirection(o.matrixWorld).multiplyScalar(l).toArray(); licht(v3(0, 0, P.depth / 2 + 0.012).applyMatrix4(o.matrixWorld).toArray(), h([1, 0, 0], P.width / 2 - 0.01), h([0, 1, 0], P.height / 2 - 0.01), h([0, 0, 1], 1), [3, 3, 3], 2); }
     if (mat.transparent) { scheibe(tuer ? teil(k + '-tuer-glas') : gl, o.matrixWorld, [P.width, P.height, P.depth]); return; }
     const ziel = tuer ? teil(k + '-tuer') : p, stoff = stoffFuer(mat, pl.holz, aussen.has(o));
     if (stoff.wieBrett) stoff.ton = zw(0.92, 1.07);
@@ -212,10 +216,10 @@ function stelleSauna(k) {
       for (let i = 0; i < n; i++) quader(ziel, o.matrixWorld.clone().multiply(lage(0, -P.height / 2 + (i + 0.5) * bb, 0.006)), [P.width, bb - 0.0025, 0.012], HOLZ('innen', zw(0.93, 1.05)), { fase: 0.0045, seg: 0.13 });
       return;
     }
-    if (geo.type === 'BoxGeometry') {
+    // ECK-Dachbretter sind an der Schräge angeschnitten: Form aus den echten Ecken (unten), nicht als Quader
+    const schief = k === 'eck' && geo.type === 'BoxGeometry' && [0, 1, 2, 3].some((i) => Math.abs(geo.attributes.position.getX(i) - P.width / 2) > 1e-4);
+    if (geo.type === 'BoxGeometry' && !schief) {
       const uv = geo.attributes.uv, po = geo.attributes.position;
-      const brett = aussen.has(o) && geo.index; // ECK-Dachbretter sind angeschnitten: Form aus den echten Ecken
-      const schief = brett && k === 'eck' && Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => Math.abs(po.getX(i)))) !== P.width / 2;
       const uvs = stoff.art ? (a, v, l) => {
         const i = (a * 2 + (v > 0 ? 0 : 1)) * 4, e = (j) => v3().fromBufferAttribute(po, i + j), q0 = e(0), e1 = e(1).sub(q0), e2 = e(2).sub(q0), d = v3(...l).sub(q0);
         const s1 = d.dot(e1) / e1.lengthSq(), s2 = d.dot(e2) / e2.lengthSq(), U = (j) => uv.getX(i + j), V = (j) => uv.getY(i + j);
@@ -228,11 +232,11 @@ function stelleSauna(k) {
     // alles Runde und Freie: Dreiecke übernehmen
     const ng = geo.index ? geo.toNonIndexed() : geo, po = ng.attributes.position, no = ng.attributes.normal, uv = ng.attributes.uv;
     if (geo.type === 'ExtrudeGeometry' && istInnen) return; // ECK-Decke kommt unten als Bretter
-    const R = o.matrixWorld.clone().setPosition(0, 0, 0), eb = (q, N) => ecke(ziel, stoff, q, N, [0, 0], q.clone().addScaledVector(N, 0.003));
-    const flach = mat.flatShading || geo.type === 'ExtrudeGeometry';
+    const R = o.matrixWorld.clone().setPosition(0, 0, 0), eb = (q, N, u) => ecke(ziel, stoff, q, N, u, q.clone().addScaledVector(N, 0.003));
+    const flach = schief || mat.flatShading || geo.type === 'ExtrudeGeometry';
     const teilen = (a, b, c, n, tiefe) => {
       if (tiefe && Math.max(a[0].distanceTo(b[0]), b[0].distanceTo(c[0]), c[0].distanceTo(a[0])) > 0.35) {
-        const mi = (x, y) => [x[0].clone().lerp(y[0], 0.5), x[1].clone().add(y[1]).normalize()], ab = mi(a, b), bc = mi(b, c), ca = mi(c, a);
+        const mi = (x, y) => [x[0].clone().lerp(y[0], 0.5), x[1].clone().add(y[1]).normalize(), [(x[2][0] + y[2][0]) / 2, (x[2][1] + y[2][1]) / 2]], ab = mi(a, b), bc = mi(b, c), ca = mi(c, a);
         teilen(a, ab, ca, n, tiefe - 1); teilen(ab, b, bc, n, tiefe - 1); teilen(ca, bc, c, n, tiefe - 1); teilen(ab, bc, ca, n, tiefe - 1); return;
       }
       dreieck(ziel, eb(...a), eb(...b), eb(...c), n);
@@ -243,7 +247,8 @@ function stelleSauna(k) {
       const fl = q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).normalize(); if (fl.lengthSq() < 0.5) continue;
       if (fl.dot(N[0]) < 0) fl.negate();
       if (flach && !(geo.type === 'ExtrudeGeometry' && Math.abs(fl.y) < 0.99 && k !== 'eck')) N = [fl, fl, fl];
-      teilen([q[0], N[0]], [q[1], N[1]], [q[2], N[2]], fl, geo.type === 'ExtrudeGeometry' && k === 'eck' ? 4 : 0);
+      const U = (j) => (schief ? [uv.getX(i + j), uv.getY(i + j)] : [0, 0]);
+      teilen([q[0], N[0], U(0)], [q[1], N[1], U(1)], [q[2], N[2], U(2)], fl, schief || (geo.type === 'ExtrudeGeometry' && k === 'eck') ? 4 : 0);
     }
   });
 
@@ -330,7 +335,7 @@ function baueHalle() {
   flaeche(p, [xr, wo, ze], [0, 0, L], [0, H - wo, 0], { art: null, farbe: w }, 0.3);
   flaeche(p, [xl, 0, za], [0, H, 0], [xr - xl, 0, 0], { art: null, farbe: w }, 0.8);
   // Fensterband über den Saunen, 28 cm tief in der Wand
-  const putz = { art: null, farbe: w }, n = 10, fb = L / n;
+  const putz = { art: null, farbe: w }, n = Math.round(L / 3.4), fb = L / n;
   flaeche(p, [xr, wu, ze], [0, 0, L], [0.28, 0, 0], putz, 0.25); flaeche(p, [xr, wo, za], [0, 0, -L], [0.28, 0, 0], putz, 0.25);
   for (let i = 0; i < n; i++) {
     const z0 = ze + i * fb, zm = z0 + fb / 2, br = fb - 0.46;

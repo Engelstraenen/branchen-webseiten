@@ -3,10 +3,10 @@
  * das Ergebnis wird jeweils in ein normales 2D-Canvas kopiert.
  */
 import * as T from '../vendor/three-r188.min.js';
-import { FARBEN } from './daten.js?v=6';
-import { Sauna, umgebung, baueOfen, tafelFuer } from './sauna3d.js?v=6';
-import { grundriss } from './flaeche.js?v=6';
-import { kameraAusWerten } from './kamera.js?v=6';
+import { FARBEN } from './daten.js?v=7';
+import { Sauna, umgebung, baueOfen, tafelFuer } from './sauna3d.js?v=7';
+import { grundriss } from './flaeche.js?v=7';
+import { kameraAusWerten } from './kamera.js?v=7';
 
 const RAD = Math.PI / 180;
 export { tafelFuer };

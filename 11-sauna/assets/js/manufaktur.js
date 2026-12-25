@@ -1,7 +1,7 @@
 /* Manufaktur: Der Scrollstand führt Bild, Text und Beschriftung. Ohne 3D bleibt die Bildfolge aus dem HTML stehen. */
-import { AKTE, ENDE, HALT as mitte, regisseur } from './werkregie.js?v=6';
-import { MASSE } from './werklinien.js?v=6';
-import { LAGEN, GRUPPEN } from './werklagen.js?v=6';
+import { AKTE, ENDE, HALT as mitte, regisseur } from './werkregie.js?v=7';
+import { MASSE } from './werklinien.js?v=7';
+import { LAGEN, GRUPPEN } from './werklagen.js?v=7';
 
 const wurzel = document.documentElement, werkEl = document.getElementById('werk'), leinwand = werkEl.querySelector('.werk__halle'), buehne = werkEl.querySelector('.werk__buehne');
 const akte = Object.fromEntries([...werkEl.querySelectorAll('.akt')].map((a) => [a.dataset.akt, a])), takt = werkEl.querySelector('.takt'), taktKnoepfe = [...takt.querySelectorAll('button')], taktLinie = takt.querySelector('i');
@@ -93,7 +93,7 @@ function ruhigeFassung() {
 async function lade() {
   if (!leinwand.getContext('webgl2', { alpha: false, antialias: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })) return ruhigeFassung();
   try {
-    const { ladeWerk } = await import('./werk3d.js?v=6'), w = await ladeWerk(leinwand, { sparsam: !maus.matches }), B = w.meta.bauteile, finde = (f) => B.findIndex(f);
+    const { ladeWerk } = await import('./werk3d.js?v=7'), w = await ladeWerk(leinwand, { sparsam: !maus.matches }), B = w.meta.bauteile, finde = (f) => B.findIndex(f);
     index = { stueck: [0, 1, 2, 3, 4].map((n) => finde((t) => t.stueck === n)), lage: ['brett4', 'staender', 'dampfsperre', 'latten', 'innenseite'].map((n) => finde((t) => t.satz === 'planke' && t.name === n)), ober: w.meta.ober };
     const an = () => { werk = w; bildBei = regisseur(w); w.groesse(dichte); gezeigt = -1; zeichnen(performance.now()); werkEl.classList.add('werk--live'); };
     leinwand.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ruhigeFassung(); });

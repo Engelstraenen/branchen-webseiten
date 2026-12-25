@@ -2,7 +2,7 @@
  * HOLMBERG Planer – alle einstellbaren Werte.
  * Preise sind Demo-Preise in Euro inkl. 19 % MwSt. und Lieferung.
  *
- * Neue Dateiversion ausliefern: in index.html und in js/*.js überall "?v=6" hochzählen.
+ * Neue Dateiversion ausliefern: in index.html und in js/*.js überall "?v=7" hochzählen.
  */
 
 /* ---------- Farben (Sauna-Modell; die Seitenfarben stehen in css/planer.css) ---------- */

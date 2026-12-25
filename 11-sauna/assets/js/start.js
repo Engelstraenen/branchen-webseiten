@@ -1,10 +1,10 @@
-import { monatsblatt, naechsterOffener, kurz } from './kalender.js?v=6';
-import { steigungen, kurve } from './hallenweg.js?v=6';
+import { monatsblatt, naechsterOffener, kurz } from './kalender.js?v=7';
+import { steigungen, kurve } from './hallenweg.js?v=7';
 
 /* ---------- Gang: scrollen heißt laufen ---------- */
 const gang = document.getElementById('gang');
 const buehne = gang.querySelector('.gang__buehne'), leinwand = gang.querySelector('.gang__halle');
-const stationen = [...gang.querySelectorAll('.station')], bilder = stationen.map((s) => s.querySelector('.station__bild')), knoepfe = [...gang.querySelectorAll('.weg button')];
+const stationen = [...gang.querySelectorAll('.station')], bilder = stationen.map((s) => s.querySelector('.station__bild')), knoepfe = [...gang.querySelectorAll('[data-halt]')], pfeile = [...gang.querySelectorAll('[data-schritt]')];
 const jetzt = gang.querySelector('.weg__jetzt'), linie = gang.querySelector('.weg__linie i');
 const gestapelt = matchMedia('(prefers-reduced-motion: reduce), (max-height: 540px)'), maus = matchMedia('(hover: hover) and (pointer: fine)');
 const klemme = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -12,10 +12,11 @@ const weich = (x) => x * x * (3 - 2 * x);
 const stufe = (a, b, x) => weich(klemme((x - a) / (b - a)));
 
 /* Fahrplan: Bildschirm → Stand der Kamera (hallenweg.js). Wo sich der Stand kaum ändert, bleibt man stehen und schaut. */
-const WEG = [[0, 0], [0.15, 0.01], [1.1, 0.97], [2.1, 1.03], [3.1, 1.97], [3.8, 2.03], [4.6, 2.98], [5.1, 3.02], [6.8, 3.99], [7.6, 4.02], [9, 4.98], [9.8, 5]];
-/* Je Station: ab wann ihre Schrift steht und bis wann. Dazwischen ist immer nur Halle zu sehen. Die dritte ist die Fahrt durch die Holzlettern. */
-const STEHT = [[-1, 0.2], [1.1, 2.1], [3.1, 5.1], [6.7, 7.7], [8.95, 99]], BLENDE = 0.2;
-const HALT = [0, 1.45, 3.4, 9.8];                       // Ziele der Leiste unten
+const WEG = [[0, 0], [0.12, 0.01], [0.9, 0.93], [1.5, 1.08], [2.15, 1.97], [2.4, 2.04], [2.95, 2.97], [3.25, 3.02], [3.85, 3.93], [4.4, 4.08], [5.05, 4.93], [5.65, 5.09], [6.3, 5.95], [7, 6.28], [7.7, 6.94], [8.5, 7.07], [9.6, 7.95], [10.3, 8.05], [11.4, 8.98], [12, 9]];
+/* Je Station: ab wann ihre Karte steht und bis wann. Dazwischen ist immer nur Halle zu sehen. Die vorletzte ist die Fahrt durch die Holzlettern. */
+const STEHT = [[-1, 0.2], [0.9, 1.5], [2.15, 3.25], [3.85, 4.4], [5.05, 5.65], [6.3, 6.98], [7.7, 8.5], [9.6, 10.4], [11.35, 99]], BLENDE = 0.2;
+const HALT = [0, 1.2, 2.25, 4.15, 5.35, 6.4, 8.1, 12];  // Ziele der Leiste unten
+const WECHSEL = [0.6, 1.8, 3.55, 4.75, 5.95, 7.35, 9.1]; // ab hier gilt die nächste Station der Leiste
 const letzte = WEG.at(-1)[0];
 let hoehe = innerHeight, strecke = 1, aktiv = -1, bestellt = false, lauf = -1, zuletzt = 0, halle = null;
 
@@ -23,10 +24,12 @@ const fahrt = { z: WEG, m: steigungen(WEG) }, stand = (p) => kurve(fahrt, p)[0];
 /* Freier Platz neben oder über der Karte, als Anteil des Fensters: dort hinein passt die Halle die Kabine ein. */
 function freierPlatz() {
   const b = buehne.clientWidth, kopf = Math.min(64, hoehe * 0.07), fuss = gang.querySelector('.weg').offsetHeight, hoch = b < hoehe, frei = {};
-  for (const id of ['kubus', 'panorama']) {
-    const s = document.querySelector(`#${id} .schild`), rand = hoch ? 16 : Math.max(28, b * 0.04);
-    frei[id] = hoch ? [rand / b, kopf / hoehe, 1 - rand / b, (s.offsetTop - 18) / hoehe] : [rand / b, kopf / hoehe, (s.offsetLeft - rand) / b, (hoehe - fuss - 26) / hoehe];
+  for (const s of gang.querySelectorAll('.schild:not(.schild--werk)')) {
+    const rand = hoch ? 16 : Math.max(28, b * 0.04), links = s.offsetLeft < b / 3, von = links ? s.offsetLeft + s.offsetWidth + rand : rand, bis = links ? b - rand : s.offsetLeft - rand;
+    frei[s.parentNode.id] = hoch ? [rand / b, kopf / hoehe, 1 - rand / b, (s.offsetTop - 18) / hoehe] : [von / b, kopf / hoehe, bis / b, (hoehe - fuss - 26) / hoehe];
   }
+  const text = gang.querySelector('.station__text'), unter = (e) => { let y = 0; for (let k = e; k && k !== buehne; k = k.offsetParent) y += k.offsetTop; return y; }, absatz = text.querySelector('p');
+  frei.eingang = hoch ? [0.2, (unter(absatz) + absatz.offsetHeight + 8) / hoehe, 0.985, (unter(text.querySelector('.knoepfe')) - 14) / hoehe] : [Math.min(0.62, Math.max(0.46, (text.offsetLeft + absatz.offsetWidth + 24) / b)), 0.22, 0.985, (hoehe - fuss - 26) / hoehe];
   frei.schrift = [hoch ? 0.045 : 0.09, (kopf * 0.8) / hoehe, hoch ? 0.955 : 0.91, (hoehe - fuss - 34) / hoehe];
   return frei;
 }
@@ -56,13 +59,14 @@ function zeichnen(zeit) {
   });
   let k = 0; while (k < HALT.length - 2 && p > HALT[k + 1]) k++;
   linie.style.transform = `scaleX(${(k + klemme((p - HALT[k]) / (HALT[k + 1] - HALT[k]))) / (HALT.length - 1)})`;
-  const n = p < 0.7 ? 0 : p < 2.6 ? 1 : p < 6 ? 2 : 3;
+  const n = WECHSEL.filter((w) => p >= w).length;
   if (n !== aktiv) {
     aktiv = n;
     knoepfe.forEach((q, i) => { i === n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current'); });
+    pfeile[0].disabled = n === 0; pfeile[1].disabled = n === HALT.length - 1;
     jetzt.textContent = `${n + 1} von ${knoepfe.length}: ${knoepfe[n].textContent}`;
   }
-  if (halle && kante.bottom > 0 && kante.top < hoehe) { halle.zustand.u = stand(p); halle.zeichne(); takt(zeit); }
+  if (halle && kante.bottom > 0 && kante.top < hoehe) { halle.zustand.u = stand(p); if (p > 4.6 && p < 6.3) { halle.zustand.zeit += dt / 1000; bestelle(); } halle.zeichne(); takt(zeit); }   // solange die BIO im Bild ist, zieht ihr Dampf auch ohne Scrollen weiter
 }
 const bestelle = () => { if (!bestellt) { bestellt = true; requestAnimationFrame(zeichnen); } };
 const zuHalt = (i) => gang.offsetTop + (HALT[i] / letzte) * strecke;
@@ -71,8 +75,8 @@ addEventListener('resize', messen);
 document.fonts?.ready.then(messen);
 gestapelt.addEventListener('change', () => { aktiv = -1; messen(); ladeHalle(); });
 gang.addEventListener('click', (e) => {
-  const k = e.target.closest('[data-halt]');
-  if (k) scrollTo({ top: zuHalt(Number(k.dataset.halt)), behavior: 'smooth' });
+  const k = e.target.closest('[data-halt], [data-schritt]');
+  if (k) scrollTo({ top: zuHalt(k.dataset.halt ? Number(k.dataset.halt) : klemme(aktiv + Number(k.dataset.schritt), 0, HALT.length - 1)), behavior: 'smooth' });
 });
 
 /* ---------- Die Halle in 3D übernimmt, sobald sie geladen ist. Bis dahin und ohne WebGL stehen die Standbilder. ---------- */
@@ -91,7 +95,7 @@ async function ladeHalle() {
   // Ohne echte Grafikkarte bleiben die Standbilder, dann wird auch nichts geladen
   if (!leinwand.getContext('webgl2', { alpha: true, antialias: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })) return;
   try {
-    const { baueHalle } = await import('./halle3d.js?v=6');
+    const { baueHalle } = await import('./halle3d.js?v=7');
     const h = await baueHalle(leinwand, { sparsam: !maus.matches });
     const an = () => { halle = h; if (gestapelt.matches) return; h.groesse(dichte); h.zustand.frei = freierPlatz(); lauf = -1; zeichnen(performance.now()); gang.classList.add('gang--live'); };
     leinwand.addEventListener('webglcontextlost', () => { halle = null; gang.classList.remove('gang--live'); bestelle(); });
@@ -100,26 +104,10 @@ async function ladeHalle() {
   } catch (f) { console.info('Halle bleibt als Standbild:', f.message); }
 }
 messen();
-const anker = { '#kubus': 1, '#panorama': 2, '#werkstatt': 3 }[location.hash];
-if (anker && !gestapelt.matches) requestAnimationFrame(() => scrollTo(0, zuHalt(anker)));
+const ANKER = ['#eingang', '#kubus', '#panorama', '#infrarot', '#bio', '#eck', '#garten', '#werkstatt'];
+const zumAnker = () => { const i = ANKER.indexOf(location.hash); if (i > 0 && !gestapelt.matches) requestAnimationFrame(() => scrollTo(0, zuHalt(i))); };
+zumAnker(); addEventListener('hashchange', zumAnker);
 if (document.readyState === 'complete') ladeHalle(); else addEventListener('load', ladeHalle);
-
-/* ---------- Modelle zum Blättern ---------- */
-const karten = document.getElementById('karten'), nr = document.getElementById('karte-nr');
-const breite = () => karten.children[1].offsetLeft - karten.children[0].offsetLeft;
-const welche = () => Math.round(karten.scrollLeft / breite());
-const zeigeNr = () => {
-  const n = welche();
-  nr.textContent = `${n + 1} / ${karten.children.length}`;
-  [...karten.children].forEach((k, i) => k.classList.toggle('vorn', i === n));
-  document.getElementById('karte-vor').disabled = n === 0;
-  document.getElementById('karte-weiter').disabled = n === karten.children.length - 1;
-};
-const blaettere = (n) => karten.scrollTo({ left: (welche() + n) * breite(), behavior: gestapelt.matches ? 'auto' : 'smooth' });
-karten.addEventListener('scroll', zeigeNr, { passive: true });
-document.getElementById('karte-vor').addEventListener('click', () => blaettere(-1));
-document.getElementById('karte-weiter').addEventListener('click', () => blaettere(1));
-zeigeNr();
 
 /* ---------- Kalender: ein Tag führt zur Terminseite ---------- */
 monatsblatt({ start: naechsterOffener(), beiWahl: (d) => { location.href = `termin/?tag=${kurz(d)}`; } });

@@ -1,7 +1,7 @@
 /*
  * Drehbuch der Manufaktur: Aus einer Zahl q (Scrollstand) folgt das ganze Bild. Vor und zurück gleich, nichts läuft von selbst.
  */
-import { GRUPPEN, LINIE, BUEHNE, EINS, LAGEN, gruppenlage, gekippt, ausgelegt, verpackt, planke, fugenlage, vorschub, dreh, mal, quat, kugelweg } from './werklagen.js?v=6';
+import { GRUPPEN, LINIE, BUEHNE, EINS, LAGEN, gruppenlage, gekippt, ausgelegt, verpackt, planke, fugenlage, vorschub, dreh, mal, quat, kugelweg } from './werklagen.js?v=7';
 
 const klemme = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const s = (q, a, b) => { const t = klemme((q - a) / (b - a)); return t * t * (3 - 2 * t); };

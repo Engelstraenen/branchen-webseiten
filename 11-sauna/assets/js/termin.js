@@ -1,4 +1,4 @@
-import { offen, lang, monatsblatt, naechsterOffener } from './kalender.js?v=6';
+import { offen, lang, monatsblatt, naechsterOffener } from './kalender.js?v=7';
 const $ = (id) => document.getElementById(id);
 const frage = new URLSearchParams(location.search);
 let tag = null, zeit = null;

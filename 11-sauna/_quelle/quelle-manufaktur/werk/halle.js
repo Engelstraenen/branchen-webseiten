@@ -3,7 +3,7 @@
  * Bei Änderungen dort die Funktionen hier nachziehen, damit beide Hallen gleich aussehen.
  */
 import * as T from '/planer/vendor/three-r188.min.js';
-import { holztafel, BRETTER } from '/planer/js/holz.js?v=6';
+import { holztafel, BRETTER } from '/planer/js/holz.js?v=7';
 
 export const W = { xl: -9, xr: 11, za: -21.16, ze: -39, h: 5.8 };   // Werkstatt
 

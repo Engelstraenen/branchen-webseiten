@@ -1,5 +1,5 @@
 /* Grundrissdaten der sechs Saunen in Metern, deckungsgleich mit dem 3D-Modell (planer/js/sauna3d.js). x nach rechts, z nach vorn. */
-import { ofenplatz } from '../../planer/js/flaeche.js?v=6';
+import { ofenplatz } from '../../planer/js/flaeche.js?v=7';
 export const SCHNITTHOEHE = 1.12, WAND = 0.085;
 
 export function riss(k, { b, t, h }) {

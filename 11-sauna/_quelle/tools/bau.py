@@ -4,7 +4,7 @@ import json, re
 from pathlib import Path
 
 S = Path(__file__).resolve().parent.parent / 'site'
-V = '6'
+V = '7'
 ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a8452e'/%3E%3Cpath d='M9 7v18M23 7v18M9 16h14' stroke='%23f1efeb' stroke-width='3.4'/%3E%3C/svg%3E"
 NAV = [('ausstellung', 'Saunen'), ('planer', 'Planer'), ('manufaktur', 'Manufaktur'), ('termin', 'Showroom-Termin')]
 
