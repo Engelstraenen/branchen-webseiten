@@ -1,6 +1,6 @@
 /* Waagerechte Leisten (Hallen, Tische, Fotos): mit Finger wischen, mit Maus ziehen, Auswahl fährt in die Mitte */
 (() => {
-  const ALLE = '.sp__ha,.chips,.rail,.nz__p,.vor,.th__r', ruhig = matchMedia('(prefers-reduced-motion: reduce)'), stand = {};
+  const ALLE = '.sp__ha,.chips,.rail,.nz__p,.vor,.th__r,.vb__w', ruhig = matchMedia('(prefers-reduced-motion: reduce)'), stand = {};
   const name = l => l.classList[0], max = l => l.scrollWidth - l.clientWidth;
   /* Der Rand blendet nur dort aus, wo noch etwas kommt */
   const rand = l => { const m = max(l); l.classList.toggle('li-l', l.scrollLeft > 4); l.classList.toggle('li-r', l.scrollLeft < m - 4); };

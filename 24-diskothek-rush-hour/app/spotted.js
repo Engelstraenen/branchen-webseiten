@@ -79,7 +79,7 @@
   function oeffne(id) { const p = person(id);
     voll(`<div class="ch"><header><button data-zurueck aria-label="Zurück">${ic('back')}</button>${kopf(id)}<div><b>${p.n}</b><small>${p.hier ? 'heute hier · ' + p.h : p.da ? 'war am 19.12. da' : p.z}</small></div><button data-schutz="${id}" aria-label="Melden oder blockieren">${ic('shield')}</button></header>
       <div class="ch__v" id="chat" data-id="${id}" aria-live="polite">${blasen(id)}</div>
-      <div class="ch__q"><button data-treff="${id}">Treffpunkt</button><button data-spst="${id}">Stupsen</button><button data-spgl="${id}">Cheers</button></div>
+      <div class="ch__q"><button data-treff="${id}">Treffpunkt</button><button data-spst="${id}">Stupsen</button><button data-spgl="${id}">Cheers</button></div>${RH.crew.istFreund(id) ? '' : `<button class="vb__cf" data-frfrag="${id}">${p.n} als Freund anfragen</button>`}
       <form class="tx" data-tx="${id}"><input name="t" maxlength="200" placeholder="Schreib was …" aria-label="Nachricht an ${p.n}" autocomplete="off"><button aria-label="Senden">${ic('send')}</button></form></div>`);
     const c = $('#chat'); c.scrollTop = c.scrollHeight; }
   const chats = () => { const g = RH.spotted.gegen(), t = treffer().filter(x => !store.get('sp_block', []).includes(x.id));

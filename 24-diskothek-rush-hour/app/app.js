@@ -84,7 +84,7 @@
                 <div class="hx__in"><p class="kick">Nächste Nacht · ${ev.wd} ${ev.d}</p><h1 class="hx__t">${esc(ev.t)}</h1><p class="hx__m">${esc(D.addr)} · ab 18</p>
         <div class="cd" data-cd="${ev.iso}T${ev.time}:00" aria-label="Countdown bis Einlass"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
         <button class="b b--red b--wide" data-ev="${ev.iso}">Ticket sichern ${ARROW}</button></div></div>
-        <div class="rand">${RH.karte()}</div>
+        <div class="rand" data-vbz="liste">${RH.crew.heute()}</div><div class="rand">${RH.karte()}</div>
         ${RHCMS.liste('aktionen', 'app').filter(x => !x.bis || x.bis >= new Date().toISOString().slice(0, 10)).map(x => `<div class="ak">${RH.tri}<div><p class="kick">Aktion am ${(x.ab || '').split('-').reverse().slice(0, 2).join('.')}.</p><h2>${esc(x.t)}</h2><p>${esc(x.txt || '')}</p></div></div>`).join('')}
         <a class="spt" href="#spotted"><span class="spt__b"><img src="img/jonas.webp" alt="" loading="lazy"><img src="img/lea.webp" alt="" loading="lazy"><img src="img/sara.webp" alt="" loading="lazy"></span><span class="spt__t"><small>Neu in der App</small><b>Spotted</b><span>Finde die Person von gestern wieder.</span></span></a>
         ${wallet()}
@@ -120,7 +120,7 @@
       return `<div class="v__h"><h1>Events</h1><small>${list.length} Nächte</small></div><p class="lead">Jeden Samstag ab 23 Uhr. Tippen für Line-up und Ticket.</p>
         <div class="seg" role="tablist"><button role="tab" aria-selected="${!only}" class="${!only ? 'is-on' : ''}" data-evf="0">Alle</button><button role="tab" aria-selected="${!!only}" class="${only ? 'is-on' : ''}" data-evf="1">Meine Reihen${follows().length ? ' · ' + follows().length : ''}</button></div>
         ${only && !list.length ? '<p class="lead">Gerade keine Nacht aus deinen Reihen im Kalender. Wir melden uns, sobald eine kommt.</p>' : ''}
-        <ul class="evl">${list.map(ev => `<li><button class="ev" data-ev="${ev.iso}">${flyer(ev, 'ev__fly')}<span><span class="ev__d">${ev.wd} ${ev.d} · ${ev.time}</span><span class="ev__t">${esc(ev.t)}</span><span class="ev__s">${esc(ev.sub || (ev.lu[0] ? ev.lu.map(a => a[0]).join(' · ') : ev.note || 'Rush Hour Dortmund'))}</span><span class="ev__tg">${tags(ev).map(x => `<em class="${follows().includes(x) ? 'on' : ''}">${sName(x)}</em>`).join('')}</span></span></button></li>`).join('')}</ul>`;
+        <ul class="evl">${list.map(ev => `<li><button class="ev" data-ev="${ev.iso}">${flyer(ev, 'ev__fly')}<span><span class="ev__d">${ev.wd} ${ev.d} · ${ev.time}</span><span class="ev__t">${esc(ev.t)}</span><span class="ev__s">${esc(ev.sub || (ev.lu[0] ? ev.lu.map(a => a[0]).join(' · ') : ev.note || 'Rush Hour Dortmund'))}</span><span class="ev__tg">${tags(ev).map(x => `<em class="${follows().includes(x) ? 'on' : ''}">${sName(x)}</em>`).join('')}</span><span data-vbz="${ev.iso}">${RH.crew.zeile(ev.iso)}</span></span></button></li>`).join('')}</ul>`;
     },
     tische() {
       const sel = store.get('hall', D.halls[0].slug); const h = D.halls.find(x => x.slug === sel) || D.halls[0];
@@ -191,7 +191,7 @@
     },
     ev(iso) {
       const ev = D.events.find(e => e.iso === iso);
-      return `${ev.fly ? `<img class="det__fly" src="${ev.fly}" alt="Flyer ${esc(ev.t)}">` : ''}<p class="kick">${ev.wd} ${ev.d} · Einlass ${ev.time}</p><h2 class="sh__t">${esc(ev.t)}</h2>
+      return `${ev.fly ? `<img class="det__fly" src="${ev.fly}" alt="Flyer ${esc(ev.t)}">` : ''}<p class="kick">${ev.wd} ${ev.d} · Einlass ${ev.time}</p><h2 class="sh__t">${esc(ev.t)}</h2>${RH.crew.balken(ev.iso)}
         ${ev.lu.length ? `<ul class="lu">${ev.lu.map(a => `<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join('')}</ul>` : ''}${ev.note ? `<p class="sh__p">${esc(ev.note)}</p>` : ''}${ev.txt && ev.txt.length ? `<div class="evx">${[].concat(ev.txt).map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
         <p class="sh__p">Ab 18 · Abendkasse oder Ticket in der App · ${esc(D.addr)}<br>Ticket, Gästeliste und Einladung sind keine Garantie für den Einlass. Hausrecht haben die Türsteher.</p>
         ${tags(ev).length ? `<p class="kick" style="margin-top:14px">Reihe folgen: nur dazu Meldungen</p><div class="fw">${tags(ev).map(x => { const on = follows().includes(x); return `<button class="b${on ? ' b--ink' : ''}" aria-pressed="${on}" data-follow="${x}">${on ? '✓ ' : '+ '}${sName(x)}</button>`; }).join('')}</div>` : ''}
@@ -237,7 +237,7 @@
   /* Routing */
   const tabs = [...document.querySelectorAll('.tabs a')];
   const go = name => {
-    if (S[name] && !V[name]) { if (MEMBERS.includes(name) && !me) return gate(true); return open(S[name]()); }
+    if (S[name] && !V[name]) { if (MEMBERS.includes(name) && !me) return gate(true); const h = S[name](); return h && open(h); }
     if (name === 'anmelden') return gate(true);
     if (!V[name]) name = 'heute';
     if (MEMBERS.includes(name) && !me) { gate(true); }
@@ -297,7 +297,7 @@
     store.set('konten', [...store.get('konten', []), { ...acc, me }]); store.set('stempel', []); ichIst(me); RHCMS.merke('anmeldung'); gate(false); toast(`Willkommen, ${me.n}. Deine Membercard ist aktiv.`); go(location.hash.slice(1) || 'heute'); if (!follows().length) setTimeout(() => open(S.reihen()), 400);
   });
   /* Gemeinsame Teile für die anderen Skripte */
-  const ICON = { card: 'M3 5.5h18v13H3zM3 10h18M6.5 15h4', bus: 'M4 5h16v12H4zM4 11.500h16M12 5v6.500M7 17v2.500M17 17v2.500M7.500 14.300h.1M16.500 14.300h.1', home: 'M3 11 12 4l9 7M5.5 9.5V20h13V9.5', cal: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', heart: 'M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z', pic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.1', tick: 'M3 7h18v3.5a1.8 1.8 0 0 0 0 3.5V17H3v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10', x: 'M6 6l12 12M18 6 6 18', glass: 'M6 4h12l-1.5 16h-9zM6.6 10h10.8M14 4l3-3', poke: 'M9 11V5a1.6 1.6 0 0 1 3.2 0v5l5 1.2c1.2.3 1.8 1 1.6 2.3L18 20H11l-5-6c-.8-1.2.6-2.4 1.8-1.6L9 13.5M3.5 6.5 5.5 7.500M5 2.500 6.500 4', chat: 'M4 5h16v11H10l-4 4v-4H4z', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', menu: 'M4 7h16M4 12h16M4 17h16', ok: 'M4 12.500l5 5L20 6.500', star: 'M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200 6.400 20.300l1.200-6.300L3 9.600l6.300-.8z', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', back: 'M15 5l-7 7 7 7', send: 'M4 12h15M13 6l6 6-6 6', up: 'M12 20V5M6 11l6-6 6 6' };
+  const ICON = { crew: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 8v6M16 11h6', card: 'M3 5.5h18v13H3zM3 10h18M6.5 15h4', bus: 'M4 5h16v12H4zM4 11.500h16M12 5v6.500M7 17v2.500M17 17v2.500M7.500 14.300h.1M16.500 14.300h.1', home: 'M3 11 12 4l9 7M5.5 9.5V20h13V9.5', cal: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', heart: 'M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z', pic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.1', tick: 'M3 7h18v3.5a1.8 1.8 0 0 0 0 3.5V17H3v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10', x: 'M6 6l12 12M18 6 6 18', glass: 'M6 4h12l-1.5 16h-9zM6.6 10h10.8M14 4l3-3', poke: 'M9 11V5a1.6 1.6 0 0 1 3.2 0v5l5 1.2c1.2.3 1.8 1 1.6 2.3L18 20H11l-5-6c-.8-1.2.6-2.4 1.8-1.6L9 13.5M3.5 6.5 5.5 7.500M5 2.500 6.500 4', chat: 'M4 5h16v11H10l-4 4v-4H4z', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', menu: 'M4 7h16M4 12h16M4 17h16', ok: 'M4 12.500l5 5L20 6.500', star: 'M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200 6.400 20.300l1.200-6.300L3 9.600l6.300-.8z', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', back: 'M15 5l-7 7 7 7', send: 'M4 12h15M13 6l6 6-6 6', up: 'M12 20V5M6 11l6-6 6 6' };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
   const tri = $('.top__logo svg').cloneNode(true); tri.querySelector('.rh-word')?.remove(); tri.setAttribute('viewBox', '376 331 238 189'); tri.removeAttribute('aria-label'); tri.setAttribute('class', 'tri'); tri.setAttribute('aria-hidden', 'true');
   const full = $('#full'); let vorFokus = null;
