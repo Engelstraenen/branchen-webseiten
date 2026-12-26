@@ -146,7 +146,9 @@ export function path(keys) {
 
 /* ---------- start: renderer, light, sky, scroll progress, frame loop ---------- */
 export function boot({ canvas, init, frame, far = 9000, exposure = 0.95, fog = 0.00055, seaY = null, deep = '#0b4a63' }) {
-  const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // without WebGL the page stays readable: the canvas is hidden and the text sits on the page colour
+  const dbg = new URLSearchParams(location.search).has('debug'), fail = (e) => { document.documentElement.classList.add('no3d'); if (dbg) document.title = 'ERR ' + (e && e.message || e); return null; };
+  let R; try { R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return fail(e); }
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = exposure;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 0.5, far);
@@ -169,7 +171,7 @@ export function boot({ canvas, init, frame, far = 9000, exposure = 0.95, fog = 0
       if (sea) sea.u.deep.value.copy(deepC).multiplyScalar(0.12 + 0.88 * (1 - atm.night));
       if (Math.abs(dir.y - envE) > 0.035) { envE = dir.y; const rt = pm.fromScene(envScene, 0.03, 1, 20000); scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt; }
     } };
-  init(ctx);
+  try { init(ctx); } catch (e) { return fail(e); }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, shot = new URLSearchParams(location.search).has('shot');
   let T = 0, target = 0, prev = performance.now(), seen = true;
   const read = () => { const m = document.documentElement.scrollHeight - innerHeight; target = m > 0 ? clamp(scrollY / m) : 0; };
@@ -181,7 +183,8 @@ export function boot({ canvas, init, frame, far = 9000, exposure = 0.95, fog = 0
   }
   addEventListener('scroll', read, { passive: true }); new ResizeObserver(() => { size(); read(); if (shot) draw(performance.now(), true); }).observe(canvas);
   document.addEventListener('visibilitychange', () => { seen = !document.hidden; });
-  size(); read(); T = target; draw(performance.now(), true);
+  size(); read(); T = target; try { draw(performance.now(), true); } catch (e) { return fail(e); }
+  if (dbg) document.title = 'OK ' + R.getContext().getParameter(R.getContext().VERSION);
   if (shot) window.__snap = () => { size(); read(); draw(performance.now(), true); draw(performance.now(), true); };
   else requestAnimationFrame(function loop(now) { requestAnimationFrame(loop); if (seen) draw(now, false); });
   document.documentElement.dataset.ready = '1';
