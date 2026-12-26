@@ -1,10 +1,11 @@
 /* Geräte-Kapitel in 3D: gepinnte Fahrt durchs Studio (Skripte: geraete3d-lader.js, geraete3d.js) */
-.mit-g3{--takt:.92}
+.mit-g3{--takt:.74}
 .mit-g3 #geraete{--blick:100;position:relative;z-index:3;height:calc(970svh * var(--takt) + 200svh);margin-top:-200svh;padding:0;background:none;pointer-events:none;scroll-margin-top:-135svh}
 .mit-g3 #geraete .in{position:sticky;top:0;height:100svh;max-width:none;margin:0;padding:0;overflow:hidden;background:var(--bg);pointer-events:auto}
 /* Der sechste Platz wartet hinter der Bühne, bis sich deren Lamellen schließen */
-.mit-g3 .fahrt--platz{--vor:.8;margin-top:-200svh;height:500svh}
+.mit-g3 .fahrt--platz{--vor:.8;margin-top:-200svh;height:785svh}
 .mit-g3 .marke--platz{top:100svh}
+.mit-g3 .marke--team{top:354svh}
 
 .g3__rahmen,.g3__bild,.g3__marken{position:absolute;inset:0;width:100%;height:100%}
 .g3__bild{display:block;opacity:0;transition:opacity .6s}
@@ -59,7 +60,7 @@
 
 /* Handy hochkant: Studio oben, Text auf eigener Fläche darunter, im Schlussbild füllt das Studio den Bildschirm */
 @media (max-width:900px) and (orientation:portrait){
-  .mit-g3{--takt:.8}
+  .mit-g3{--takt:.68}
   .mit-g3 #geraete{--blick:54}
   .mit-g3 .g3__rahmen::after{inset:calc(var(--blick) * 1svh - 2.4rem) 0 0;background:linear-gradient(rgba(var(--bg-rgb),0),rgb(var(--bg-rgb)) 2.4rem)}
   .mit-g3 #geraete .block__head{--kopf-y:0%;left:0;right:0;width:auto;top:calc(var(--blick) * 1svh);padding:.6rem calc(var(--pad) + 14px) 0 var(--pad)}
@@ -92,7 +93,7 @@
 }
 /* Handy quer */
 @media (max-height:520px) and (orientation:landscape){
-  .mit-g3{--takt:1}
+  .mit-g3{--takt:.85}
   .mit-g3 .g3__rahmen::after{background:linear-gradient(90deg,rgb(var(--bg-rgb)) 0%,rgba(var(--bg-rgb),.96) 40%,rgba(var(--bg-rgb),0) 53%)}
   .mit-g3 #geraete .block__head{left:var(--pad);top:80px;width:38vw;--kopf-y:0%}
   .mit-g3 #geraete .block__head h2{font-size:2.1rem;margin:.5rem 0 .6rem}

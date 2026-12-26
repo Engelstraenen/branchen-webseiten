@@ -288,7 +288,7 @@ main{display:block}
 .ptable td:first-child{font:400 1.3rem/1.25 var(--serif);padding-right:1rem}
 .ptable td small{display:block;font:400 .9rem/1.4 var(--sans);color:var(--mute);margin-top:.2rem}
 .ptable td:last-child{text-align:right;font:400 1.5rem/1 var(--serif);white-space:nowrap}
-.calc{background:var(--ink);color:var(--bone);padding:var(--s4);align-self:start;position:sticky;top:96px}
+.calc{background:var(--ink);color:var(--bone);padding:var(--s4);align-self:start;}
 .calc h3{margin-bottom:var(--s3)}
 .calc label{display:block;font-size:.95rem;color:#cfcac2}
 .calc input[type=range]{width:100%;accent-color:#c9606d;min-height:44px}

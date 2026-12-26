@@ -1,4 +1,4 @@
-/* Gepinnte Fahrten durch die Fotos: Körper (Rücken, Schwangerschaft, Reha), sechster Platz, Team + Ausbildung.
+/* Gepinnte Fahrten durch die Fotos: sechster Platz + Team, Körper (Rücken, Schwangerschaft, Reha) + Ausbildung.
    Alles hängt nur am Scrollstand. */
 (() => {
   'use strict';
@@ -19,7 +19,7 @@
     ausbildung: [[1250, 568, 1], [1330, 420, 1.24], [1450, 440, 1.55], [1650, 420, 1.2]]
   };
   const RAND = { team: .2 };          // gespiegelte Wand links, Anteil der Bildbreite
-  const SCHRITT = .72, WECHSEL = .8;  // in Bildschirmhöhen
+  const SCHRITT = .6, WECHSEL = .8;  // in Bildschirmhöhen
   const INNEN = .4;                   // Anteil von Schritt 1, nach dem die Innenansicht (innen.js) übernimmt; danach geht es mit Schritt 2 weiter
 
   function starte(fahrt) {
@@ -33,11 +33,12 @@
     };
   });
   let ende = 0;
+  const ueberPreisen = fahrt.classList.contains('fahrt--koerper'); // öffnet sich mit Lamellen über dem stehenden Preis-Kapitel
   function planen() {
-    let start = fahrt.classList.contains('fahrt--koerper') ? .75 : .1;
+    let start = ueberPreisen ? .75 : .1;
     lagen.forEach((l, i) => {
       const von = start; l.mehr = l.innen ? l.innen.dauer - (1 - INNEN) * SCHRITT : 0;
-      const bis = von + l.n * SCHRITT + l.mehr; l.plan = [i ? von - .7 : null, von, bis]; start = bis + .75;
+      const bis = von + l.n * SCHRITT + l.mehr; l.plan = [i || ueberPreisen ? von - .7 : null, von, bis]; start = bis + .75;
       // Die Kapitelhöhe in innen.css rechnet mit allen Innenansichten; fehlt eine, fällt ihr Scrollweg weg
       const ort = l.el.querySelector('.innen'); if (ort && !l.innen) fahrt.style.setProperty('--innen-' + ort.dataset.innen, 0);
     });
@@ -78,7 +79,7 @@
 
     // Innenansicht: hält den Ablauf der Schritte an, solange sie läuft
     const roh = s, halt = von + INNEN * SCHRITT;
-    if (l.innen && s > halt) s = s < halt + l.innen.dauer - WECHSEL ? halt : Math.max(von + SCHRITT + .001, s - l.mehr);
+    if (l.innen && s > halt) s = s < halt + l.innen.dauer - WECHSEL * HALTUNG.innen.TEMPO ? halt : Math.max(von + SCHRITT + .001, s - l.mehr);
     const q = clamp((s - von) / (bis - von), 0, .9999) * l.n, n = Math.floor(q), t = q - n;
     // Kamera: im ersten Drittel jedes Schritts fahren, danach langsam weiterdriften
     const a = l.kam[n], b = l.kam[n + 1], e = ruhig.matches ? 1 : sanft(clamp(t / .5));
@@ -126,6 +127,8 @@
   neu();
 
   }
+  const preise = document.querySelector('.stapel > #preise');
+  if (preise) new ResizeObserver(() => preise.style.setProperty('--hoehe', preise.offsetHeight + 'px')).observe(preise);
   $$('.fahrt', document).forEach(starte);
 
   /* Überschriften der Textblöcke fahren aus einer Maske hoch */

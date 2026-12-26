@@ -68,7 +68,7 @@
     ticking = false;
     const vh = innerHeight, y = scrollY;
     // Über den gepinnten Fotos bleibt die Kopfzeile durchsichtig
-    hd.classList.toggle('is-solid', !fotos.some(f => { const b = f.getBoundingClientRect(), n = f.nextElementSibling; return b.top <= 40 && b.bottom > 40 && (!n || n.getBoundingClientRect().top > 60); }));
+    hd.classList.toggle('is-solid', !fotos.some(f => { const b = f.getBoundingClientRect(), n = f.nextElementSibling || f.parentElement.nextElementSibling; return b.top <= 40 && b.bottom > 40 && (!n || n.getBoundingClientRect().top > 60); }));
     const past = y > vh * .8;
     spine.classList.toggle('is-on', past);
     spine.classList.toggle('is-hid', ft.getBoundingClientRect().top < vh * .9);

@@ -22,9 +22,9 @@ PLAN = [
     [("07:15", "flow", 4), ("12:15", "ruecken", 2), ("16:30", "schwanger", 1), ("18:00", "flow", 6)],
     [("09:00", "einstieg", 3), ("10:15", "flow", 5), ("11:30", "ruecken", 4), ("12:45", "tower", 1)],
 ]
-SAEULE = [("top", "Start", "C1"), ("wirbel", "24 Wirbel", "C2"), ("ruecken", "Rücken", "C3 C4 C5 C6"), ("schwanger", "Schwangerschaft", "C7 T1 T2 T3 T4 T5"),
-          ("reha", "Reha", "T6 T7 T8 T9 T10 T11"), ("geraete", "Geräte", "T12"), ("platz", "Kursplan", "L1"), ("preise", "Preise", "L2"),
-          ("team", "Team", "L3"), ("ausbildung", "Ausbildung", "L4"), ("buchen", "Probestunde", "L5")]
+SAEULE = [("top", "Start", "C1"), ("wirbel", "24 Wirbel", "C2"), ("geraete", "Geräte", "C3 C4 C5 C6 C7"), ("platz", "Der sechste Platz", "T1 T2"),
+          ("team", "Team", "T3 T4"), ("kurse", "Kursplan", "T5"), ("preise", "Preise", "T6"), ("ruecken", "Rücken", "T7 T8 T9"),
+          ("schwanger", "Schwangerschaft", "T10 T11 T12"), ("reha", "Reha", "L1 L2 L3"), ("ausbildung", "Ausbildung", "L4"), ("buchen", "Probestunde", "L5")]
 
 
 def woche():
@@ -80,9 +80,9 @@ def seite(datei, titel, text, inhalt, start=False, preload=""):
     </ul>
     <ul>
       <li><a href="{s + '#geraete' if start else 'geraete.html'}"{aktiv('geraete.html')}>Geräte</a></li>
+      <li><a href="{s}#team">Team</a></li>
       <li><a href="{s}#kurse">Kursplan</a></li>
       <li><a href="{s}#preise">Preise</a></li>
-      <li><a href="{s}#team">Team</a></li>
       <li><a href="{s + '#ausbildung' if start else 'ausbildung.html'}"{aktiv('ausbildung.html')}>Ausbildung</a></li>
       <li class="nur-menue"><a href="{s}#bewertungen">Bewertungen</a></li>
     </ul>

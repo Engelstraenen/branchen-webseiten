@@ -9,10 +9,10 @@
 <link rel="preload" href="assets/fonts/Newsreader-normal-2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/hero-m.avif" type="image/avif" media="(max-width: 900px) and (orientation: portrait)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="assets/img/hero-1280.webp 1280w, assets/img/hero.webp 2560w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" media="(min-width: 901px), (orientation: landscape)" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/site.css?v=14">
+<link rel="stylesheet" href="assets/css/site.css?v=15">
 <link rel="stylesheet" href="assets/css/einstieg.css?v=1">
-<link rel="stylesheet" href="assets/css/kapitel.css?v=4">
-<link rel="stylesheet" href="assets/css/innen.css?v=2">
+<link rel="stylesheet" href="assets/css/kapitel.css?v=5">
+<link rel="stylesheet" href="assets/css/innen.css?v=3">
 <script>document.documentElement.classList.remove('no-js')</script>
 </head>
 <body>
@@ -22,9 +22,9 @@
   <a class="logo" href="#top" aria-label="HALTUNG Pilates, zum Seitenanfang"><b>HALTUNG</b><span>Pilates</span></a>
   <nav class="nav" aria-label="Hauptnavigation">
     <a href="#geraete">Geräte</a>
+    <a href="#team">Team</a>
     <a href="#kurse">Kursplan</a>
     <a href="#preise">Preise</a>
-    <a href="#team">Team</a>
     <a href="#ausbildung">Ausbildung</a>
     <a class="btn" href="#buchen">Probestunde</a>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="mnav" aria-label="Menü öffnen"><i></i><i></i><i></i></button>
@@ -34,13 +34,14 @@
 <div class="mnav" id="mnav" aria-hidden="true">
   <ol>
     <li><a href="#wirbel"><small>C1–C2</small>24 Wirbel</a></li>
-    <li><a href="#ruecken"><small>C3–C6</small>Rücken</a></li>
-    <li><a href="#schwanger"><small>C7–T5</small>Schwangerschaft</a></li>
-    <li><a href="#reha"><small>T6–T11</small>Reha</a></li>
-    <li><a href="#geraete"><small>T12</small>Geräte</a></li>
-    <li><a href="#kurse"><small>L1</small>Kursplan</a></li>
-    <li><a href="#preise"><small>L2</small>Preise</a></li>
-    <li><a href="#team"><small>L3</small>Team</a></li>
+    <li><a href="#geraete"><small>C3–C7</small>Geräte</a></li>
+    <li><a href="#platz"><small>T1–T2</small>Der sechste Platz</a></li>
+    <li><a href="#team"><small>T3–T4</small>Team</a></li>
+    <li><a href="#kurse"><small>T5</small>Kursplan</a></li>
+    <li><a href="#preise"><small>T6</small>Preise</a></li>
+    <li><a href="#ruecken"><small>T7–T9</small>Rücken</a></li>
+    <li><a href="#schwanger"><small>T10–T12</small>Schwangerschaft</a></li>
+    <li><a href="#reha"><small>L1–L3</small>Reha</a></li>
     <li><a href="#ausbildung"><small>L4</small>Ausbildung</a></li>
     <li><a href="#buchen"><small>L5</small>Probestunde</a></li>
   </ol>
@@ -136,138 +137,13 @@
   </div>
 </section>
 
-<!-- C3–T11 · Rücken, Schwangerschaft, Reha · Panel 3, 4, 5: eine gepinnte Fahrt -->
-<section class="fahrt fahrt--koerper" id="fahrt" aria-label="Rücken, Schwangerschaft, Reha">
-  <div class="marke marke--ruecken" id="ruecken" data-v="3" data-name="Rücken"></div>
-  <div class="marke marke--schwanger" id="schwanger" data-v="7" data-name="Schwangerschaft"></div>
-  <div class="marke marke--reha" id="reha" data-v="13" data-name="Reha"></div>
-  <div class="fahrt__buehne">
-    <article class="lage lage--innen" data-lage="ruecken">
-      <div class="lage__bild">
-        <div class="kamera">
-          <img src="assets/img/ruecken.webp" srcset="assets/img/ruecken-1280.webp 1280w, assets/img/ruecken.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Frau mit grauem Kurzhaar streckt sich rücklings über ein Ladder Barrel aus Holz, die Hände hinter dem Kopf">
-          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M985 448 C990 482 992 520 1000 550 C1010 600 1034 640 1075 672 S1170 706 1222 722 S1345 790 1398 842"/><path pathLength="1" d="M1060 512 C1150 505 1230 520 1290 585 S1400 675 1468 722"/><path pathLength="1" d="M770 1010 A300 300 0 0 1 1370 1010"/></svg>
-        </div>
-        <span class="hinweis" data-x="1130" data-y="735" aria-hidden="true">Brustwirbelsäule öffnet</span>
-        <span class="hinweis" data-x="1290" data-y="585" aria-hidden="true">Vorderseite wird lang</span>
-        <span class="hinweis" data-x="1070" data-y="752" aria-hidden="true">Rundung stützt</span>
-      </div>
-      <div class="lage__txt">
-        <span class="num">C3 – C6</span>
-        <h2>Rücken</h2>
-        <ol class="schritte">
-          <li><b>Aufrichten.</b><div><p>Über die Rundung legen, Brustwirbelsäule öffnen. Gegen das ewige Sitzen nach vorn.</p></div></li>
-          <li><b>Stärken.</b><div><p>Zweimal pro Woche, mindestens zwölf Wochen. Danach merkt man es meist beim Aufstehen.</p></div></li>
-          <li><b>Bewegen.</b><div><p>Gruppe mit höchstens sechs Plätzen: Di 07:15, Mo und Mi 12:15, Do 17:45.</p></div></li>
-        </ol>
-        <a class="link" href="ruecken.html">Rückenprogramm im Detail</a>
-      </div>
-      <div class="innen" data-innen="ruecken">
-        <div class="innen__text">
-          <span class="num">T1 – T12</span>
-          <h3>Rund wie am Schreibtisch.</h3>
-          <p>Zwölf Brustwirbel, zwölf Rippenpaare. Wer lange nach vorn gebeugt sitzt, hält diesen Abschnitt rund: vorn stehen die Wirbelkörper eng, hinten ziehen die Dornfortsätze auseinander.</p>
-        </div>
-        <div class="innen__text">
-          <span class="num">T12 → T1</span>
-          <h3>Ablegen,<br> Wirbel für Wirbel.</h3>
-          <p>Von unten nach oben über die Rundung. Jeder Wirbel kippt ein Stück nach hinten, erst dann folgt der nächste.</p>
-          <p class="innen__stand" aria-hidden="true"><b>0</b> von 12 gestreckt</p>
-        </div>
-        <div class="innen__text">
-          <span class="num">Streckung</span>
-          <h3>Vorn wird es weit.</h3>
-          <p>Die Wirbelkörper öffnen sich zum Brustbein, die Rippen gehen mit. Das Barrel hält das Gewicht, die Bauchmuskeln bremsen den Weg.</p>
-        </div>
-      </div>
-    </article>
-    <article class="lage lage--innen" data-lage="schwanger">
-      <div class="lage__bild">
-        <div class="kamera">
-          <img src="assets/img/schwanger.webp" srcset="assets/img/schwanger-1280.webp 1280w, assets/img/schwanger.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Schwangere Frau sitzt aufrecht auf einem Reformer, die Hände am Fußbügel, die Trainerin legt ihr eine Hand auf das Schulterblatt">
-          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M1382 470 C1392 600 1398 760 1396 905"/><path pathLength="1" d="M1232 760 C1250 890 1320 925 1395 925 S1530 890 1546 760"/><path pathLength="1" d="M1590 715 A62 62 0 1 1 1714 715 A62 62 0 1 1 1590 715"/></svg>
-        </div>
-        <span class="hinweis" data-x="1392" data-y="620" aria-hidden="true">Aufrecht über dem Becken</span>
-        <span class="hinweis" data-x="1395" data-y="925" aria-hidden="true">Beckenboden trägt</span>
-        <span class="hinweis" data-x="1652" data-y="653" aria-hidden="true">Hand als Rückmeldung</span>
-      </div>
-      <div class="lage__txt">
-        <span class="num">C7 – T5</span>
-        <h2>Schwanger&shy;schaft</h2>
-        <ol class="schritte">
-          <li><b>Kraft.</b><div><p>Ab der 13. Woche, mit Okay von Frauenärztin oder Hebamme.</p></div></li>
-          <li><b>Verbindung.</b><div><p>Rückbildung frühestens sechs bis acht Wochen nach der Geburt. Vorher prüfen wir die Rektusdiastase.</p></div></li>
-          <li><b>Vertrauen.</b><div><p>Kurse mit höchstens vier Frauen. Mo und Mi 09:30, Rückbildung Fr 16:30.</p></div></li>
-        </ol>
-        <a class="link" href="schwangerschaft.html">Prä- und postnatal im Detail</a>
-      </div>
-      <div class="innen" data-innen="becken" data-dauer="5.75" data-nahe="2.6" data-skripte="assets/js/innen-knochen.js?v=1 assets/js/innen-becken.js?v=2">
-        <div class="innen__text">
-          <span class="num">Beckenring</span>
-          <h3>Drei Knochen,<br> ein Ring.</h3>
-          <p>Hinten das Kreuzbein, links und rechts die Hüftbeine, vorn verbunden durch die Schambeinfuge. Auf diesem Ring steht die Wirbelsäule.</p>
-        </div>
-        <div class="innen__text">
-          <span class="num">Kippung</span>
-          <h3>Kippen,<br> dann aufrichten.</h3>
-          <p>Kippt das Becken nach vorn, wird das Hohlkreuz tiefer. Neutral steht es, wenn Darmbeinstachel und Schambein senkrecht übereinander liegen.</p>
-          <p class="innen__stand" aria-hidden="true"><b>0°</b> nach vorn gekippt</p>
-        </div>
-        <div class="innen__text">
-          <span class="num">Beckenboden</span>
-          <h3>Der Boden<br> trägt mit.</h3>
-          <p>Eine Muskelplatte spannt sich vom Schambein zum Steißbein, seitlich bis an die Sitzbeine. In der Schwangerschaft trägt sie das Gewicht des Kindes mit.</p>
-        </div>
-      </div>
-    </article>
-    <article class="lage lage--innen" data-lage="reha">
-      <div class="lage__bild">
-        <div class="kamera">
-          <img src="assets/img/reha.webp" srcset="assets/img/reha-1280.webp 1280w, assets/img/reha.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Therapeutin begleitet einen Mann in Seitenlage auf dem Cadillac, die Hände an seinem Schulterblatt">
-          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M952 4 V182"/><path pathLength="1" d="M1115 575 A115 62 0 1 1 1345 575 A115 62 0 1 1 1115 575"/><path pathLength="1" d="M785 862 C860 884 990 908 1095 866"/></svg>
-        </div>
-        <span class="hinweis" data-x="952" data-y="140" aria-hidden="true">Feder statt Gewicht</span>
-        <span class="hinweis" data-x="1230" data-y="513" aria-hidden="true">Schulterblatt führen</span>
-        <span class="hinweis" data-x="960" data-y="892" aria-hidden="true">Nacken liegt lang</span>
-      </div>
-      <div class="lage__txt">
-        <span class="num">T6 – T11</span>
-        <h2>Reha</h2>
-        <ol class="schritte">
-          <li><b>Regeneration.</b><div><p>Eins zu eins am Cadillac. Der Zug der Feder unterstützt, wo Kraft noch fehlt.</p></div></li>
-          <li><b>Funktion.</b><div><p>Lena Brandt ist Physiotherapeutin. Bringen Sie Ihren Befund mit.</p></div></li>
-          <li><b>Lebensqualität.</b><div><p>Das Training stimmen wir mit Ihrer behandelnden Praxis ab.</p></div></li>
-        </ol>
-        <a class="link" href="reha.html">Reha-nahes Training im Detail</a>
-      </div>
-      <div class="innen" data-innen="schulter" data-dauer="5.75" data-nahe="2.6" data-skripte="assets/js/innen-knochen.js?v=1 assets/js/innen-schulter.js?v=1">
-        <div class="innen__text">
-          <span class="num">Schultergürtel</span>
-          <h3>Gehalten von einem Knochen.</h3>
-          <p>Nur das Schlüsselbein verbindet das Schulterblatt mit dem Brustkorb. Alles andere sind Muskeln. Sie führen es über die Rippen.</p>
-        </div>
-        <div class="innen__text">
-          <span class="num">Gleiten</span>
-          <h3>Nach hinten unten<br> und zurück.</h3>
-          <p>Die rote Spur zeigt den Weg der unteren Spitze. Er ist kurz. Die Muskeln zwischen Wirbelsäule und Schulterblatt ziehen hin und bremsen auf dem Rückweg.</p>
-        </div>
-        <div class="innen__text">
-          <span class="num">Tastpunkte</span>
-          <h3>Zwei Punkte<br> zum Fühlen.</h3>
-          <p>Am unteren Winkel und am inneren Rand tastet die Therapeutin, wohin das Schulterblatt gleitet und ob es an den Rippen bleibt.</p>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- T12 · Geräte -->
-<section class="block block--bone ueber" id="geraete" data-v="19" data-name="Geräte">
-  <link rel="stylesheet" href="assets/css/geraete3d.css?v=1" media="print" onload="this.media='all'">
+<!-- C3–C7 · Geräte -->
+<section class="block block--bone ueber" id="geraete" data-v="3" data-name="Geräte">
+  <link rel="stylesheet" href="assets/css/geraete3d.css?v=2" media="print" onload="this.media='all'">
   <div class="in">
     <div class="block__head">
       <div>
-        <p class="eyebrow">T12 · Das Studio</p>
+        <p class="eyebrow">C3 – C7 · Das Studio</p>
         <h2>Federn statt Hanteln.</h2>
       </div>
       <p>Jedes Gerät arbeitet mit Federn. Sie geben Widerstand und helfen zugleich: Wer sich am Reformer abstößt, muss den Schlitten auch kontrolliert zurückholen.</p>
@@ -283,9 +159,10 @@
   </div>
 </section>
 
-<!-- L1 · Der sechste Platz · Panel 6 -->
-<section class="fahrt fahrt--platz" aria-label="Der sechste Platz">
-  <div class="marke marke--platz" id="platz" data-v="20" data-name="Kursplan"></div>
+<!-- T1–T4 · Der sechste Platz · Panel 6  →  Team · Panel 7: eine Fahrt -->
+<section class="fahrt fahrt--platz" aria-label="Der sechste Platz und das Team">
+  <div class="marke marke--platz" id="platz" data-v="8" data-name="Der sechste Platz"></div>
+  <div class="marke marke--team" id="team" data-v="10" data-name="Team"></div>
   <div class="fahrt__buehne">
     <article class="lage lage--kurse" data-lage="kurse">
       <div class="lage__bild">
@@ -298,7 +175,7 @@
         <span class="hinweis" data-x="1590" data-y="760" aria-hidden="true">Ihr Platz</span>
       </div>
       <div class="lage__txt">
-        <span class="num">L1</span>
+        <span class="num">T1 – T2</span>
         <h2>Der sechste Platz.</h2>
         <ol class="schritte">
           <li><b>Sechs Reformer.</b><div><p>Mehr stellen wir nicht auf. So sieht die Trainerin jeden Rücken.</p></div></li>
@@ -308,15 +185,38 @@
         <a class="link" href="#kurse">Zum Kursplan</a>
       </div>
     </article>
+    <article class="lage lage--team" data-lage="team">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/team.webp" srcset="assets/img/team-1280.webp 1280w, assets/img/team.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Das Team: zwei Trainerinnen und zwei Trainer stehen nebeneinander vor einer hellgrauen Wand">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M640 600 C628 720 634 850 630 985"/><path pathLength="1" d="M975 480 C966 640 972 800 968 960"/><path pathLength="1" d="M1290 625 C1300 740 1294 860 1298 975"/><path pathLength="1" d="M1650 480 C1660 640 1652 800 1656 975"/></svg>
+        </div>
+        <span class="hinweis" data-x="632" data-y="800" aria-hidden="true">Reha · L1 bis L3</span>
+        <span class="hinweis" data-x="970" data-y="760" aria-hidden="true">Rücken · T7 bis T9</span>
+        <span class="hinweis" data-x="1296" data-y="800" aria-hidden="true">Schwangerschaft · T10 bis T12</span>
+        <span class="hinweis" data-x="1656" data-y="760" aria-hidden="true">Ausbildung · L4</span>
+      </div>
+      <div class="lage__txt">
+        <span class="num">T3 – T4</span>
+        <h2>Vier Menschen. <br><em>Ein</em> Blick.</h2>
+        <ol class="schritte">
+          <li><b>Lena Brandt</b><div><p>Gründerin, Physiotherapeutin. Zwölf Jahre Praxis. Leitet die Reha-Termine und spricht mit Ihrer Physio.</p></div></li>
+          <li><b>Jonas Weber</b><div><p>Reformer und Rücken. Früher Handballer, heute erklärt er steifen Brustwirbelsäulen das Barrel.</p></div></li>
+          <li><b>Katrin Hoff</b><div><p>Prä- und postnatal. Kommt aus Hebammenkursen und kennt den Beckenboden besser als die meisten.</p></div></li>
+          <li><b>Marek Novak</b><div><p>Leitet die Ausbildung und bildet seit 2015 Trainer:innen aus.</p></div></li>
+        </ol>
+        
+      </div>
+    </article>
   </div>
 </section>
 
-<!-- L1 · Kursplan -->
-<section class="block ueber" id="kurse">
+<!-- T5 · Kursplan -->
+<section class="block ueber" id="kurse" data-v="12" data-name="Kursplan">
   <div class="plan">
     <div class="plan__board">
     <div class="block__head" style="margin-bottom:var(--s4)">
-      <div><p class="eyebrow">L1 · Kursplan · max. 6 Personen pro Kurs</p><h2 style="font-size:clamp(2rem,4vw,3.4rem);margin-top:.6rem">Diese Woche</h2></div>
+      <div><p class="eyebrow">T5 · Kursplan · max. 6 Personen pro Kurs</p><h2 style="font-size:clamp(2rem,4vw,3.4rem);margin-top:.6rem">Diese Woche</h2></div>
       <p>Ein Punkt ist ein Reformer. Gefüllt heißt belegt. Tippen Sie auf eine Stunde, um sie für die Probestunde vorzumerken.</p>
     </div>
     <div class="filters" role="group" aria-label="Kursart filtern" id="filters">
@@ -333,12 +233,13 @@
   </div>
 </section>
 
-<!-- L2 · Preise -->
-<section class="block block--bone" id="preise" data-v="21" data-name="Preise">
+<!-- T6 · Preise: bleibt stehen, bis die Lamellen des Rücken-Kapitels darüber offen sind -->
+<div class="stapel">
+<section class="block block--bone" id="preise" data-v="13" data-name="Preise">
   <div class="in">
     <div class="block__head">
       <div>
-        <p class="eyebrow">L2 · Preise</p>
+        <p class="eyebrow">T6 · Preise</p>
         <h2>Was eine Stunde kostet.</h2>
       </div>
       <p>Ohne Aufnahmegebühr. Abos laufen monatlich, Sie kündigen zum Monatsende.</p>
@@ -378,32 +279,127 @@
   </div>
 </section>
 
-<!-- L3 · Team · Panel 7  →  L4 · Ausbildung · Panel 8: eine Fahrt -->
-<section class="fahrt fahrt--team" aria-label="Team und Ausbildung">
-  <div class="marke marke--team" id="team" data-v="22" data-name="Team"></div>
+<!-- T7–L4 · Rücken, Schwangerschaft, Reha, Ausbildung · Panel 3, 4, 5, 8: eine gepinnte Fahrt -->
+<section class="fahrt fahrt--koerper" id="fahrt" aria-label="Rücken, Schwangerschaft, Reha, Ausbildung">
+  <div class="marke marke--ruecken" id="ruecken" data-v="14" data-name="Rücken"></div>
+  <div class="marke marke--schwanger" id="schwanger" data-v="17" data-name="Schwangerschaft"></div>
+  <div class="marke marke--reha" id="reha" data-v="20" data-name="Reha"></div>
   <div class="marke marke--ausbildung" id="ausbildung" data-v="23" data-name="Ausbildung"></div>
   <div class="fahrt__buehne">
-    <article class="lage lage--team" data-lage="team">
+    <article class="lage lage--innen" data-lage="ruecken">
       <div class="lage__bild">
         <div class="kamera">
-          <img src="assets/img/team.webp" srcset="assets/img/team-1280.webp 1280w, assets/img/team.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Das Team: zwei Trainerinnen und zwei Trainer stehen nebeneinander vor einer hellgrauen Wand">
-          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M640 600 C628 720 634 850 630 985"/><path pathLength="1" d="M975 480 C966 640 972 800 968 960"/><path pathLength="1" d="M1290 625 C1300 740 1294 860 1298 975"/><path pathLength="1" d="M1650 480 C1660 640 1652 800 1656 975"/></svg>
+          <img src="assets/img/ruecken.webp" srcset="assets/img/ruecken-1280.webp 1280w, assets/img/ruecken.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Frau mit grauem Kurzhaar streckt sich rücklings über ein Ladder Barrel aus Holz, die Hände hinter dem Kopf">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M985 448 C990 482 992 520 1000 550 C1010 600 1034 640 1075 672 S1170 706 1222 722 S1345 790 1398 842"/><path pathLength="1" d="M1060 512 C1150 505 1230 520 1290 585 S1400 675 1468 722"/><path pathLength="1" d="M770 1010 A300 300 0 0 1 1370 1010"/></svg>
         </div>
-        <span class="hinweis" data-x="632" data-y="800" aria-hidden="true">Reha · T6 bis T11</span>
-        <span class="hinweis" data-x="970" data-y="760" aria-hidden="true">Rücken · C3 bis C6</span>
-        <span class="hinweis" data-x="1296" data-y="800" aria-hidden="true">Schwangerschaft · C7 bis T5</span>
-        <span class="hinweis" data-x="1656" data-y="760" aria-hidden="true">Ausbildung · L4</span>
+        <span class="hinweis" data-x="1130" data-y="735" aria-hidden="true">Brustwirbelsäule öffnet</span>
+        <span class="hinweis" data-x="1290" data-y="585" aria-hidden="true">Vorderseite wird lang</span>
+        <span class="hinweis" data-x="1070" data-y="752" aria-hidden="true">Rundung stützt</span>
       </div>
       <div class="lage__txt">
-        <span class="num">L3</span>
-        <h2>Vier Menschen. <br><em>Ein</em> Blick.</h2>
+        <span class="num">T7 – T9</span>
+        <h2>Rücken</h2>
         <ol class="schritte">
-          <li><b>Lena Brandt</b><div><p>Gründerin, Physiotherapeutin. Zwölf Jahre Praxis. Leitet die Reha-Termine und spricht mit Ihrer Physio.</p></div></li>
-          <li><b>Jonas Weber</b><div><p>Reformer und Rücken. Früher Handballer, heute erklärt er steifen Brustwirbelsäulen das Barrel.</p></div></li>
-          <li><b>Katrin Hoff</b><div><p>Prä- und postnatal. Kommt aus Hebammenkursen und kennt den Beckenboden besser als die meisten.</p></div></li>
-          <li><b>Marek Novak</b><div><p>Leitet die Ausbildung und bildet seit 2015 Trainer:innen aus.</p></div></li>
+          <li><b>Aufrichten.</b><div><p>Über die Rundung legen, Brustwirbelsäule öffnen. Gegen das ewige Sitzen nach vorn.</p></div></li>
+          <li><b>Stärken.</b><div><p>Zweimal pro Woche, mindestens zwölf Wochen. Danach merkt man es meist beim Aufstehen.</p></div></li>
+          <li><b>Bewegen.</b><div><p>Gruppe mit höchstens sechs Plätzen: Di 07:15, Mo und Mi 12:15, Do 17:45.</p></div></li>
         </ol>
-        
+        <a class="link" href="ruecken.html">Rückenprogramm im Detail</a>
+      </div>
+      <div class="innen" data-innen="ruecken">
+        <div class="innen__text">
+          <span class="num">T1 – T12</span>
+          <h3>Rund wie am Schreibtisch.</h3>
+          <p>Zwölf Brustwirbel, zwölf Rippenpaare. Wer lange nach vorn gebeugt sitzt, hält diesen Abschnitt rund: vorn stehen die Wirbelkörper eng, hinten ziehen die Dornfortsätze auseinander.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">T12 → T1</span>
+          <h3>Ablegen,<br> Wirbel für Wirbel.</h3>
+          <p>Von unten nach oben über die Rundung. Jeder Wirbel kippt ein Stück nach hinten, erst dann folgt der nächste.</p>
+          <p class="innen__stand" aria-hidden="true"><b>0</b> von 12 gestreckt</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Streckung</span>
+          <h3>Vorn wird es weit.</h3>
+          <p>Die Wirbelkörper öffnen sich zum Brustbein, die Rippen gehen mit. Das Barrel hält das Gewicht, die Bauchmuskeln bremsen den Weg.</p>
+        </div>
+      </div>
+    </article>
+    <article class="lage lage--innen" data-lage="schwanger">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/schwanger.webp" srcset="assets/img/schwanger-1280.webp 1280w, assets/img/schwanger.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Schwangere Frau sitzt aufrecht auf einem Reformer, die Hände am Fußbügel, die Trainerin legt ihr eine Hand auf das Schulterblatt">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M1382 470 C1392 600 1398 760 1396 905"/><path pathLength="1" d="M1232 760 C1250 890 1320 925 1395 925 S1530 890 1546 760"/><path pathLength="1" d="M1590 715 A62 62 0 1 1 1714 715 A62 62 0 1 1 1590 715"/></svg>
+        </div>
+        <span class="hinweis" data-x="1392" data-y="620" aria-hidden="true">Aufrecht über dem Becken</span>
+        <span class="hinweis" data-x="1395" data-y="925" aria-hidden="true">Beckenboden trägt</span>
+        <span class="hinweis" data-x="1652" data-y="653" aria-hidden="true">Hand als Rückmeldung</span>
+      </div>
+      <div class="lage__txt">
+        <span class="num">T10 – T12</span>
+        <h2>Schwanger&shy;schaft</h2>
+        <ol class="schritte">
+          <li><b>Kraft.</b><div><p>Ab der 13. Woche, mit Okay von Frauenärztin oder Hebamme.</p></div></li>
+          <li><b>Verbindung.</b><div><p>Rückbildung frühestens sechs bis acht Wochen nach der Geburt. Vorher prüfen wir die Rektusdiastase.</p></div></li>
+          <li><b>Vertrauen.</b><div><p>Kurse mit höchstens vier Frauen. Mo und Mi 09:30, Rückbildung Fr 16:30.</p></div></li>
+        </ol>
+        <a class="link" href="schwangerschaft.html">Prä- und postnatal im Detail</a>
+      </div>
+      <div class="innen" data-innen="becken" data-dauer="5.75" data-nahe="2.6" data-skripte="assets/js/innen-knochen.js?v=1 assets/js/innen-becken.js?v=2">
+        <div class="innen__text">
+          <span class="num">Beckenring</span>
+          <h3>Drei Knochen,<br> ein Ring.</h3>
+          <p>Hinten das Kreuzbein, links und rechts die Hüftbeine, vorn verbunden durch die Schambeinfuge. Auf diesem Ring steht die Wirbelsäule.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Kippung</span>
+          <h3>Kippen,<br> dann aufrichten.</h3>
+          <p>Kippt das Becken nach vorn, wird das Hohlkreuz tiefer. Neutral steht es, wenn Darmbeinstachel und Schambein senkrecht übereinander liegen.</p>
+          <p class="innen__stand" aria-hidden="true"><b>0°</b> nach vorn gekippt</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Beckenboden</span>
+          <h3>Der Boden<br> trägt mit.</h3>
+          <p>Eine Muskelplatte spannt sich vom Schambein zum Steißbein, seitlich bis an die Sitzbeine. In der Schwangerschaft trägt sie das Gewicht des Kindes mit.</p>
+        </div>
+      </div>
+    </article>
+    <article class="lage lage--innen" data-lage="reha">
+      <div class="lage__bild">
+        <div class="kamera">
+          <img src="assets/img/reha.webp" srcset="assets/img/reha-1280.webp 1280w, assets/img/reha.webp 2048w" sizes="(max-width: 900px) 200vw, 130vw" width="2048" height="1136" loading="lazy" decoding="async" alt="Therapeutin begleitet einen Mann in Seitenlage auf dem Cadillac, die Hände an seinem Schulterblatt">
+          <svg viewBox="0 0 2048 1136" aria-hidden="true"><path pathLength="1" d="M952 4 V182"/><path pathLength="1" d="M1115 575 A115 62 0 1 1 1345 575 A115 62 0 1 1 1115 575"/><path pathLength="1" d="M785 862 C860 884 990 908 1095 866"/></svg>
+        </div>
+        <span class="hinweis" data-x="952" data-y="140" aria-hidden="true">Feder statt Gewicht</span>
+        <span class="hinweis" data-x="1230" data-y="513" aria-hidden="true">Schulterblatt führen</span>
+        <span class="hinweis" data-x="960" data-y="892" aria-hidden="true">Nacken liegt lang</span>
+      </div>
+      <div class="lage__txt">
+        <span class="num">L1 – L3</span>
+        <h2>Reha</h2>
+        <ol class="schritte">
+          <li><b>Regeneration.</b><div><p>Eins zu eins am Cadillac. Der Zug der Feder unterstützt, wo Kraft noch fehlt.</p></div></li>
+          <li><b>Funktion.</b><div><p>Lena Brandt ist Physiotherapeutin. Bringen Sie Ihren Befund mit.</p></div></li>
+          <li><b>Lebensqualität.</b><div><p>Das Training stimmen wir mit Ihrer behandelnden Praxis ab.</p></div></li>
+        </ol>
+        <a class="link" href="reha.html">Reha-nahes Training im Detail</a>
+      </div>
+      <div class="innen" data-innen="schulter" data-dauer="5.75" data-nahe="2.6" data-skripte="assets/js/innen-knochen.js?v=1 assets/js/innen-schulter.js?v=1">
+        <div class="innen__text">
+          <span class="num">Schultergürtel</span>
+          <h3>Gehalten von einem Knochen.</h3>
+          <p>Nur das Schlüsselbein verbindet das Schulterblatt mit dem Brustkorb. Alles andere sind Muskeln. Sie führen es über die Rippen.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Gleiten</span>
+          <h3>Nach hinten unten<br> und zurück.</h3>
+          <p>Die rote Spur zeigt den Weg der unteren Spitze. Er ist kurz. Die Muskeln zwischen Wirbelsäule und Schulterblatt ziehen hin und bremsen auf dem Rückweg.</p>
+        </div>
+        <div class="innen__text">
+          <span class="num">Tastpunkte</span>
+          <h3>Zwei Punkte<br> zum Fühlen.</h3>
+          <p>Am unteren Winkel und am inneren Rand tastet die Therapeutin, wohin das Schulterblatt gleitet und ob es an den Rippen bleibt.</p>
+        </div>
       </div>
     </article>
     <article class="lage" data-lage="ausbildung">
@@ -429,6 +425,7 @@
     </article>
   </div>
 </section>
+</div>
 
 <section class="block ueber" aria-labelledby="jobs-h">
   <div class="modules">
@@ -577,10 +574,10 @@
 <script src="assets/js/lamellen.js?v=1" defer></script>
 <script src="assets/js/saeule.js?v=1" defer></script>
 <script src="assets/js/einstieg.js?v=2" defer></script>
-<script src="assets/js/innen.js?v=2" defer></script>
+<script src="assets/js/innen.js?v=3" defer></script>
 <script src="assets/js/innen-ruecken.js?v=1" defer></script>
 <script src="assets/js/geraete3d-lader.js?v=1" defer></script>
-<script src="assets/js/kapitel.js?v=4" defer></script>
-<script src="assets/js/site.js?v=8" defer></script>
+<script src="assets/js/kapitel.js?v=5" defer></script>
+<script src="assets/js/site.js?v=9" defer></script>
 </body>
 </html>

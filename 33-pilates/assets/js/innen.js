@@ -8,7 +8,7 @@
      innen.laden(ausfall, tausch)      nur bei Szenen mit nahe: Zeichner und Modell holen; ausfall() folgt, wenn das nicht geht
      innen.weg()                       Innenansicht abbauen, das Kapitel läuft dann wie ohne sie
      innen.messen({ bw, bh, kopf, fuss, hoch, flach })
-     innen.bild(t, start, linie)       t = Bildschirmhöhen seit Beginn, start = Kameralage des Fotos { x, y, z },
+     innen.bild(t, start, linie)       t = Bildschirmhöhen seit Beginn (Szenen rechnen in t / TEMPO), start = Kameralage des Fotos { x, y, z },
                                        linie = 0 … 1 gezeichnete Rückenlinie; Rückgabe: Kameralage oder null
    Szene anmelden:       HALTUNG.innen.szene('name', { … }), Beispiele in innen-ruecken.js, innen-becken.js, innen-schulter.js
    Szene erst kurz vorher laden: <div class="innen" data-innen data-dauer data-nahe data-skripte="a.js b.js">;
@@ -25,6 +25,7 @@ window.HALTUNG = window.HALTUNG || {};
   const S = (t, a, b) => { const k = lin(t, a, b); return k * k * (3 - 2 * k); };
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
   const ROT = '#6e1f2a', WECHSEL = .8;
+  const TEMPO = .55;                  // Scrollweg je Zeiteinheit der Szenen: 1 = eine Bildschirmhöhe
   const szenen = {};
   const lade = src => { const i = new Image(); i.decoding = 'async'; i.src = src; return i.decode().then(() => i); };
 
@@ -36,7 +37,7 @@ window.HALTUNG = window.HALTUNG || {};
     if (!window.WebGL2RenderingContext || !window.DecompressionStream) return null;
     let holt = false;
     return {
-      name: innen, dauer: +dauer, nahe: +nahe, messen() {}, bild: () => null, weg() {},
+      name: innen, dauer: +dauer * TEMPO, nahe: +nahe, messen() {}, bild: () => null, weg() {},
       laden(ausfall, tausch) {
         if (holt) return; holt = true;
         Promise.all(skripte.split(' ').map(skript)).then(() => {
@@ -181,7 +182,7 @@ window.HALTUNG = window.HALTUNG || {};
       return raus > 0 ? null : { x: tx, y: ty, z: k.z };
     }
     ruhig.addEventListener('change', () => letztes && bild(...letztes));
-    return { name: el.dataset.innen, dauer, nahe, laden, messen, bild, weg };
+    return { name: el.dataset.innen, dauer: dauer * TEMPO, nahe, laden, messen, bild: (t, start, linie) => bild(t / TEMPO, start, linie), weg };
   }
 
   /* ---------- Modell „Wirbelkette“ ----------
@@ -284,5 +285,5 @@ window.HALTUNG = window.HALTUNG || {};
     };
   }
 
-  HALTUNG.innen = { starte, szene: (name, s) => { szenen[name] = s; }, wirbelkette };
+  HALTUNG.innen = { TEMPO, starte, szene: (name, s) => { szenen[name] = s; }, wirbelkette };
 })();

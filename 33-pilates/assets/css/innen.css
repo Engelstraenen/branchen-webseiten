@@ -1,6 +1,6 @@
 /* Innenansicht (innen.js): liegt über dem Kapitelfoto, Textspalte an derselben Stelle wie der Kapiteltext */
-/* zusätzliche Scrollhöhen je Szene: dauer minus übersprungener Rest von Schritt 1 (.432). Fehlt eine Szene (kein WebGL), setzt kapitel.js ihren Wert auf 0 */
-.fahrt--koerper{--innen-ruecken:4.968;--innen-becken:5.318;--innen-schulter:5.318}
+/* zusätzliche Scrollhöhen je Szene: dauer × TEMPO (innen.js) minus übersprungener Rest von Schritt 1 (.36). Fehlt eine Szene (kein WebGL), setzt kapitel.js ihren Wert auf 0 */
+.fahrt--koerper{--innen-ruecken:2.61;--innen-becken:2.8025;--innen-schulter:2.8025}
 .innen{position:absolute;inset:0;z-index:4;pointer-events:none}
 .innen__grau,.innen__bild{position:absolute;inset:0}
 .innen__bild{width:100%;height:100%}
