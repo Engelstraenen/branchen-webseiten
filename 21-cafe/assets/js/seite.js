@@ -128,10 +128,13 @@ const bezug = $('.bezug'), milchTeil = $('.milch');
 if (bezug) {
   const hell = $('.aufhellen'), text = $('.bezug__text'), uhr = $('.uhr'), sek = $('[data-sek]'), gramm = $('[data-gramm]'), strich = $('.uhr__strich i'), leinwand = $('canvas', bezug);
   let b;
+  const zaehle = (q) => {
+    const s = q * 25; sek.textContent = Math.round(s) + ' s';
+    gramm.textContent = Math.round(36 * klemme((s - 5) / 20) ** 1.12) + ' g'; strich.style.transform = `scaleX(${q})`;
+  };
   const stelle = () => {
-    const p = weg(bezug), s = klemme(p / .75) * 25;
-    b?.setze(p); sek.textContent = Math.round(s) + ' s';
-    gramm.textContent = Math.round(36 * klemme((s - 5) / 20) ** 1.12) + ' g'; strich.style.transform = `scaleX(${s / 25})`;
+    const p = weg(bezug);
+    if (b) b.setze(p); else zaehle(klemme(p / .75));
     const da = 1 - weich(p, .72, .84); text.style.opacity = uhr.style.opacity = da; text.inert = da < .1;
     hell.style.opacity = weich(p, .84, .97);
     if (milchTeil) {
@@ -144,7 +147,7 @@ if (bezug) {
   addEventListener('scroll', stelle, { passive: true }); addEventListener('resize', stelle); stelle();
   requestAnimationFrame(() => setTimeout(async () => {
     try {
-      const m = await import('./buehne.js' + V); b = await m.startBuehne(leinwand, { handy, ruhig }); stelle(); leinwand.classList.add('da');
+      const m = await import('./buehne.js' + V); b = await m.startBuehne(leinwand, { handy, ruhig, melde: zaehle }); stelle(); leinwand.classList.add('da'); b.los();
       new ResizeObserver(() => b.groesse()).observe(leinwand);
       new IntersectionObserver(([e]) => b.pause(!e.isIntersecting)).observe(bezug);
     } catch (f) { document.documentElement.classList.add('ohne-3d'); }

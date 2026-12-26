@@ -33,7 +33,7 @@ h2{font-size:clamp(38px,4.9vw,92px);letter-spacing:-.012em}
 .bezug{height:420svh;position:relative;background:#3f4243;color:var(--bg)}
 .buehne{position:sticky;top:0;height:100svh;overflow:hidden}
 .buehne picture,.buehne picture img,.buehne canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.buehne canvas{opacity:0;transition:opacity .5s}.buehne canvas.da{opacity:1}
+.buehne canvas{opacity:0;transition:opacity .18s}.buehne canvas.da{opacity:1}
 .aufhellen{position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none}
 .bezug__text{position:absolute;left:var(--rand);top:31%;width:min(56vw,1000px);will-change:opacity}
 .bezug h1{font-size:clamp(52px,8.5vw,164px);line-height:.98;letter-spacing:-.02em;white-space:nowrap}

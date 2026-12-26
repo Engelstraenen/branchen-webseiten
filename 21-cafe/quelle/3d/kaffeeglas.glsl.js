@@ -11,7 +11,7 @@ uniform samplerCube tUm;
 uniform mat4 uVP;
 uniform vec3 uKam;
 uniform vec2 uFlaeche;
-uniform float uNah,uFern,uZeit,uPegel,uCrema,uStrom,uEnde,uHell,uTropfY,uTropfR,uHaenger,uBeschlag,uPix,uTisch;
+uniform float uNah,uFern,uZeit,uPegel,uCrema,uStrom,uEnde,uHell,uTropfY,uTropfR,uHals,uZug,uHaenger,uBeschlag,uPix,uTisch;
 varying vec3 vOrt;
 ${HINTERGRUND}
 const float RO=4.3, HG=4.9, BO=1.25, WA=.48, AUS=6.8, ECKE=1.9;
@@ -68,7 +68,8 @@ float sdStrahl(vec3 p){
   float d=9.;
   if(uStrom>.01){
     float e=exp(-s*1.30);
-    float auf=.50*e;
+    float spitz=smoothstep(-.05,1.7,p.y-uEnde); // solange der Strahl kurz ist, läuft er spitz zu
+    float auf=.50*e*spitz;
     vec2 w=vec2(sin(s*1.1-uZeit*2.1),cos(s*.9-uZeit*1.7))*.018*smoothstep(1.,5.,s);
     float dick=(mix(.125,.215,e)-.030*smoothstep(1.,4.5,s))*mix(.55,1.,uStrom)*mix(.62,1.,smoothstep(.1,1.5,p.y-uEnde));
     for(int i=0;i<3;i++){
@@ -82,20 +83,29 @@ float sdStrahl(vec3 p){
     d-=.13*exp(-max(p.y-uPegel,0.)*7.)*step(uEnde,uPegel); // Fuß des Strahls auf der Crema
     d-=.010*sin(s*4.2-uZeit*13.)*smoothstep(.8,2.4,s)+.006*sin(s*9.-uZeit*21.+atan(p.z,p.x)*2.)*(1.-e);
     // unteres Ende mit Tropfen, solange der Strahl noch wächst
-    d=max(d,uEnde-p.y);
+    d=-smin(-d,p.y-uEnde-.06,.24);
     vec3 k=p-vec3(w.x,uEnde+.10,w.y);
-    k.y*=k.y>0.?.62:1.;
-    d=smin(d,length(k)-.235*mix(.75,1.,uStrom),.14);
+    k.y*=1.-.38*smoothstep(-.05,.25,k.y);
+    d=smin(d,length(k)-.23,.20);
   }
-  // hängender Tropfen am Auslauf
+  // Kaffee, der sich in der Öffnung sammelt: flache Kuppe, nie breiter als die Öffnung
   if(uHaenger>.01){
-    vec3 k=p-vec3(.0,AUS+.12-.34*uHaenger,.0);
-    float g=.20+.15*uHaenger;
-    k.y*=k.y>0.?.55:.92;
-    d=smin(d,length(k)-g,.12);
-    d=smin(d,max(length(p.xz)-.55*(1.-.35*uHaenger),abs(p.y-AUS-.04)-.05),.30);
+    vec3 r=vec3(.46,.09+.09*uHaenger,.46), k=p-vec3(0.,AUS+.07,0.);
+    float k0=length(k/r), k1=length(k/(r*r));
+    d=smin(d,k0*(k0-1.)/max(k1,.001),.10);
   }
-  if(uTropfR>.01){ vec3 k=p-vec3(0.,uTropfY,0.); k.y*=k.y>0.?.70:1.; d=min(d,length(k)-uTropfR); }
+  // Tropfen: derselbe Körper hängt, schnürt sich ein, reißt ab und fällt. Größe bleibt gleich (4,6 mm)
+  if(uTropfR>.01){
+    vec3 k=p-vec3(0.,uTropfY,0.); k.y*=1.-.30*uZug*smoothstep(-.05,.25,k.y);
+    float t=length(k)-uTropfR;
+    if(uHals>.004){
+      float oben=AUS+.04, m=clamp((p.y-uTropfY)/max(oben-uTropfY,.01),0.,1.);
+      float r=uHals*(1.+.9*pow(m,3.)+.7*pow(1.-m,3.));
+      vec3 c=vec3(p.x,p.y-clamp(p.y,uTropfY,oben),p.z);
+      t=smin(t,length(c)-r,.14);
+      d=smin(d,t,.16);
+    } else d=min(d,t);
+  }
   return d;
 }
 vec4 strahl(vec3 ro,vec3 rd,float tM){
@@ -221,7 +231,7 @@ vec4 spur(vec3 ort){
         col+=thr*F*um(reflect(rd,n),i>2?3.:1.3); thr*=1.-F;
         rd=refract(rd,n,1./ETA); p-=n*.006; m=1;
       } else if(tS<tM){
-        p+=rd*tS; col+=thr*cremaOben(p,rd); thr=vec3(0.); getroffen=true; break;
+        p+=rd*tS; col+=thr*mix(hinten(p,rd),cremaOben(p,rd),i>0?1.-.92*smoothstep(1.7,2.5,ort.y-uPegel):1.); thr=vec3(0.); getroffen=true; break;
       } else {
         if(!getroffen) return vec4(0.);
         if(i==0) col+=thr*textureLod(tBild,gl_FragCoord.xy/uFlaeche,0.).rgb;

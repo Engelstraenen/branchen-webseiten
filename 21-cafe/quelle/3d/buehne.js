@@ -35,7 +35,7 @@ function stand(liste, p) {
   return o;
 }
 
-export async function startBuehne(canvas, { handy = false, ruhig = false, voll = false } = {}) {
+export async function startBuehne(canvas, { handy = false, ruhig = false, voll = false, melde = null } = {}) {
   const renderer = zeichner(canvas, false);
   const rausch = rauschBild(renderer);
   const tR = { value: rausch.texture };
@@ -116,7 +116,7 @@ export async function startBuehne(canvas, { handy = false, ruhig = false, voll =
     tBild: { value: zD.texture }, tTiefe: { value: zA.depthTexture }, tRausch: tR, tUm: { value: umRaum.texture },
     uVP: { value: new Matrix4() }, uKam, uDreh, uFlaeche: uF, uNah, uFern, uZeit, uPix: { value: .001 },
     uPegel: { value: 0 }, uCrema: { value: 0 }, uStrom: { value: 0 }, uEnde: { value: 0 }, uHell: { value: 0 },
-    uTropfY: { value: 0 }, uTropfR: { value: 0 }, uHaenger: { value: 0 }, uBeschlag: { value: 0 }, uTisch: { value: 0 }
+    uTropfY: { value: 0 }, uTropfR: { value: 0 }, uHals: { value: 0 }, uZug: { value: 0 }, uHaenger: { value: 0 }, uBeschlag: { value: 0 }, uTisch: { value: 0 }
   };
   const huelle = new CylinderGeometry(4.58, 4.58, 7.04, 40, 1); huelle.translate(0, 3.51, 0);
   const kaffee = new Mesh(huelle, new ShaderMaterial({
@@ -178,7 +178,8 @@ export async function startBuehne(canvas, { handy = false, ruhig = false, voll =
     const c = rose.getHex(); schluss.material.uniforms.uRose.value.set((c >> 16) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
   }
 
-  let p = 0, dichte = 1, fertig = false;
+  const ANLAUF = .28;
+  let p = 0, dichte = 1, fertig = false, start = 0, gemeldet = -1;
   const VP = new Matrix4();
   function groesse() {
     const b = Math.max(2, canvas.clientWidth || canvas.width), h = Math.max(2, canvas.clientHeight || canvas.height);
@@ -214,24 +215,39 @@ export async function startBuehne(canvas, { handy = false, ruhig = false, voll =
     uKaffee.value.set((s.fx - .5) * kamera.aspect, (GLAS.hoehe - .8 - s.ym) / s.h + .5);
   }
 
+  // Ein Tropfen von 4,6 mm: wächst, wird schwer, schnürt sich ein, reißt ab, fällt. Zeitlupe, etwa 1:6.
+  const TROPFEN = .23;
+  function stelleTropfen(t, strom) {
+    const haengt = misch(.35, 1, weich(0, 1.7, t)), senk = Math.pow(klemm((t - .9) / 1.3), 2), ab = 2.2;
+    const yAb = GLAS.auslauf - .78;
+    U.uTropfR.value = 0; U.uHals.value = 0; U.uZug.value = 0;
+    if (t < ab) {
+      U.uTropfR.value = misch(.17, TROPFEN, weich(0, 1.5, t));
+      U.uTropfY.value = misch(GLAS.auslauf - .02 - .16 * weich(0, 1.5, t), yAb, senk);
+      U.uHals.value = misch(.13, .016, weich(1.3, ab, t)); U.uZug.value = senk;
+    } else {
+      const f = t - ab, y = yAb - .25 * f - 4.6 * f * f;
+      if (y > U.uPegel.value - .3) { U.uTropfR.value = TROPFEN; U.uTropfY.value = y; U.uZug.value = 1 - weich(0, .28, f); }
+    }
+    U.uHaenger.value = (t < ab ? haengt : misch(.45, 1, weich(ab, ab + .9, t))) * (1 - strom);
+  }
+
   function stelleBezug(zeit) {
-    const q = Math.min(p, .75) / .75;               // 0..1 = 0..25 Sekunden
+    const lauf = ruhig ? 99 : zeit - start;          // Anlauf nach dem Laden: ein Tropfen, dann schließt sich der Strahl
+    const vor = lauf < 2.6 ? .07 * klemm(lauf / 2.6) : misch(.07, ANLAUF, weich(2.2, 7.4, lauf));
+    const q = vor + (1 - vor) * Math.min(p, .75) / .75; // 0..1 = 0..25 Sekunden
+    if (q !== gemeldet) { gemeldet = q; melde?.(q); }
     const an = weich(.10, .20, q);                   // Strahl schließt sich
     const strom = weich(.075, .13, q) * (1 - .30 * weich(.80, 1, q));
-    const unten = misch(GLAS.auslauf - .25, .9, Math.pow(klemm((q - .085) / .12), 1.7));
+    const unten = misch(GLAS.auslauf + .12, .9, Math.pow(klemm((q - .085) / .12), 1.7));
     const menge = Math.pow(klemm((q - .10) / .90), .96);
-    const crema = .05 * weich(.02, .1, q) + .62 * weich(.10, .60, q) + .10 * weich(.6, 1, q);
+    const crema = .05 * weich(.085, .2, q) + .62 * weich(.10, .60, q) + .10 * weich(.6, 1, q);
     U.uStrom.value = strom; U.uEnde.value = unten;
     U.uCrema.value = crema;
     U.uPegel.value = GLAS.boden + crema * weich(.0, .16, q) + 1.0 * menge;
     U.uHell.value = weich(.50, 1, q);
     U.uBeschlag.value = weich(.12, .55, q);
-    // Tropfen vor dem Strahl: 1,15 s Takt, Fall verlangsamt
-    const T = 1.15, f = (zeit % T) / T, vor = 1 - weich(.07, .115, q);
-    U.uHaenger.value = vor * (f < .62 ? misch(.30, 1, f / .62) : misch(.15, .30, (f - .62) / .38));
-    const fall = (f - .62) / .38;
-    U.uTropfR.value = vor > .5 && fall > 0 && fall < .98 ? .17 : 0;
-    U.uTropfY.value = 6.55 - 5.4 * fall * fall;
+    stelleTropfen(lauf, strom);
     uSchleier.value = weich(.08, .4, q);
     uDampf.value = weich(0, 1, (p - .745) / .25) * .25 + klemm((p - .745) / .25) * .75;
     if (p >= .9985) uDampf.value = 1;
@@ -265,6 +281,7 @@ export async function startBuehne(canvas, { handy = false, ruhig = false, voll =
   const t = takt(canvas, zeichne, (s) => { dichte = s; groesse(); });
 
   return {
+    los() { start = tauschZeit; },
     setze(x) { const neu = klemm(+x || 0); if (neu !== p) { p = neu; if (p < .9985) fertig = false; } },
     groesse() { groesse(); if (!t.laeuft()) zeichne(tauschZeit); },
     pause(b) { t.pause(b); },
@@ -277,7 +294,7 @@ export async function startBuehne(canvas, { handy = false, ruhig = false, voll =
       renderer.dispose();
     },
     // nur für Aufnahmen und Messungen
-    _bild(x, zeit = 3.3) { p = klemm(x); fertig = false; zeichne(zeit); },
+    _bild(x, zeit = 9) { start = 0; p = klemm(x); fertig = false; zeichne(zeit); },
     _renderer: renderer
   };
 }

@@ -1,6 +1,6 @@
 """Baut die HTML-Seiten. Aufruf: python3 quelle/seiten.py  (Fotos ohne Datei werden weggelassen, nie als Platzhalter gezeigt)"""
 import os
-W=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));V='1'
+W=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));V='2'
 def da(p):return os.path.exists(os.path.join(W,p))
 def foto(i,alt,erst=False):
     b=f'assets/img/{i}'
