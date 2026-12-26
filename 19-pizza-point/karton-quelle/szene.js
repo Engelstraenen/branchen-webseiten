@@ -12,7 +12,8 @@ import { druckDeckel, druckDeckelInnen, druckWand, fettpapier, kontaktSchatten }
 
 const W = 0.33, D = 0.33, H = 0.042, T = 0.0038;      // Breite, Tiefe, Höhe, Pappstärke (B-Welle)
 const R = 0.24;                                       // Bezugsradius für den Bildausschnitt
-const KRAFT = new Color('#b4895d'), TINTE = new Color('#2c2723');
+// Weiß gestrichene Wellpappe wie im Story-Film, brauner Kern an den Schnittkanten
+const WEISS = new Color('#dedbd6'), KERN = new Color('#b4895d'), TINTE = new Color('#2c2723');
 const klemme = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const weich = (x) => x * x * (3 - 2 * x);
 const grad = Math.PI / 180;
@@ -45,7 +46,7 @@ function zustand(p) {
 
 /* ---------- Material: Wellpappe mit Fasern, Riffeln, Schnittkante und Flexodruck ---------- */
 const SHADER_KOPF = `
-uniform vec3 uFarbe, uTinte, uDuenn; uniform float uDicke, uOhneY;
+uniform vec3 uFarbe, uKern, uTinte, uDuenn; uniform float uDicke, uOhneY;
 uniform sampler2D uD1, uD2; uniform vec3 uD1n, uD1u, uD1v, uD2n, uD2u, uD2v; uniform vec2 uD1s, uD2s; uniform float uD1a, uD2a;
 varying vec3 vLp; varying vec3 vLn;
 float kh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -63,7 +64,7 @@ vec2 q=(an.y>an.x&&an.y>an.z ? vLp.xz : (an.x>an.z ? vLp.zy : vLp.xy))*1000.;   
 float wolke=kn(q*.018)*.6+kn(q*.06+7.)*.4;
 float faser=kn(vec2(q.x*1.1,q.y*.07))*.6+kn(vec2(q.x*.05,q.y*1.3)+3.)*.4;
 float korn=kh(floor(q*4.));
-vec3 pappe=uFarbe*(.88+.13*wolke+.07*(faser-.5)+.035*(korn-.5));
+vec3 pappe=uFarbe*(.95+.05*wolke+.035*(faser-.5)+.02*(korn-.5));
 pappe*=1.+.022*sin(q.x*6.2832/4.4);                                               // Welle zeichnet sich durch die Deckbahn ab
 float kante=1.-abs(dot(ln,uDuenn));
 if(uDicke>0. && kante>.55 && (uOhneY<.5 || an.y<.5)){
@@ -72,7 +73,7 @@ if(uDicke>0. && kante>.55 && (uOhneY<.5 || an.y<.5)){
   float welle=.5+.3*sin(s*6.2832/3.4);
   float bahn=max(smoothstep(.2,.14,t),smoothstep(.8,.86,t));
   float steg=smoothstep(.12,.04,abs(t-welle));
-  pappe=mix(uFarbe*vec3(.30,.27,.24), pappe*1.04, max(bahn,steg));
+  pappe=mix(mix(uKern*vec3(.30,.27,.24), uKern, steg), pappe, bahn);
 }
 vec2 d1=druck(uD1,uD1n,uD1u,uD1v,uD1s,uD1a), d2=druck(uD2,uD2n,uD2u,uD2v,uD2s,uD2a);
 float tinte=max(d1.r,d2.r)*(.84+.16*faser)*(.94+.06*korn);                     // Farbe zieht ungleich in die Fasern
@@ -88,7 +89,7 @@ function pappe({ duenn = new Vector3(0, 1, 0), dicke = T, ohneY = 0, d1, d2 } = 
   const slot = (d) => d ? [d.tex, d.n, d.u, d.v, d.s, 1] : [leer, new Vector3(0, 1, 0), new Vector3(1, 0, 0), new Vector3(0, 0, 1), { x: 1, y: 1 }, 0];
   const [t1, n1, u1, v1, s1, a1] = slot(d1), [t2, n2, u2, v2, s2, a2] = slot(d2);
   const uni = {
-    uFarbe: { value: KRAFT }, uTinte: { value: TINTE }, uDuenn: { value: duenn }, uDicke: { value: dicke }, uOhneY: { value: ohneY },
+    uFarbe: { value: WEISS }, uKern: { value: KERN }, uTinte: { value: TINTE }, uDuenn: { value: duenn }, uDicke: { value: dicke }, uOhneY: { value: ohneY },
     uD1: { value: t1 }, uD1n: { value: n1 }, uD1u: { value: u1 }, uD1v: { value: v1 }, uD1s: { value: [s1.x, s1.y] }, uD1a: { value: a1 },
     uD2: { value: t2 }, uD2n: { value: n2 }, uD2u: { value: u2 }, uD2v: { value: v2 }, uD2s: { value: [s2.x, s2.y] }, uD2a: { value: a2 },
   };
@@ -100,7 +101,7 @@ function pappe({ duenn = new Vector3(0, 1, 0), dicke = T, ohneY = 0, d1, d2 } = 
       .replace('#include <map_fragment>', SHADER_FARBE)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness - .12*clamp(tinte,0.,1.) + .06*(faser-.5);');
   };
-  m.customProgramCacheKey = () => 'pappe1';
+  m.customProgramCacheKey = () => 'pappe2';
   return m;
 }
 
