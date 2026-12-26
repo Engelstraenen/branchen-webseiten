@@ -84,10 +84,22 @@ $$('dialog').forEach((d) => {
     if (d === korbFenster) {
       const wann = f.zeit.selectedOptions[0].text; korb = []; korbZeigen(); $('.leer', d).hidden = true;
       $('.melde', d).textContent = `Danke, ${f.name.value}. ${wann} liegt alles bereit. (Demo: Es wurde nichts verschickt.)`;
-    } else $('.melde', d).textContent = `Danke, ${f.name.value}. ${wieTag(f.tag.value)}, ${f.zeit.value} Uhr, ${f.p.value === '1' ? 'eine Person' : f.p.value + ' Personen'}. (Demo: Es wurde nichts verschickt.)`;
+    } else $('.melde', d).textContent = `Danke, ${f.name.value}. ${f.platz.value ? f.platz.selectedOptions[0].text.split(',')[0] + ', ' : ''}${wieTag(f.tag.value)}, ${f.zeit.value} Uhr, ${f.p.value === '1' ? 'eine Person' : f.p.value + ' Personen'}. (Demo: Es wurde nichts verschickt.)`;
   });
 });
 tagUndZeit($('#tisch form'), 0, 30, 60);
+$('#tisch form').addEventListener('change', ({ target: t, currentTarget: { elements: f } }) => {
+  const max = { 'glas-links': 2, 'glas-rechts': 2, mitte: 4 }[f.platz.value] || 6;
+  if (+f.p.value <= max) return;
+  if (t.name === 'platz') f.p.value = String(max); else f.platz.value = +f.p.value > 4 ? 'lang' : 'mitte';
+});
+
+/* Jetzt offen? */
+{
+  const j = new Date(), we = [0, 6].includes(j.getDay()), m = j.getHours() * 60 + j.getMinutes(), auf = we ? 540 : 480, zu = we ? 1020 : 1080, morgenWe = [5, 6].includes(j.getDay());
+  const t = m < auf ? `Heute ab ${auf / 60} Uhr offen` : m < zu ? `Jetzt offen, bis ${zu / 60} Uhr` : `Morgen ab ${morgenWe ? 9 : 8} Uhr offen`;
+  $$('[data-offen]').forEach((e) => { e.textContent = t; });
+}
 
 /* Ganzer Kuchen */
 const torte = $('#torte-form');
@@ -137,12 +149,6 @@ if (bezug) {
     if (b) b.setze(p); else zaehle(klemme(p / .75));
     const da = 1 - weich(p, .72, .84); text.style.opacity = uhr.style.opacity = da; text.inert = da < .1;
     hell.style.opacity = weich(p, .84, .97);
-    if (milchTeil) {
-      const q = weg(milchTeil), auf = weich(q, .02, .2), zu = weich(q, .42, .56) * (1 - weich(q, .6, .76));
-      $('.schleier').style.opacity = Math.max(1 - auf, zu); $('[data-lage=dampf]').style.opacity = 1 - weich(q, .52, .6);
-      $('[data-lage=dampf]').style.transform = `scale(${1 + q * .16})`; $('[data-lage=tasse]').style.transform = `scale(${1.14 - .14 * weich(q, .5, 1)})`;
-      $('.milch__satz').style.opacity = weich(q, .16, .24) * (1 - weich(q, .4, .48)); $('.herkunft').style.opacity = weich(q, .74, .84);
-    }
   };
   addEventListener('scroll', stelle, { passive: true }); addEventListener('resize', stelle); stelle();
   requestAnimationFrame(() => setTimeout(async () => {
@@ -154,12 +160,87 @@ if (bezug) {
   }, 60));
 }
 
+/* Eine 3D-Bühne holen, sobald ihr Kapitel näher kommt */
+function buehneHolen(teil, datei, starte, fertig) {
+  const leinwand = $('canvas', teil); let b, geholt = false, nah = false;
+  const hole = async () => {
+    if (!geholt) {
+      geholt = true;
+      try {
+        const m = await import(`./${datei}.js${V}`); b = await m[starte](leinwand, { handy, ruhig });
+        leinwand.classList.add('da'); teil.classList.add('bereit'); b.pause(!nah); fertig(b); new ResizeObserver(() => { b.groesse(); fertig(b); }).observe(leinwand);
+      } catch (f) { teil.classList.add('ohne-3d', 'bereit'); }
+    }
+  };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) hole(); }, { rootMargin: '300% 0px' }).observe(teil);
+  new IntersectionObserver(([e]) => { nah = e.isIntersecting; b?.pause(!nah); }, { rootMargin: '10% 0px' }).observe(teil);
+}
+
+/* Milch: aufschäumen, eingießen, Herz */
+if (milchTeil) {
+  const saetze = $$('.milch__satz', milchTeil), schild = $('.herkunft'), grad = $('[data-grad]'), hell = $('.aufhellen', milchTeil); let m;
+  const stelle = () => {
+    const q = weg(milchTeil), p = klemme(q / .88);
+    m?.setze(p); grad.textContent = Math.round(4 + 58 * klemme((p - .1) / .27));
+    saetze.forEach((s) => { const a = +s.dataset.von, z = +s.dataset.bis, d = weich(p, a, a + .03) * (1 - weich(p, z - .03, z)); s.style.opacity = d; s.style.transform = `translateY(${(1 - weich(p, a, a + .05)) * 26}px)`; });
+    schild.style.opacity = weich(p, .90, .96) * (1 - weich(q, .95, .985)); hell.style.opacity = weich(q, .945, 1);
+  };
+  addEventListener('scroll', stelle, { passive: true }); addEventListener('resize', stelle); stelle();
+  buehneHolen(milchTeil, 'milch', 'startMilch', (b) => { m = b; stelle(); });
+}
+
+/* Fenster am Abend: Lampen gehen an, Tisch wählen, zurück auf die Straße zu den Bewertungen */
+const abend = $('.abend');
+const abendStand = () => { const q = weg(abend); return q < .72 ? klemme(q / .46) : 1 - .4 * weich(q, .72, .86); };
+if (abend) {
+  const satz = $('.abend__satz'), platz = $('.platz'), stimmen = $('.abend .stimmen'), orte = $('.orte'), was = $('.platz__was'); let f, wahl = null;
+  const TISCH = { 'glas-links': ['Links am Glas', 'Zwei Plätze an der Ziegelwand. Hier siehst du zuerst, wer kommt.', 2], 'glas-rechts': ['Rechts am Glas', 'Zwei Plätze, nah an der Theke.', 2], mitte: ['Runder Tisch', 'Bis zu vier Plätze, mitten im Raum.', 4], lang: ['Langer Tisch', 'Bis zu sechs Plätze, hinten vor der Maschine.', 6] };
+  const knoepfe = Object.entries(TISCH).map(([id, [n, , p]]) => {
+    const k = document.createElement('button'); k.type = 'button'; k.dataset.id = id; k.setAttribute('aria-label', `${n}, ${p} Plätze`); k.setAttribute('aria-pressed', 'false'); k.textContent = p;
+    k.addEventListener('click', () => waehle(wahl === id ? null : id)); orte.append(k); return k;
+  });
+  const waehle = (id) => {
+    wahl = id; f?.waehle(id); knoepfe.forEach((k) => k.setAttribute('aria-pressed', k.dataset.id === id));
+    was.textContent = id ? TISCH[id][1] : 'Tipp auf einen Tisch.'; $('h2', platz).textContent = id ? TISCH[id][0] + '.' : 'Such dir deinen Platz.';
+  };
+  const lege = () => f?.orte().forEach((o) => { const k = knoepfe.find((x) => x.dataset.id === o.id); k.style.transform = `translate(${o.x}px,${o.y}px) translate(-50%,-50%)`; });
+  $('[data-platz]').addEventListener('click', () => {
+    const form = $('#tisch form').elements; form.platz.value = wahl || ''; if (wahl) form.p.value = String(TISCH[wahl][2]);
+    $('#tisch .melde').textContent = ''; $('#tisch').showModal();
+  });
+  $('canvas', abend).addEventListener('click', (e) => { if (platz.inert) return; const r = e.currentTarget.getBoundingClientRect(), id = f?.trifft(e.clientX - r.left, e.clientY - r.top); if (id) waehle(id); });
+  const stelle = () => {
+    const q = weg(abend), p = abendStand(); f?.setze(p);
+    satz.style.opacity = weich(q, .1, .16) * (1 - weich(q, .27, .33));
+    const t = weich(q, .42, .47) * (1 - weich(q, .70, .74)), s = weich(q, .82, .9);
+    platz.style.opacity = orte.style.opacity = t; platz.inert = orte.inert = t < .5; stimmen.style.opacity = s; stimmen.inert = s < .5;
+    platz.style.pointerEvents = t < .5 ? 'none' : ''; $('.leiste').classList.toggle('weg', t > .5); if (t > 0) lege();
+    if (q > .74 && wahl) waehle(null);
+  };
+  addEventListener('scroll', stelle, { passive: true }); addEventListener('resize', stelle); stelle();
+  buehneHolen(abend, 'fenster', 'startFenster', (b) => { f = b; f.waehle(wahl); stelle(); requestAnimationFrame(lege); });
+}
+/* Links auf Stationen innerhalb des Fensters */
+const STATION = { '#platz': .56, '#stimmen': 1, '#milch': .3 };
+function springe(h) {
+  const teil = h === '#milch' ? milchTeil : abend; if (!(h in STATION) || !teil) return false;
+  scrollTo({ top: scrollY + teil.getBoundingClientRect().top + (teil.offsetHeight - innerHeight) * STATION[h], behavior: 'instant' }); return true;
+}
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a && springe(a.hash)) { e.preventDefault(); history.replaceState(null, '', a.hash); } });
+if (location.hash in STATION) {
+  // Browser springen beim Laden selbst zum Anfang des Kapitels, manche erst nach dem load-Ereignis
+  let selbst = false; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, () => { selbst = true; }, { once: true, passive: true }));
+  const los = () => { if (!selbst) springe(location.hash); };
+  addEventListener('load', () => { los(); setTimeout(los, 150); setTimeout(los, 600); });
+}
+
 /* Kopf über hellen Flächen */
 const kopf = $('.kopf');
 const kopfStellen = () => {
-  const imBezug = bezug && bezug.getBoundingClientRect().bottom > 60, inMilch = !imBezug && milchTeil && milchTeil.getBoundingClientRect().bottom > 60;
-  const offen = menue.classList.contains('auf');
-  kopf.classList.toggle('hell', !offen && !!imBezug && weg(bezug) < .85); kopf.classList.toggle('fest', !offen && !imBezug && !inMilch);
+  const drin = (t) => { if (!t) return false; const r = t.getBoundingClientRect(); return r.top <= 1 && r.bottom > 60; };
+  const imBezug = drin(bezug), inMilch = drin(milchTeil), imAbend = drin(abend), hoch = innerHeight > innerWidth, offen = menue.classList.contains('auf');
+  const dunkel = imBezug ? weg(bezug) < .85 : inMilch ? weg(milchTeil) > .05 && weg(milchTeil) < .37 : imAbend && abendStand() > (hoch ? .56 : .12);
+  kopf.classList.toggle('hell', !offen && dunkel); kopf.classList.toggle('fest', !offen && !imBezug && !inMilch && !imAbend);
 };
 new MutationObserver(kopfStellen).observe(menue, { attributeFilter: ['class'] });
 addEventListener('scroll', kopfStellen, { passive: true }); kopfStellen();
@@ -172,3 +253,16 @@ $$('[data-stimmen]').forEach((a, i) => {
 /* Kurve zeichnet sich */
 const kurve = $('.kurve');
 if (kurve && !ruhig) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); kurve.animate([{ strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0 }], { duration: 2500, easing: 'ease-in' }); } }, { threshold: .5 }).observe(kurve);
+
+/* Mahlgrad: Richtwerte für 18 g Kaffee und 36 g in der Tasse */
+const mahl = $('[name=mahl]');
+if (mahl) {
+  const stufe = [[17, 'sauer und dünn', 'Zu grob. Das Wasser rauscht durch und nimmt fast nur die Säure mit.'], [22, 'spritzig, wenig Körper', 'Etwas zu grob. Eine Raste feiner.'], [28.5, 'rund und süß', 'So soll es sein. Säure, Süße und Bitteres halten sich die Waage.'], [36, 'kräftig, leicht bitter', 'Etwas zu fein. Eine Raste gröber.'], [99, 'bitter und trocken', 'Zu fein. Das Wasser kommt kaum durch und löst die Bitterstoffe.']];
+  const x = (s) => 40 + s * 13.1;
+  const zeige = () => {
+    const v = mahl.value / 100, sek = 25 * Math.exp((.5 - v) * 1.12), [, g, t] = stufe.find((k) => sek < k[0]), a = Math.min(sek * .22, 9), e = x(sek);
+    mahl.style.setProperty('--w', v * 100 + '%'); $('[data-mzeit]').textContent = Math.round(sek) + ' s'; $('[data-mgeschmack]').textContent = g; $('[data-mtext]').textContent = t;
+    $('.mahl__kurve').setAttribute('d', `M40 210L${x(a)} 208C${x(a + sek * .2)} 190 ${x(sek * .7)} 100 ${e} 47`); $('.mahl__ende').setAttribute('cx', e); $('.mahl__ende').setAttribute('cy', 47);
+  };
+  mahl.addEventListener('input', zeige); zeige();
+}
