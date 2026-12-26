@@ -28,7 +28,7 @@ export function material(s) {
   const t = s.split(':'), [art, f] = t, r = +(t[2] ?? .7), o = { color: '#' + f, roughness: r, metalness: +(t[3] ?? 0) }
   if (art === 'glas') Object.assign(o, { color: '#aebcc0', roughness: .04, metalness: .3, transparent: true, opacity: .2, envMapIntensity: 2.2, depthWrite: false })
   else if (art === 'klinker') { const k = klinker(); o.map = k.a; o.bumpMap = k.b; o.bumpScale = 1.4 }
-  else if (art === 'rasen' || art === 'erde') { o.map = tex('gras'); if (art === 'erde') { o.map = tex('putz') } }
+  else if (art === 'rasen' || art === 'erde') { o.map = tex('gras'); if (art === 'erde') { o.map = tex('putz'); o.color = '#84725c' } }
   else if (art === 'putzgrob') o.map = tex('putz')
   else if (art === 'beton') o.map = tex('putz')
   else if (art === 'leucht') { o.emissive = '#' + f; o.emissiveIntensity = .7 }
