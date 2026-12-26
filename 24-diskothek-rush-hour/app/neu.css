@@ -290,3 +290,16 @@
 @media (max-height: 740px) and (orientation: portrait) { .vb { grid-template-rows: auto minmax(70px, 1fr) 60px 134px 126px auto; } .vb__n button { height: 60px; } }
 @media (max-height: 560px) and (orientation: landscape) { .vb { grid-template: auto 56px minmax(140px, 1fr) auto / 1fr 1fr; min-height: 340px; } .vb__f { display: none; } .vb > header, .vb__n, .vb__u { grid-column: 1 / -1; } .vb__n button { height: 56px; } .vb__k { padding: 6px 16px; } .vb__k b { font-size: 34px; display: inline; margin-right: 10px; } .app:has(.vb__ch) .ch > header { min-height: 52px; } }
 @media (prefers-reduced-motion: reduce) { .vb__ich.wartet .vb__g { animation: none; } .vb__p { transition-duration: .01s; } }
+
+/* Postfach neben dem Profilbild (post.js) */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; } .top__r { display: flex; align-items: center; justify-content: flex-end; gap: 8px; } .me > header { display: grid; grid-template-columns: 1fr auto 1fr; }
+.top .top__p, .me .top__p { position: relative; width: 44px; height: 48px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: #fff; } .top__p .i { width: 28px; height: 28px; }
+.top__p em { position: absolute; top: 3px; right: -2px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 11px; background: var(--red); color: #fff; box-shadow: 0 0 0 2px var(--ink); font: 700 14px/21px "Archivo"; text-align: center; } .top__p em[hidden] { display: none; }
+#po .li { margin-bottom: 8px; } #po .li small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #po .li .i { color: var(--red); flex: none; } #po .po__n small { color: var(--ink); font-weight: 600; } .po__z { flex: none; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: var(--red); color: #fff; font: 700 15px/26px "Archivo"; text-align: center; }
+.po__f > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 14px; } #po .po__f button { min-height: 46px; justify-content: center; border: 1.5px solid var(--ink); font-weight: 700; font-size: 16px; } #po .po__f .po__r { background: var(--red); border-color: var(--red); color: #fff; }
+.po__g { position: relative; flex: none; background: none; } .po__g .av { position: absolute; width: 34px; height: 34px; } .po__g .av:first-child { left: 0; top: 0; } .po__g .av:last-child { right: 0; bottom: 0; box-shadow: 0 0 0 2px var(--bg); }
+
+/* Startseite: ein Bildschirm. Video, nächste Nacht, wer mitkommt, Einladung */
+#v-heute.is-on { display: flex; flex-direction: column; } #v-heute .hx { flex: 1 0 auto; height: auto; min-height: min(440px, 54svh); } .he { flex: none; } .rand.he { margin-bottom: 16px; }
+.sheet .lot--s { margin: 34px 0 0; }
+@media (max-height: 560px) { #v-heute .hx { min-height: 320px; } }

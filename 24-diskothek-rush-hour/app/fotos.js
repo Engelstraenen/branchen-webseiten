@@ -26,16 +26,16 @@
   const name = w => w === 'ich' ? (RH.ich() || { n: 'Du' }).n.split(' ')[0] : wort(w);
   const zahl = f => f.l + (likes().includes(f.id) ? 1 : 0);
 
+  const alben = () => `<div class="sec"><p class="kick">Alle Nächte</p><h2 class="sec__h">Alben</h2></div><ul class="als">${ALBEN.slice(0, store.get('fo_alben', 7)).map((g, i) => `<li><button class="al${i ? '' : ' al--g'}" data-album="${g.id}"><img src="../assets/img/alben/${g.id}.webp" alt="" loading="lazy"><span><small>${g.day}. ${g.mon} ${g.y}</small><b>${esc(g.t.split(' // ')[0])}</b></span><em>${g.n}</em></button></li>`).join('')}</ul>
+      ${store.get('fo_alben', 7) >= ALBEN.length ? '' : `<div class="rand"><button class="b b--wide" data-alben>Mehr Alben (${ALBEN.length - store.get('fo_alben', 7)})</button></div>`}`;
   V.fotos = () => {
     const f = store.get('fo_f', 'alle');
     const l = alle().filter(x => f === 'alle' || (f === 'likes' ? likes().includes(x.id) : marken(x.id).some(m => m.w === 'ich')));
     const v = RHCMS.liste('videos', 'app').filter(x => x.typ !== 'foto');
-    return `<div class="v__h"><h1>Fotos</h1><small>Such dich</small></div>
+    return `<div class="v__h"><h1>Fotos</h1><small>${f === 'alle' ? 'Such dich' : l.length === 1 ? '1 Foto' : l.length + ' Fotos'}</small></div>
       <div class="seg seg--3" role="tablist">${[['alle', 'Alle Fotos'], ['likes', 'Mag ich'], ['ich', 'Von mir']].map(x => `<button role="tab" aria-selected="${f === x[0]}" class="${f === x[0] ? 'is-on' : ''}" data-fof="${x[0]}">${x[1]}</button>`).join('')}</div>
       ${f === 'alle' && v.length ? `<div class="rail vd">${v.map(x => `<div class="vd__k"><video src="${RH.pfad(x.src)}" poster="${RH.pfad(x.post)}" muted playsinline loop autoplay preload="metadata"></video><b>${esc(x.t)}</b></div>`).join('')}</div>` : ''}
-      ${finder(f)}${l.length ? `<div class="fg">${l.map((x, i) => `<button class="fg__i${i % 5 === 0 ? ' fg__i--g' : ''}" data-foto="${x.id}" aria-label="Foto vom ${x.n}, ${esc(x.h)} öffnen"><img src="${bild(x)}" alt="" loading="lazy"><span>${x.n} · ${esc(x.h)}</span><em>${ic('heart')}${zahl(x)}</em></button>`).join('')}</div>` : `<p class="lead">${f === 'likes' ? 'Hier sammeln sich die Fotos, denen du ein Herz gibst. Noch ist keins dabei.' : 'Hier liegen alle Fotos, auf denen du markiert bist. Noch ist keins dabei.'}</p>`}
-      <div class="sec"><p class="kick">Alle Nächte</p><h2 class="sec__h">Alben</h2></div><ul class="als">${ALBEN.slice(0, store.get('fo_alben', 7)).map((g, i) => `<li><button class="al${i ? '' : ' al--g'}" data-album="${g.id}"><img src="../assets/img/alben/${g.id}.webp" alt="" loading="lazy"><span><small>${g.day}. ${g.mon} ${g.y}</small><b>${esc(g.t.split(' // ')[0])}</b></span><em>${g.n}</em></button></li>`).join('')}</ul>
-      ${store.get('fo_alben', 7) >= ALBEN.length ? '' : `<div class="rand"><button class="b b--wide" data-alben>Mehr Alben (${ALBEN.length - store.get('fo_alben', 7)})</button></div>`}`;
+      ${f === 'alle' || (f === 'ich' && !l.length) ? finder(f) : ''}${l.length ? `<div class="fg">${l.map((x, i) => `<button class="fg__i${i % 5 === 0 ? ' fg__i--g' : ''}" data-foto="${x.id}" aria-label="Foto vom ${x.n}, ${esc(x.h)} öffnen"><img src="${bild(x)}" alt="" loading="lazy"><span>${x.n} · ${esc(x.h)}</span><em>${ic('heart')}${zahl(x)}</em></button>`).join('')}</div>` : `<p class="lead">${f === 'likes' ? 'Hier sammeln sich die Fotos, denen du ein Herz gibst. Noch ist keins dabei.' : 'Hier liegen alle Fotos, auf denen du markiert bist. Noch ist keins dabei.'}</p>`}${f === 'alle' ? alben() : ''}`;
   };
   /* Album: ein Tipp, und die Fotos sind da. Titelbild und Zahl kommen vom Club, der Rest sind Beispielfotos, bis der Club seine Bilder exportiert */
   let blatt = null;
@@ -49,7 +49,7 @@
   function finder(f) { if (f === 'likes') return ''; const n = offen().length;
     if (!such().an) return `<button class="fi" data-find><img src="${RH.bild()}" alt=""><span><b>Find dich</b><small>Die App sucht Fotos, auf denen du drauf bist.</small></span>${ic('back')}</button>`;
     if (n) return `<button class="fi fi--n" data-find>${gesicht(...offen()[0])}<span><b>Bist du das?</b><small>${n} ${n === 1 ? 'Vorschlag wartet' : 'Vorschläge warten'} auf dich</small></span>${ic('back')}</button>`;
-    return f === 'ich' ? '<div class="fi fi--z"><span><b>Suche ist an</b><small>Nach der nächsten Nacht schauen wir wieder nach dir.</small></span><button data-findaus>Ausschalten</button></div>' : ''; }
+    return '<div class="fi fi--z"><span><b>Suche ist an</b><small>Nach der nächsten Nacht schauen wir wieder nach dir.</small></span><button data-findaus>Ausschalten</button></div>'; }
   /* Ausschnitt um ein Gesicht, ohne eigene Bilddatei */
   function gesicht(id, g) { const f = foto(id), s = Math.max(g[2], g[3] * f.r) * 1.7, x = g[0] + g[2] / 2 - s / 2, y = (g[1] + g[3] / 2) * f.r - s / 2; return `<i class="ge"><img src="${bild(f)}" alt="" style="width:${1e4 / s}%;left:${-x / s * 100}%;top:${-y / s * 100}%"></i>`; }
   function finde() { if (!RH.ich()) return RH.anmelden(); if (such().an) return vorschlag();
@@ -124,7 +124,7 @@
     if (q('[data-alben]')) { store.set('fo_alben', store.get('fo_alben', 7) + 24); const y = $('#v-fotos').scrollTop; RH.zeige('fotos'); $('#v-fotos').scrollTop = y; return; }
     if (q('[data-abzur]')) return album(blatt);
     if (q('.ab [data-zurueck]')) blatt = null;
-    if (b = q('[data-foto]')) { if (!q('.ab')) blatt = null; zeig(b.dataset.foto); if (RH.ich() && RH.ich().demo && !store.get('bdd', 0)) { store.set('bdd', 1); setTimeout(() => banner('jonas', 'Bist du das? Jonas sucht dich', '„Meld dich mal bei mir.“', bistDuDas), 14000); } return; }
+    if (b = q('[data-foto]')) { if (!q('.ab')) blatt = null; zeig(b.dataset.foto); if (RH.ich() && RH.ich().demo && !store.get('bdd', 0)) { store.set('bdd', 1); setTimeout(() => { RH.post.dazu('foto', 'jonas'); banner('jonas', 'Bist du das? Jonas sucht dich', '„Meld dich mal bei mir.“', () => { RH.post.weg('foto', 'jonas'); bistDuDas(); }); }, 14000); } return; }
     if (b = q('[data-fzur]')) return zeig(b.dataset.fzur);
     if (b = q('[data-like]')) { const id = b.dataset.like, l = likes(); store.set('fo_likes', l.includes(id) ? l.filter(x => x !== id) : [id, ...l]); b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); b.closest('.fo__a').querySelector('b').textContent = zahl(foto(id)) + ' Likes'; if (b.classList.contains('on')) merke('like', { foto: id }); return; }
     if (q('[data-kfokus]')) return $('.fo__u input').focus();
@@ -141,4 +141,5 @@
     if (b = q('[data-prgl]')) { RH.close(); return RH.spotted.theke(b.dataset.prgl); }
   });
   RH.foto = zeig;
+  RH.bistDuDas = bistDuDas;
 })();

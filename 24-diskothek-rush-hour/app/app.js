@@ -83,31 +83,8 @@
       return `<div class="hx"><video class="hx__img" src="../assets/video/c1-m.mp4" poster="../assets/video/c1-poster-m.webp" muted playsinline autoplay loop preload="auto" aria-hidden="true"></video>
                 <div class="hx__in"><p class="kick">Nächste Nacht · ${ev.wd} ${ev.d}</p><h1 class="hx__t">${esc(ev.t)}</h1><p class="hx__m">${esc(D.addr)} · ab 18</p>
         <div class="cd" data-cd="${ev.iso}T${ev.time}:00" aria-label="Countdown bis Einlass"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
-        <button class="b b--red b--wide" data-ev="${ev.iso}">Ticket sichern ${ARROW}</button></div></div>
-        <div class="rand" data-vbz="liste">${RH.crew.heute()}</div><div class="rand">${RH.karte()}</div>
-        ${RHCMS.liste('aktionen', 'app').filter(x => !x.bis || x.bis >= new Date().toISOString().slice(0, 10)).map(x => `<div class="ak">${RH.tri}<div><p class="kick">Aktion am ${(x.ab || '').split('-').reverse().slice(0, 2).join('.')}.</p><h2>${esc(x.t)}</h2><p>${esc(x.txt || '')}</p></div></div>`).join('')}
-        <a class="spt" href="#spotted"><span class="spt__b"><img src="img/jonas.webp" alt="" loading="lazy"><img src="img/lea.webp" alt="" loading="lazy"><img src="img/sara.webp" alt="" loading="lazy"></span><span class="spt__t"><small>Neu in der App</small><b>Spotted</b><span>Finde die Person von gestern wieder.</span></span></a>
-        ${wallet()}
-        <div class="sec"><p class="kick">Samstags · 23:00 · Im Spähenfelde 51</p><h2 class="sec__h">Deine Nacht</h2></div>
-        <div class="ph">
-          <a class="pt" href="#tische"><img src="../assets/video/hall-velvet-poster-m.webp" alt="" loading="lazy"><b>Tisch</b><span>Lounge wählen · Mindestverzehr sehen</span></a>
-          <button class="pt" data-go="card"><img src="../assets/img/membercard-m.webp" alt="" loading="lazy" style="object-fit:contain;background:#0d0c0d"><b>Membercard</b><span>Check-in · Geburtstag · Travel-Bonus</span></button>
-          <a class="pt pt--red" href="#bus"><span class="pt__n">Members</span><b>Gratis-<br>Bus</b><span>Hin und zurück · Platz sichern</span></a>
-          <a class="pt pt--ink" href="${D.ladies}" target="_blank" rel="noopener"><span class="pt__n">Bis Sa 12 Uhr</span><b>Ladies</b><span>Gästeliste per WhatsApp</span></a>
-        </div>
-        <div class="sec"><p class="kick">7 Floors · ein Dach</p><h2 class="sec__h">Wo willst du hin?</h2></div>
-        <div class="rail">${FLOORS.filter(f => f.post && f.post !== 'hall-velvet-poster-m.webp').map(f => `<a class="pt" href="#floors"><img src="../assets/video/${f.post}" alt="" loading="lazy"><span class="pt__n">${f.no} · ${f.lvl}</span><b>${f.n}</b><span>${f.mus}</span></a>`).join('')}</div>
-        <div class="sec"><p class="kick">Nur was du feierst</p><h2 class="sec__h">Deine Reihen</h2>
-          <p class="lead" style="padding:0;margin:0 0 14px">${follows().length ? `Du folgst ${follows().length} Reihe${follows().length > 1 ? 'n' : ''}. Meldungen und Angebote bekommst du nur dazu, höchstens eine pro Reihe und Woche.` : 'Folg den Reihen, die dich interessieren. Dann bekommst du nur dazu Meldungen, nichts sonst.'}</p></div>
-        <div style="padding:0 var(--pad)">${chipsHTML()}${pushBox()}</div>
-        <div class="sec"><p class="kick">Jeden Monat</p><h2 class="sec__h">Verlosung</h2></div>
-        <div class="lot"><p class="lot__k">Verlosung des Monats · Beispielpreis</p><p class="lot__p">Lounge für dich + 5 Freunde</p>
-          <div class="cd" data-cd2="${iso(lastSat())}"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
-          <p class="lot__s">${me ? `Du bist im Lostopf · <b>${1 + store.get('inv', 0)} Los${store.get('inv', 0) ? 'e' : ''}</b>.` : 'Mit der App bist du automatisch im Lostopf.'} Jeder neue Freund bringt ein Los mehr, sobald er an der Tür gescannt ist. Er zählt nur einmal. Die Einladung ist keine Garantie für den Einlass, Hausrecht haben die Türsteher. Gezogen wird am letzten Samstag im Monat, live auf dem Floor.</p>
-          <button class="b b--red b--wide" data-invite>Freund einladen ${ARROW}</button></div>
-        <div class="sec"><p class="kick">Studierende & Abi 2027</p><h2 class="sec__h">Extra für euch</h2></div>
-        <div class="ph"><button class="pt pt--ink" data-go="status" data-k="stud"><span class="pt__n">Mit Studi-Ausweis</span><b>Studis</b><span>${me && me.st && me.st.k === 'stud' ? '✓ ' + esc(me.st.u) : 'Freitags 5 €, Early Bird, Fachschafts-Ticket'}</span></button>
-          <button class="pt pt--red" data-go="status" data-k="abi"><span class="pt__n">Mit Jahrgangs-Code</span><b>Abi 2027</b><span>${me && me.st && me.st.k === 'abi' ? '✓ ' + esc(me.st.u) : 'Abi Rush, Mottowoche, Aftershow'}</span></button></div>`;
+        ${me && store.get('ticket', []).some(x => x.iso === ev.iso) ? `<a class="b b--red b--wide" href="#pass">Dein Ticket ${ARROW}</a>` : `<button class="b b--red b--wide" data-ev="${ev.iso}">Ticket sichern ${ARROW}</button>`}</div></div>
+        <div class="rand he" data-vbz="liste">${RH.crew.heute()}</div>`;
     },
     floors() {
       return `<div class="v__h"><h1>Floors</h1><small>7 Floors + Garden</small></div><p class="lead">Jeden Samstag alle Floors offen. Wähl deinen Sound, dann deinen Tisch.</p>
@@ -172,6 +149,10 @@
     return `<div class="push${on ? ' is-done' : ''}"><p><b>${on ? 'Meldungen sind an' : 'Meldungen aufs Handy'}</b><br><span class="lead" style="padding:0">${follows().length ? 'Nur zu deinen Reihen: Line-up, Ticket-Drop, Bus-Abfahrt, deine Fotos.' : 'Erst Reihen wählen, dann kommt nur, was dich interessiert.'}</span></p>${on ? '' : '<button class="b b--ink" data-push>Meldungen erlauben</button>'}</div>`;
   }
   const S = {
+    los() { return `<div class="lot lot--s"><p class="lot__k">Verlosung des Monats · Beispielpreis</p><p class="lot__p">Lounge für dich + 5 Freunde</p>
+          <div class="cd" data-cd2="${iso(lastSat())}"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
+          <p class="lot__s">${me ? `Du bist im Lostopf · <b>${1 + store.get('inv', 0)} Los${store.get('inv', 0) ? 'e' : ''}</b>.` : 'Mit der App bist du automatisch im Lostopf.'} Jeder neue Freund bringt ein Los mehr, sobald er an der Tür gescannt ist. Er zählt nur einmal. Die Einladung ist keine Garantie für den Einlass, Hausrecht haben die Türsteher. Gezogen wird am letzten Samstag im Monat, live auf dem Floor.</p>
+          <button class="b b--red b--wide" data-invite>Freund einladen ${ARROW}</button></div>`; },
     status(k = store.get('stk', 'stud')) {
       const st = me && me.st; const g = GOOD[k];
       return `<p class="kick">Extra für euch</p><h2 class="sh__t">${k === 'stud' ? 'Studis' : 'Abi 2027'}</h2>
@@ -236,6 +217,8 @@
 
   /* Routing */
   const tabs = [...document.querySelectorAll('.tabs a')];
+  /* Tickets, Tische und Busplätze liegen oben im Konto */
+  const zumPass = () => { location.hash === '#pass' ? go('pass') : (location.hash = 'pass'); };
   const go = name => {
     if (S[name] && !V[name]) { if (MEMBERS.includes(name) && !me) return gate(true); const h = S[name](); return h && open(h); }
     if (name === 'anmelden') return gate(true);
@@ -249,7 +232,7 @@
   addEventListener('hashchange', () => go(location.hash.slice(1)));
 
   /* Countdown */
-  const tick = () => { document.querySelectorAll('.v.is-on [data-cd], .v.is-on [data-cd2]').forEach(cd => { let s = Math.max(0, (new Date(cd.dataset.cd || cd.dataset.cd2) - Date.now()) / 1000);
+  const tick = () => { document.querySelectorAll('.v.is-on [data-cd], .sheet.is-on [data-cd2]').forEach(cd => { let s = Math.max(0, (new Date(cd.dataset.cd || cd.dataset.cd2) - Date.now()) / 1000);
     const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, Math.floor(s) % 60]; cd.querySelectorAll('b').forEach((b, i) => b.textContent = String(v[i]).padStart(2, '0')); }); };
   setInterval(tick, 1000);
 
@@ -269,8 +252,8 @@
     const tb = t.closest('[data-t]:not(a)'); if (tb && tb.classList.contains('t')) return open(S.t(tb.dataset.t));
     const hall = t.closest('[data-hall]'); if (hall) { store.set('hall', hall.dataset.hall); if (location.hash !== '#tische') { location.hash = 'tische'; return; } return go('tische'); }
     const st = t.closest('[data-d]'); if (st) { const w = st.closest('.step'); const v = Math.min(+w.dataset.max, Math.max(+w.dataset.min, +w.dataset.step + +st.dataset.d)); w.dataset.step = v; w.querySelector('b').textContent = v; return; }
-    const tk = t.closest('[data-ticket]'); if (tk) { if (!me) return gate(true); const x = D.events.find(e => e.iso === tk.dataset.ticket); add('ticket', { iso: x.iso, t: x.t, s: `${x.wd} ${x.d} · Einlass ${x.time}`, st: 'Ticket · Demo' }); close(); toast('Ticket liegt in „Deine Nacht“.'); return go('heute'); }
-    if (t.closest('[data-push]')) { Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Meldungen sind an.' : 'Meldungen bleiben aus.'); go('heute'); }); return; }
+    const tk = t.closest('[data-ticket]'); if (tk) { if (!me) return gate(true); const x = D.events.find(e => e.iso === tk.dataset.ticket); add('ticket', { iso: x.iso, t: x.t, s: `${x.wd} ${x.d} · Einlass ${x.time}`, st: 'Ticket · Demo' }); close(); toast('Dein Ticket ist da.'); return zumPass(); }
+    if (t.closest('[data-push]')) { Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Meldungen sind an.' : 'Meldungen bleiben aus.'); close(); }); return; }
     if (t.closest('[data-logout]')) { ichIst(null); zu(); toast('Abgemeldet.'); location.hash = 'heute'; return go('heute'); }
   });
 
@@ -297,7 +280,7 @@
     store.set('konten', [...store.get('konten', []), { ...acc, me }]); store.set('stempel', []); ichIst(me); RHCMS.merke('anmeldung'); gate(false); toast(`Willkommen, ${me.n}. Deine Membercard ist aktiv.`); go(location.hash.slice(1) || 'heute'); if (!follows().length) setTimeout(() => open(S.reihen()), 400);
   });
   /* Gemeinsame Teile für die anderen Skripte */
-  const ICON = { crew: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 8v6M16 11h6', card: 'M3 5.5h18v13H3zM3 10h18M6.5 15h4', bus: 'M4 5h16v12H4zM4 11.500h16M12 5v6.500M7 17v2.500M17 17v2.500M7.500 14.300h.1M16.500 14.300h.1', home: 'M3 11 12 4l9 7M5.5 9.5V20h13V9.5', cal: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', heart: 'M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z', pic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.1', tick: 'M3 7h18v3.5a1.8 1.8 0 0 0 0 3.5V17H3v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10', x: 'M6 6l12 12M18 6 6 18', glass: 'M6 4h12l-1.5 16h-9zM6.6 10h10.8M14 4l3-3', poke: 'M9 11V5a1.6 1.6 0 0 1 3.2 0v5l5 1.2c1.2.3 1.8 1 1.6 2.3L18 20H11l-5-6c-.8-1.2.6-2.4 1.8-1.6L9 13.5M3.5 6.5 5.5 7.500M5 2.500 6.500 4', chat: 'M4 5h16v11H10l-4 4v-4H4z', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', menu: 'M4 7h16M4 12h16M4 17h16', ok: 'M4 12.500l5 5L20 6.500', star: 'M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200 6.400 20.300l1.200-6.300L3 9.600l6.300-.8z', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', back: 'M15 5l-7 7 7 7', send: 'M4 12h15M13 6l6 6-6 6', up: 'M12 20V5M6 11l6-6 6 6' };
+  const ICON = { mail: 'M3 6h18v12.500H3zM3.500 6.500 12 13.500l8.500-7', crew: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M19 8v6M16 11h6', card: 'M3 5.5h18v13H3zM3 10h18M6.5 15h4', bus: 'M4 5h16v12H4zM4 11.500h16M12 5v6.500M7 17v2.500M17 17v2.500M7.500 14.300h.1M16.500 14.300h.1', home: 'M3 11 12 4l9 7M5.5 9.5V20h13V9.5', cal: 'M4 6h16v14H4zM4 10.5h16M8 3.5v4M16 3.5v4', heart: 'M12 20S4 15 4 9.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.3C20 15 12 20 12 20z', pic: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.1', tick: 'M3 7h18v3.5a1.8 1.8 0 0 0 0 3.5V17H3v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10', x: 'M6 6l12 12M18 6 6 18', glass: 'M6 4h12l-1.5 16h-9zM6.6 10h10.8M14 4l3-3', poke: 'M9 11V5a1.6 1.6 0 0 1 3.2 0v5l5 1.2c1.2.3 1.8 1 1.6 2.3L18 20H11l-5-6c-.8-1.2.6-2.4 1.8-1.6L9 13.5M3.5 6.5 5.5 7.500M5 2.500 6.500 4', chat: 'M4 5h16v11H10l-4 4v-4H4z', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', menu: 'M4 7h16M4 12h16M4 17h16', ok: 'M4 12.500l5 5L20 6.500', star: 'M12 3l2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200 6.400 20.300l1.200-6.300L3 9.600l6.300-.8z', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4', back: 'M15 5l-7 7 7 7', send: 'M4 12h15M13 6l6 6-6 6', up: 'M12 20V5M6 11l6-6 6 6' };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
   const tri = $('.top__logo svg').cloneNode(true); tri.querySelector('.rh-word')?.remove(); tri.setAttribute('viewBox', '376 331 238 189'); tri.removeAttribute('aria-label'); tri.setAttribute('class', 'tri'); tri.setAttribute('aria-hidden', 'true');
   const full = $('#full'); let vorFokus = null;

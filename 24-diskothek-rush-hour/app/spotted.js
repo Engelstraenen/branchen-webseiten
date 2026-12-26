@@ -69,14 +69,14 @@
 
   /* Chat */
   const chat = id => store.get('chat_' + id, []);
-  const sag = (id, m) => { store.set('chat_' + id, [...chat(id), { ...m, z: uhr() }].slice(-60)); const c = $('#chat'); if (c && c.dataset.id === id) { c.innerHTML = blasen(id); c.scrollTop = c.scrollHeight; } };
+  const sag = (id, m) => { store.set('chat_' + id, [...chat(id), { ...m, z: uhr() }].slice(-60)); const c = full.classList.contains('is-on') && $('#chat'); RH.post.kam(id, m.ich || m.fr, c && c.dataset.id === id); if (c && c.dataset.id === id) { c.innerHTML = blasen(id); c.scrollTop = c.scrollHeight; } };
   /* „Später antworten“ beim Treffer: Die Frage wartet oben im Chat */
   const offeneFrage = id => { if (!store.get('sp_frage', []).includes(id)) return ''; const f = person(id).t; return `<div class="ch__fr"><small>Frage an euch beide: ${esc(f[0])}</small><div class="ch__fz">${[0, 1].map(n => `<button data-spfr="${id}:${n}">${esc(f[n + 1])}</button>`).join('')}</div></div>`; };
   const blasen = id => `<p class="ch__d">Beispielchat, es wird nichts gesendet</p>` + offeneFrage(id) + chat(id).map(m => m.fr ? `<div class="ch__fr"><small>${esc(m.k)}</small><p><img class="av" src="${RH.bild()}" alt=""><span>Du: <b>${esc(m.du)}</b></span></p><p>${kopf(id)}<span>${person(id).n}: <b>${esc(m.sie)}</b></span></p></div>` : `<p class="bl${m.ich ? ' bl--i' : ''}${m.k ? ' bl--k' : ''}">${m.k ? `<b>${esc(m.k)}</b>` : ''}${esc(m.t)}<small>${m.z}</small></p>`).join('');
   const ANT = { jonas: ['Ha, ich wusste es. Bist du noch da?', 'Bin vorne links, komm rüber.', 'Geil, bis gleich.'], sara: ['Hi! Du warst das neben dem DJ, oder?', 'Wir sind im Velvet, zweite Lounge.', 'Okay, ich warte auf dich.'], lea: ['Na endlich schreibt mal wer.', 'Tanzt du überhaupt?', 'Dann Latino, in fünf Minuten.'], emma: ['Hey, warst du Samstag auch da?', 'Nächste Woche bin ich wieder im Rush.', 'Dann sehen wir uns da.'], mia: ['Hi du.', 'Ich steh an der Bar.', 'Bis gleich.'], noah: ['Yo, alles gut?', 'Bin nächsten Samstag wieder da.', 'Passt.'], tim: ['Hey, danke fürs Schreiben.', 'Golden Club, Lounge 4.', 'Alles klar.'] };
   const antworte = (id, t, ms = 1700) => { const c = $('#chat'); if (c && c.dataset.id === id) { c.insertAdjacentHTML('beforeend', '<p class="bl bl--w" aria-label="schreibt"><i></i><i></i><i></i></p>'); c.scrollTop = c.scrollHeight; }
     setTimeout(() => { const n = chat(id).filter(m => !m.ich && !m.k).length; const text = t || (ANT[id] || ANT.noah)[n % 3]; sag(id, { t: text }); if (!$('#chat')) banner(id, person(id).n, text, () => oeffne(id)); }, ms); };
-  function oeffne(id) { const p = person(id);
+  function oeffne(id) { const p = person(id); RH.post.gelesen(id);
     voll(`<div class="ch"><header><button data-zurueck aria-label="Zurück">${ic('back')}</button>${kopf(id)}<div><b>${p.n}</b><small>${p.hier ? 'heute hier · ' + p.h : p.da ? 'war am 19.12. da' : p.z}</small></div><button data-schutz="${id}" aria-label="Melden oder blockieren">${ic('shield')}</button></header>
       <div class="ch__v" id="chat" data-id="${id}" aria-live="polite">${blasen(id)}</div>
       <div class="ch__q"><button data-treff="${id}">Treffpunkt</button><button data-spst="${id}">Stupsen</button><button data-spgl="${id}">Cheers</button></div>${RH.crew.istFreund(id) ? '' : `<button class="vb__cf" data-frfrag="${id}">${p.n} als Freund anfragen</button>`}
@@ -195,7 +195,7 @@
 
   /* Beispiel: Beim ersten Besuch stupst dich jemand an, später kommt ein Cheers */
   function besuch() { if (!RH.ich() || store.get('sp_bsp', 0) > 1) return; const n = store.get('sp_bsp', 0); store.set('sp_bsp', n + 1);
-    setTimeout(() => { if (full.classList.contains('is-on')) return store.set('sp_bsp', n); const id = n ? 'tim' : (RH.ich().demo ? 'jonas' : 'lea'); n ? banner(id, 'Cheers von Tim', 'Longdrink für dich, abholen an der Bar', () => bekommen(id)) : banner(id, `${person(id).n}: Tanzfläche?`, `${person(id).h}, vorne links. Kommst du?`, () => gestupst(id)); navigator.vibrate?.([30, 40, 30]); }, n ? 16000 : 7000); }
+    setTimeout(() => { if (full.classList.contains('is-on')) return store.set('sp_bsp', n); const id = n ? 'tim' : (RH.ich().demo ? 'jonas' : 'lea'); RH.post.dazu(n ? 'cheers' : 'stups', id); n ? banner(id, 'Cheers von Tim', 'Longdrink für dich, abholen an der Bar', () => bekommen(id)) : banner(id, `${person(id).n}: Tanzfläche?`, `${person(id).h}, vorne links. Kommst du?`, () => gestupst(id)); navigator.vibrate?.([30, 40, 30]); }, n ? 16000 : 7000); }
   addEventListener('hashchange', () => { if (location.hash === '#spotted' && store.get('sp_start', false)) besuch(); });
 
   /* treff und gegen kommen aus wischen.js dazu */
