@@ -1,7 +1,7 @@
 /* Manufaktur: Der Scrollstand führt Bild, Text und Beschriftung. Ohne 3D bleibt die Bildfolge aus dem HTML stehen. */
-import { AKTE, ENDE, HALT as mitte, regisseur } from './werkregie.js?v=7';
-import { MASSE } from './werklinien.js?v=7';
-import { LAGEN, GRUPPEN } from './werklagen.js?v=7';
+import { AKTE, ENDE, HALT as mitte, regisseur } from './werkregie.js?v=8';
+import { MASSE } from './werklinien.js?v=8';
+import { LAGEN, GRUPPEN } from './werklagen.js?v=8';
 
 const wurzel = document.documentElement, werkEl = document.getElementById('werk'), leinwand = werkEl.querySelector('.werk__halle'), buehne = werkEl.querySelector('.werk__buehne');
 const akte = Object.fromEntries([...werkEl.querySelectorAll('.akt')].map((a) => [a.dataset.akt, a])), takt = werkEl.querySelector('.takt'), taktKnoepfe = [...takt.querySelectorAll('button')], taktLinie = takt.querySelector('i');
@@ -39,7 +39,7 @@ function zettel(q, bild) {
     const frei = stufe(l - links, 4, 24) * stufe(breite - l - b, 4, 24) * stufe(oben, 64, 90) * stufe(Math.max(l - karte.right, karte.top - oben - h), 0, 14); const eng = belegt.some(([p, r, s]) => l < r + 6 && l + b > p - 6 && Math.abs(oben - s) < h + 4); if (a * frei > 0.02 && !eng) belegt.push([l, l + b, oben]); setze(el, l, oben, eng ? 0 : a * frei);
   });
   // Namen der fünf Schichten mit Linien
-  const alle = stufe(q, 8.0, 8.3) * (1 - stufe(q, 9.1, 9.25)), nr = jetzt.startsWith('schicht-') ? +jetzt.slice(8) - 1 : -1, dy = 30, kopf = Math.min(...index.lage.map((n, k) => ort(n, index.ober[k])[1])), y0 = Math.max(hoch ? 64 : links ? 12 : 86, kopf - 5 * dy - 14);
+  const alle = stufe(q, 8.0, 8.3) * (1 - stufe(q, 9.1, 9.25)), nr = jetzt.startsWith('schicht-') ? +jetzt.slice(8) - 1 : -1, dy = 30, kopf = Math.min(...index.lage.map((n, k) => ort(n, index.ober[k])[1])), y0 = Math.max(hoch ? 64 : links ? 64 : 86, kopf - 5 * dy - 14);
   lagen.forEach((el, k) => {
     const a = Math.max(k === nr ? stufe(q, AKTE[3 + k][1] + 0.12, AKTE[3 + k][1] + 0.3) * (1 - stufe(q, AKTE[3 + k][2] - 0.14, AKTE[3 + k][2])) : 0, alle);
     linien[k].style.opacity = a; el.classList.toggle('ist', k === nr); linien[k].classList.toggle('ist', k === nr); if (!a) return setze(el, 0, 0, 0);
@@ -93,7 +93,7 @@ function ruhigeFassung() {
 async function lade() {
   if (!leinwand.getContext('webgl2', { alpha: false, antialias: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })) return ruhigeFassung();
   try {
-    const { ladeWerk } = await import('./werk3d.js?v=7'), w = await ladeWerk(leinwand, { sparsam: !maus.matches }), B = w.meta.bauteile, finde = (f) => B.findIndex(f);
+    const { ladeWerk } = await import('./werk3d.js?v=8'), w = await ladeWerk(leinwand, { sparsam: !maus.matches }), B = w.meta.bauteile, finde = (f) => B.findIndex(f);
     index = { stueck: [0, 1, 2, 3, 4].map((n) => finde((t) => t.stueck === n)), lage: ['brett4', 'staender', 'dampfsperre', 'latten', 'innenseite'].map((n) => finde((t) => t.satz === 'planke' && t.name === n)), ober: w.meta.ober };
     const an = () => { werk = w; bildBei = regisseur(w); w.groesse(dichte); gezeigt = -1; zeichnen(performance.now()); werkEl.classList.add('werk--live'); };
     leinwand.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ruhigeFassung(); });

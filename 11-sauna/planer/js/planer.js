@@ -1,11 +1,11 @@
-import { ORTE, MODELLE, HOELZER, OEFEN, FINANZIERUNG, MWST, TUERRAUM } from './daten.js?v=7';
+import { ORTE, MODELLE, HOELZER, OEFEN, FINANZIERUNG, MWST, TUERRAUM } from './daten.js?v=8';
 import {
   bereinige, sperreModell, sperreOfen, ofenDaten, ofenZeile, preis, finanzierung, groesse,
   euro, euroCent, prozent, meter, masse, grundmass,
-} from './rechnen.js?v=7';
-import { grundriss, passendeDrehung, freieMasse } from './flaeche.js?v=7';
-import { Buehne } from './buehne.js?v=7';
-import { vorderansicht, ofenZeichnung } from './grundriss.js?v=7';
+} from './rechnen.js?v=8';
+import { grundriss, passendeDrehung, freieMasse } from './flaeche.js?v=8';
+import { Buehne } from './buehne.js?v=8';
+import { vorderansicht, ofenZeichnung } from './grundriss.js?v=8';
 
 const $ = (s) => document.querySelector(s);
 const alle = (s) => [...document.querySelectorAll(s)];
@@ -352,6 +352,12 @@ new IntersectionObserver((e) => {
 /* Wer weiterscrollt, ohne den Knopf zu drücken, bekommt die Sauna trotzdem hingestellt */
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { platziere(); o.disconnect(); } }, { rootMargin: '0px 0px -25%' }).observe($('#holz'));
 
+/* Leiste: durchsichtig über dem ersten Bild, mit Grund, sobald gescrollt wird */
+const kopfleiste = document.querySelector('.kopf');
+const setzeLeiste = () => kopfleiste.classList.toggle('kopf--fest', scrollY > 12);
+addEventListener('scroll', setzeLeiste, { passive: true });
+setzeLeiste();
+
 /* ---------- Bilder: Holzmuster und Öfen ---------- */
 
 function leinwand(name, wert) {
@@ -379,7 +385,7 @@ function ofenbilder() {
   ofenbild('infrarot', 'infrarot');
 }
 async function holzmuster() {
-  const [{ zeichneMuster, holztafel }, s3] = await Promise.all([import('./holz.js?v=7'), raum ? import('./sauna3d.js?v=7') : null]);
+  const [{ zeichneMuster, holztafel }, s3] = await Promise.all([import('./holz.js?v=8'), raum ? import('./sauna3d.js?v=8') : null]);
   for (const id in HOELZER) {
     const ctx = leinwand('holz', id);
     if (ctx) zeichneMuster(ctx.canvas, s3 ? s3.tafelFuer(id) : (holzmuster.t ??= {})[id] ??= holztafel(HOELZER[id].maserung));
@@ -398,9 +404,9 @@ if (parameter.has('modell')) platziere();
 (async () => {
   try {
     if (parameter.has('ohne3d')) throw new Error('3D abgeschaltet');
-    const { Raum } = await import('./raum.js?v=7');
+    const { Raum } = await import('./raum.js?v=8');
     raum = new Raum();
-    const { Sauna } = await import('./sauna3d.js?v=7');
+    const { Sauna } = await import('./sauna3d.js?v=8');
     Sauna.neuzeichnen = () => buehne.anstoss();
     raum.r.domElement.addEventListener('webglcontextrestored', () => { buehne.anstoss(); ofenbilder(); });
     buehne.setzeRaum(raum);
@@ -428,7 +434,7 @@ if (parameter.has('modell')) platziere();
     t = setTimeout(() => { holzmuster(); if (raum) ofenbilder(); }, 250);
   });
   if (parameter.has('kalibrieren')) {
-    const { starteKalibrierung } = await import('./kalibrieren.js?v=7');
+    const { starteKalibrierung } = await import('./kalibrieren.js?v=8');
     starteKalibrierung(buehne, () => w, aendere);
   }
 })();

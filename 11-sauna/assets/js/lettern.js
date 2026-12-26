@@ -4,7 +4,7 @@
  * Geht man weiter, heben sich die oberen Zeilen wieder und die untere geht auf wie eine zweiflügelige Tür.
  */
 import * as T from '../vendor/three-halle-r188.min.js';
-import { LETTERN as Z } from './hallenweg.js?v=7';
+import { LETTERN as Z } from './hallenweg.js?v=8';
 
 /* Querformat: drei Zeilen aus einer Schriftgröße. Hochformat: jede Zeile auf volle Breite gesetzt. */
 const SATZ = {

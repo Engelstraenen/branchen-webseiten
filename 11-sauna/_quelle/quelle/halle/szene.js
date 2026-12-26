@@ -4,11 +4,11 @@
  * Gang: Blick nach -z, Saunen rechts (+x), Glaswand am Ende. Meter, Boden auf y = 0.
  */
 import * as T from '/planer/vendor/three-r188.min.js';
-import { Sauna } from '/planer/js/sauna3d.js?v=7';
-import { MODELLE } from '/planer/js/daten.js?v=7';
-import { ofenplatz } from '/planer/js/flaeche.js?v=7';
+import { Sauna } from '/planer/js/sauna3d.js?v=8';
+import { MODELLE } from '/planer/js/daten.js?v=8';
+import { ofenplatz } from '/planer/js/flaeche.js?v=8';
 import { PLATZ, ENDE } from '/assets/js/hallenweg.js';
-import { holztafel, BRETTER } from '/planer/js/holz.js?v=7';
+import { holztafel, BRETTER } from '/planer/js/holz.js?v=8';
 
 export const HALLE = { xl: -3.4, xr: 5.35, za: 13, ze: ENDE, h: 4.2, front: 2.2 };
 const W = { xl: -9, xr: 11, za: ENDE - 0.16, ze: ENDE - 18, h: 5.8 };   // Werkstatt

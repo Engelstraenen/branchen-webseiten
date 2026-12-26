@@ -1,5 +1,5 @@
-import { monatsblatt, naechsterOffener, kurz } from './kalender.js?v=7';
-import { steigungen, kurve } from './hallenweg.js?v=7';
+import { monatsblatt, naechsterOffener, kurz } from './kalender.js?v=8';
+import { steigungen, kurve } from './hallenweg.js?v=8';
 
 /* ---------- Gang: scrollen heißt laufen ---------- */
 const gang = document.getElementById('gang');
@@ -95,7 +95,7 @@ async function ladeHalle() {
   // Ohne echte Grafikkarte bleiben die Standbilder, dann wird auch nichts geladen
   if (!leinwand.getContext('webgl2', { alpha: true, antialias: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })) return;
   try {
-    const { baueHalle } = await import('./halle3d.js?v=7');
+    const { baueHalle } = await import('./halle3d.js?v=8');
     const h = await baueHalle(leinwand, { sparsam: !maus.matches });
     const an = () => { halle = h; if (gestapelt.matches) return; h.groesse(dichte); h.zustand.frei = freierPlatz(); lauf = -1; zeichnen(performance.now()); gang.classList.add('gang--live'); };
     leinwand.addEventListener('webglcontextlost', () => { halle = null; gang.classList.remove('gang--live'); bestelle(); });

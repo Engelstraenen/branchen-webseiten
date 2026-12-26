@@ -1,5 +1,4 @@
 @import url('termin.css');
-.kopf { z-index: 12; }
 
 /* ---------- Der Gang ---------- */
 .gang { height: 1300svh; background: var(--bg); }

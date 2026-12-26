@@ -1,5 +1,4 @@
 /* Eine Bühne über die ganze Seite: .gang__bild klebt, die Abschnitte laufen darüber und tragen nur Text. */
-.kopf { position: absolute; }
 html { scroll-padding-top: 0; }
 body { background: var(--bg); }
 .gang { position: relative; --leiste: 74px; --kopf: 84px; }

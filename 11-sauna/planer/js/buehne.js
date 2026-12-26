@@ -1,11 +1,11 @@
 /*
  * Bühne: hält Foto, 3D-Ansicht und Grundriss deckungsgleich und kümmert sich um Ziehen, Tasten, Drehen und Zoom.
  */
-import { ORTE } from './daten.js?v=7';
-import { grundriss, dreheUndSetze, spielraum, halteInnen, abstaende, passendeDrehung, tuerPlatz } from './flaeche.js?v=7';
-import { fotoLage } from './kamera.js?v=7';
-import { Grundriss, huelle, pfad, schild } from './grundriss.js?v=7';
-import { meter } from './rechnen.js?v=7';
+import { ORTE } from './daten.js?v=8';
+import { grundriss, dreheUndSetze, spielraum, halteInnen, abstaende, passendeDrehung, tuerPlatz } from './flaeche.js?v=8';
+import { fotoLage } from './kamera.js?v=8';
+import { Grundriss, huelle, pfad, schild } from './grundriss.js?v=8';
+import { meter } from './rechnen.js?v=8';
 
 const RAD = Math.PI / 180;
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');

@@ -3,8 +3,8 @@
  * ein Durchgang gespiegelt für den Boden, einer für das Bild. Gezeichnet wird nur, wenn sich etwas geändert hat.
  */
 import * as T from '../vendor/three-halle-r188.min.js';
-import { BILDMASS, ANSCHNITT, KASTEN, FREI, PLATZ, LETTERN, kameraBei } from './hallenweg.js?v=7';
-import { ECKE as LETTER_ECKE, STOFF as LETTER_STOFF, lies as liesLettern, baueLettern } from './lettern.js?v=7';
+import { BILDMASS, ANSCHNITT, KASTEN, FREI, PLATZ, LETTERN, kameraBei } from './hallenweg.js?v=8';
+import { ECKE as LETTER_ECKE, STOFF as LETTER_STOFF, lies as liesLettern, baueLettern } from './lettern.js?v=8';
 
 const ORT = new URL('../halle/', import.meta.url), VER = new URL(import.meta.url).search;
 const klemme = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
