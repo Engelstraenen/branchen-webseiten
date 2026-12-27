@@ -26,7 +26,7 @@
   const zeige = () => {
     const r = R[wahl], a = I.arten[r.art], fr = istFrei(wahl), n = naechte(), nt = n === 1 ? '1 Nacht' : `${n} Nächte`, zahl = I.raeume.filter(x => istFrei(x.nr)).length;
     $$('.nr').forEach(s => s.value = wahl); 
-    $('.blick-titel').textContent = ['', 'Erster', 'Zweiter', 'Dritter', 'Vierter', 'Fünfter'][r.etage] + ' Stock, Seeseite';
+    $('.blick-titel').textContent = ['', 'Erster', 'Zweiter', 'Dritter', 'Vierter'][r.etage] + ' Stock, Seeseite';
     $('.z-name').textContent = `${a.name} ${wahl}, ab ${euro(a.preis)}`;
     $('.tage ol').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = plus(woche, i), k = +d === +an ? 'an' : ab && +d === +ab ? 'ab' : ab && d > an && d < ab ? 'zw' : ''; return `<li class="${k}"><button type="button" data-d="${+d}" ${d < heute ? 'disabled' : ''} aria-pressed="${!!k}" aria-label="${d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}"><span>${d.toLocaleDateString('de-DE', { weekday: 'short' })}</span><b>${d.getDate()}</b></button></li>`; }).join('');
     $('.tage .z').disabled = woche <= heute;

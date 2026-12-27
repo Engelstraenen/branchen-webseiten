@@ -17,13 +17,13 @@ raeume = []
 for et, breiten in I['etagen'].items():
     achse = 1
     for i, b in enumerate(breiten):
-        art = {2: 'zimmer', 3: 'suite' if et == '5' else 'salon', 5: 'seesuite'}[b]
+        art = {2: 'zimmer', 3: 'suite' if et in '24' else 'salon', 5: 'seesuite'}[b]
         raeume.append(dict(nr=f'{et}{achse:02}', etage=int(et), achse=achse, breite=b, art=art, ton=TON[(i + int(et)) % 4])); achse += b
     assert achse == I['achsen'] + 1, et
 
 daten = {k: I[k] for k in ('name', 'farben', 'achsen', 'start', 'vergleich', 'arten', 'toene', 'hoehe', 'saison')}
 daten['raeume'] = raeume
-UNTER = [('zimmer', 'Alle 33 Zimmer'), ('wintergarten', 'Karte Wintergarten'), ('badehaus', 'Badegang'), ('etage', 'Eine Etage mieten'), ('anreise', 'Anreise')]
+UNTER = [('zimmer', 'Alle 26 Zimmer'), ('wintergarten', 'Karte Wintergarten'), ('badehaus', 'Badegang'), ('etage', 'Eine Etage mieten'), ('anreise', 'Anreise')]
 STOCK = [('haus', 'Das Haus'), ('fenster', 'Ihr Fenster'), ('zimmer', 'Ihr Zimmer'), ('schnitt', 'Zimmer vergleichen'), ('garten', 'Wintergarten'), ('bad', 'Badehaus'), ('abend', 'Freie Zimmer')]
 auswahl = ''.join(f'<option value="{r["nr"]}">{r["nr"]}, {I["arten"][r["art"]]["name"]}</option>' for r in raeume)
 akz = f['akzent'][1:]

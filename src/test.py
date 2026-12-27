@@ -15,7 +15,7 @@ async def lauf(p, n):
                 X, Y = B * x / 100, H * y / 100
                 await tippe(X, Y); w = await s.evaluate('FASSADE.stand()')
                 if gut(w): return w
-    await zu('fenster'); w = await suche(lambda w: w['wahl'] != '512'); print(n, 'Fenster angetippt →', w and w['wahl'], '|', await s.inner_text('.rahmen b'))
+    await zu('fenster'); w = await suche(lambda w: w['wahl'] != '208'); print(n, 'Fenster angetippt →', w and w['wahl'], '|', await s.inner_text('.rahmen b'))
     await zu('schnitt'); vor = (await s.evaluate('FASSADE.stand()'))['paar']; w = await suche(lambda w: w['paar'] != vor); print(n, 'Vergleich', vor, '→', w and w['paar'], '|', (await s.inner_text('.vergleich')).replace('\n', ' ').replace('\t', ' ')[:150])
     if o: await s.screenshot(path=f'{o}/t_{n}.png')
     await zu('abend'); t = s.locator('.tage li button'); await t.nth(4).click(); print(n, await s.inner_text('.hinweis')); await t.nth(6).click(); print(n, await s.inner_text('.hinweis'), '|', (await s.inner_text('.leiste')).replace('\n', ' '))

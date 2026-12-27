@@ -12,7 +12,7 @@ menue = f'<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span
 (M / 'index.html').write_text(lokal(kopf) + f'''<body class="minimal"><a class="sprung" href="#anfragen">Direkt zur Anfrage</a>
 <header class="kopf"><a class="marke" href="#haus">{e(I['name'])}</a><div><button class="menue-knopf" type="button">Menü</button><a class="knopf" href="#abend">Zimmer<span>&nbsp;wählen</span></a></div></header>
 <main><section class="anfang" id="haus">{foto('f1', True)}<h1>{e(I['name'])}</h1></section>
-<p class="vorsatz">Fünf Etagen, 33 Zimmer, und jedes Fenster geht zum See.</p>
+<p class="vorsatz">Vier Etagen, 26 Zimmer, und jedes Fenster geht zum See.</p>
 <section class="fenster-m a">{foto('f3')}<div><h2>Sie suchen sich Ihr Fenster selbst aus</h2><p>Unten hören Sie morgens die Boote. Ganz oben füllt der See das Fenster.</p><a class="mehr" href="zimmer.html">Alle 33 Zimmer ansehen</a></div></section>
 <section class="fenster-m b">{foto('f4')}<div><h2>Eine Suite mit drei Balkontüren</h2><p>95 Quadratmeter, eigener Salon, Wanne am Fenster. Die Wände sind malachitgrün, elfenbein oder altrosa.</p></div></section>
 <section class="fenster-m c">{foto('f6')}<div><h2>Ein Tisch unter Palmen</h2><p>Frühstück bis elf, nachmittags Aprikosentarte, abends fünf Gänge. Alles im Wintergarten.</p><a class="mehr" href="wintergarten.html">Die Karte ansehen</a></div></section>

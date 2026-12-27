@@ -1,14 +1,14 @@
 /* Das Haus ohne WebGL: zwei Fotos, dieselbe Schnittstelle wie Haus3D (src/3d/SCHNITTSTELLE.md).
    RASTER = Lage der Fensterachsen im Foto in Anteilen, bei neuen Fotos nachmessen. */
 window.HausFlach = (wurzel, { raeume, achsen }) => {
-  const RASTER = { x0: .062, x1: .938, y0: .285, y1: .625, fx: .27, fy: .16, fb: .46, fh: .62 }, SCHNITT = { x: [0, .235, .5, .755, 1], y: [.1, .6, 1], nr: [['501', '504', '512', '515'], ['401', '408', '411', '416']] };
+  const RASTER = { x0: .062, x1: .938, y0: .285, y1: .625, fx: .27, fy: .16, fb: .46, fh: .62 }, SCHNITT = { x: [0, .25, .5, .75, 1], y: [0, .5, 1], nr: [['205', '208', '211', '214'], ['105', '108', '111', '114']] };
   const flach = wurzel.querySelector('.flach'), nachtB = wurzel.querySelector('.nachtbild'), schnitt = wurzel.querySelector('.schnittbild'), c = wurzel.querySelector('.laeden'), g = c.getContext('2d');
   const R = Object.fromEntries(raeume.map(r => [r.nr, r])), hell = {}; raeume.forEach(r => hell[r.nr] = 0);
   let B, H, bild, k = { x: 0, y: 0, z: 1 }, an = new Set(), auf = 0, zuletzt = 0, letzteNacht = -1;
   const mix = (a, b, t) => a + (b - a) * t, weich = t => t * t * (3 - 2 * t), AR = 16 / 9;
   const messen = () => { B = wurzel.clientWidth; H = wurzel.clientHeight; bild = B / H > AR ? { b: B, h: B / AR } : { b: H * AR, h: H }; bild.x = (B - bild.b) / 2; bild.y = (H - bild.h) / 2; c.width = 2560; c.height = 1440; letzteNacht = -1; };
-  const zelle = r => { const a = (RASTER.x1 - RASTER.x0) / achsen, h = (RASTER.y1 - RASTER.y0) / 5; return { x: RASTER.x0 + (r.achse - 1) * a, y: RASTER.y0 + (5 - r.etage) * h, b: r.breite * a, h, a }; };
-  const raumZelle = nr => { for (let j = 0; j < 2; j++) { const i = SCHNITT.nr[j].indexOf(nr); if (i >= 0) return { x: SCHNITT.x[i], y: SCHNITT.y[j], b: SCHNITT.x[i + 1] - SCHNITT.x[i], h: SCHNITT.y[j + 1] - SCHNITT.y[j] }; } return { x: SCHNITT.x[1], y: SCHNITT.y[0], b: .265, h: .5 }; };
+  const zelle = r => { const a = (RASTER.x1 - RASTER.x0) / achsen, h = (RASTER.y1 - RASTER.y0) / 4; return { x: RASTER.x0 + (r.achse - 1) * a, y: RASTER.y0 + (4 - r.etage) * h, b: r.breite * a, h, a }; };
+  const raumZelle = nr => { for (let j = 0; j < 2; j++) { const i = SCHNITT.nr[j].indexOf(nr); if (i >= 0) return { x: SCHNITT.x[i], y: SCHNITT.y[j], b: SCHNITT.x[i + 1] - SCHNITT.x[i], h: SCHNITT.y[j + 1] - SCHNITT.y[j] }; } return { x: SCHNITT.x[1], y: SCHNITT.y[0], b: .25, h: .5 }; };
   const aufSchirm = q => ({ x: k.x + (bild.x + q.x * bild.b) * k.z, y: k.y + (bild.y + q.y * bild.h) * k.z, b: q.b * bild.b * k.z, h: q.h * bild.h * k.z });
   const ort = (nr, teil) => {
     if (nr === 'bogen') return aufSchirm({ x: .472, y: .655, b: .056, h: .13 });

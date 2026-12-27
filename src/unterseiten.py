@@ -11,7 +11,7 @@ def haus(knopf=True):
     h = ''
     for et in range(5, 0, -1):
         reihe = ''.join(f'<button type="button" style="--b:{r["breite"]}" data-nr="{r["nr"]}" aria-label="{I["arten"][r["art"]]["name"]} {r["nr"]}">{"<i></i>" * r["breite"]}<span>{r["nr"]}</span></button>' for r in raeume if r['etage'] == et) if knopf else '<i></i>' * I['achsen']
-        h += f'<div class="reihe" data-etage="{et}">{reihe}</div>' if knopf else f'<button type="button" class="reihe" data-etage="{et}" aria-pressed="{str(et == 4).lower()}" aria-label="{et}. Stock">{reihe}</button>'
+        h += f'<div class="reihe" data-etage="{et}">{reihe}</div>' if knopf else f'<button type="button" class="reihe" data-etage="{et}" aria-pressed="{str(et == 3).lower()}" aria-label="{et}. Stock">{reihe}</button>'
     return f'<div class="ansicht"><div class="dach" aria-hidden="true"><b></b></div>{h}<div class="erdgeschoss" aria-hidden="true">{"<i></i>" * 9}</div></div>'
 
 def zimmer():
