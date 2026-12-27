@@ -93,3 +93,27 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;p
 @media(prefers-reduced-motion:reduce){.titel h1,.titel p{animation:none}}
 
 .fassung{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.3);padding-top:14px}
+
+/* Umbau 27.12.: Das Foto bleibt frei. Alles Bedienbare steht in einer hellen Leiste, wie im Storyboard bei der Suite. */
+.buehne::before,.buehne::after{content:none}
+.kopf{align-items:flex-start}.kopf .menue-knopf{background:var(--marmor);color:var(--tinte);padding:0 22px}.kopf .marke{color:#fff;text-shadow:0 1px 14px rgba(40,22,6,.7)}.auf-papier .kopf .marke{color:var(--tinte);text-shadow:none}
+.wort{left:var(--rand);right:var(--rand);bottom:calc(14px + env(safe-area-inset-bottom));padding:14px 24px 14px 112px;min-height:92px;display:flex;align-items:center;gap:36px;background:var(--marmor);color:var(--tinte);transform:translateY(calc((1 - var(--sicht,0))*40px))}
+.wort>div{transform:none}.wort .text{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 32px}
+.welt h2,#ballsaal.umgestellt h2{font-size:clamp(27px,2.2vw,40px);line-height:1.05;white-space:nowrap}.text p{margin:0;font-size:16px;line-height:1.4;max-width:52ch}.mehr{margin:0;pointer-events:auto}
+.wahl button{color:var(--tinte);border-color:#cdbfa8;min-width:78px;min-height:48px}.wahl button:hover{border-color:var(--akzent)}.wahl button[aria-pressed=true]{background:var(--akzent);color:#fff;border-color:var(--akzent)}
+.karte{min-height:0;padding-top:6px;font-size:15px}.karte .s-text,.karte .z-text{display:none}
+.plan{right:auto;bottom:calc(23px + env(safe-area-inset-bottom));left:calc(var(--rand) + 20px)}.plan ol{display:none}.plan path{stroke:var(--akzent)}.plan circle{fill:var(--akzent)}
+.vor-der-tuer svg{filter:none}.im-fach .plan.vor-der-tuer path{stroke:#fff}.im-fach .plan.vor-der-tuer circle{fill:#fff}
+#suite .wort{bottom:calc(98px + env(safe-area-inset-bottom));right:auto;min-height:0;padding:0 24px 0 0;gap:24px}#suite .text h2,#suite .text p,#suite .karte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#suite .text{order:2;display:block}
+.mit{background:var(--marmor);color:var(--tinte);text-shadow:none;padding:10px 18px;left:auto;right:var(--rand)}.mit:empty{display:none}
+@media(max-width:1300px){.wort .text p{display:none}.wort .text{grid-template-columns:1fr auto}}
+@media(max-width:900px){
+ .wort{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:18px 18px 12px;flex-direction:column;align-items:stretch;gap:10px;min-height:0}.wort .text{grid-template-columns:minmax(0,1fr);gap:4px}.wort .text p{display:block}.welt h2{font-size:30px;white-space:normal}
+ .plan{left:20px}.plan:not(.vor-der-tuer){display:none}#suite .wort,[data-welt=suite] #suite .wort{left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));padding:0 0 4px}#suite .text{padding-left:18px}
+ .mit{left:12px;right:auto}
+}
+@media(max-height:560px){.wort{flex-direction:row;align-items:center;min-height:62px;padding:6px 18px 6px 78px;bottom:6px;left:var(--rand);right:var(--rand)}.wort .text p{display:none}.wort .text{flex:1;grid-template-columns:1fr auto}.welt h2{font-size:24px;white-space:nowrap}.plan:not(.vor-der-tuer){display:flex}.plan{left:calc(var(--rand) + 16px);bottom:14px}.karte{display:none}
+ #suite .wort,[data-welt=suite] #suite .wort{left:var(--rand);right:auto;bottom:66px;padding:0 18px 0 0}}
+.wahl button,.schub{white-space:nowrap}.wahl button{padding:0 16px}
+.plan.vor-der-tuer{left:auto;right:var(--rand);flex-direction:row-reverse;gap:14px}.vor-der-tuer .schub{position:static}.plan:not(.vor-der-tuer) .schub{display:none}
+@media(max-width:900px){.wahl button{padding:0 6px;min-width:0}#suite .wahl{gap:0}#suite .wort{gap:0}}

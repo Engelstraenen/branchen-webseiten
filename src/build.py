@@ -28,7 +28,7 @@ BEDIENUNG = {
 LINK = {'halle': ('anreise', 'Anreise planen'), 'bad': ('badehalle', 'Zeiten und Anwendungen'), 'restaurant': ('restaurant', 'Die Karte ansehen'), 'suite': ('zimmer', 'Grundrisse vergleichen'), 'ballsaal': ('feiern', 'Feiern und Tagen')}
 def welt(k):
     q, m = pfad(k['img'])
-    return f'''<section class="welt" id="{k['id']}" aria-label="{k['nav']}"><picture><source media="{HOCH}" data-srcset="{m}"><img data-src="{q}" alt="" draggable="false"></picture>{'<canvas class="saal3d" aria-hidden="true"></canvas>' if k['id'] == 'ballsaal' else ''}
+    return f'''<section class="welt" id="{k['id']}" aria-label="{k['nav']}"><picture><source media="{HOCH}" data-srcset="{m}"><img data-src="{q}" alt="" draggable="false"></picture>
 <div class="wort"><div class="text"><h2>{e(k['titel'])}</h2>{f"<p>{e(k['text'])}</p>" if k['text'] else ''}<a class="mehr" href="{LINK[k['id']][0]}.html">{LINK[k['id']][1]}</a></div><div class="bedien">{BEDIENUNG.get(k['id'], '')}</div></div></section>'''
 
 BAR = '''<div class="leiste" aria-label="Zimmer buchen"><p class="l-zimmer"><b></b><span></span></p><p class="l-zeit"><b></b><span></span></p><p class="l-preis"><b></b><span></span></p><a class="knopf" href="#buchen">Buchen</a></div>'''
@@ -37,7 +37,7 @@ q0, m0 = pfad('d1')
 q2, m2 = pfad('d2')
 daten = {'name': I['name'], 'farben': f, 'zimmer': I['zimmer'], 'saison': I['saison'], 'saal': I['saal'],
          'welten': [{'id': k['id'], 'nav': k['nav'], 'fx': k['fx'], 'quer': pfad(k['img'])[0], 'hoch': pfad(k['img'])[1], 'film': film(k['img'])} for k in W],
-         'strasse': [q2, m2], 'saal3d': f'assets/js/saal3d.js?v={V}'}
+         'strasse': [q2, m2]}
 drei = f'<script defer src="assets/js/tuer3d.js?v={V}"></script>' if (S / 'assets/js/tuer3d.js').exists() else ''
 akz = f['akzent'][1:]
 (S / 'index.html').write_text(f'''<!doctype html>

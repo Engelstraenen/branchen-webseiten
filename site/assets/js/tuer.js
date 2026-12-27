@@ -90,11 +90,13 @@
     const f = fx[Math.max(0, hin)], steht = r < .0005 && dreh > .5;
     if (T) T.setze({ an: sanft(an), dreh, fx: f.x, maus: sm, zeit: jetzt / 1000 });
     canvas.style.visibility = dreiD && !(steht && film[hin]) ? 'visible' : 'hidden';
+    /* Vor dem Haus steht das Foto. Die gebaute Tür löst es erst ab, wenn das Messing das Bild füllt. */
+    const tuerDa = dreh > 0 ? 1 : sanft(klemm((an - .5) / .3)); canvas.style.opacity = tuerDa;
     fluegel.style.visibility = !dreiD && r > .001 && dreh > 0 ? 'visible' : 'hidden';
 
     /* Flacher Flügel: teilt das Bild zwischen alter und neuer Welt */
     const kante = 104 - r * 112; if (!dreiD) fluegel.style.transform = `translateX(${kante}vw) scaleX(${1 - Math.abs(r - .5) * .7})`;
-    fassade.classList.toggle('da', dreh < 1); if (!dreiD) $('picture', fassade).style.transform = `scale(${1 + sanft(an) * 1.1})`;
+    fassade.classList.toggle('da', dreh < 1); $('picture', fassade).style.transform = `scale(${1 + sanft(an) * 1.9})`;
     fassade.style.clipPath = !dreiD && dreh > 0 ? `inset(0 ${100 - kante}% 0 0)` : 'none';
     const t0 = $('.titel'); setze(t0, '--sicht', klemm(1 - an * 2.4).toFixed(3)); t0.style.transform = `scale(${1 + an * .5})`;
     welten.forEach((w, i) => {
@@ -133,12 +135,5 @@
   const zeigeSaal = o => { druecke($('.wahl', saal), wahl.saal); $('.masse', saal).innerHTML = `<span>${o.art}</span>`; $('.s-text').textContent = o.text; dispatchEvent(new CustomEvent('saal', { detail: o })); };
   $$('.saal button').forEach(b => b.onclick = () => { wahl.saal = +b.value; zeigeSaal(I.saal.find(o => o.gaeste === wahl.saal)); melden(); }); zeigeSaal(I.saal[1]);
 
-  /* Ballsaal umstellen: Das Modell lädt beim ersten Annähern, nach der Wahl löst es das Foto ab */
-  let modell = null, holt = false; const saalCanvas = $('.saal3d', saal);
-  const saalLaden = () => { if (holt) return; holt = true; const j = document.createElement('script'); j.src = I.saal3d; delete window.__THREE__; j.onload = () => { try { const m = Saal3D(saalCanvas, { handy: innerWidth <= 900 }); m.bereit.then(() => { modell = m; if (wahl.saal) m.stelle(wahl.saal); saalZeigen(); }); } catch { saalCanvas.remove(); } }; document.head.append(j); };
-  const saalZeigen = () => { if (!modell) return; const hier = document.body.dataset.welt === 'ballsaal'; saal.classList.toggle('umgestellt', !!wahl.saal); modell.zeige(hier && !!wahl.saal); };
-  addEventListener('saal', () => { saalLaden(); if (modell) { modell.zeige(true); modell.stelle(wahl.saal); } saalZeigen(); });
-  addEventListener('resize', () => modell && modell.messen()); addEventListener('pointermove', () => modell && wahl.saal && modell.maus(maus), { passive: true });
-  new MutationObserver(() => { const w = document.body.dataset.welt; if (w === 'suite' || w === 'ballsaal') saalLaden(); saalZeigen(); }).observe(document.body, { attributes: true, attributeFilter: ['data-welt'] });
   requestAnimationFrame(bild);
 })();
