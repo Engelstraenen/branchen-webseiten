@@ -1,19 +1,21 @@
 /* Das Haus ohne WebGL: zwei Fotos, dieselbe Schnittstelle wie Haus3D (src/3d/SCHNITTSTELLE.md).
    RASTER = Lage der Fensterachsen im Foto in Anteilen, bei neuen Fotos nachmessen. */
 window.HausFlach = (wurzel, { raeume, achsen }) => {
-  const RASTER = { x0: .062, x1: .938, y0: .285, y1: .625, fx: .27, fy: .16, fb: .46, fh: .62 }, SCHNITT = { x: [0, .25, .5, .75, 1], y: [0, .5, 1], nr: [['205', '208', '211', '214'], ['105', '108', '111', '114']] };
+  const RASTER = { achse: [313, 480, 674, 871, 1052, 1241, 1436, 1654, 1844, 2034, 2245, 2442, 2630, 2816, 3018, 3207, 3376].map(x => x / 3584), halb: 37 / 3584, etage: { 1: [1107, 1240], 2: [932, 1066], 3: [765, 891], 4: [600, 719] } }, SCHNITT = { x: [0, .25, .5, .75, 1], y: [0, .5, 1], nr: [['205', '208', '211', '214'], ['105', '108', '111', '114']] };
   const flach = wurzel.querySelector('.flach'), nachtB = wurzel.querySelector('.nachtbild'), schnitt = wurzel.querySelector('.schnittbild'), c = wurzel.querySelector('.laeden'), g = c.getContext('2d');
   const R = Object.fromEntries(raeume.map(r => [r.nr, r])), hell = {}; raeume.forEach(r => hell[r.nr] = 0);
   let B, H, bild, k = { x: 0, y: 0, z: 1 }, an = new Set(), auf = 0, zuletzt = 0, letzteNacht = -1;
   const mix = (a, b, t) => a + (b - a) * t, weich = t => t * t * (3 - 2 * t), AR = 16 / 9;
   const messen = () => { B = wurzel.clientWidth; H = wurzel.clientHeight; bild = B / H > AR ? { b: B, h: B / AR } : { b: H * AR, h: H }; bild.x = (B - bild.b) / 2; bild.y = (H - bild.h) / 2; c.width = 2560; c.height = 1440; letzteNacht = -1; };
-  const zelle = r => { const a = (RASTER.x1 - RASTER.x0) / achsen, h = (RASTER.y1 - RASTER.y0) / 4; return { x: RASTER.x0 + (r.achse - 1) * a, y: RASTER.y0 + (4 - r.etage) * h, b: r.breite * a, h, a }; };
+  /* i-tes Fenster eines Zimmers samt Balkon; ohne i das mittlere */
+  const fenster = (r, i = r.breite >> 1) => { const [o, u] = RASTER.etage[r.etage]; return { x: RASTER.achse[r.achse - 1 + i] - RASTER.halb, y: o / 2016, b: RASTER.halb * 2, h: (u - o) / 2016 }; };
+  const zelle = r => { const a = fenster(r, 0), z = fenster(r, r.breite - 1); return { x: a.x, y: a.y, b: z.x + z.b - a.x, h: a.h }; };
   const raumZelle = nr => { for (let j = 0; j < 2; j++) { const i = SCHNITT.nr[j].indexOf(nr); if (i >= 0) return { x: SCHNITT.x[i], y: SCHNITT.y[j], b: SCHNITT.x[i + 1] - SCHNITT.x[i], h: SCHNITT.y[j + 1] - SCHNITT.y[j] }; } return { x: SCHNITT.x[1], y: SCHNITT.y[0], b: .25, h: .5 }; };
   const aufSchirm = q => ({ x: k.x + (bild.x + q.x * bild.b) * k.z, y: k.y + (bild.y + q.y * bild.h) * k.z, b: q.b * bild.b * k.z, h: q.h * bild.h * k.z });
   const ort = (nr, teil) => {
-    if (nr === 'bogen') return aufSchirm({ x: .472, y: .655, b: .056, h: .13 });
+    if (nr === 'bogen') return aufSchirm({ x: .499, y: .652, b: .029, h: .106 });
     if (auf > .5) return aufSchirm(raumZelle(nr));
-    const q = zelle(R[nr]); return aufSchirm(teil === 'mitte' ? { x: q.x + q.b / 2 - q.a * .24, y: q.y + q.h * .16, b: q.a * .48, h: q.h * .62 } : { x: q.x + q.a * .1, y: q.y + q.h * .08, b: q.b - q.a * .2, h: q.h * .84 });
+    if (teil === 'mitte') return aufSchirm(fenster(R[nr])); const q = zelle(R[nr]); return aufSchirm({ x: q.x - .008, y: q.y - .014, b: q.b + .016, h: q.h + .024 });
   };
   const fahre = (q, zoom, px, py) => ({ z: zoom, x: px - (bild.x + (q.x + q.b / 2) * bild.b) * zoom, y: py - (bild.y + (q.y + q.h / 2) * bild.h) * zoom });
   const tagF = flach.querySelector(':scope>picture img'), nachtF = nachtB.querySelector('img');
@@ -24,13 +26,13 @@ window.HausFlach = (wurzel, { raeume, achsen }) => {
     bereit: Promise.resolve(), messen, ort, halt() {}, weg() {}, licht(n) { an = new Set(n); },
     treffe(x, y) { return (auf > .5 ? SCHNITT.nr.flat() : raeume.map(r => r.nr)).find(nr => { const o = ort(nr); return x >= o.x && x <= o.x + o.b && y >= o.y && y <= o.y + o.h; }) || null; },
     setze({ s, nacht, auf: a = 0, tief = 0, ziel, zeit }) {
-      auf = a; const hoch = B / H < .75, q = zelle(R[ziel]), nah = fahre(q, hoch ? 1.9 : 2.6, hoch ? B * .5 : B * .66, hoch ? H * .34 : H * .42), mit = { x: q.x + q.b / 2 - q.a * .24, y: q.y + q.h * .16, b: q.a * .48, h: q.h * .62 };
+      auf = a; const hoch = B / H < .75, q = zelle(R[ziel]), nah = fahre(q, hoch ? 1.9 : 2.6, hoch ? B * .5 : B * .66, hoch ? H * .34 : H * .42), mit = fenster(R[ziel]);
       const rand = (o, z) => { o.x = Math.min(-bild.x * z, Math.max(B - (bild.x + bild.b) * z, o.x)); o.y = Math.min(-bild.y * z, Math.max(H - (bild.y + bild.h) * z, o.y)); return o; };
       const ende = fahre(mit, Math.max(B / (mit.b * bild.b), H / (mit.h * bild.h)) * 1.02, B / 2, H / 2), ganz = { x: 0, y: 0, z: 1 };
       let v = ganz, n = rand(nah, nah.z), t = weich(Math.min(1, s));
       if (s > 1) { v = n; n = ende; t = weich(Math.min(1, s - 1)); }
       if (a > .5) { v = ganz; const o = raumZelle(ziel); if (hoch) v = rand(fahre(o, 1, B / 2, H * .4), 1); n = v; t = 0; }
-      if (tief > 0) { v = a > .5 ? v : ganz; const b = { x: .472, y: .655, b: .056, h: .13 }; n = fahre(b, Math.max(B / (b.b * bild.b), H / (b.h * bild.h)) * 1.05, B / 2, H / 2); t = weich(tief); }
+      if (tief > 0) { v = a > .5 ? v : ganz; const b = { x: .499, y: .652, b: .029, h: .106 }; n = fahre(b, Math.max(B / (b.b * bild.b), H / (b.h * bild.h)) * 1.05, B / 2, H / 2); t = weich(tief); }
       const lz = Math.exp(mix(Math.log(v.z), Math.log(n.z), t)), anteil = n.z === v.z ? t : (lz - v.z) / (n.z - v.z); k = { z: lz, x: mix(v.x, n.x, anteil), y: mix(v.y, n.y, anteil) };
       const tr = `translate(${k.x}px,${k.y}px) scale(${k.z})`; flach.style.transform = tr; schnitt.style.transform = a > .5 && !tief ? tr : 'none';
       const sch = Math.max(0, a - tief * 3); schnitt.style.opacity = sch; schnitt.style.visibility = sch > .01 ? 'visible' : 'hidden'; nachtB.style.opacity = nacht;
@@ -40,8 +42,8 @@ window.HausFlach = (wurzel, { raeume, achsen }) => {
       /* Licht an = dasselbe Fenster aus dem Abendfoto, Licht aus = aus dem Tagfoto, nachts abgedunkelt */
       if (!tagF.naturalWidth || !nachtF.naturalWidth) { letzteNacht = -1; return; }
       for (const r of raeume) {
-        const l = hell[r.nr], y = zelle(r), alpha = l * (1 - nacht) + (1 - l) * nacht; if (alpha < .01) continue; const f = l * (1 - nacht) > (1 - l) * nacht ? nachtF : tagF;
-        for (let i = 0; i < r.breite; i++) { const x = y.x + (i + RASTER.fx) * y.a, v = y.y + y.h * RASTER.fy, b = y.a * RASTER.fb, h = y.h * RASTER.fh, q = ausschnitt(f); g.globalAlpha = alpha; g.filter = f === tagF ? 'brightness(.26) saturate(.7) hue-rotate(150deg)' : 'none'; g.drawImage(f, (q.x + x * q.b), (q.y + v * q.h), b * q.b, h * q.h, x * c.width, v * c.height, b * c.width, h * c.height); }
+        const l = hell[r.nr], alpha = l * (1 - nacht) + (1 - l) * nacht; if (alpha < .01) continue; const f = l * (1 - nacht) > (1 - l) * nacht ? nachtF : tagF;
+        for (let i = 0; i < r.breite; i++) { const { x, y: v, b, h } = fenster(r, i), q = ausschnitt(f); g.globalAlpha = alpha; g.filter = f === tagF ? 'brightness(.26) saturate(.7) hue-rotate(150deg)' : 'none'; g.drawImage(f, (q.x + x * q.b), (q.y + v * q.h), b * q.b, h * q.h, x * c.width, v * c.height, b * c.width, h * c.height); }
       }
       g.globalAlpha = 1; g.filter = 'none';
     }
