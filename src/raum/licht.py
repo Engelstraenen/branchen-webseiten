@@ -23,7 +23,7 @@ T=[P];FN=[fn];al=[AL[M]]
 B=R['blatt']
 if len(B):
     c,d,m,g=B[:,:3],B[:,3:6],B[:,6:9],B[:,9:10];s=np.cross(d,m)*g*.18;q=np.stack([c,c+d*g*.5+s,c+d*g,c+d*g*.5-s],1);L=np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]);T.append(L);FN.append(np.concatenate([m,m]));al.append(np.full(len(L),.14))
-for x0,x1,z0,z1 in {'halle':[(-1,1,-20,14)],'t5':[(0,2.7,-12.5,-2.5),(-1.05,0,-9,-2.5)]}.get(r) or json.loads(str(R['wasserflaeche'])):
+for x0,x1,z0,z1 in {'halle':[(-1,1,-20,14)],'t5':[(0,3.056,-12.5,-2.5),(-1.05,0,-9,-2.5)]}.get(r) or json.loads(str(R['wasserflaeche'])):
     q=np.array([[x0,-.05,z0],[x0,-.05,z1],[x1,-.05,z1],[x1,-.05,z0]]);T.append(q[[[0,1,2],[0,2,3]]]);FN.append(np.tile([0,1,0],(2,1)));al.append(np.full(2,.08 if r=='halle' else .3))
 T,FN,al=map(np.concatenate,(T,FN,al))
 H=6.1;LA={'halle':[(-6.6,2.98,-17.5,3.4,.10,6.),(-8.45,H-.05,-4,.1,16,2.6),(3.2,H-.02,-5.5,.10,6,2.2)],'t5':[(-7.4,3.46,-10.25,8.,.06,5.),(-5.32,.72,-8.84,.14,.14,26.),(-5.32,.72,-5.96,.14,.14,26.),(-9.5,3.46,-6.7,.3,5.5,2.2)]}.get(r) or json.loads(str(R['lampen']))
