@@ -13,12 +13,13 @@ def bild(b, sofort=False):
     return f'<picture><source media="{HOCH}" srcset="{m}"><img src="{q}" alt="" draggable="false" {"fetchpriority=high" if sofort else "decoding=async"}></picture>'
 
 TON = ['gruen', 'creme', 'rose', 'creme']
+SCHNITT_TON = {'201': 'gruen', '203': 'creme', '205': 'rose', '208': 'creme', '101': 'creme', '103': 'creme', '105': 'rose', '108': 'gruen'}   # wie im Foto f5
 raeume = []
 for et, breiten in I['etagen'].items():
     achse = 1
     for i, b in enumerate(breiten):
         art = {2: 'zimmer', 3: 'suite' if et in '24' else 'salon', 5: 'seesuite'}[b]
-        raeume.append(dict(nr=f'{et}{achse:02}', etage=int(et), achse=achse, breite=b, art=art, ton=TON[(i + int(et)) % 4])); achse += b
+        raeume.append(dict(nr=f'{et}{achse:02}', etage=int(et), achse=achse, breite=b, art=art, ton=SCHNITT_TON.get(f'{et}{achse:02}', TON[(i + int(et)) % 4]))); achse += b
     assert achse == I['achsen'] + 1, et
 
 daten = {k: I[k] for k in ('name', 'farben', 'achsen', 'start', 'vergleich', 'arten', 'toene', 'hoehe', 'saison')}
