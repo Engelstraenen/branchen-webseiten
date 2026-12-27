@@ -117,3 +117,5 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;p
 .wahl button,.schub{white-space:nowrap}.wahl button{padding:0 16px}
 .plan.vor-der-tuer{left:auto;right:var(--rand);flex-direction:row-reverse;gap:14px}.vor-der-tuer .schub{position:static}.plan:not(.vor-der-tuer) .schub{display:none}
 @media(max-width:900px){.wahl button{padding:0 6px;min-width:0}#suite .wahl{gap:0}#suite .wort{gap:0}}
+.wahl button{flex:1 0 auto}
+@media(max-width:400px){.kopf .marke{font-size:20px;letter-spacing:.1em}.kopf .menue-knopf{padding:0 14px}.kopf .knopf{padding:0 16px}}
