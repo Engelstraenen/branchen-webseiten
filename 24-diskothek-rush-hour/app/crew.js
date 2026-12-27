@@ -48,8 +48,9 @@
   const balken = iso => { const g = gruppe(iso), a = einladung(iso), t = text(iso), l = g ? g.mit : a ? a.mit : wer(iso, 'ja'); return `<button class="vb__b${g || a ? ' vb__b--an' : ''}" data-vb="${iso}">${l.length ? koepfe(l) : `<span class="vb__pl">${PLUS}</span>`}<span><b>${esc(t[0])}</b><small>${esc(t[1])}</small></span>${ic('chat')}</button>`; };
   RH.crew = { name: n, chat, gruppen: () => evs().filter(e => gruppe(e.iso)).map(e => { const g = gruppe(e.iso), m = g.chat.at(-1); return { iso: e.iso, t: `${e.t} · ${tag(e)}`, mit: g.mit, letzte: !m ? `Um ${g.zeit}, ${g.ort}` : m.ab || m.sys || `${n(m.w)}: ${m.t}` }; }),
     einladungen: () => evs().map(e => [e, einladung(e.iso)]).filter(x => x[1]).map(([e, a]) => ({ iso: e.iso, tag: tag(e), ...a })), balken, freunde, anfragen, naechstes, zahl: iso => wer(iso, 'ja').length, koepfe: iso => koepfe(wer(iso, 'ja')), istFreund: id => freunde().includes(id), offen: () => evs().filter(e => gruppe(e.iso) || einladung(e.iso)).map(e => e.iso) };
-  const frisch = () => { if (['heute', 'events'].includes(RH.wo())) document.querySelectorAll('.v.is-on [data-vbz]').forEach(z => { z.innerHTML = z.dataset.vbz === 'liste' ? RH.crew.heute() : RH.crew.zeile(z.dataset.vbz); }); };
-  RH.crew.heute = () => { const a = naechstes(); if (!a) return ''; const l = [a.iso, ...RH.crew.offen().filter(x => x !== a.iso)].slice(0, 2); return l.map(i => `<p class="kick vb__d">${tag(ev(i))} · ${esc(ev(i).t)}</p>${balken(i)}`).join(''); };
+  const frisch = () => { if (['heute', 'events'].includes(RH.wo())) document.querySelectorAll('.v.is-on [data-vbz]').forEach(z => { z.innerHTML = z.dataset.vbz === 'held' ? RH.crew.held() : RH.crew.zeile(z.dataset.vbz); }); };
+  /* Startseite: liegt im Video unter dem Ticketknopf */
+  RH.crew.held = () => { const a = naechstes(); return a ? balken(a.iso) : ''; };
   RH.crew.zeile = iso => { const g = gruppe(iso), w = ich(iso), z = wer(iso, 'ja'); return g ? `<span class="vb__zl"><b>Verabredet um ${g.zeit}</b></span>` : z.length || w === 'ja' ? `<span class="vb__zl">${koepfe([...(w === 'ja' ? ['ich'] : []), ...z])}<b>${w === 'ja' ? 'Du bist dabei' : z.length > 1 ? z.length + ' Freunde dabei' : n(z[0]) + ' ist dabei'}</b></span>` : ''; };
 
   /* ---------- 11A: Du ziehst dich zu deinen Freunden ---------- */

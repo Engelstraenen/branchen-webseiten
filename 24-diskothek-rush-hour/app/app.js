@@ -80,11 +80,10 @@
   const V = {
     heute() {
       const ev = next();
-      return `<div class="hx"><video class="hx__img" src="../assets/video/c1-m.mp4" poster="../assets/video/c1-poster-m.webp" muted playsinline autoplay loop preload="auto" aria-hidden="true"></video>
+      return `<div class="hx"><video class="hx__img" src="../assets/video/c1-m.mp4" poster="../assets/video/c1-poster-m.webp" muted playsinline autoplay loop preload="auto" aria-hidden="true"></video><div class="hm" data-meld>${RH.post.karte()}</div>
                 <div class="hx__in"><p class="kick">Nächste Nacht · ${ev.wd} ${ev.d}</p><h1 class="hx__t">${esc(ev.t)}</h1><p class="hx__m">${esc(D.addr)} · ab 18</p>
         <div class="cd" data-cd="${ev.iso}T${ev.time}:00" aria-label="Countdown bis Einlass"><div><b>0</b><span>Tage</span></div><div><b>0</b><span>Std</span></div><div><b>0</b><span>Min</span></div><div><b>0</b><span>Sek</span></div></div>
-        ${me && store.get('ticket', []).some(x => x.iso === ev.iso) ? `<a class="b b--red b--wide" href="#pass">Dein Ticket ${ARROW}</a>` : `<button class="b b--red b--wide" data-ev="${ev.iso}">Ticket sichern ${ARROW}</button>`}</div></div>
-        <div class="rand he" data-vbz="liste">${RH.crew.heute()}</div>`;
+        ${me && store.get('ticket', []).some(x => x.iso === ev.iso) ? `<a class="b b--red b--wide" href="#pass">Dein Ticket ${ARROW}</a>` : `<button class="b b--red b--wide" data-ev="${ev.iso}">Ticket sichern ${ARROW}</button>`}<div class="hx__w" data-vbz="held">${RH.crew.held()}</div></div></div>`;
     },
     floors() {
       return `<div class="v__h"><h1>Floors</h1><small>7 Floors + Garden</small></div><p class="lead">Jeden Samstag alle Floors offen. Wähl deinen Sound, dann deinen Tisch.</p>

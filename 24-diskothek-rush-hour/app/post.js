@@ -37,9 +37,14 @@
   const blatt = () => { if (!RH.ich()) return RH.anmelden(); open(`<div id="po">${inhalt()}</div>`); };
 
   /* Zahl am Brief. Kommt etwas dazu, hüpft er kurz. */
+  /* Startseite: die oberste Meldung liegt als Karte über dem Video. Beantwortet oder weggetippt rückt die nächste nach. */
+  const spaeter = new Set(), schl = x => x.k ? x.k + ':' + x.z : x.t;
+  const karte = () => { const l = [...offen(), ...chats().filter(c => c.n)].filter(x => !spaeter.has(schl(x))), x = l[0]; if (!x) return '';
+    return `<div class="hm__k${l.length > 1 ? ' hm__k--st' : ''}"><button class="hm__a" ${x.frage ? 'data-post' : x.tu}>${x.gs ? `<span class="av po__g">${x.gs.slice(0, 2).map(gesicht).join('')}</span>` : gesicht(x.von)}<span><b>${esc(x.t)}</b><small>${esc(x.frage ? 'Annehmen oder ablehnen' : x.u)}</small></span></button><button class="hm__x" data-mspaeter="${esc(schl(x))}" aria-label="Meldung ausblenden, sie bleibt im Postfach">×</button></div>`; };
   let war = null, geplant = 0;
   const zeig = () => { geplant = 0; const n = zahl(), text = n ? `Postfach, ${n} neu` : 'Postfach, nichts Neues';
-    document.querySelectorAll('[data-post]').forEach(b => { b.setAttribute('aria-label', text); const e = b.querySelector('em'); e.textContent = n > 99 ? '99+' : n; e.hidden = !n; });
+    document.querySelectorAll('.top__p[data-post]').forEach(b => { b.setAttribute('aria-label', text); const e = b.querySelector('em'); if (!e) return; e.textContent = n > 99 ? '99+' : n; e.hidden = !n; });
+    document.querySelectorAll('[data-meld]').forEach(m => { const h = karte(); if (m.dataset.h !== h) { if (m.dataset.h !== undefined || !m.children.length !== !h) m.innerHTML = h; m.dataset.h = h; } });
     if (war !== null && n > war) brief.animate([{ transform: 'none' }, { transform: 'translateY(-5px) rotate(-9deg)' }, { transform: 'rotate(7deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
     if (n !== war) { n ? navigator.setAppBadge?.(n)?.catch(() => {}) : navigator.clearAppBadge?.()?.catch(() => {}); } war = n;
     const p = $('#po'); if (p && $('#sheet').classList.contains('is-on')) { const neu = inhalt(); if (p.dataset.h !== neu) { p.innerHTML = neu; p.dataset.h = neu; } } };
@@ -52,9 +57,10 @@
   }, true);
   document.addEventListener('click', e => { const q = s => e.target.closest(s); let b;
     if (q('[data-post]')) return blatt();
+    if (b = q('[data-mspaeter]')) { spaeter.add(b.dataset.mspaeter); return plan(); }
     if (b = q('[data-pogr]')) return crew.chat(b.dataset.pogr);
     if (b = q('[data-poauf]')) { const [art, id] = b.dataset.poauf.split(':'); RH.close(); if (art === 'cheers') return sp.bekommen(id); if (art === 'stups') return sp.gestupst(id); weg('foto', id); return RH.bistDuDas(); } });
 
-  S.post = blatt; RH.post = { dazu, weg, kam, gelesen, zahl, knopf: () => `<button class="top__p" data-post aria-label="Postfach">${ic('mail')}<em${zahl() ? '' : ' hidden'}>${zahl()}</em></button>` };
+  S.post = blatt; RH.post = { dazu, weg, kam, gelesen, zahl, karte, knopf: () => `<button class="top__p" data-post aria-label="Postfach">${ic('mail')}<em${zahl() ? '' : ' hidden'}>${zahl()}</em></button>` };
   addEventListener('DOMContentLoaded', plan);
 })();
