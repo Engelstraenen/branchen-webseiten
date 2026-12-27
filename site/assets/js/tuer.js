@@ -9,7 +9,7 @@
   const hochkant = matchMedia('(max-aspect-ratio:3/4)'), ruhig = matchMedia('(prefers-reduced-motion:reduce)');
 
   /* Verbindungen: Punkt im alten Bild, Punkt im neuen Bild (0..1), Größenverhältnis. Ohne Eintrag kommt der Flügel. */
-  const NAHT = [{ q: [.53, .62, .278, .62, 4.3], h: [.5, .5, .3, .58, 2.6] }, { q: [.744, .46, .498, .56, 1.32], h: [.513, .46, .503, .53, .92] }, { q: [.498, .56, .24, .5, 1.26] }];
+  const NAHT = [{ q: [.53, .62, .278, .62, 4.3], h: [.5, .5, .298, .5, 3] }, { q: [.744, .46, .498, .56, 1.32], h: [.905, .43, .503, .53, 1.15] }, { q: [.498, .56, .24, .5, 1.26] }];
   const FOKUS = { fluss: [.2, .42, 1.32], salon: [.9, .47, 1.75] };      // Suite: die Kamera geht zum gewählten Zimmerteil
 
   /* Weg in Bildschirmhöhen: Halt, Übergang, Halt … */
