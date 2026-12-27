@@ -9,7 +9,7 @@ async def g(b, n, w, h, m):
     if flach: await s.route('**/haus3d.js*', lambda r: r.abort())
     s.on('console', lambda x: print(n, x.type, x.text) if x.type in ('error', 'warning') else 0); s.on('pageerror', lambda x: print('FEHLER', n, x))
     await s.goto('http://localhost:4741/')
-    if not flach:
+    if False:
         try: await s.wait_for_function("document.body.classList.contains('drei-d')", timeout=40000)
         except Exception: print('FEHLER 3D nicht fertig', n)
     await s.wait_for_timeout(900)

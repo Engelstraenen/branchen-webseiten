@@ -1,0 +1,14 @@
+"""Freigegebene Fotos -> site/assets/img/f1..f8.webp (quer) und -m.webp (hoch 9:16). Aufruf: python3 src/bilder.py <Ordner fertig>
+f1 und f8 bleiben groß (die Kamera fährt an einzelne Fenster heran); ihr Hochformat ist immer der mittige Ausschnitt, damit das Fensterraster stimmt."""
+import sys, pathlib
+from PIL import Image, ImageFilter
+q = pathlib.Path(sys.argv[1]); z = pathlib.Path(__file__).parent.parent / 'site/assets/img'
+for i in range(1, 9):
+    p = q / f'F{i}.png'
+    if not p.exists(): print('fehlt', p.name); continue
+    im = Image.open(p).convert('RGB'); b, h = im.size; g = i in (1, 8)
+    s = lambda x: x.filter(ImageFilter.UnsharpMask(1.6, 55, 2))
+    s(im.resize((3584, 2016) if g else (2560, 1440), Image.LANCZOS)).save(z / f'f{i}.webp', quality=80 if g else 84, method=6)
+    ho = q / f'F{i}-hoch.png'; w = h * 9 // 16; l = (b - w) // 2
+    m = Image.open(ho).convert('RGB') if ho.exists() and not g else im.crop((l, 0, l + w, h))
+    s(m.resize((1134, 2016) if g else (1080, 1920), Image.LANCZOS)).save(z / f'f{i}-m.webp', quality=82, method=6)
