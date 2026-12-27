@@ -90,3 +90,5 @@ picture{display:block}.fassade picture,.welt picture,.film{position:absolute;ins
 .titel p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body:not(.minimal):not(.auf-papier) .kopf .knopf{background:var(--marmor);color:var(--tinte)}body:not(.minimal):not(.auf-papier) .kopf .knopf:hover{background:#fff}
 @media(min-aspect-ratio:3/4){.titel,.eintritt.breit{margin-left:3vw}.titel h1{font-size:clamp(48px,8.6vw,180px);letter-spacing:.11em;margin-right:-.11em}}
+/* Hochkant: das Schild sitzt unter dem Teller, die Hände des Kochs bleiben frei */
+@media(max-aspect-ratio:3/4){#restaurant .schild{bottom:calc(14px + env(safe-area-inset-bottom))}#restaurant .schild>a{padding:13px 26px 11px}#restaurant .schild b{font-size:23px}#restaurant .schild .wahl{padding:0 7px 4px}}
