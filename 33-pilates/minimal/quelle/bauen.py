@@ -157,7 +157,7 @@ def unterseite(datei):
 def main():
     kopf = re.search(r'name="description" content="(.*?)"', (TECHNIK / "index.html").read_text("utf-8")).group(1)
     bild = ('<link rel="preload" as="image" href="assets/img/hero-m.avif" type="image/avif" media="(max-width: 900px) and (orientation: portrait)" fetchpriority="high">\n'
-            '<link rel="preload" as="image" imagesrcset="../assets/img/hero-1280.webp 1280w, ../assets/img/hero.webp 2560w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" media="(min-width: 901px), (orientation: landscape)" fetchpriority="high">\n')
+            '<link rel="preload" as="image" imagesrcset="../assets/img/hero-1280.webp 1280w, ../assets/img/hero.webp 2560w, ../assets/img/hero-3584.webp 3584w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw" media="(min-width: 901px), (orientation: landscape)" fetchpriority="high">\n')
     start = (HIER / "start.html").read_text("utf-8").replace("{{WOCHE}}", woche())
     (MINI / "index.html").write_text(seite("index.html", "HALTUNG Pilates · Reformer-Pilates in kleinen Gruppen", kopf, start, True, bild), "utf-8")
     for d in ("ruecken", "schwangerschaft", "reha", "geraete", "ausbildung", "impressum", "datenschutz"):
