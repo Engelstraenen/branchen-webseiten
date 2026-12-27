@@ -62,6 +62,7 @@
     /* Wintergarten im Mittelbogen, dann eine Decke tiefer ins Badehaus, von dort hinauf aus dem Wasser */
     const runter = weich(von(q, 10.7, 11.7)), hinauf = weich(von(q, 12.8, 13.9));
     const fg = foto('garten', q > 8.95 && runter < 1, `scale(${mix(1.14, 1, weich(von(q, 9, 10.2)))}) translate(${mausZ[0] * -1}%,0)`, von(q, 8.95, 9.2)); if (q > 8.95 && q < 9.6) { const o = h.ort('bogen'); oeffnung(fg, o, Math.max(0, o.b / 2 * (1 - von(q, 9.35, 9.6)))); } fg.style.transform = `translateY(${-runter * 104.5}%)`;
+    if (B / H < .75) fg.querySelector('img').style.objectPosition = `${mix(50, 95, weich(von(q, 9.6, 10.6)))}% 50%`;   // Handy: Schwenk vom Mittelbogen zum Kellner
     const fd = foto('bad', runter > 0 && hinauf < 1, `scale(1.05) translate(${mausZ[0] * -1.4}%,${mausZ[1] * -1}%)`); fd.style.transform = `translateY(${(1 - runter) * 104.5 - hinauf * 100}%)`;
     decke.style.transform = `translateY(${((1 - runter) * 1.045 - .045) * H}px)`; decke.style.visibility = runter > 0 && runter < 1 ? 'visible' : 'hidden';
     /* Rahmen am Fenster */

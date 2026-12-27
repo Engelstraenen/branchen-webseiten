@@ -21,6 +21,7 @@ for i in range(1, 9):
             for _ in range(18): g2 = (lo + hi) / 2; lo, hi = (g2, hi) if (a[..., k] ** g2).mean() > soll[..., k].mean() else (lo, g2)
             a[..., k] **= g2
         s(Image.fromarray((a * 255).clip(0, 255).astype('uint8'))).save(z / 'f2-m.webp', quality=80, method=6); continue
-    if i in (1, 5, 8): m, mass = im, (2880, 1620)   # Bühne mit Kamera: ganzes Querformat auch am Handy
+    if i == 6: m, mass = im, (2560, 1440)   # Restaurant: am Handy schwenkt der Ausschnitt durch das ganze Querformat
+    elif i in (1, 5, 8): m, mass = im, (2880, 1620)   # Bühne mit Kamera: ganzes Querformat auch am Handy
     else: mass = (1080, 1920)
     s(m.resize(mass, Image.LANCZOS)).save(z / f'f{i}-m.webp', quality=74 if i in (1, 5, 8) else 82, method=6)
