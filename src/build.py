@@ -39,7 +39,7 @@ akz = f['akzent'][1:]
 <body data-ort="haus" class="oben"><a class="sprung" href="#anfragen">Direkt zur Anfrage</a>
 <header class="kopf"><a class="marke" href="#haus">{e(I['name'])}</a><div><button class="menue-knopf" type="button">Menü</button><a class="knopf" href="#abend">Zimmer wählen</a></div></header>
 <main><div class="weg"><div class="buehne">
-<div class="haus"><div class="flach">{bild('f1', True)}<div class="nachtbild">{bild('f8')}</div><canvas class="laeden" aria-hidden="true"></canvas></div><div class="schnittbild">{bild('f5')}</div></div>
+<div class="haus"><div class="flach">{bild('f1', True)}<div class="nachtbild">{bild('f8')}</div><canvas class="laeden" aria-hidden="true"></canvas><div class="nahbild">{bild('f2')}</div></div><div class="schnittbild">{bild('f5')}</div></div>
 <div class="foto" data-f="blick">{bild('f3')}</div><div class="foto" data-f="suite">{bild('f4')}</div>
 <div class="foto" data-f="garten">{bild('f6')}</div><div class="foto" data-f="bad">{bild('f7')}<canvas class="dampf" aria-hidden="true"></canvas></div>
 <div class="decke" aria-hidden="true"></div>

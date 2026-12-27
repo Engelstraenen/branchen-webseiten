@@ -38,3 +38,8 @@ body:not(.auf-papier) .kopf .marke{opacity:0;pointer-events:none}.auf-papier .ko
 @media(max-height:500px){.unter{gap:0 16px;margin-bottom:6px}}
 
 .fassung{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.3);padding-top:14px}
+
+/* Nahaufnahme: Lage in Anteilen des Hausfotos (NAH in flach.js) */
+.nahbild{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100vw,177.78svh);height:max(100svh,56.25vw);visibility:hidden;pointer-events:none}
+.buehne .flach .nahbild picture{left:35.6%;top:34.86%;width:31.07%;height:29.64%;translate:none}.nahbild img{width:100%;height:100%;object-fit:fill}
+@media (max-aspect-ratio:3/4){.nahbild img{-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(#0000,#000 9%,#000 91%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000) intersect,linear-gradient(#0000,#000 9%,#000 91%,#0000)}}
