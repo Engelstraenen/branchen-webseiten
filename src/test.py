@@ -11,9 +11,9 @@ async def gast(p, n, eng, opt):
         for i in range(1, 9): await g.mouse.move(x + weit * w * i / 8, h * .4); await g.wait_for_timeout(16)
         await g.mouse.up(); await g.wait_for_timeout(2600); return await W()
     print(n, 'anschieben →', await schiebe(-.6), '→', await schiebe(-.55), '→ zurück', await schiebe(.55))
-    async def zu(i): await g.evaluate(f"document.querySelector('.menue a[href=\"#{i}\"]').click()"); await g.wait_for_function("i=>document.body.dataset.welt===i&&+getComputedStyle(document.querySelector('#'+i+' .wort')).opacity>.97", arg=i, timeout=9000); await g.wait_for_timeout(500)
-    await zu('restaurant'); await g.click('.tische button:nth-child(2)'); await zu('suite'); await g.click('.zimmer button:nth-child(3)'); await zu('ballsaal'); await g.click('.saal button:nth-child(1)')
-    print(n, 'Saal:', (await g.inner_text('#ballsaal .karte')).replace('\n', ' | ')); print(n, 'Merkzettel:', (await g.inner_text('.mit')).replace('\n', ' | ')); await zu('suite'); await g.click('.leiste .knopf'); await g.wait_for_timeout(700)
+    async def zu(i): await g.evaluate('i=>document.querySelector(`.menue a[href="#${i}"]`).click()', i); await g.wait_for_function("i=>document.body.dataset.welt===i", arg=i, timeout=9000); await g.wait_for_timeout(1800)
+    await zu('restaurant'); await g.click('.tische button:nth-of-type(2)'); await zu('ballsaal'); await zu('suite'); await g.click('.l-zimmer'); await g.wait_for_timeout(300); await g.click('.l-zimmer'); await g.wait_for_timeout(900); await g.screenshot(path=f'/private/tmp/claude-501/s/443735418413/scratchpad/s/suite-{n}.png')
+    print(n, 'Leiste:', (await g.inner_text('.leiste')).replace('\n', ' | '), '· Merkzettel:', (await g.inner_text('.mit')).replace('\n', ' | ')); await g.click('.leiste .knopf'); await g.wait_for_timeout(700)
     k = g.locator('.monat').first.locator('button:not(:disabled)'); m = await k.count(); await k.nth(m - 4).click(); await k.nth(m - 2).click(); print(n, (await g.inner_text('.zettel dl')).replace('\n', ' '), '|', await g.input_value('#zimmerwahl'))
     await g.click('.zettel .knopf'); a = await g.inner_text('.meldung'); await g.fill('[name=name]', 'Test'); await g.fill('[name=mail]', 'a@b'); await g.click('.zettel .knopf'); print(n, a, '|', await g.inner_text('.meldung')); await b.close()
 async def main():

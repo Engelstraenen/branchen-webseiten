@@ -1,6 +1,6 @@
 """Unterseiten zu jedem Raum. Aufruf wie build.py: python3 src/unterseiten.py <version>
 Fotos u-<seite>.webp (+ -m) erscheinen, sobald sie da sind; bis dahin trägt die Zeichnung die Seite."""
-import json, html, pathlib, sys
+import json, html, math, pathlib, sys
 w = pathlib.Path(__file__).parent.parent; S = w / 'site'
 I = json.loads((w / 'src/inhalt.json').read_text()); U = json.loads((w / 'src/unterseiten.json').read_text())
 V = sys.argv[1] if len(sys.argv) > 1 else '1'; e = html.escape; f, ko = I['farben'], I['kontakt']
@@ -36,10 +36,21 @@ def badehalle():
     bahnen = ''.join(f'<div class="bahn"><i></i></div>' for _ in range(5))
     tab = ''.join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td><td>{e(c)}</td></tr>' for a, b, c in k['anwendungen'])
     return f'<section class="becken"><div class="wasser" aria-hidden="true">{bahnen}</div><div class="stunde"><label for="uhr">Wann möchten Sie schwimmen?</label><input type="range" id="uhr" min="6" max="22" value="7" step="1"><p class="uhrzeit" aria-live="polite"></p></div><script type="application/json" id="tag">{json.dumps(k["tag"], ensure_ascii=False)}</script></section><section class="tafel"><h2>Anwendungen</h2><table><tbody>{tab}</tbody></table></section>'
+def saalplan(n):
+    """Saal von oben, 30 × 18 m"""
+    st = lambda x, y: f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.1"/>'
+    if n == 50: g = '<rect x="25" y="82" width="250" height="16"/>' + ''.join(st(30 + i * 10, y) for i in range(25) for y in (77, 103))
+    elif n == 150:
+        g = ''
+        for r in range(3):
+            for c in range(5):
+                x, y = 40 + c * 55, 36 + r * 54; g += f'<circle cx="{x}" cy="{y}" r="11" class="t"/>' + ''.join(st(x + 15.5 * math.cos(a * math.pi / 5), y + 15.5 * math.sin(a * math.pi / 5)) for a in range(10))
+    else: g = '<rect x="10" y="50" width="22" height="80"/>' + ''.join(st(48 + r * 12, (10 + p * 7.6) if p < 10 else (102 + (p - 10) * 7.6)) for r in range(20) for p in range(20))
+    return f'<svg viewBox="-3 -3 306 186" aria-hidden="true" data-s="{n}"{"" if n == 150 else " hidden"}><path class="w" d="M0 0H300V180H0Z"/>{g}</svg>'
 def feiern():
     k = U['feiern']
     tab = ''.join('<tr>' + f'<th scope="row">{e(z[0])}</th>' + ''.join(f'<td>{e(x)}</td>' for x in z[1:]) + '</tr>' for z in k['raeume'])
-    return f'<section class="saal-gross"><canvas aria-hidden="true"></canvas><div class="wahl" role="group" aria-label="Zahl der Gäste">{"".join(f"""<button type="button" value="{s["gaeste"]}" aria-pressed="{str(s["gaeste"]==150).lower()}">{s["gaeste"]} Gäste</button>""" for s in I["saal"])}</div><p class="s-text" aria-live="polite"></p><script type="application/json" id="saalplan">{json.dumps({"saal": I["saal"], "js": f"assets/js/saal3d.js?v={V}"}, ensure_ascii=False)}</script></section><section class="tafel"><h2>Sechs Räume, ein Ansprechpartner</h2><div class="rollt" tabindex="0" role="region" aria-label="Raumgrößen"><table><thead><tr><th scope="col">Raum</th><th scope="col">Fläche</th><th scope="col">Höhe</th><th scope="col">Essen</th><th scope="col">Reihen</th></tr></thead><tbody>{tab}</tbody></table></div></section><section class="ablauf"><h2>{e(k["titel2"])}</h2><ol>{"".join(f"<li><b>{e(a)}</b><p>{e(b)}</p></li>" for a, b in k["ablauf"])}</ol><a class="knopf" href="mailto:{ko["mail"]}?subject=Anfrage%20Veranstaltung">Veranstaltung anfragen</a></section>'
+    return f'<section class="saal-gross"><div class="saal-m">{"".join(saalplan(x["gaeste"]) for x in I["saal"])}</div><div class="wahl" role="group" aria-label="Zahl der Gäste">{"".join(f"""<button type="button" value="{s["gaeste"]}" aria-pressed="{str(s["gaeste"]==150).lower()}">{s["gaeste"]} Gäste</button>""" for s in I["saal"])}</div><p class="s-text" aria-live="polite"></p><script type="application/json" id="saalplan">{json.dumps({"saal": I["saal"]}, ensure_ascii=False)}</script></section><section class="tafel"><h2>Sechs Räume, ein Ansprechpartner</h2><div class="rollt" tabindex="0" role="region" aria-label="Raumgrößen"><table><thead><tr><th scope="col">Raum</th><th scope="col">Fläche</th><th scope="col">Höhe</th><th scope="col">Essen</th><th scope="col">Reihen</th></tr></thead><tbody>{tab}</tbody></table></div></section><section class="ablauf"><h2>{e(k["titel2"])}</h2><ol>{"".join(f"<li><b>{e(a)}</b><p>{e(b)}</p></li>" for a, b in k["ablauf"])}</ol><a class="knopf" href="mailto:{ko["mail"]}?subject=Anfrage%20Veranstaltung">Veranstaltung anfragen</a></section>'
 def anreise():
     k = U['anreise']
     return '<section class="wege">' + ''.join(f'<details{" open" if i == 0 else ""} name="weg"><summary><span>{e(a["art"])}</span><b>{e(a["dauer"])}</b></summary><ol>{"".join(f"<li>{e(s)}</li>" for s in a["schritte"])}</ol></details>' for i, a in enumerate(k['wege'])) + f'</section><section class="spalten">{"".join(f"<div><h2>{e(a)}</h2><p>{e(b)}</p></div>" for a, b in k["haus"])}</section>'

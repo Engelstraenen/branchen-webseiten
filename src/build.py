@@ -20,25 +20,20 @@ def wahl(klasse, label, werte):
     return f'<div class="wahl {klasse}" role="group" aria-label="{label}">' + ''.join(
         f'<button type="button" value="{v}" aria-pressed="false">{t}</button>' for v, t in werte) + '</div>'
 
-BEDIENUNG = {
-    'restaurant': wahl('tische', 'Tisch vormerken', [(t, t) for t in I['tische']]),
-    'suite': wahl('zimmer', 'Blick wählen', [(z['id'], z['blick']) for z in I['zimmer']]) + '<div class="karte" aria-live="polite"><p class="masse"></p><p class="z-text"></p></div>',
-    'ballsaal': wahl('saal', 'Zahl der Gäste', [(s['gaeste'], f'{s["gaeste"]} Gäste') for s in I['saal']]) + '<div class="karte" aria-live="polite"><p class="masse"></p><p class="s-text"></p></div>',
-}
-LINK = {'halle': ('anreise', 'Anreise planen'), 'bad': ('badehalle', 'Zeiten und Anwendungen'), 'restaurant': ('restaurant', 'Die Karte ansehen'), 'suite': ('zimmer', 'Grundrisse vergleichen'), 'ballsaal': ('feiern', 'Feiern und Tagen')}
+BEDIENUNG = {'restaurant': wahl('tische', 'Tisch vormerken', [(t, t) for t in I['tische']])}
+LINK = {'halle': ('anreise', 'Anreise planen'), 'bad': ('badehalle', 'Zeiten ansehen'), 'restaurant': ('restaurant', 'Die Karte ansehen'), 'suite': ('zimmer', 'Grundrisse vergleichen'), 'ballsaal': ('feiern', 'Feiern und Tagen')}
 def welt(k):
-    q, m = pfad(k['img'])
-    return f'''<section class="welt" id="{k['id']}" aria-label="{k['nav']}"><picture><source media="{HOCH}" data-srcset="{m}"><img data-src="{q}" alt="" draggable="false"></picture>
-<div class="wort"><div class="text"><h2>{e(k['titel'])}</h2>{f"<p>{e(k['text'])}</p>" if k['text'] else ''}<a class="mehr" href="{LINK[k['id']][0]}.html">{LINK[k['id']][1]}</a></div><div class="bedien">{BEDIENUNG.get(k['id'], '')}</div></div></section>'''
+    q, m = pfad(k['img']); bild = f'<picture><source media="{HOCH}" data-srcset="{m}"><img data-src="{q}" alt="" draggable="false"></picture>'
+    if k.get('stumm'): return f'<section class="welt" id="{k["id"]}" aria-hidden="true">{bild}</section>'
+    schild = '' if k['id'] == 'suite' else f'''<div class="schild"><a href="{LINK[k['id']][0]}.html"><b>{e(k['titel'])}</b><span>{e(k['text'])}</span></a>{BEDIENUNG.get(k['id'], '')}</div>'''
+    return f'<section class="welt" id="{k["id"]}" aria-label="{k["nav"]}">{bild}{schild}</section>'
 
-BAR = '''<div class="leiste" aria-label="Zimmer buchen"><p class="l-zimmer"><b></b><span></span></p><p class="l-zeit"><b></b><span></span></p><p class="l-preis"><b></b><span></span></p><a class="knopf" href="#buchen">Buchen</a></div>'''
+BAR = '''<div class="leiste" aria-label="Zimmer buchen"><button type="button" class="l-zimmer" aria-label="Anderes Zimmer zeigen"><b></b><span></span></button><a class="l-zeit" href="#buchen"><b></b><span></span></a><p class="l-preis"><b></b><span></span></p><a class="knopf" href="#buchen">Buchen</a></div>'''
 W = I['welten']
 q0, m0 = pfad('d1')
-q2, m2 = pfad('d2')
-daten = {'name': I['name'], 'farben': f, 'zimmer': I['zimmer'], 'saison': I['saison'], 'saal': I['saal'],
-         'welten': [{'id': k['id'], 'nav': k['nav'], 'fx': k['fx'], 'quer': pfad(k['img'])[0], 'hoch': pfad(k['img'])[1], 'film': film(k['img'])} for k in W],
-         'strasse': [q2, m2]}
-drei = f'<script defer src="assets/js/tuer3d.js?v={V}"></script>' if (S / 'assets/js/tuer3d.js').exists() else ''
+NAVW = [k for k in W if not k.get('stumm')]
+daten = {'name': I['name'], 'zimmer': I['zimmer'], 'saison': I['saison'], 'saal': I['saal'],
+         'welten': [{'id': k['id'], 'fx': k['fx'], 'stumm': k.get('stumm', 0)} for k in W], 'filme': [{**x, 'datei': film(x['id'])} for x in I['filme'] if film(x['id'])]}
 akz = f['akzent'][1:]
 (S / 'index.html').write_text(f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -53,9 +48,8 @@ akz = f['akzent'][1:]
 <main><div class="weg"><div class="buehne">
 <section class="fassade" id="strasse" aria-label="Eingang"><picture><source media="{HOCH}" srcset="{m0}"><img src="{q0}" alt="" fetchpriority="high" draggable="false"></picture><div class="titel"><h1>{e(I['name'])}</h1><p>{e(I['zusatz'])}</p></div></section>
 {''.join(welt(k) for k in W)}
-<canvas class="tuer3d" aria-hidden="true"></canvas><div class="fluegel" aria-hidden="true"></div>
-<div class="mit" aria-live="polite" aria-label="Ihre Auswahl"></div>
-<nav class="plan" aria-label="Räume"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path class="wand" d="M-31 -31A44 44 0 0 1 31 -31M-31 31A44 44 0 0 0 31 31"/><g><path d="M-38 0H38M0 -38V38"/><circle r="4.5"/></g></svg><p class="schub">Tür anschieben</p><ol>{''.join(f'<li><a href="#{k["id"]}">{k["nav"]}</a></li>' for k in W)}</ol></nav>
+<div class="glas" aria-hidden="true"></div><img class="pfosten kante" src="assets/img/kante.webp?v={V}" alt="" draggable="false"><img class="pfosten achse" src="assets/img/pfosten.webp?v={V}" alt="" draggable="false">
+<a class="eintritt breit" href="#halle">Eintreten</a><a class="eintritt schmal" href="#suite">Suite buchen</a><div class="mit" aria-live="polite" aria-label="Ihre Auswahl"></div>
 {BAR}</div></div>
 <section class="papier" id="buchen" aria-labelledby="b-titel"><h2 id="b-titel">Wann hält Ihr Wagen vor der Tür?</h2>
 <div class="buchen"><div class="kalender"><div class="kal-kopf"><button type="button" id="kal-zurueck" aria-label="Vorheriger Monat">←</button><button type="button" id="kal-vor" aria-label="Nächster Monat">→</button></div><div class="monate"></div></div>
@@ -65,6 +59,6 @@ akz = f['akzent'][1:]
 <button class="knopf" type="submit">Zimmer anfragen</button><p class="meldung" role="status"></p><p class="klein">Preise pro Zimmer mit Frühstück. Bis 18 Uhr am Vortag kostenfrei stornierbar.</p></form></div>
 <div class="stimmen"><p>Beispiele, noch keine echten Bewertungen</p><div class="band">{''.join(f'<blockquote>{e(b)}</blockquote>' for b in I['beispiele'])}</div></div></section></main>
 <footer class="fuss"><p class="marke">{e(I['name'])}</p><address><a href="mailto:{ko['mail']}">{ko['mail']}</a><br>{ko['ort']}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p><p class="fassung"><a href="minimal/index.html">Dieselbe Seite in Ruhe lesen</a></p></footer>
-<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I['name'])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{''.join(f'<li><a href="#{k["id"]}">{k["nav"]}</a></li>' for k in W)}<li><a href="anreise.html">Anreise</a></li></ol><a class="knopf" href="#buchen">Buchen</a></dialog>
-<script type="application/json" id="inhalt">{json.dumps(daten, ensure_ascii=False).replace('</', '<\\/')}</script>{drei}<script defer src="assets/js/tuer.js?v={V}"></script><script defer src="assets/js/buchung.js?v={V}"></script></body></html>''')
+<dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I['name'])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{''.join(f'<li><a href="#{k["id"]}">{k["nav"]}</a></li>' for k in NAVW)}<li><a href="anreise.html">Anreise</a></li></ol><a class="knopf" href="#buchen">Buchen</a></dialog>
+<script type="application/json" id="inhalt">{json.dumps(daten, ensure_ascii=False).replace('</', '<\\/')}</script><script defer src="assets/js/tuer.js?v={V}"></script><script defer src="assets/js/buchung.js?v={V}"></script></body></html>''')
 print('ok')
