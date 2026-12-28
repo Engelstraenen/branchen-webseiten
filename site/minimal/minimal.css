@@ -12,3 +12,5 @@
 @media(max-width:900px) and (orientation:landscape){.fenster-m picture{aspect-ratio:16/8}}
 .daten label,.daten input{min-width:0}.nr-s{font:400 clamp(54px,6vw,104px)/.9 var(--titel)}.frei .schild h2{font-size:28px}
 @media(max-width:900px){.daten{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.daten input{padding:0 10px}}
+
+a.mehr{display:inline-flex;align-items:center;min-height:44px}

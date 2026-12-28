@@ -52,6 +52,7 @@
     const s = q < 7 ? weich(von(q, .25, 1.25)) + von(q, 2.3, 3.4) : 0, auf = q > 6 && q < 11 ? 1 : 0, tief = von(q, 8.4, 9.6), abend = q > 11.6;
     const atem = abend ? .1 * (1 - weich(von(q, 12.9, 13.9))) : 0;
     if (q < 3.45 || (q > 6.3 && q < 9.62) || q > 12.8) h.setze({ s: s + atem, nacht: abend ? 1 : 0, auf, tief: auf ? tief : 0, ziel: auf ? paar[teil] : wahl, maus: mausZ, zeit });
+    haus.classList.toggle('zu', (q >= 3.45 && q <= 6.3) || (q >= 9.62 && q <= 12.8));   // ganz verdeckt: nicht mitzeichnen
     haus.style.transform = abend ? `translateY(${(1 - weich(von(q, 12.8, 13.9))) * 100}%)` : 'none';
     /* Durchs Fenster: das Foto sitzt in der Öffnung, bis sie das Bild füllt */
     const fb = foto('blick', q > 2.75 && q < 5.25, `scale(${mix(1.16, 1, weich(von(q, 2.75, 4)))}) translate(${mausZ[0] * -1.2}%,${mausZ[1] * -.8}%)`, von(q, 2.75, 3.1)); if (q > 2.75 && q < 3.4) oeffnung(fb, h.ort(wahl, 'mitte'));
