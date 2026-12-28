@@ -1,0 +1,128 @@
+@font-face { font-family: "Archivo Breit"; src: url(../schrift/archivo-breit.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Archivo Text"; src: url(../schrift/archivo-text.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Bricolage Gross"; src: url(../schrift/bricolage-gross.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Bricolage Text"; src: url(../schrift/bricolage-text.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Unbounded Gross"; src: url(../schrift/unbounded-gross.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Unbounded Text"; src: url(../schrift/unbounded-text.woff2) format("woff2"); font-display: swap }
+
+:root { --rand: clamp(20px, 3.6vw, 64px); --weg: 80svh; --unten: calc(100lvh - 100svh); --f-start: var(--a); --f-start-s: var(--a-s) }
+/* Bereichsfarben: --f-<id> Flaeche, --f-<id>-s Schrift darauf (mindestens 4,5 : 1) */
+[data-schema="1"] { --gross: "Archivo Breit"; --klein: "Archivo Text"; --a: #ffc400; --a-s: #0b0c0e; --f-start: #ffc400; --f-start-s: #0b0c0e; --f-projektentwicklung: #fff; --f-projektentwicklung-s: #0b0c0e; --f-tiefbau: #ffc400; --f-tiefbau-s: #0b0c0e; --f-wohnungsbau: #fff; --f-wohnungsbau-s: #0b0c0e; --f-gewerbebau: #ffc400; --f-gewerbebau-s: #0b0c0e; --f-sanierung: #fff; --f-sanierung-s: #0b0c0e; --f-schluesselfertig: #ffc400; --f-schluesselfertig-s: #0b0c0e; }
+[data-schema="2"] { --gross: "Bricolage Gross"; --klein: "Bricolage Text"; --a: #1433d6; --a-s: #ff9ccb; --f-start: #1433d6; --f-start-s: #ff9ccb; --f-projektentwicklung: #ff9ccb; --f-projektentwicklung-s: #1433d6; --f-tiefbau: #1433d6; --f-tiefbau-s: #ff9ccb; --f-wohnungsbau: #ff9ccb; --f-wohnungsbau-s: #1433d6; --f-gewerbebau: #1433d6; --f-gewerbebau-s: #ff9ccb; --f-sanierung: #ff9ccb; --f-sanierung-s: #1433d6; --f-schluesselfertig: #1433d6; --f-schluesselfertig-s: #ff9ccb; }
+[data-schema="3"] { --gross: "Unbounded Gross"; --klein: "Unbounded Text"; --a: #fff; --a-s: #0a0a0a; --f-start: #fff; --f-start-s: #0a0a0a; --f-projektentwicklung: #0a4dff; --f-projektentwicklung-s: #fff; --f-tiefbau: #00873f; --f-tiefbau-s: #fff; --f-wohnungsbau: #e2210f; --f-wohnungsbau-s: #fff; --f-gewerbebau: #ff7a00; --f-gewerbebau-s: #0a0a0a; --f-sanierung: #6a1fd0; --f-sanierung-s: #fff; --f-schluesselfertig: #00a7c2; --f-schluesselfertig-s: #0a0a0a; }
+
+*, *::before, *::after { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth }
+body { margin: 0; background: var(--a); font: 400 clamp(17px, 1.32vw, 22px)/1.42 var(--klein), system-ui, sans-serif; overflow-x: clip }
+[data-schema="3"] body { font-size: clamp(16px, 1.16vw, 19px); line-height: 1.55 }
+h1, h2, p { margin: 0 }
+h1, h2 { font-family: var(--gross), system-ui, sans-serif; font-weight: 400; hyphens: manual }
+a { color: inherit }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px }
+.sprung { position: fixed; left: 12px; top: -80px; z-index: 9; padding: 12px 18px; background: #0b0c0e; color: #fff } .sprung:focus { top: 12px }
+
+/* Buehne: alle Szenen liegen uebereinander und stehen fest, seite.js schiebt sie nach Scrollstand hoch.
+   Der Anker einer Szene liegt je 80svh tiefer als der davor. Am Ende laeuft alles zusammen nach oben hinaus. */
+.buehne { position: relative; height: calc(var(--weg) * 6 + 15svh + 100lvh) }
+#kran { position: sticky; top: 0; width: 100%; height: 100lvh; pointer-events: none; z-index: 3; display: block }
+.szene { position: absolute; inset: 0; pointer-events: none; scroll-margin-top: calc(var(--n) * var(--weg) * -1) }
+.bild { position: sticky; top: 0; height: 100lvh; overflow: clip; pointer-events: auto; background: var(--f); color: var(--fs); will-change: transform }
+.szene:not(#start) .bild:not(.da) { opacity: 0 } html:not(.laeuft) .szene:not(#start) .bild { transform: translateY(100%) }
+#start { --n: 0; --f: var(--f-start); --fs: var(--f-start-s) }
+#projektentwicklung { --n: 1; --f: var(--f-projektentwicklung); --fs: var(--f-projektentwicklung-s) }
+#tiefbau { --n: 2; --f: var(--f-tiefbau); --fs: var(--f-tiefbau-s) }
+#wohnungsbau { --n: 3; --f: var(--f-wohnungsbau); --fs: var(--f-wohnungsbau-s) }
+#gewerbebau { --n: 4; --f: var(--f-gewerbebau); --fs: var(--f-gewerbebau-s) }
+#sanierung { --n: 5; --f: var(--f-sanierung); --fs: var(--f-sanierung-s) }
+#schluesselfertig { --n: 6; --f: var(--f-schluesselfertig); --fs: var(--f-schluesselfertig-s) }
+.satz, #start p { position: absolute; left: var(--rand); bottom: calc(var(--unten) + clamp(28px, 6.2vh, 64px)); max-width: 17em; text-wrap: pretty }
+.mehr { display: inline-flex; white-space: nowrap; align-items: center; min-height: 48px; margin-top: 6px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .36em; transition: text-underline-offset .22s cubic-bezier(.2, .7, .2, 1) } .mehr:hover { text-underline-offset: .56em }
+
+.kopf { position: fixed; z-index: 6; inset: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; padding: clamp(18px, 2.2vw, 34px) var(--rand) 0; color: var(--kopf, var(--a-s)); transition: translate .3s cubic-bezier(.2, .7, .2, 1) }
+.kopf.auf-grund { background: var(--grund); padding-block: 8px } .kopf.weg { translate: 0 -110% }
+.kopf a { text-decoration: none; display: inline-block; padding: 12px 0 }
+.marke { font: 400 clamp(20px, 1.75vw, 28px)/1 var(--gross), system-ui, sans-serif; letter-spacing: -.02em }
+.punkte { margin: 0 auto 0 clamp(32px, 4.4vw, 80px); display: flex; gap: clamp(20px, 2.6vw, 44px); font-size: clamp(16px, 1.18vw, 19px) }
+.punkte a { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px) / 0 2px no-repeat; transition: background-size .28s cubic-bezier(.2, .7, .2, 1) }
+.punkte a:hover, .punkte a:focus-visible { background-size: 100% 2px }
+.auf { display: none; font: inherit; color: inherit; background: none; border: 0; padding: 12px 0; min-width: 44px; min-height: 44px; cursor: pointer }
+.menue { position: fixed; inset: 0; z-index: 5; background: var(--a-s); color: var(--a); display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 90px var(--rand) 40px } .menue[hidden] { display: none }
+.menue a { font: 400 clamp(38px, 12vw, 64px)/1.16 var(--gross), system-ui, sans-serif; letter-spacing: -.03em; text-decoration: none }
+[data-schema="3"] .punkte { margin: 0 }
+
+.szene h2 { position: absolute; left: calc(var(--rand) - .045em); white-space: nowrap }
+.szene:is(#projektentwicklung, #schluesselfertig) h2 { white-space: normal }
+/* 1 · Vollgas Gelb: Titel ueber die ganze Breite, die Seile laufen davor */
+[data-schema="1"] h1 { position: absolute; left: calc(var(--rand) - .05em); top: clamp(84px, 12.4vh, 150px); font-size: min(13.45vw, 25.5vh); line-height: .86; letter-spacing: -.052em }
+[data-schema="1"] h1 span:nth-child(2)::after, [data-schema="1"] h1 span:nth-child(4)::after { content: "\A"; white-space: pre }
+[data-schema="1"] .szene h2 { top: clamp(80px, 11vh, 130px); line-height: .84; letter-spacing: -.055em }
+[data-schema="1"] #projektentwicklung h2 { font-size: min(12.4vw, 22vh); max-width: 9em }
+[data-schema="1"] #tiefbau h2 { font-size: min(20.2vw, 34vh) }
+[data-schema="1"] #wohnungsbau h2 { font-size: min(10.95vw, 18.5vh) }
+[data-schema="1"] #gewerbebau h2 { font-size: min(11.7vw, 20vh) }
+[data-schema="1"] #sanierung h2 { font-size: min(15vw, 26vh) }
+[data-schema="1"] #schluesselfertig h2 { font-size: min(14.8vw, 23vh); max-width: 8em }
+/* 2 · Blau trifft Rosa: vier enge Zeilen, Haken riesig daneben */
+[data-schema="2"] h1 { position: absolute; left: calc(var(--rand) - .04em); top: 50%; translate: 0 -52%; font-size: min(14.4vw, 22.6vh); line-height: .80; letter-spacing: -.045em }
+[data-schema="2"] h1 span:nth-child(1)::after, [data-schema="2"] h1 span:nth-child(3)::after, [data-schema="2"] h1 span:nth-child(4)::after { content: "\A"; white-space: pre }
+[data-schema="2"] .szene h2 { top: clamp(66px, 9vh, 110px); line-height: .82; letter-spacing: -.045em }
+[data-schema="2"] #start p { left: max(46vw, calc(var(--rand) + 21em)); max-width: 13em }
+[data-schema="2"] #projektentwicklung h2 { font-size: min(18.2vw, 27vh); max-width: 6.2em }
+[data-schema="2"] #tiefbau h2 { font-size: min(29.5vw, 48vh) }
+[data-schema="2"] #wohnungsbau h2 { font-size: min(15.7vw, 26vh) }
+[data-schema="2"] #gewerbebau h2 { font-size: min(17.2vw, 29vh) }
+[data-schema="2"] #sanierung h2 { font-size: min(22vw, 36vh) }
+[data-schema="2"] #schluesselfertig h2 { font-size: min(21.8vw, 28vh); max-width: 5.4em }
+/* 3 · Jeder Bereich eine Farbe: Titel links oben und rechts unten, Haken dazwischen */
+[data-schema="3"] h1 { position: absolute; inset: clamp(96px, 14vh, 150px) var(--rand) calc(var(--unten) + clamp(28px, 6vh, 60px)); font-size: min(8.3vw, 15vh); line-height: .98; letter-spacing: -.045em; display: grid; grid-template: auto auto 1fr auto auto / 1fr }
+[data-schema="3"] h1 span { justify-self: start } [data-schema="3"] h1 span:nth-child(n + 3) { justify-self: end } [data-schema="3"] h1 span:nth-child(3) { align-self: end }
+[data-schema="3"] .szene h2 { top: clamp(92px, 13vh, 140px); line-height: .95; letter-spacing: -.05em }
+[data-schema="3"] #projektentwicklung h2 { font-size: min(12vw, 20vh); max-width: 9em }
+[data-schema="3"] #tiefbau h2 { font-size: min(19.4vw, 32vh) }
+[data-schema="3"] #wohnungsbau h2 { font-size: min(10.35vw, 17.5vh) }
+[data-schema="3"] #gewerbebau h2 { font-size: min(11.6vw, 19.6vh) }
+[data-schema="3"] #sanierung h2 { font-size: min(14.5vw, 25vh) }
+[data-schema="3"] #schluesselfertig h2 { font-size: min(14.6vw, 21vh); max-width: 8em }
+
+@media (max-width: 860px) { .punkte { display: none } .auf { display: block } }
+@media (max-aspect-ratio: 1/1) {
+  #start p { bottom: calc(var(--unten) + max(26px, env(safe-area-inset-bottom))); max-width: 22em; right: var(--rand) }
+  .szene:not(#start) .bild { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: 0 var(--rand) calc(var(--unten) + max(18px, env(safe-area-inset-bottom))) }
+  .satz { position: static; max-width: 23em } .szene:not(#start) h2 { position: static; margin-left: -.05em; white-space: normal; max-width: none }
+  [data-schema="1"] h1 { font-size: min(14.6vw, 7.4vh); top: 88px } [data-schema="1"] h1 span:nth-child(2)::after { content: none } [data-schema="1"] h1 span:nth-child(1)::after, [data-schema="1"] h1 span:nth-child(3)::after { content: "\A"; white-space: pre }
+  [data-schema="1"] #projektentwicklung h2 { font-size: min(12vw, 7svh) }
+  [data-schema="1"] #tiefbau h2 { font-size: min(19.2vw, 11svh) }
+  [data-schema="1"] #wohnungsbau h2 { font-size: min(13.3vw, 7.6svh) }
+  [data-schema="1"] #gewerbebau h2 { font-size: min(11.4vw, 7svh) }
+  [data-schema="1"] #sanierung h2 { font-size: min(14.6vw, 9svh) }
+  [data-schema="1"] #schluesselfertig h2 { font-size: min(14.3vw, 8svh) }
+  [data-schema="2"] h1 { translate: none; top: 86px; font-size: min(21.5vw, 10.1vh); line-height: .82 } [data-schema="2"] #start p { left: var(--rand); max-width: 22em }
+  [data-schema="2"] #projektentwicklung h2 { font-size: min(17.8vw, 9.4svh) }
+  [data-schema="2"] #tiefbau h2 { font-size: min(27.5vw, 15svh) }
+  [data-schema="2"] #wohnungsbau h2 { font-size: min(18.8vw, 10svh) }
+  [data-schema="2"] #gewerbebau h2 { font-size: min(17vw, 10svh) }
+  [data-schema="2"] #sanierung h2 { font-size: min(21.6vw, 12svh) }
+  [data-schema="2"] #schluesselfertig h2 { font-size: min(21.4vw, 11svh) }
+  [data-schema="3"] h1 { font-size: min(11.2vw, 6.2vh); inset: 88px var(--rand) calc(var(--unten) + 128px) } [data-schema="3"] h1 span:nth-child(n) { justify-self: start }
+  [data-schema="3"] #projektentwicklung h2 { font-size: min(11.7vw, 6.6svh) }
+  [data-schema="3"] #tiefbau h2 { font-size: min(18.4vw, 10.6svh) }
+  [data-schema="3"] #wohnungsbau h2 { font-size: min(12.6vw, 7.2svh) }
+  [data-schema="3"] #gewerbebau h2 { font-size: min(11.3vw, 6.8svh) }
+  [data-schema="3"] #sanierung h2 { font-size: min(14.2vw, 8.4svh) }
+  [data-schema="3"] #schluesselfertig h2 { font-size: min(14.2vw, 7.6svh) }
+}
+
+/* Handy quer und sehr flache Fenster */
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) {
+  .satz, #start p { max-width: 15.5em; bottom: calc(var(--unten) + 14px); font-size: 16px; line-height: 1.36 } .mehr { min-height: 44px; margin-top: 0 }
+  html[data-schema] .szene h2 { top: 58px } html[data-schema] .szene:is(#projektentwicklung, #schluesselfertig) h2 { font-size: min(9.6vw, 17vh) } [data-schema="1"] h1 { top: 62px; font-size: min(11.6vw, 20.5vh) }
+  [data-schema="2"] h1 { top: 62px; translate: none; font-size: min(12vw, 19.6vh) }
+  [data-schema="3"] h1 { inset: 62px var(--rand) calc(var(--unten) + 20px); font-size: min(7.6vw, 14vh) }
+}
+
+/* ohne WebGL: stehendes Bild je Szene, hinter dem Text */
+.ersatz { position: absolute; top: 0; right: 4vw; height: calc(100% - var(--unten)); width: auto; max-width: 62vw; object-fit: contain; object-position: top; pointer-events: none }
+.szene:not(#start) .ersatz { height: 96svh; right: 8vw } [data-schema="3"] #start .ersatz { right: 50%; translate: 50% 0 } .bild > :not(.ersatz) { z-index: 1 }
+@media (max-aspect-ratio: 1/1) { .szene:not(#start) .ersatz { top: 0; right: 0; left: 0; margin: auto; height: 60svh; max-width: 100vw; translate: 5vw 0 } }
+/* ohne Skript: Szenen einfach untereinander */
+@media (scripting: none) { .buehne { height: auto } #kran { display: none } .szene { position: relative; inset: auto; scroll-margin: 0 } .bild { position: relative; height: 100svh } .szene .bild:not(.da) { opacity: 1 !important; transform: none !important } }

@@ -1,0 +1,106 @@
+/* Abschnitte unter den Szenen. Farben und Schriften kommen aus seite.css */
+:root { --tinte: #0a0a0a; --papier: #fff; --akz: #ee2b1a; --akz-s: #fff }
+[data-schema="1"] { --akz: #ffc400; --akz-s: #0b0c0e } [data-schema="2"] { --tinte: #1433d6; --papier: #ff9ccb; --akz: #1433d6; --akz-s: #ff9ccb }
+.betrieb, .team, .projekte, .kontakt, .stimmen, .fuss { position: relative; z-index: 4; padding-inline: var(--rand) }
+main ul { list-style: none; margin: 0; padding: 0 } h3 { margin: 0; font-family: var(--gross), system-ui, sans-serif; font-weight: 400; letter-spacing: -.03em; line-height: 1.05 }
+.betrieb h2, .team h2, .projekte h2, .kontakt h2 { letter-spacing: -.05em; line-height: .94; text-wrap: balance }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.knopf { font: inherit; font-family: var(--gross), system-ui, sans-serif; letter-spacing: -.02em; min-height: 60px; padding: 0 30px; border: 0; background: var(--tinte); color: var(--papier); cursor: pointer; transition: translate .25s cubic-bezier(.2, .7, .2, 1) }
+.knopf:hover { translate: 0 5px } .knopf:active { translate: 0 9px }
+
+html[data-schema] :is(.betrieb, .team, .projekte, .kontakt, .stimmen, .fuss) h2 { position: static; white-space: normal; hyphens: manual }
+
+/* Betrieb */
+.betrieb { background: var(--papier); color: var(--tinte); padding-block: clamp(96px, 15vh, 170px) clamp(40px, 7vh, 80px) }
+.betrieb h2 { font-size: min(9.1vw, 17vh); max-width: 8em }
+.betrieb .vor { max-width: 24em; margin-top: 1.2em }
+.hof { position: relative; margin: 24px calc(var(--rand) * -.4) 0 } .hof img { display: block; width: 100%; height: auto }
+.punkt { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); translate: -50% -50%; font: inherit; font-size: 16px; min-height: 44px; padding: 0 16px; border: 0; background: var(--papier); color: var(--tinte); box-shadow: 0 0 0 2px var(--tinte); cursor: pointer; transition: background .2s, color .2s }
+.punkt:hover { background: var(--tinte); color: var(--papier) } .punkt[aria-pressed=true] { background: var(--akz); color: var(--akz-s); box-shadow: none }
+.hoftext { margin-top: 24px; min-height: 5.8em; max-width: 34em; font-size: 1.16em } .hoftext b { font-family: var(--gross); font-weight: 400; margin-right: .4em }
+
+.hofliste { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(36px, 7vh, 80px) !important } .hofliste h3 { font-size: clamp(24px, 2.4vw, 42px); margin-bottom: 10px }
+@media (max-aspect-ratio: 1/1) { .hofliste { grid-template-columns: 1fr } }
+
+/* Team */
+.team { background: var(--tinte); color: var(--papier); padding-block: clamp(96px, 14vh, 160px) clamp(60px, 9vh, 110px) }
+.team h2 { font-size: min(8.6vw, 16vh); max-width: 9em }
+.helme { margin: clamp(24px, 5vh, 60px) calc(var(--rand) * -1) 0 } .helme img { display: block; width: 100%; height: auto }
+.berufe { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(16px, 2vw, 36px); margin-top: 28px; font-size: clamp(16px, 1.02vw, 18px) }
+.berufe h3 { font-size: clamp(17px, 1.24vw, 23px); padding-top: 16px; border-top: 8px solid var(--f); margin-bottom: 12px; hyphens: manual }
+.ruf { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: clamp(36px, 6vh, 64px) } .ruf span { max-width: 26em }
+.team .knopf { background: var(--akz); color: var(--akz-s) } [data-schema="2"] .team .knopf { background: var(--papier); color: var(--tinte) }
+
+/* Projekte */
+.projekte { background: var(--papier); color: var(--tinte); padding-block: clamp(80px, 11vh, 120px) clamp(48px, 8vh, 90px) }
+.zeile { display: flex; justify-content: space-between; align-items: end; margin-bottom: clamp(18px, 3vh, 34px) } .projekte h2 { font-size: min(13vw, 20vh) }
+.blaettern { display: flex; gap: 8px } .blaettern button { width: 60px; height: 60px; border: 0; background: var(--tinte); color: var(--papier); font: 400 24px/1 system-ui, sans-serif; cursor: pointer } .blaettern button:disabled { opacity: .22; cursor: default }
+.strasse { display: flex; margin-inline: calc(var(--rand) * -1) !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none } .strasse::-webkit-scrollbar { display: none }
+.haus { flex: 0 0 min(62vw, 104vh); height: min(64svh, 640px); min-height: 420px; scroll-snap-align: start; background: var(--f); color: var(--fs); display: flex; flex-direction: column; justify-content: space-between; padding: clamp(18px, 2.4vw, 40px) var(--rand) }
+.hausbild { flex: 1; min-height: 0; display: flex; align-items: end; justify-content: center } .hausbild picture { display: contents } .hausbild img { max-width: 100%; max-height: 100%; object-fit: contain }
+.hausdaten { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 40px; align-items: baseline; padding-top: 18px } .hausdaten .ang { grid-column: 2 } .hausdaten h3 { font-size: clamp(22px, 2vw, 34px) } .hausdaten p { font-size: clamp(16px, 1.05vw, 18px) }
+
+/* Kontakt */
+.kontakt { background: var(--akz); color: var(--akz-s); min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-block: clamp(96px, 14vh, 150px) clamp(40px, 7vh, 72px) }
+.kontakt h2 { font-size: min(10.4vw, 19vh); max-width: 7.6em }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0 } .wahl { display: flex; flex-wrap: wrap; gap: 8px } .wahl label { position: relative; cursor: pointer }
+.wahl input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer } .wahl span { display: flex; align-items: center; min-height: 48px; padding: 0 18px; box-shadow: inset 0 0 0 2px currentColor } .wahl :checked + span { background: var(--akz-s); color: var(--akz) } .wahl :focus-visible + span { outline: 3px solid currentColor; outline-offset: 4px }
+.felder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px clamp(20px, 3vw, 48px); margin-top: 26px } .feld { display: block; font-size: 16px }
+.feld input { display: block; width: 100%; min-height: 56px; border: 0; border-bottom: 3px solid currentColor; border-radius: 0; background: none; color: inherit; font: inherit; font-size: clamp(18px, 1.5vw, 24px); padding: 0 } .feld input:focus { outline: 0; border-bottom-width: 7px }
+.meldung { min-height: 1.6em; margin-top: 10px } .kontakt .ruf { margin-top: 12px } .kontakt .knopf { background: var(--akz-s); color: var(--akz) } .kontakt .ende p { font-size: 1.3em; max-width: 26em; margin-bottom: 28px } .ende:focus { outline: 0 }
+
+/* Bewerbung */
+#bewerbung { border: 0; padding: 0; width: min(680px, 100vw); max-width: none; max-height: 100dvh; margin: auto; background: #fff; color: #0a0a0a } #bewerbung::backdrop { background: rgb(0 0 0 / .62) }
+#bewerbung form { padding: clamp(22px, 4vw, 48px); --akz: #fff; --akz-s: #0a0a0a } #bewerbung h3 { font-size: clamp(30px, 4vw, 48px) } #bewerbung legend { font-size: 1.2em; padding: 0; margin: 22px 0 16px } #bewerbung .feld { margin-bottom: 18px }
+#bewerbung .zu, .zurueck { font: inherit; font-size: 16px; background: none; border: 0; color: inherit; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 5px; cursor: pointer } #bewerbung .zu { float: right }
+#bewerbung .stelle { margin-top: 8px } .knoepfe { display: flex; justify-content: space-between; margin-top: 18px } .weiter { margin-left: auto } #bewerbung .knopf { background: #0a0a0a; color: #fff } .ende { margin-top: 20px }
+
+/* Bewertungen, Fuss */
+.stimmen { background: var(--papier); color: var(--tinte); padding-block: clamp(64px, 9vh, 100px) } .stimmen h2 { font-size: clamp(30px, 3.4vw, 60px); letter-spacing: -.04em }
+.stimmen ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 72px); margin-top: 34px } .bsp, .fuer { font-size: 15px } blockquote { margin: 14px 0; font-size: 1.12em; text-wrap: pretty }
+.fuss { background: var(--tinte); color: var(--papier); padding-block: clamp(30px, 5vh, 60px) max(28px, env(safe-area-inset-bottom)); font-size: 16px; overflow: clip }
+p.fussmarke { font-family: var(--gross); font-size: 14.1vw; line-height: 1; letter-spacing: -.06em; white-space: nowrap; margin-left: -.05em } [data-schema="2"] p.fussmarke { font-size: 21vw }
+.fussraster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px clamp(20px, 3vw, 48px); margin-top: 34px } .fuss h2 { font-size: 17px; margin-bottom: 10px } .fuss section p + p { margin-top: 12px } .fuss ul { list-style: none; margin: 0; padding: 0; columns: 2 } .fuss a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 5px } .fuss li a { text-decoration: none } .fuss li a:hover { text-decoration: underline }
+.unten { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; margin-top: 24px } .unten span { margin-left: auto; font-size: 15px }
+
+@media (max-width: 1080px) { .berufe { grid-template-columns: repeat(3, 1fr) } .fussraster { grid-template-columns: 1fr 1fr } .hausdaten { grid-template-columns: 1fr } .hausdaten .ang { grid-column: 1 } .unten span { margin-left: 0 } }
+@media (max-aspect-ratio: 1/1) {
+  .betrieb h2, .team h2 { font-size: 13.2vw } .hof { margin: 20px calc(var(--rand) * -1) 0 } .punkt { padding: 0 12px }
+  .berufe { grid-template-columns: 1fr; gap: 18px } .berufe li { display: grid; grid-template-columns: 8px 1fr; gap: 4px 16px } .berufe li::before { content: ""; grid-row: 1 / 3; background: var(--f) } .berufe h3 { border: 0; padding: 0; margin: 0; font-size: 21px }
+  .haus { flex-basis: 86vw; height: 66svh; min-height: 440px } .projekte h2 { font-size: 16vw } .blaettern button { width: 52px; height: 52px }
+  .kontakt h2 { font-size: 13.6vw } .felder { grid-template-columns: 1fr } .stimmen ul { grid-template-columns: 1fr; gap: 30px } .kontakt .wahl span { padding: 0 14px; font-size: 16px }
+}
+@media (max-width: 520px) { .fussraster { grid-template-columns: 1fr } .knopf { width: 100% } #bewerbung .knopf { width: auto } #bewerbung { min-height: 100dvh } .unten { gap: 0 24px } }
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) { .haus { height: 78svh; min-height: 280px; flex-basis: 70vw } .kontakt { min-height: 0 } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .knopf { transition: none } }
+
+/* Bereichsseiten */
+ol { list-style: none; margin: 0; padding: 0 } .unterseite { background: var(--papier) }
+.ukopf { position: relative; height: 100svh; min-height: 520px; background: var(--f); color: var(--fs); overflow: clip }
+html[data-schema] .ukopf h1 { position: absolute; inset: auto; left: calc(var(--rand) - .04em); top: clamp(92px, 13vh, 140px); display: block; translate: none; font-size: min(10.2vw, 24vh); line-height: .95; letter-spacing: -.05em; white-space: nowrap }
+[data-art=tiefbau] .ukopf h1, [data-art=sanierung] .ukopf h1 { font-size: min(13.6vw, 30vh) !important } [data-art=projektentwicklung] .ukopf h1, [data-art=schluesselfertig] .ukopf h1 { font-size: min(7.4vw, 22vh) !important }
+.ukopf img { position: absolute; top: 0; right: 5vw; height: 100%; width: 62vw; object-fit: contain; object-position: 60% 0 }
+.ukopf p { position: absolute; left: var(--rand); bottom: clamp(28px, 6.2vh, 64px); max-width: 19em; text-wrap: pretty }
+.ablauf, .rechner, .recht { padding-inline: var(--rand); color: var(--tinte) }
+.ablauf { padding-block: clamp(70px, 12vh, 130px) } .ablauf ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(20px, 3vw, 52px) } .ablauf h3 { font-size: clamp(20px, 1.9vw, 32px); border-top: 10px solid var(--f); padding-top: 18px; margin-bottom: 14px }
+.rechner { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(30px, 6vw, 110px); padding-block: 0 clamp(80px, 13vh, 140px) } .rechner h2 { font-size: clamp(30px, 4vw, 72px); line-height: 1; letter-spacing: -.045em; text-wrap: balance; margin-bottom: 24px } .rkopf p { max-width: 24em }
+.quelle { font-size: 15px; margin-top: 26px; max-width: 46em }
+.reglerpaar { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 40px; margin-top: 30px } .reglerpaar.eins { grid-template-columns: 1fr } .reglerfeld b { font-family: var(--gross); font-weight: 400 }
+input[type=range] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 48px; margin: 4px 0 0; background: linear-gradient(90deg, var(--f) var(--w, 50%), color-mix(in srgb, var(--tinte) 16%, transparent) 0) 0 50% / 100% 8px no-repeat; cursor: grab }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 44px; background: var(--tinte); border: 0; border-radius: 0 } input[type=range]::-moz-range-thumb { width: 30px; height: 44px; background: var(--tinte); border: 0; border-radius: 0 }
+.rfeld .wahl { margin-top: 20px } .rfeld legend { margin-bottom: 8px; padding: 0 } .rfeld .wahl :checked + span { background: var(--tinte); color: var(--papier) }
+.ergebnis { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px } .ergebnis b { font: 400 clamp(38px, 5vw, 92px)/1 var(--gross); letter-spacing: -.05em; white-space: nowrap }
+.kurvenfeld { position: relative; margin: 26px 0 60px 56px; height: min(44vh, 380px) } .kurve { width: 100%; height: 100%; overflow: visible } .kurve path { fill: none; stroke: var(--tinte); stroke-width: 1.5; vector-effect: non-scaling-stroke } .kurve .raster { opacity: .2 } .kurve .linie { stroke: var(--f); stroke-width: 10 } .kurve .lot { stroke-width: 3 }
+.punktmarke { position: absolute; width: 26px; height: 26px; margin: -13px; background: var(--tinte) } .ya, .xa, .yt, .xt { position: absolute; font-size: 15px; line-height: 1 } .ya { right: calc(100% + 12px); translate: 0 -50% } .xa { top: calc(100% + 12px); translate: -50% 0 } .xa:first-of-type { translate: 0 } .yt { left: 0; top: -24px } .xt { right: 0; top: calc(100% + 36px) }
+.raten li { display: grid; grid-template-columns: 15em 1fr 4.6em; gap: 16px; align-items: center; min-height: 48px; opacity: .42; transition: opacity .3s } .raten li.an { opacity: 1 } .raten i { height: 34px } .raten u { display: block; height: 100%; width: calc(var(--a) / 30 * 100%); background: var(--f) } .raten b { white-space: nowrap; text-align: right; font-family: var(--gross); font-weight: 400 }
+.graben { display: block; width: 100%; height: auto } .graben .erde { fill: var(--f) } .graben .loch { fill: var(--papier) } .graben .rohr { fill: var(--tinte) } .graben .rohrloch { fill: var(--papier) }
+.lauf { display: block; width: 100%; height: min(46vh, 400px) } .lauf .stufen { fill: var(--f) } .lauf .mass { display: none }
+.lasten li { display: flex; justify-content: space-between; padding: 12px 0; border-top: 2px solid var(--tinte) } .lasten { margin-top: 24px !important } .lasten b { font-family: var(--gross); font-weight: 400 } .lasten li:not(.geht) { opacity: .5 }
+.balken p { margin-bottom: 16px; position: relative; padding-bottom: 44px } .balken i { position: absolute; bottom: 0; left: var(--l); right: var(--r); height: 36px; background: linear-gradient(90deg, var(--f) calc(var(--v, 0) * 100%), color-mix(in srgb, var(--tinte) 14%, transparent) 0) }
+.danach { background: var(--nf); color: var(--nfs); padding: clamp(60px, 11vh, 120px) var(--rand) clamp(26px, 5vh, 48px) } .danach a { text-decoration: none; display: block } .danach b { display: block; font: 400 min(8.4vw, 20vh)/1 var(--gross); letter-spacing: -.05em; margin: 12px 0 40px } .danach a.heim, .heim { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 6px }
+.recht { padding-block: clamp(130px, 20vh, 200px) 90px; max-width: 60em } html[data-schema] .recht h1 { position: static; display: block; translate: none; font-size: min(9vw, 90px); letter-spacing: -.05em; line-height: 1; margin-bottom: 34px } html[data-schema] .recht h2 { position: static; font-size: 26px; letter-spacing: -.03em; margin: 40px 0 10px; white-space: normal } .recht p + p { margin-top: 12px }
+html[data-schema] :is(.rechner, .ablauf) h2 { position: static; white-space: normal } html[data-schema] .ablauf h2.sr { position: absolute }
+@media (max-width: 1080px) { .ablauf ol { grid-template-columns: 1fr 1fr } .rechner { grid-template-columns: 1fr } }
+@media (max-aspect-ratio: 1/1) { html[data-schema] .ukopf h1 { white-space: normal; font-size: 13vw !important } html[data-schema] [data-art=tiefbau] .ukopf h1, html[data-schema] [data-art=sanierung] .ukopf h1 { font-size: 14.4vw !important } html[data-schema] [data-art=projektentwicklung] .ukopf h1 { font-size: 11.4vw !important } .ukopf { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--rand) max(30px, env(safe-area-inset-bottom)) } html[data-schema] .ukopf h1 { position: relative; left: -.04em; top: 0; margin: 0 0 16px } .ukopf img { width: 100%; right: 0; top: 0; height: calc(100% - 290px); object-position: 50% 0; translate: 9vw 0 } .ukopf p { position: relative; left: 0; bottom: 0; max-width: none } .ablauf ol { grid-template-columns: 1fr; gap: 26px } .reglerpaar { grid-template-columns: 1fr } .rechner h2 { font-size: 9.4vw } .ergebnis b { font-size: 10.4vw } .danach b { font-size: 11.6vw } .raten li { grid-template-columns: 9.4em 1fr 4.2em; gap: 10px; font-size: 16px; min-height: 52px; line-height: 1.2 } }
+@media (max-aspect-ratio: 1/1) { p.fussmarke { font-size: 13.2vw } .rfeld { min-width: 0 } }
+[data-schema="2"] .kontakt { --akz: #ff9ccb; --akz-s: #1433d6 }

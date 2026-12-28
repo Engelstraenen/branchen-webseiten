@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type=module>
+import { szene } from './js/probe.js'
+const q=new URLSearchParams(location.search),F=JSON.parse(q.get('f')||'{}');document.body.style.background=F.wand
+const s=await szene(document.querySelector('canvas'),F,{pruef:1});window.S=s;s.gross(innerWidth,innerHeight,devicePixelRatio)
+const h=q.get('h')||'hakenA',l=q.get('l');await s.hol(h);if(l)await s.hol(l);s.zeig(h,l)
+const [cx,cy,cz,tx,ty,tz,fov]=(q.get('k')||'0,-.2,6,0,-.35,0,14').split(',').map(Number);s.cam.fov=fov;s.cam.position.set(cx,cy,cz);s.cam.lookAt(tx,ty,tz);s.cam.updateProjectionMatrix();if(q.get('g')){s.W.halb=+q.get('g');s.W.mitte=+q.get('m')}
+s.farben(F,F,-1);s.zeichne();window.da=1
+</script>
