@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { sonnenstand, tageslicht, stundengewicht } from './himmel.js';
 import { stoffmaterial, schattenmaterial, laub, glasmaterial, toene } from './formen.js';
 import { Wellen, wasserflaeche, wasserfall, gischt, WY } from './becken.js';
-import { baueKueste, kuestenmaterial, macchia, meer, kuppel, versatz } from './kueste.js';
+import { baueKueste, kuestenmaterial, macchia, buesche, meer, kuppel, versatz } from './kueste.js';
 import { lauf, bahnen, stand, mische, weich, WECHSEL } from './fahrt.js';
 import { netz, lichtbild, lagenbild, bild } from './laden.js';
 import LICHT from './licht.json';
@@ -49,8 +49,8 @@ class Raum3D {
     const [k, bu] = await Promise.all([baueKueste(this.klein), bild(u('busch.webp'), false, 4)]);
     this.kuesteD = k; this.aussen = new THREE.Scene(); this.aussen.matrixWorldAutoUpdate = false;
     this.kInv = { value: new THREE.Matrix4() }; this.kueste = new THREE.Mesh(k.geometrie, kuestenmaterial(this.g, {})); this.kueste.frustumCulled = false; this.kueste.matrixAutoUpdate = false; this.kueste.renderOrder = 4; this.kueste.castet = true;
-    this.see = meer(this.g, { uKInv: this.kInv, uUfer: { value: k.ufer }, uZV: f(k.ZV) }); this.see.renderOrder = 5; this.see.nurDirekt = true; this.kuppel = kuppel(this.g);
-    this.busch = macchia(this.g, k, bu, this.klein); this.busch.matrixAutoUpdate = false; this.busch.renderOrder = 4.5;
+    this.see = meer(this.g, { uKInv: this.kInv, uUfer: { value: k.ufer }, uZV: f(k.ZV), uFlach: this.uFlach = { value: new THREE.Vector4() }, uSturz: this.uSturz = { value: new THREE.Vector4(0, 0, 0, 1) } }); this.see.renderOrder = 5; this.see.nurDirekt = true; this.kuppel = kuppel(this.g);
+    this.bu = bu; this.busch = macchia(this.g, k, bu, this.klein); this.busch.matrixAutoUpdate = false; this.busch.renderOrder = 4.5;
     this.schKueste = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' });
     this.bereit = true;
   }
@@ -62,6 +62,7 @@ class Raum3D {
     const fest = add(new THREE.Mesh(n.geometrie, stoffmaterial(this.g, eig))); fest.schatten = schattenmaterial(eig);
     const we = d.wasser.length ? new Wellen(Math.min(...d.wasser.map(w => w[0])), Math.max(...d.wasser.map(w => w[1])), Math.min(...d.wasser.map(w => w[2])), Math.max(...d.wasser.map(w => w[3])), this.klein ? .10 : .075) : null; let wfl = null;
     if (we) { wfl = { uWellen: { value: we.tex }, uWL: { value: we.lage }, uFliess: v2(...d.fliess), uStreu: v3(...d.streu), uHell: f(d.hell), uFall: f(d.ring ? 1 : 0), uUnruhe: f(d.unruhe), ...(d.wand ? { uWand: v2(...d.wand) } : {}) }; add(wasserflaeche(this.g, { ...wfl, ...frei3(d) }, d.wasser, d.art), true).renderOrder = 1; }
+    if (d.buesche) add(buesche(this.g, this.bu, d.buesche), true).renderOrder = 4.6;
     for (const w of d.mehrWasser || []) add(wasserflaeche(this.g, { uWellen: { value: glattesWasser }, uWL: { value: new THREE.Vector4(0, 0, 1, 1) }, uFliess: v2(...(w.fliess || d.fliess)), uStreu: v3(...(w.streu || d.streu)), uHell: f(w.hell ?? d.hell), uFall: f(0), uUnruhe: f(w.unruhe ?? d.unruhe), uSpiegelAn: f(0), ...frei3({ ...d, ring3: null, ...w }) }, w.felder, 3, w.y), true).renderOrder = 1;
     for (const x of d.fall || []) add(wasserfall(this.g, {}, ...x)).renderOrder = 6; for (const q of d.gischt ? (Array.isArray(d.gischt[0]) ? d.gischt : [d.gischt]) : []) add(gischt(this.g, ...q), true).renderOrder = 6.5;
     if (n.blatt) { const b = add(laub(this.g, n.blatt, d.laub, d.laubH)); const m = b.material; b.schatten = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, colorWrite: false, uniforms: m.uniforms, vertexShader: m.vertexShader.replace('gl_Position=nah(', 'gl_Position=('), fragmentShader: 'precision mediump float;out vec4 a;void main(){a=vec4(1.);}' }); }
@@ -96,7 +97,7 @@ class Raum3D {
     this.durchgang(raum, 'schatten', s, P.sch);
   }
   durchgang(raum, art, kam, ziel) {
-    const sz = raum.sz, alt = []; if (this.kueste.parent !== sz) sz.add(this.kueste, this.busch, this.see, this.kuppel); this.kueste.visible = this.busch.visible = !raum.d.ohneKueste; this.see.visible = !raum.d.ohneMeer;
+    const sz = raum.sz, alt = []; if (this.kueste.parent !== sz) sz.add(this.kueste, this.busch, this.see, this.kuppel); this.kueste.visible = this.busch.visible = !raum.d.ohneKueste; this.see.visible = !raum.d.ohneMeer; this.uFlach.value.set(...(raum.d.flach || [0, 0, 0, 0])); this.uSturz.value.set(...(raum.d.sturz || [0, 0, 0, 1]));
     if (art !== 'direkt') sz.children.forEach(o => { const v = o.visible, m = o.material; let an = !o.nurDirekt; if (art === 'schatten') { an = o === this.kueste ? !raum.d.meer : !!o.schatten; if (an) o.material = o === this.kueste ? this.schKueste : o.schatten; } alt.push([o, v, m]); o.visible = an && v; });
     this.r.setRenderTarget(ziel); this.r.render(sz, kam); alt.forEach(([o, v, m]) => { o.visible = v; o.material = m; });
   }
