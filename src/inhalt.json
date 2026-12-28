@@ -1,8 +1,8 @@
 {
- "name":"SORGIVA","zusatz":"Resort im Fels","titel":"SORGIVA. Ein Resort, durch das Wasser läuft",
+ "name":"CALAFONTE","zusatz":"Resort im Fels","titel":"CALAFONTE. Ein Resort, durch das Wasser läuft",
  "beschreibung":"Klippenresort am Mittelmeer. Eine Quelle läuft durch das ganze Haus, vom Fels auf 148 Metern bis in die Bucht. Terrasse wählen und direkt buchen.",
  "farben":{"papier":"#fbf7ef","stein":"#ece4d6","tinte":"#1b1f2a","akzent":"#2347c5"},
- "kontakt":{"tel":"+39 000 000000","mail":"aufenthalt@sorgiva.example","ort":"Fiktiver Betrieb, Demo-Webseite"},
+ "kontakt":{"tel":"+39 000 000000","mail":"aufenthalt@calafonte.example","ort":"Fiktiver Betrieb, Demo-Webseite"},
  "social":[
   {"netz":"Instagram","konto":"@ihr-haus","url":""},{"netz":"Facebook","konto":"Ihr Haus","url":""},{"netz":"TikTok","konto":"@ihr-haus","url":""},{"netz":"YouTube","konto":"@ihr-haus","url":""},{"netz":"WhatsApp","konto":"Ihre Nummer","url":""}
  ],
