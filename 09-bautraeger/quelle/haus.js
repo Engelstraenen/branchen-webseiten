@@ -70,33 +70,33 @@ export function rohbau(M, mach) {
 }
 /** Frischbeton der Decke: Fladen waechst aus dem Aufschlagpunkt, bis die Decke voll ist */
 export function frisch(Q, klein) {
-  const y = Y[3], NR = klein ? 70 : 100, NS = klein ? 96 : 144, P = [], I = []; for (let i = 0; i <= NR; i++) for (let j = 0; j <= NS; j++) { const r = 40 * (i / NR) ** 2.3, w = j / NS * Math.PI * 2; P.push(T.MathUtils.clamp(Q.x + Math.cos(w) * r, -AX + .01, AX - .01), y, T.MathUtils.clamp(Q.z + Math.sin(w) * r, -AZ + .01, AZ - .01)) }
+  const y = Y[3], NR = klein ? 70 : 100, NS = klein ? 96 : 144, P = [], I = []; for (let i = 0; i <= NR; i++) for (let j = 0; j <= NS; j++) { const r = 40 * (i / NR) ** 2.7, w = j / NS * Math.PI * 2; P.push(T.MathUtils.clamp(Q.x + Math.cos(w) * r, -AX + .01, AX - .01), y, T.MathUtils.clamp(Q.z + Math.sin(w) * r, -AZ + .01, AZ - .01)) }
   for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) { const a = i * (NS + 1) + j, b = a + NS + 1; I.push(a, a + 1, b, a + 1, b + 1, b) }
   const g = new T.BufferGeometry(), n = P.length / 3; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(n * 2).map((_, i) => P[(i >> 1) * 3 + (i % 2 ? 2 : 0)]), 2)); g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setIndex(I)
   const uR = { value: 0 }, uH = { value: 0 }, uNass = { value: 1 }, uniforms = { uR, uH, uNass, uQ: { value: new T.Vector2(Q.x, Q.z) } }
-  const fn = `uniform float uR,uH;uniform vec2 uQ;${RAUSCH}\nfloat fh(vec2 p){float r=length(p-uQ);vec3 q=vec3(p.x,p.y,1.7);float n=vn(q*1.1)*.62+vn(q*3.7)*.28+vn(q*11.)*.1;float f=uR+(n-.52)*min(uR*1.5,2.6);float s=smoothstep(f,f-mix(.22,1.5,clamp(uR*.2-.1,0.,1.)),r);float d=r/.3;float kl=(vn(q*17.)*.6+vn(q*36.)*.4);return -.262+s*mix(.075,.262,smoothstep(.62,3.2,uR))+uH*exp(-d*d)*(.72+.56*kl)+s*(kl-.5)*.030*smoothstep(2.6,.3,r)*step(.01,uH);}`
+  const fn = `uniform float uR,uH;uniform vec2 uQ;${RAUSCH}\nfloat fh(vec2 p){float r=length(p-uQ);vec3 q=vec3(p.x,p.y,1.7);float n=vn(q*1.1)*.62+vn(q*3.7)*.28+vn(q*11.)*.1;float f=uR+(n-.52)*min(uR*1.5,2.6);float s=smoothstep(f,f-mix(.22,1.5,clamp(uR*.2-.1,0.,1.)),r);float d=r/clamp(uR*.78,.16,.62);d*=.78+.5*vn(vec3(normalize(p-uQ+1e-4)*1.7,3.));float kl=vn(q*9.)*.45+vn(q*21.)*.35+vn(q*43.)*.2;return -.262+s*mix(.075,.262,smoothstep(.62,3.2,uR))+uH*exp(-d*d)*(.55+.9*kl)+s*(kl-.5)*.085*smoothstep(2.4,.5,r)*step(.01,uH);}`
   const m = stoff({ map: 'decke', nr: 'decke_n', mass: 4.6, rauh: 1, norm: 1.1, makro: .14, uniforms, vkopf: fn + 'varying vec3 vNF;', kopf: `uniform float uNass;varying vec3 vNF;`,
     vert: 'transformed.y+=fh(position.xz);{float e=.02+.0*uP;float a=fh(position.xz+vec2(e,0.)),b=fh(position.xz+vec2(0.,e)),c=fh(position.xz);vNF=normalize(vec3(-(a-c)/e,1.,-(b-c)/e));}'.replace('+.0*uP', ''), vertTiefe: 'transformed.y+=fh(position.xz);',
-    innen: `if(vWelt.x>${O.x0}&&vWelt.x<${O.x1}&&vWelt.z>${O.z0}&&vWelt.z<${O.z1})discard;float nk=vn(vWelt*42.)*.5+vn(vWelt*95.)*.5;vec3 nassF=vec3(.135,.128,.115)*(.72+.6*nk);diffuseColor.rgb=mix(diffuseColor.rgb,nassF,uNass);roughnessFactor=mix(roughnessFactor,.36+.3*nk,uNass);` })
+    innen: `if(vWelt.x>${O.x0}&&vWelt.x<${O.x1}&&vWelt.z>${O.z0}&&vWelt.z<${O.z1})discard;float nk=vn(vWelt*42.)*.5+vn(vWelt*95.)*.5;vec3 nassF=vec3(.19,.174,.148)*(.62+.76*nk);diffuseColor.rgb=mix(diffuseColor.rgb,nassF,uNass);roughnessFactor=mix(roughnessFactor,.36+.3*nk,uNass);` })
   const alt = m.onBeforeCompile; m.onBeforeCompile = q => { alt(q); q.fragmentShader = q.fragmentShader.replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(vNF,0.)).xyz);{float kk=vn(vWelt*46.);normal=normalize(normal+uNass*(vec3(dFdx(kk),dFdy(kk),0.))*.9);}`).replace('mat3 tbn =', 'mat3 tbn =') }
   const o = new T.Mesh(g, m); o.receiveShadow = true; o.frustumCulled = false; o.userData = uniforms; return o
 }
 export function fassade(M) {
   const g = new T.Group(), n = new Netz(), ra = new Netz(), gl = new Netz(), ge = new Netz(), r = wuerfel(23), H = l => Y[l + 1] - Y[l], xa = AX + .02, za = AZ + .02, wA = xa * 2 / 8, wB = (za + .3) * 2 / 6
-  const FA = [1.5, .95, 1.5, .95, .95, 1.5, .95, 1.5], FB = [1.5, 1.5, .95, 0, .95, 1.5], alle = [n, ra, gl, ge]
+  const FA = [1.95, 1.55, 1.95, 1.3, 1.55, 1.95, 1.3, 1.95], FB = [1.95, 1.95, 1.3, 0, 1.3, 1.95], alle = [n, ra, gl, ge]
   for (let l = 0; l < 5; l++) for (let s = 0; s < 4; s++) {
     const A = s % 2 === 0, k = A ? 8 : 6, w = A ? wA : wB; for (let i = 0; i < k; i++) {
       if (s === 2 && l === 4 && i === LUECKE) continue
       const c = -(k - 1) / 2 * w + i * w, x = [c, xa, -c, -xa][s], z = [za, -c, -za, c][s], y = Y[l], lauf = [i, 8 + i, 14 + i, 22 + i][s] / 28; let t = l < 4 ? 5.46 + l * .07 + lauf * .06 : 6.27 + ((lauf + .22) % 1) * .3; if (s === 2 && l === 3) t = 6.31; if (s === 0 && l > 2 && x > -.5 && x < 6.8) t = 6.66 + (l === 4 ? .05 : 0)
       for (const q of alle) { q.lage(x, y, z, s * Math.PI / 2).wuchs((X, Yy, Z) => [X, y, Z, t]) }
-      const h = H(l), eg = l === 0, f = (eg ? .74 : 1) * (.975 + r() * .05); n.farbe(f, f, f * (eg ? 1.01 : 1)); n.uv = [r() * 9, r() * 9]
-      const b = (A ? FA : FB)[i], F = eg ? { b: Math.max(b, 1.15), h: 2.45, y: .3 } : { b, h: 1.78, y: .82 }
+      const h = H(l), eg = l === 0, f = (eg ? .62 : 1) * (.975 + r() * .05); n.farbe(f, f, f * (eg ? 1.01 : 1)); n.uv = [r() * 9, r() * 9]
+      const b = (A ? FA : FB)[i], F = eg ? { b: Math.max(b, 1.15), h: 2.45, y: .3 } : { b, h: 2.0, y: .62 }
       if (!A && i === 3 && s === 1) {                                                // Loggia
         if (eg) { scheibe(n, w - .008, h - .008, .3, { b: 2.2, h: 2.5, y: .25 }); fenster(ra, gl, { b: 2.2, h: 2.5, y: .25 }, .12, false); continue }
         const a = w / 2; n.box(-a, 0, -1.7, -a + .22, h, .3, .01); n.box(a - .22, 0, -1.7, a, h, .3, .01); n.box(-a + .22, -.02, -1.6, a - .22, .1, .3, .01); n.box(-a + .22, h - .16, -1.6, a - .22, h, .3, .01); n.farbe(f * .92); n.lage(x - 1.75, y, z, Math.PI / 2); scheibe(n, w - .4, h, .2, { b: 2.4, h: 2.35, y: .12 }); n.lage(x, y, z, Math.PI / 2); ra.lage(x - 1.75, y, z, Math.PI / 2); gl.lage(x - 1.75, y, z, Math.PI / 2); gl.farbe(.5); fenster(ra, gl, { b: 2.4, h: 2.35, y: .12 }, .1, false)
         ge.farbe(1); ge.box(-a + .22, 1.02, .2, a - .22, 1.07, .25, .005); ge.box(-a + .22, .14, .21, a - .22, .17, .24, .003); for (let q = -a + .3; q < a - .25; q += .115) ge.box(q, .17, .218, q + .014, 1.02, .232, 0); continue
       }
-      scheibe(n, w - .008, h - .008, .3, F); const v = r(); gl.farbe(...(v < .2 ? [2.6, 2.5, 2.3] : v < .34 ? [1.7, 1.65, 1.55] : [.7 + r() * .5, .75 + r() * .5, .8 + r() * .5])); fenster(ra, gl, F, .13)
+      scheibe(n, w - .008, h - .008, .3, F); const v = r(); gl.farbe(...(v < .2 ? [2.6, 2.5, 2.3] : v < .34 ? [1.7, 1.65, 1.55] : (k => [k, k * 1.03, k * 1.06])(.6 + r() * .7))); fenster(ra, gl, F, .13, true, eg ? 0 : .52)
       if (eg || F.b < 1) continue
     }
   }

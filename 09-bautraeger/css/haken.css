@@ -11,14 +11,31 @@ body { font: 500 17px/1.4 Archivo, 'Helvetica Neue', Arial, sans-serif; color: v
 .da #welt { opacity: 1 }
 a { color: inherit; text-decoration: none }
 :focus-visible { outline: 3px solid var(--rost); outline-offset: 3px }
-.menue { position: absolute; z-index: 5; left: calc(var(--rand) - 12px); top: calc(7.35svh - 24px); display: flex; gap: clamp(8px, 1.25vw, 26px); font-size: clamp(16px, 1.5vw, 26px) }
-.menue a { padding: 0 12px; min-height: 48px; display: grid; place-items: center; text-underline-offset: .35em }
-.menue { transition: background .3s } .dunkel .menue { background: var(--papier) }
+/* Kopfzeile: Schriftzug, daneben das Menue. Ueber dunklen Bildern (Baugrube, Rohbau) wird die Schrift hell */
+.kopf { position: absolute; z-index: 6; left: calc(var(--rand) - 10px); right: calc(var(--rand) - 10px); top: calc(7.35svh - 24px); display: flex; align-items: center; transition: color .3s }
+.dunkel .kopf, .dunkel-r .auf { color: var(--papier) }
+.marke { display: grid; align-items: center; min-height: 48px; padding: 0 10px; font-size: clamp(22px, 1.8vw, 32px); font-weight: 700; letter-spacing: -.015em }
+.menue { display: flex; margin-left: .5vw; font-size: clamp(16px, 1.36vw, 24px) }
+.menue a { padding: 0 .74vw; min-height: 48px; display: grid; place-items: center; text-underline-offset: .35em }
 .menue a:hover { text-decoration: underline; text-decoration-thickness: 2px }
+.auf, .zu { font: 600 17px/1 Archivo, 'Helvetica Neue', Arial, sans-serif; color: inherit; background: none; border: 0; border-radius: 0; min-height: 48px; padding: 0 10px; margin-left: auto; display: flex; align-items: center; gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.auf { display: none }
+.auf i { width: 26px; height: 11px; border: solid; border-width: 2.5px 0 }
+.zu i { width: 26px; height: 26px; background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat, linear-gradient(currentColor, currentColor) center / 2.5px 100% no-repeat; rotate: 45deg }
+@media (max-width: 1100px), (max-height: 500px), (max-aspect-ratio: 99999/100000) { .menue { display: none } .auf { display: flex } }
+.blatt { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; margin: 0; padding: 0; background: var(--papier); color: var(--rost); overflow: auto; overscroll-behavior: contain }
+.blatt[open] { display: flex; flex-direction: column } .blatt[open] nav { animation: herab .38s cubic-bezier(.2, .8, .2, 1) }
+@keyframes herab { from { transform: translateY(-26px); opacity: 0 } }
+.blattkopf { display: flex; align-items: center; padding: calc(max(8.6svh, 34px) - 24px) calc(var(--rand) - 10px) 0 }
+.blatt nav { margin: auto 0 0; padding: 24px 0 calc(6svh + env(safe-area-inset-bottom)) }
+.blatt nav a { display: flex; align-items: center; min-height: 56px; padding: .1em var(--rand); font-size: min(15.5vw, 11.5svh); font-weight: 690; line-height: 1.12; letter-spacing: -.005em; border-top: 1px solid rgb(122 20 16 / .28) }
+.blatt nav a:last-child { border-bottom: 1px solid rgb(122 20 16 / .28) }
+@media (hover: hover) { .blatt nav a:hover { background: var(--rost); color: var(--papier) } } .blatt nav a:active { background: var(--rost); color: var(--papier) } .blatt nav a:focus-visible { outline-offset: -5px }
 .titel { --g: min(17.2svh, 9.4vw); position: absolute; z-index: 3; left: var(--rand); top: calc(27.4svh - var(--g) * .16); font-size: var(--g); font-weight: 690; line-height: .885; letter-spacing: .002em; pointer-events: none; will-change: transform, opacity }
 .t1 { --g: min(13.4svh, 7.33vw); line-height: .95; opacity: 1 }
 .titel:not(.t1) { opacity: 0; visibility: hidden }
-.t5::before { content: ''; position: absolute; z-index: -1; inset: -30% -28% -35% -22%; background: radial-gradient(closest-side, rgb(232 236 238 / .74), rgb(232 236 238 / 0)) }
+/* heller Dunst hinter jeder Ueberschrift: Seile und Stadt treten dahinter zurueck */
+.titel::before { content: ''; position: absolute; z-index: -1; inset: -30% -24% -35% -22%; background: radial-gradient(closest-side, rgb(226 233 237 / var(--dunst, .5)) 40%, rgb(226 233 237 / 0)) } .t5 { --dunst: .8 }
 .anzeige { position: absolute; z-index: 5; left: var(--rand); bottom: calc(3.6svh + env(safe-area-inset-bottom)); display: flex; background: var(--papier); padding: 8px 0 9px; font-size: 15px; line-height: 1.25; font-variant-numeric: tabular-nums }
 .anzeige div { padding: 0 16px; min-width: 7.2em } .anzeige div + div { border-left: 1px solid rgb(122 20 16 / .35) }
 .anzeige dd { font-size: 15px } .anzeige b { font-size: 25px; font-weight: 690; letter-spacing: -.01em }
@@ -36,15 +53,16 @@ a { color: inherit; text-decoration: none }
 .hebel { position: absolute; bottom: 21%; width: 132px; height: 22.6svh; margin: 0 0 -20px -66px; border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none }
 .links { left: 20.1% } .rechts { left: 73.7% }
 .hebel i { display: none }
+.hinweis { position: absolute; left: 73.7%; bottom: calc(21% + 22.6svh + 34px); translate: -50% 8px; width: max-content; max-width: 15.5em; padding: 9px 14px 10px; background: var(--rost); color: var(--papier); font-size: 17px; line-height: 1.3; text-align: center; white-space: pre-line; opacity: 0; transition: opacity .2s, translate .2s; pointer-events: none } .hinweis.an { opacity: 1; translate: -50% 0 }
 .hebel span { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; background: var(--papier); padding: 4px 10px; font-size: 15px; white-space: nowrap }
 @media (max-aspect-ratio: 99999/100000) {
   :root { --rand: 7vw }
-  .menue { top: calc(8.6svh - 24px); gap: 0; font-size: max(16px, 4vw); left: calc(var(--rand) - 10px) } .menue a { padding: 0 clamp(8px, 2.6vw, 18px) 0 10px }
+  .kopf { top: calc(max(8.6svh, 34px) - 24px) } .marke { font-size: 24px } .kopf .marke { position: relative; z-index: 0 } .kopf .marke::before { content: ''; position: absolute; z-index: -1; inset: -14px -22px; background: radial-gradient(closest-side, rgb(226 233 237 / .8) 45%, rgb(226 233 237 / 0)); transition: opacity .3s } .dunkel .marke::before { opacity: 0 } .titel { --dunst: .86 } .t5::before { inset: -80% -30% -45% -65% }
   .titel { --g: min(18vw, 9.4svh); top: calc(17.5svh - var(--g) * .16) } .t1 { --g: min(11.3vw, 6.3svh); line-height: 1.08 } .titel:nth-of-type(3) { --g: min(15vw, 9svh) } .titel.t8 { --g: min(15vw, 7.5svh); line-height: 1.0 }
   .anzeige { bottom: calc(2.4svh + env(safe-area-inset-bottom)) } .anzeige div { padding: 0 13px; min-width: 6.6em }
   .skala { height: 40svh; top: 58% } .weg { height: 1180svh }
-  .hebel { bottom: 17svh; width: 104px; height: 104px; margin: 0 0 0 -52px; background: rgb(236 231 219 / .82); display: grid; place-items: center } .hebel i { display: block; width: 46px; height: 46px; border-radius: 50%; background: var(--rost) } .links { left: 24% } .rechts { left: 72% }
+  .hebel { bottom: 17svh; width: 92px; height: 92px; margin: 0 0 0 -46px; background: rgb(236 231 219 / .82); display: grid; place-items: center } .hebel i { display: block; width: 46px; height: 46px; border-radius: 50%; background: var(--rost) } .hebel span { font-size: 14px; padding: 3px 8px; bottom: auto; top: calc(100% + 2px) } .links { left: 44% } .rechts { left: 76% } .hinweis { left: 50%; bottom: calc(17svh + 106px) }
 }
-@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .menue { top: 2px } .anzeige b { font-size: 20px } .anzeige { padding: 5px 0; bottom: 10px } .skala { height: 62svh } .hebel { bottom: 16%; width: 88px; height: 88px; margin: 0 0 0 -44px } .hebel span { display: none } }
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .kopf { top: 2px } .hinweis { bottom: calc(16% + 100px) } .anzeige b { font-size: 20px } .anzeige { padding: 5px 0; bottom: 10px } .skala { height: 62svh } .hebel { bottom: 16%; width: 88px; height: 88px; margin: 0 0 0 -44px } .hebel span { display: none } }
 .ohne3d #welt, .ohne3d .kabine { display: none }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

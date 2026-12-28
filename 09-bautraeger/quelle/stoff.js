@@ -2,7 +2,7 @@
 import { T } from './geo.js'
 export const U = { uP: { value: 0 }, uZeit: { value: 0 }, uDach: { value: 0 } }
 const lader = new T.TextureLoader(), roh = {}, warte = []
-export const V = '?v=1'
+export const V = '?v=2'
 export let maxA = 8; export const setzeA = a => { maxA = a }
 export function bild(n, farbe) {
   if (roh[n]) return roh[n]

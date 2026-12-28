@@ -10,14 +10,18 @@
 <link rel="preload" href="schrift/archivo-hh.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="bild/k1-q.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="bild/k1-h.webp" media="(max-aspect-ratio: 99999/100000)" fetchpriority="high">
-<link rel="stylesheet" href="css/haken.css?v=1">
+<link rel="stylesheet" href="css/haken.css?v=2">
 </head>
 <body data-kap="1">
 <main id="weg" class="weg">
   <div class="stand">
     <picture class="standbild"><source media="(max-aspect-ratio: 99999/100000)" srcset="bild/k1-h.webp" width="780" height="1688"><img src="bild/k1-q.webp" width="1920" height="1200" alt="Rostiger Kranhaken an einer gelb-schwarzen Hakenflasche über der Baugrube, dahinter die Stadt" fetchpriority="high"></picture>
     <canvas id="welt" aria-hidden="true"></canvas>
-    <nav class="menue" aria-label="Hauptmenü"><a href="#bauen">Bauen</a><a href="#projekte">Projekte</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a></nav>
+    <header class="kopf">
+      <a class="marke" href="#weg">Hakenhöhe</a>
+      <nav class="menue" aria-label="Hauptmenü"><a href="#bauen">Bauen</a><a href="#projekte">Projekte</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a></nav>
+      <button class="auf" type="button" aria-haspopup="dialog" aria-controls="blatt">Menü<i aria-hidden="true"></i></button>
+    </header>
     <h1 class="titel t1">Alles hängt <br>an einem Haken.</h1>
     <h2 class="titel">Stahl.</h2>
     <h2 class="titel">Beton.</h2>
@@ -29,12 +33,17 @@
     <div id="kabine" class="kabine" hidden>
       <div class="hebel links" tabindex="0" role="application" aria-label="Linker Hebel: Pfeiltasten links und rechts schwenken den Ausleger, hoch und runter fahren die Laufkatze"><i></i><span>Schwenken, Katze</span></div>
       <div class="hebel rechts" tabindex="0" role="application" aria-label="Rechter Hebel: Pfeiltaste hoch hebt, runter senkt den Haken"><i></i><span>Heben, Senken</span></div>
+      <p class="hinweis" role="status"></p>
     </div>
     <dl class="anzeige"><div><dt>Hakenhöhe</dt><dd><b id="hoehe">4,9</b> m</dd></div><div><dt>Last</dt><dd><b id="last">0,0</b> t</dd></div></dl>
     <nav class="skala" aria-label="Kapitel"><i class="zeiger" aria-hidden="true"></i><a href="#k1" aria-current="step"><span>Haken</span></a><a href="#k2"><span>Stahl</span></a><a href="#k3"><span>Beton</span></a><a href="#k4"><span>Treppe</span></a><a href="#k5"><span>Kabine</span></a><a href="#k6"><span>Richtfest</span></a><a href="#k7"><span>Fassade</span></a><a href="#k8"><span>Der Nächste</span></a></nav>
   </div>
 </main>
+<dialog id="blatt" class="blatt" aria-label="Menü">
+  <div class="blattkopf"><a class="marke" href="#weg">Hakenhöhe</a><button class="zu" type="button">Schließen<i aria-hidden="true"></i></button></div>
+  <nav aria-label="Menü"><a href="#bauen">Bauen</a><a href="#projekte">Projekte</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a></nav>
+</dialog>
 <div id="bauen"></div><div id="projekte"></div><div id="team"></div><div id="kontakt"></div>
-<script type="module" src="js/haken.js?v=1"></script>
+<script type="module" src="js/haken.js?v=2"></script>
 </body>
 </html>
