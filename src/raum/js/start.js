@@ -79,7 +79,7 @@ class Raum3D {
     if (id === this.suite && !this.wechsel) return; if (!RAEUME[id]) return; this.hole(id).catch(() => { delete this.raeume[id]; if (this.wechsel?.nach === id) { this.suite = this.wechsel.von; this.wechsel = null; } }); const von = this.wechsel ? this.wechsel.jetzt : this.suite;
     this.wechsel = { von, nach: id, jetzt: von, t: this.wechsel ? Math.min(this.wechsel.t, .40) : 0, h0: this.hoehe }; if (id === this.wechsel.von && this.wechsel.t < .4) { this.wechsel.zurueck = true; }
   }
-  kamera(k, b) {
+  kamera(k, b) { if (this.blick) k = this.blick;
     const [x, y, z, gi, ne, fo, sx, sy] = k, c = this.kam, e = c.projectionMatrix.elements, n = .05, F = this.jetzt?.d.weit || 220, p0 = 1 / Math.tan(fo * G / 2), as = this.w / this.h;
     c.matrixWorld.makeRotationFromEuler(new THREE.Euler(ne * G, gi * G, 0, 'YXZ')).setPosition(x, y, z); if (b) c.matrixWorld.multiply(b); c.matrixWorldInverse.copy(c.matrixWorld).invert();
     e.fill(0); e[0] = p0; e[5] = p0 * as; e[8] = 1 - 2 * sx; e[9] = 2 * sy - 1; e[10] = -(F + n) / (F - n); e[11] = -1; e[14] = -2 * F * n / (F - n); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();

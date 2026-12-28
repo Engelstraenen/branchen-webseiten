@@ -37,6 +37,14 @@ portale=''.join(eintrag(p['url'],f'{e(p["name"])}<small>'+(f'{e(p["note"])} aus 
 hinweis=lambda l,t:'' if all(x['url'] for x in l) else f'<p class="klein">{t}</p>'
 FUSS=f'''<footer class="fuss"><div class="fuss-innen"><div><a class="marke" href="index.html">{e(I["name"])}</a><p>{e(I["zusatz"])}</p></div><ul>{"".join(f'<li><a href="{x[0]}.html">{x[1]}</a></li>' for x in(("suiten","Suiten"),("hoehle","Höhle"),("tafel","Tafel"),("anreise","Anreise")))}</ul><address>{ko["mail"]}<br>{ko["ort"]}</address><p>Entwurf von PROJEKT EX.<br>Alle Preise und Räume sind erfunden.</p></div>
 <div class="fuss-innen fuss-netz"><section aria-labelledby="f-noten"><h2 id="f-noten">Bewertungen</h2><ul>{portale}</ul>{hinweis(I["portale"],"Beispiel. Hier stehen später die echten Noten des Hauses mit Anzahl, Datum und Link.")}</section><section aria-labelledby="f-netz"><h2 id="f-netz">Folgen</h2><ul>{social}</ul>{hinweis(I["social"],"Beispiel. Hier verlinken wir später die Kanäle des Hauses.")}</section></div></footer>'''
+BUCHUNG=f'''<section class="papier" id="buchen" aria-labelledby="b-titel"><div class="papier-innen"><h2 id="b-titel">Wann kommen Sie an?</h2>
+<div class="buchen"><div><div class="kal-kopf"><button type="button" id="kal-zurueck" aria-label="Vorheriger Monat">‹</button><span id="kal-titel" aria-live="polite"></span><button type="button" id="kal-vor" aria-label="Nächster Monat">›</button></div>
+<div class="kal">{"".join(f"<b>{t}</b>" for t in("Mo","Di","Mi","Do","Fr","Sa","So"))}</div><p class="klein">Preis pro Nacht für zwei Personen in Euro, Frühstück inbegriffen.</p></div>
+<form class="zettel" id="anfrage" novalidate><dl><div id="zeilen" style="display:contents"></div><div><dt>Gäste</dt><dd class="stepper"><button type="button" id="g-minus" aria-label="Ein Gast weniger">−</button><span id="gaeste">2</span><button type="button" id="g-plus" aria-label="Ein Gast mehr">+</button></dd></div><div class="summe"><dt id="naechte">Summe</dt><dd id="summe">0 €</dd></div></dl>
+<label class="feld">Name<input name="vorname" autocomplete="name"></label><label class="feld">E-Mail<input name="mail" type="email" autocomplete="email"></label>
+<button class="knopf" type="submit">Aufenthalt anfragen</button><p class="meldung" role="status"></p><p class="klein">Bis 14 Tage vor Anreise kostenfrei stornierbar. Sie buchen direkt beim Haus.</p></form></div>
+<div class="stimmen"><p>Beispiel, noch keine echte Bewertung</p><div class="stapel">{"".join(f"<blockquote>{e(b)}</blockquote>" for b in I["beispiele"])}</div></div></div></section>'''
+FUSS0=FUSS;FUSS=FUSS.replace('<p>Entwurf von PROJEKT EX.','<p><a href="minimal/index.html">Ruhige Fassung ansehen</a><br>Entwurf von PROJEKT EX.')
 (w/'site/index.html').write_text(f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(I["titel"])}</title><meta name="description" content="{e(I["beschreibung"])}"><meta name="theme-color" content="{f["papier"]}">
@@ -51,19 +59,14 @@ FUSS=f'''<footer class="fuss"><div class="fuss-innen"><div><a class="marke" href
 <div class="mit" aria-live="polite" aria-label="Ihre Auswahl"></div>
 <nav class="lauf" aria-label="Weg des Wassers"><svg aria-hidden="true"><path/><path class="fluss"/></svg>{"".join(f'<a href="#{k["id"]}"><span>{k["nav"]}, {k["hoehe"]} m</span></a>' for k in K)}</nav>
 <main>{"".join(kap(i,k) for i,k in enumerate(K))}
-<section class="papier" id="buchen" aria-labelledby="b-titel"><div class="papier-innen"><h2 id="b-titel">Wann kommen Sie an?</h2>
-<div class="buchen"><div><div class="kal-kopf"><button type="button" id="kal-zurueck" aria-label="Vorheriger Monat">‹</button><span id="kal-titel" aria-live="polite"></span><button type="button" id="kal-vor" aria-label="Nächster Monat">›</button></div>
-<div class="kal">{"".join(f"<b>{t}</b>" for t in("Mo","Di","Mi","Do","Fr","Sa","So"))}</div><p class="klein">Preis pro Nacht für zwei Personen in Euro, Frühstück inbegriffen.</p></div>
-<form class="zettel" id="anfrage" novalidate><dl><div id="zeilen" style="display:contents"></div><div><dt>Gäste</dt><dd class="stepper"><button type="button" id="g-minus" aria-label="Ein Gast weniger">−</button><span id="gaeste">2</span><button type="button" id="g-plus" aria-label="Ein Gast mehr">+</button></dd></div><div class="summe"><dt id="naechte">Summe</dt><dd id="summe">0 €</dd></div></dl>
-<label class="feld">Name<input name="vorname" autocomplete="name"></label><label class="feld">E-Mail<input name="mail" type="email" autocomplete="email"></label>
-<button class="knopf" type="submit">Aufenthalt anfragen</button><p class="meldung" role="status"></p><p class="klein">Bis 14 Tage vor Anreise kostenfrei stornierbar. Sie buchen direkt beim Haus.</p></form></div>
-<div class="stimmen"><p>Beispiel, noch keine echte Bewertung</p><div class="stapel">{"".join(f"<blockquote>{e(b)}</blockquote>" for b in I["beispiele"])}</div></div></div></section></main>
+{BUCHUNG}</main>
 {FUSS}
 <dialog class="menue" aria-label="Menü"><div class="menue-kopf"><span class="marke">{e(I["name"])}</span><button class="menue-knopf menue-zu" type="button">Schließen</button></div><ol>{"".join(f'<li><a href="#{k["id"]}">{k["nav"]}<small>{k["hoehe"]} m</small></a></li>' for k in K)}<li><a href="#buchen">Buchen</a></li></ol></dialog>
 <script type="application/json" id="inhalt">{daten}</script>
 <script src="assets/js/wasser.js?v={V}"></script><script src="assets/js/reise.js?v={V}"></script><script src="assets/js/buchung.js?v={V}"></script></body></html>''')
-import unterseiten
-for u in unterseiten.seiten(I):
+import unterseiten,minimal
+SEITEN=list(unterseiten.seiten(I))
+for u in SEITEN:
     foto=f'u-{u["datei"]}'; da=(img/f'{foto}.webp').exists()
     bild=f'<picture class="kopfbild"><source media="(max-aspect-ratio:3/4)" srcset="{pfad(foto)[1]}"><img src="{pfad(foto)[0]}" alt="" fetchpriority="high"></picture>' if da else ''
     (w/f'site/{u["datei"]}.html').write_text(f'''<!doctype html>
@@ -71,4 +74,8 @@ for u in unterseiten.seiten(I):
 <link rel="stylesheet" href="assets/css/fonts.css?v={V}"><link rel="stylesheet" href="assets/css/style.css?v={V}"><style>:root{{--papier:{f["papier"]};--stein:{f["stein"]};--tinte:{f["tinte"]};--akzent:{f["akzent"]}}}</style></head>
 <body class="unter auf-papier{" mit-bild" if da else ""}"><header class="kopf"><a class="marke" href="index.html">{e(I["name"])}</a><div class="kopf-knoepfe"><a class="menue-knopf" href="index.html#{u["zu"]}">Zurück</a><a class="knopf" href="index.html#buchen">Buchen</a></div></header>
 <main><div class="auftakt">{bild}<h1>{e(u["titel"])}</h1><p>{e(u["text"])}</p></div>{u["inhalt"]}<p class="weiter"><a class="knopf" href="index.html#{u["zu"]}">Weiter mit dem Wasser</a></p></main>{FUSS}</body></html>''')
+def kopf(titel,besch,extra): return f'''<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{e(titel)}</title><meta name="description" content="{e(besch)}"><meta name="theme-color" content="{f["papier"]}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23{f["akzent"][1:]}'/%3E%3C/svg%3E"><link rel="preload" as="font" type="font/woff2" href="../assets/fonts/newsreader-latin.woff2" crossorigin>{extra}<style>:root{{--papier:{f["papier"]};--stein:{f["stein"]};--tinte:{f["tinte"]};--akzent:{f["akzent"]}}}</style></head>'''
+minimal.schreibe(w,I,V,kopf,FUSS0,dict(buchung=BUCHUNG,seiten=SEITEN))
 print('ok',len((w/'site/index.html').read_text()))

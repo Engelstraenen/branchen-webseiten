@@ -40,10 +40,11 @@
     if (!v.seeking && v.readyState >= 2) { if (z.ist !== v.currentTime) { z.s = v.videoWidth / v.videoHeight; wasser.frisch(z); z.ist = v.currentTime; buehne.dataset.film = `${z.k.id} ${z.ist.toFixed(2)}`; } if (Math.abs(soll - v.currentTime) > .02) v.currentTime = soll; }
   };
 
-  /* Halle und Suite sind ein gerechneter Raum. Er lädt erst, wenn die Quelle erreicht ist; bis dahin und ohne WebGL 2 bleiben die Bilder. */
+  /* Jedes Kapitel ist ein gerechneter Raum, Halle und Suite zusammen einer. Bis er da ist und ohne WebGL 2 steht das Standbild. */
   const HALLE = I.kapitel.findIndex(k => k.id === 'halle'), SUITE = HALLE + 1, version = new URL(document.currentScript.src).search, ruhig = matchMedia('(prefers-reduced-motion: reduce)');
-  let raum = null, raumLaedt = false, raumAn = false, raumNeu = 1;
-  const raumSzenen = [HALLE, SUITE].map(i => ({ k: { ...I.kapitel[i], fx: .5 }, tex: null, s: 1, raum: true }));
+  let raum = null, raumLaedt = false, raumAn = false;
+  const raumSzenen = I.kapitel.map((k, i) => ({ k: { ...k, fx: .5 }, tex: null, s: 1, raum: true, neu: 1, platz: i === HALLE || i === SUITE ? 0 : i % 2 === (HALLE + 1) % 2 ? 1 : 0 }));
+  I.kapitel.forEach((k, i) => { if (i !== HALLE && i !== SUITE) raumSzenen[i].platz = i < HALLE ? (HALLE - i) % 2 : (i - SUITE) % 2; }); // Nachbarn zeichnen nie ins selbe Bild
   const holeRaum = async () => {
     if (raumLaedt || !wasser.gl || !wasser.gl.bindVertexArray) return; raumLaedt = true;
     try {
@@ -52,8 +53,18 @@
       r.groesse(innerWidth, wasser.cv.clientHeight, devicePixelRatio || 1); wasser.zurueck(); await r.start(); wasser.zurueck(); raum = r; if (r.suite !== wahl.suite.id) r.setzeSuite(wahl.suite.id);
     } catch (e) { console.warn('Raum bleibt Bild:', e.message); wasser.zurueck(); }
   };
+  const raumName = i => i === HALLE ? 'halle' : i === SUITE ? wahl.suite.id : (I.kapitel[i] || {}).id;
+  /* Räume der Nachbarn vorladen, ferne freigeben */
+  let raumStand = -1;
+  const raeumeOrdnen = async a => {
+    if (!raum || raumStand === a) return; raumStand = a; const nah = [a, a + 1, a - 1, a + 2].filter(i => I.kapitel[i]);
+    raum.nur([...nah.map(raumName), ...(nah.includes(SUITE) ? ['t2', 't5', 't8'] : [])]);
+    for (const i of nah) { if (raumStand !== a) return; try { await raum.hole(raumName(i)); } catch { /* Standbild bleibt */ } }
+  };
   /* Scrollweg → Weg der Kamera: 0 Halle, 3 Suite, 6 Höhle */
   const raumWeg = () => { const l = tops[SUITE] - tops[HALLE], m = tops[SUITE + 1] - tops[SUITE], d = sy - tops[HALLE]; return d < 0 ? d / vh : d < l ? d / l * 3 : 3 + (d - l) / m * 3; };
+  /* Ein Kapitel bewegt sich vom ersten sichtbaren Moment bis zum letzten */
+  const kapWeg = i => klemm(i ? (sy - tops[i] + vh) / (tops[i + 1] - tops[i] + vh) : sy / tops[1]);
 
   /* Zeiger und Finger bewegen das Wasser */
   const zeiger = [.5, .5], ziel = [.5, .5]; let vorher = null;
@@ -96,20 +107,17 @@
     document.body.classList.toggle('auf-papier', papier.getBoundingClientRect().top < 60);
     zeiger[0] += (ziel[0] - zeiger[0]) * .06; zeiger[1] += (ziel[1] - zeiger[1]) * .06;
     warmZiel = I.kapitel[a].id === 'suite' || (I.kapitel[a + 1] || {}).id === 'suite' && t > .4 ? ((wahl.stunde ?? 13) - 13) / 7 : 0; warm += (warmZiel - warm) * .07;
-    if (a >= HALLE - 1 && a <= SUITE + 1 && szenen[a].tex) holeRaum();
+    if (szenen[a].tex) holeRaum(); raeumeOrdnen(a);
     raumAn = false; if (!wasser.gl || verloren || document.hidden || papier.getBoundingClientRect().top < -40) return;
-    let A = szenen[a], B = szenen[Math.min(a + 1, szenen.length - 1)], T = t; const drinA = a === HALLE || a === SUITE, drinB = t > 0 && (a + 1 === HALLE || a + 1 === SUITE);
-    if (raum && (drinA || drinB)) {
-      const w = { stunde: wahl.stunde, dt, zeit, zeiger }, z = raumSzenen[0], y = raumSzenen[1]; let da;
-      if (raum.ruhig) { // ohne Kamerafahrt: zwei feste Blicke, dazwischen Wasser
-        if (drinA) da = z.tex = raum.zeichne({ ...w, p: a === HALLE ? 0 : 3.4 }, 0); if (drinB) da = y.tex = raum.zeichne({ ...w, p: a + 1 === HALLE ? 0 : 3.4 }, 1);
-        if (da) { if (drinA) A = z; if (drinB) B = y; }
-      } else { da = z.tex = raum.zeichne({ ...w, p: raumWeg() }, 0); if (da) { if (drinA && drinB) { A = B = z; T = 0; } else if (drinA) A = z; else B = z; } }
-      wasser.zurueck(); z.s = y.s = wasser.seite;
-      if (da) {
-        if (!raum.gezeigt) { raumNeu = drinA ? 0 : 1; raum.gezeigt = true; } raumAn = T < .5 ? !!A.raum : !!B.raum;
-        if (raumNeu < 1) { raumNeu = Math.min(1, raumNeu + dt / 1.1); if (szenen[a].tex && drinA) { B = A; A = szenen[a]; T = raumNeu; } } // kam er zu spät, löst er das Bild durch Wasser ab
-      }
+    let A = szenen[a], B = szenen[Math.min(a + 1, szenen.length - 1)], T = t;
+    if (raum) {
+      const w = { stunde: wahl.stunde, dt, zeit, zeiger }, haus = i => i === HALLE || i === SUITE;
+      const male = (i, platz = raumSzenen[i].platz) => { const z = raumSzenen[i]; z.tex = haus(i) ? raum.zeichne({ ...w, p: raum.ruhig ? (i === HALLE ? 0 : 3.4) : raumWeg() }, platz) : raum.zeichne({ ...w, kapitel: I.kapitel[i].id, t: kapWeg(i) }, platz); z.s = wasser.seite; return z.tex && z; };
+      const zA = male(a), eins = t > 0 && a === HALLE && !raum.ruhig, zB = t > 0 && !eins && raumSzenen[a + 1] ? male(a + 1, raum.ruhig && a === HALLE ? 1 : undefined) : null; w.dt = 0;
+      wasser.zurueck();
+      if (zA) { if (!zA.da) { zA.da = true; zA.neu = szenen[a].tex ? 0 : 1; } if (eins) { A = B = zA; T = 0; } else A = zA; } if (zB) { zB.da = true; B = zB; }
+      raumAn = T < .5 ? !!A.raum : !!B.raum;
+      if (zA && zA.neu < 1) { zA.neu = t > 0 ? 1 : Math.min(1, zA.neu + dt / 1.1); if (zA.neu < 1) { B = zA; A = szenen[a]; T = zA.neu; } } // kam er zu spät, löst er das Standbild durch Wasser ab
     }
     if (raum) document.documentElement.classList.toggle('raum', raumAn);
     if (!A.tex) return;
