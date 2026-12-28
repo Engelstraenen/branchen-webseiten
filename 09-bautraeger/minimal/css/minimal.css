@@ -1,0 +1,367 @@
+/* Hakenhöhe, ruhige Fassung. Schrift: Archivo (SIL Open Font License 1.1), siehe schrift/LIZENZ.txt */
+@font-face { font-family: Archivo; src: url(../schrift/archivo-hh.woff2) format('woff2'); font-weight: 400 700; font-display: swap }
+@font-face { font-family: Archivo; src: url(../schrift/archivo-hh-zusatz.woff2) format('woff2'); font-weight: 400 700; font-display: swap; unicode-range: U+201D, U+201A, U+D7, U+B1, U+B0, U+D8, U+B5, U+2212, U+E9, U+BD }
+
+:root {
+  --papier: #ece7db; --rost: #7a1410; --text: #4c1a15; --grund: #dfd8c8; --gelb: #e5a41b; --beton: #a29b91;
+  --linie: rgb(122 20 16 / .28);
+  --rand: max(clamp(20px, 3.76vw, 72px), (100vw - 1680px) / 2);   /* Satzspiegel hoechstens 1680 px */
+  --spalt: clamp(16px, 1.8vw, 32px);
+  --luft: clamp(96px, 13vw, 220px);                               /* Abstand zwischen den Abschnitten */
+}
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--papier); -webkit-text-size-adjust: 100%; scroll-padding-top: 84px }
+body { font: 500 18px/1.5 Archivo, 'Helvetica Neue', Arial, sans-serif; color: var(--rost); overflow-x: clip }
+p { color: var(--text); text-wrap: pretty }
+h1, h2, h3 { font-weight: 690; line-height: 1; letter-spacing: -.012em; text-wrap: balance }
+h1, .kap h2, .abschnitt h2, .naechster h2, .kontakt h2 { font-size: clamp(50px, 6.6vw, 124px); line-height: .94; letter-spacing: -.022em }
+ul, ol { list-style: none; padding: 0 }
+img, picture, svg { display: block; max-width: 100% }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1.5px }
+a:hover { text-decoration-thickness: 3px }
+:focus-visible { outline: 3px solid var(--rost); outline-offset: 3px }
+[hidden] { display: none !important }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.sprung { position: fixed; z-index: 40; left: 8px; top: -80px; padding: 14px 18px; background: var(--rost); color: var(--papier) }
+.sprung:focus { top: 8px }
+.vor { font-size: clamp(19px, 1.55vw, 25px); line-height: 1.4; max-width: 44ch }
+.fest { white-space: nowrap }
+.hinweistext { font-size: 15px; line-height: 1.45; max-width: 62ch }
+.mehr { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; color: var(--rost) }
+dl div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-top: 1px solid var(--linie) }
+dt { color: var(--text) }
+dd { font-weight: 640; text-align: right; font-variant-numeric: tabular-nums }
+.kote dt::before { content: ''; display: inline-block; width: 11px; height: 9px; margin-right: 10px; background: var(--rost); clip-path: polygon(0 0, 100% 0, 50% 100%) }
+.kote div + div dt::before { visibility: hidden }
+
+/* Kopfzeile */
+.kopf { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(28px, 3.4vw, 60px); min-height: 68px; padding: env(safe-area-inset-top) calc(var(--rand) - 8px) 0; transition: background .25s }
+.kopf a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; text-decoration: none }
+.kopf .menue a:hover { text-decoration: underline; text-decoration-thickness: 2px }
+.marke { font-size: 23px; font-weight: 690; letter-spacing: -.01em }
+.menue { display: flex; gap: clamp(8px, 1.6vw, 28px); font-weight: 600 }
+.auf, .zu { display: none; min-height: 48px; padding: 0 8px; border: 0; background: none; color: inherit; font: 640 18px/1 Archivo, Arial, sans-serif; cursor: pointer }
+.unten-angekommen .kopf, body:not(.start) .kopf { background: var(--papier) }
+.unten-angekommen .kopf { box-shadow: 0 1px var(--linie) }
+.blatt { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); border: 0; background: var(--papier); color: var(--rost) }
+.blattkopf { display: flex; justify-content: space-between; align-items: center; min-height: 68px; padding: 0 calc(var(--rand) - 8px) }
+.blattkopf .marke { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; text-decoration: none }
+.blatt nav { padding: 5svh var(--rand) }
+.blatt nav a { display: flex; align-items: center; min-height: clamp(52px, 11svh, 84px); border-top: 1px solid var(--linie); font-size: clamp(30px, 6.4svh, 46px); font-weight: 690; letter-spacing: -.015em; line-height: 1; text-decoration: none }
+
+/* Auftakt */
+.auftakt { position: relative; height: 100svh; min-height: 540px; overflow: hidden; background: #dde6ec }
+.auftakt img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: 62% 50% }
+.auftakttext { position: absolute; left: var(--rand); top: 27svh; width: 52vw }
+.auftakttext h1 { font-size: min(6vw, 13.5svh, 124px) }
+.auftakttext p { margin-top: 1.1em; max-width: 24em; font-size: clamp(18px, 1.5vw, 25px); line-height: 1.35; font-weight: 560; color: var(--rost) }
+
+/* Kapitel: zwoelf Spalten, jedes Bild sitzt anders */
+.kapitel { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); padding: 0 var(--rand) }
+.kap { display: grid; grid-template-columns: subgrid; align-content: start }
+.kap .bildfeld { overflow: hidden }
+.kap :is(picture, img) { width: 100%; height: 100%; object-fit: cover }
+.kap h2 { position: relative }
+.kaptext p + dl { margin: 22px 0 8px }
+.kaptext > p:first-child { max-width: 36ch }
+.stahl { grid-column: 1 / -1; margin-top: var(--luft) }
+.stahl .bildfeld { grid-area: 1 / 4 / 3 / -1; margin-right: calc(var(--rand) * -1); aspect-ratio: 16 / 9; max-height: 92svh; width: auto }
+.stahl h2 { grid-area: 1 / 1 / 2 / 9; margin-top: 5.5vw }
+.stahl .kaptext { grid-area: 2 / 1 / 3 / 4; align-self: end }
+.beton { grid-column: 1 / 6; margin-top: var(--luft) }
+.beton .bildfeld { grid-column: 1 / -1; margin-left: calc(var(--rand) * -1); aspect-ratio: 4 / 5 }
+.beton h2 { grid-column: 1 / -1; margin-top: 26px }
+.beton .kaptext { grid-column: 1 / 5; margin-top: 18px }
+.beton img { object-position: 50% 50% }
+.treppe { grid-column: 7 / -1; margin-top: calc(var(--luft) * 2.1) }
+.treppe h2 { grid-column: 1 / -1; grid-row: 1 }
+.treppe .bildfeld { grid-column: 1 / -1; grid-row: 2; margin-top: 26px; aspect-ratio: 3 / 2 }
+.treppe img { object-position: 60% 50% }
+.treppe .kaptext { grid-column: 1 / 5; margin-top: 22px }
+.kran { grid-column: 1 / -1; margin-top: var(--luft) }
+.kran .bildfeld { grid-column: 1 / -1; margin: 0 calc(var(--rand) * -1); height: min(50vw, 92svh) }
+.kran img { object-position: 50% 70% }
+.kran h2 { grid-column: 1 / 8; margin-top: 30px }
+.kran .kaptext { grid-column: 9 / -1; margin-top: 36px }
+.richtfest { grid-column: 1 / 7; margin-top: var(--luft) }
+.richtfest .bildfeld { grid-column: 1 / -1; aspect-ratio: 4 / 3 }
+.richtfest h2 { grid-column: 1 / -1; margin-top: 26px }
+.richtfest .kaptext { grid-column: 1 / 5; margin-top: 18px }
+.fassade { grid-column: 8 / -1; margin-top: calc(var(--luft) * 1.9) }
+.fassade h2 { grid-column: 1 / -1; grid-row: 1 }
+.fassade .bildfeld { grid-column: 1 / -1; margin: 26px calc(var(--rand) * -1) 0 0; aspect-ratio: 4 / 5 }
+.fassade img { object-position: 62% 50% }
+.fassade .kaptext { grid-column: 1 / 5; margin-top: 22px }
+
+/* Abschnittskopf: Titel links, Satz rechts auf derselben Grundlinie */
+main > section:not(.auftakt, .naechster) { padding: 0 var(--rand) }
+.bauen, .projekte, .stand, .team, .kontakt, .stimmen { margin-top: var(--luft) }
+.abschnitt { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); align-items: last baseline }
+.abschnitt h2 { grid-column: 1 / 8 }
+.abschnitt .vor { grid-column: 8 / -1 }
+
+/* Bauen */
+.bauen { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt) }
+.bauen .abschnitt { grid-column: 1 / -1 }
+.zeichnung { grid-column: 2 / 12; margin-top: 56px }
+.schritte { grid-column: 1 / -1; margin-top: 56px }
+.schritte li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); padding: 24px 0 30px; border-top: 1px solid var(--linie) }
+.schritte h3 { grid-column: 1 / 4; font-size: clamp(26px, 2.2vw, 36px) }
+.schritte p { grid-column: 4 / 9 }
+.schritte dl { grid-column: 9 / -1 }
+.schritte dl div:first-child { padding-top: 2px; border: 0 }
+#schnitt { width: 100%; max-height: 84svh; overflow: visible; --s: .1 }
+#schnitt path, #schnitt rect, #schnitt circle { fill: none; stroke: var(--rost); stroke-width: var(--s); stroke-linejoin: round }
+#schnitt text { font: 600 1px Archivo, Arial, sans-serif; fill: var(--rost) }
+#schnitt .duenn, #schnitt .duenn path, #schnitt .duenn rect { stroke-width: calc(var(--s) * .62); stroke: rgb(122 20 16 / .62) }
+#schnitt .strich { stroke-width: calc(var(--s) * .8); stroke-dasharray: .45 .3 }
+#schnitt .dick { stroke-width: .3 }
+#schnitt .beton { fill: var(--beton); stroke-width: calc(var(--s) * .6) }
+#schnitt .daemm { fill: var(--gelb); stroke-width: calc(var(--s) * .6) }
+#schnitt .fenster { stroke: var(--papier); stroke-width: .5 }
+#schnitt .rohr { stroke: #29628c; stroke-width: .15 }
+#schnitt .licht { fill: #f7cf6b; stroke: none }
+#schnitt .laub { fill: #ccd0ae }
+
+/* Projekte: ein Massstab, eine Bodenlinie je Reihe */
+.reihe { --fuge: clamp(28px, 3.4vw, 60px); --m: calc((100vw - 2 * var(--rand) - 2 * var(--fuge) - 16px) / 105.1); position: relative; display: flex; gap: var(--fuge); margin-top: clamp(56px, 6vw, 104px) }
+.reihe::before { content: ''; position: absolute; left: calc(var(--rand) * -1); right: calc(var(--rand) * -1); top: calc(var(--ueber) * var(--m)); border-top: 2px solid var(--rost) }
+.haus { position: relative; flex: none; width: calc(var(--b) * var(--m)); padding-top: calc(var(--luft) * var(--m)) }
+.haus img { width: 100%; height: auto }
+.haus h3 { margin-top: calc(20px + var(--nach) * var(--m)); font-size: clamp(22px, 1.8vw, 30px) }
+.haus .ort { font-weight: 600 }
+.haus .standzeile { margin-top: 10px; min-height: 3em }
+.haus dl { font-size: 16px; line-height: 1.4 }
+.fortschritt { display: flex; gap: 2px; height: 12px; margin: 14px 0 16px }
+.fortschritt i { flex: var(--a) 0 0; border: 1.5px solid var(--rost) }
+.fortschritt .da { background: var(--rost) }
+
+/* Bautenstand */
+.saeule { display: flex; gap: 3px; height: clamp(44px, 5vw, 84px); margin-top: 56px }
+.saeule i { flex: var(--a) 0 0; background: var(--rost) }
+.preis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 26px 0 34px }
+.preis label { font-weight: 640 }
+.preis input { width: 7.2em; min-height: 48px; padding: 2px 4px; border: 0; border-bottom: 2px solid var(--rost); border-radius: 0; background: none; color: var(--rost); font: 690 30px/1 Archivo, Arial, sans-serif; font-variant-numeric: tabular-nums }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: left }
+.raten tr { border-top: 1px solid var(--linie) }
+.raten tbody tr:last-child { border-bottom: 1px solid var(--linie) }
+.raten :is(td, th) { padding: 18px var(--spalt) 18px 0; vertical-align: baseline; font-weight: 500 }
+.raten .proz { width: 15%; font-size: clamp(28px, 2.9vw, 50px); font-weight: 690; letter-spacing: -.02em; line-height: 1; white-space: nowrap }
+.raten th { width: 26%; font-size: clamp(20px, 1.6vw, 26px); font-weight: 650; line-height: 1.2 }
+.raten .wann { color: var(--text) }
+.raten small { display: block; font-size: 15px }
+.raten .eur { padding-right: 0; text-align: right; font-size: clamp(20px, 1.6vw, 26px); font-weight: 640; white-space: nowrap }
+.klein { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px var(--spalt); margin-top: 56px }
+.klein h3 { grid-column: 1 / 5; grid-row: 1 / 3; font-size: clamp(24px, 2vw, 32px); line-height: 1.1 }
+.klein p { grid-column: 5 / 11; color: var(--text) }
+
+/* Team */
+.tag { margin-top: 56px }
+.beruf { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); padding: 26px 0 34px; border-top: 1px solid var(--linie) }
+.uhr { grid-column: 1 / 3; color: var(--rost); font-weight: 600 }
+.uhr b { font-size: clamp(34px, 3.4vw, 60px); font-weight: 690; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums }
+.wer { grid-column: 3 / 7 }
+.wer h3 { font-size: clamp(24px, 2vw, 34px); line-height: 1.08; hyphens: manual }
+.wer p { margin-top: 8px }
+.was { grid-column: 7 / 12 }
+.was p + p { margin-top: 12px }
+.was .mehr { margin-bottom: -10px }
+.bewerbung { margin: clamp(56px, 7vw, 120px) calc(var(--rand) * -1) 0; padding: clamp(56px, 6vw, 104px) var(--rand); background: var(--grund) }
+.bewerbung h3 { font-size: clamp(38px, 4.4vw, 80px) }
+.bewerbung form { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px clamp(32px, 7vw, 130px); margin-top: 48px; align-items: start }
+
+/* Formulare */
+fieldset { border: 0; padding: 0; min-width: 0 }
+legend { padding: 0; margin-bottom: 14px; font-size: clamp(20px, 1.6vw, 26px); font-weight: 650; line-height: 1.2 }
+.wahl label, .wege label { position: relative; display: block; cursor: pointer }
+.wahl input, .wege input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.wahl span { display: flex; align-items: center; min-height: 52px; padding: 8px 14px 8px 0; border-top: 1px solid var(--linie); transition: padding .2s }
+.wahl label:last-child span { border-bottom: 1px solid var(--linie) }
+.wahl label:hover span { padding-left: 10px }
+.wahl input:checked + span { padding-left: 14px; background: var(--rost); color: var(--papier) }
+:is(.wahl, .wege) input:focus-visible + span { outline: 3px solid var(--rost); outline-offset: 3px }
+.fehlt .wahl { background: rgb(229 164 27 / .4) }
+form label:not(.wahl label, .wege label, .reglerfeld) { display: block; margin-top: 14px; font-weight: 600 }
+form :is(input:not([type=range], [type=radio]), select) { display: block; width: 100%; min-height: 52px; margin-top: 4px; padding: 8px 10px; border: 0; border-bottom: 2px solid var(--rost); border-radius: 0; background: rgb(255 255 255 / .5); color: var(--rost); font: 500 18px/1.3 Archivo, Arial, sans-serif }
+form [aria-invalid=true] { background: rgb(229 164 27 / .4) !important; outline: 2px solid var(--rost) }
+.meldung { min-height: 1.5em; font-weight: 640; color: var(--rost) }
+.absenden { grid-column: 2 }
+.absenden .hinweistext { margin-top: 12px }
+.knopf { display: inline-flex; align-items: center; min-height: 54px; padding: 0 26px; border: 2px solid var(--rost); border-radius: 0; background: var(--rost); color: var(--papier); font: 640 18px/1.2 Archivo, Arial, sans-serif; cursor: pointer; transition: background .2s, color .2s }
+.knopf:hover, .hell { background: none; color: var(--rost) }
+.hell:hover { background: var(--rost); color: var(--papier) }
+.gross { font-size: clamp(28px, 2.6vw, 44px); font-weight: 690; line-height: 1.1; color: var(--rost) }
+.ende { max-width: 640px; margin-top: 40px }
+.ende > * + * { margin-top: 18px }
+.angaben li { padding: 10px 0; border-top: 1px solid var(--linie); font-size: 20px; font-weight: 640 }
+.reglerfeld { display: block; font-weight: 600; font-variant-numeric: tabular-nums }
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; cursor: grab; background: linear-gradient(var(--rost), var(--rost)) 0 50% / var(--w, 50%) 6px no-repeat, linear-gradient(var(--linie), var(--linie)) 0 50% / 100% 2px no-repeat }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 34px; border: 0; background: var(--rost); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%) }
+input[type=range]::-moz-range-thumb { width: 26px; height: 34px; border: 0; border-radius: 0; background: var(--rost); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%) }
+
+/* Der Naechste, Kontakt */
+.naechster { position: relative; height: 100svh; min-height: 540px; margin-top: var(--luft); overflow: hidden; background: #dde6ec }
+.naechster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100% }
+.naechster h2 { position: absolute; left: var(--rand); top: 14svh; font-size: min(6vw, 13.5svh, 124px) }
+.kontakt { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); margin-top: clamp(64px, 8vw, 130px) }
+.kontakt h2 { grid-column: 1 / 6; font-size: clamp(44px, 5vw, 92px) }
+.kontakt h2 + address { grid-column: 1 / 6; margin-top: 28px; font-style: normal; color: var(--text) }
+.kontakt address a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640 }
+.kontaktblatt { grid-column: 7 / -1; grid-row: 1 / 3 }
+.kontakt { grid-template-rows: auto 1fr }
+.wege { display: flex; border: 2px solid var(--rost) }
+.wege label { flex: 1 }
+.wege label + label { border-left: 2px solid var(--rost) }
+.wege span { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 6px 10px; text-align: center; font-weight: 640; line-height: 1.15 }
+.wege input:checked + span { background: var(--rost); color: var(--papier) }
+.teilform { padding-top: 26px }
+.teilform .hinweistext { margin-top: 10px }
+.felder { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px }
+.kontaktblatt .meldung { margin-top: 16px }
+.knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 8px }
+.kontaktblatt .ende { margin-top: 0 }
+
+/* Bewertungen */
+.zettel { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--spalt); margin-top: 56px }
+.zettel li { grid-column: 8 / -1; padding: 22px 0 34px; border-top: 1px solid var(--linie) }
+.zettel li:nth-child(odd) { grid-column: 1 / 7 }
+.zettel li:nth-child(1) { grid-column: 1 / -1 }
+.zettel li:nth-child(1) blockquote { max-width: 21em; font-size: clamp(30px, 3.9vw, 70px); line-height: 1.04; letter-spacing: -.015em }
+.zettel li:nth-child(even) { grid-column: 1 / 7 }
+.zettel li:nth-child(odd):not(:first-child) { grid-column: 7 / -1 }
+.bsp { font-size: 15px; font-weight: 640; color: var(--rost) }
+blockquote { margin: 14px 0; font-size: clamp(21px, 1.75vw, 29px); font-weight: 620; line-height: 1.25; text-wrap: pretty }
+.fuer { font-size: 16px }
+
+/* Fuss */
+.fuss { margin-top: var(--luft); padding: clamp(56px, 7vw, 110px) var(--rand) calc(26px + env(safe-area-inset-bottom)); background: var(--rost); color: var(--papier); overflow: hidden }
+.fuss p { color: inherit }
+.fussmarke { margin: 0 0 clamp(44px, 5vw, 80px) -.04em; font-size: min(18.4vw, 330px); font-weight: 690; line-height: .8; letter-spacing: -.03em }
+.fussraster { display: grid; grid-template-columns: 1.1fr .8fr 1.3fr 1.3fr; gap: 30px 4vw; font-size: 17px }
+.fuss h2 { margin-bottom: 10px; font-size: 18px }
+.fussraster ul { columns: 2 }
+.fuss :is(li a, section p a, .unten a) { display: inline-flex; align-items: center; min-height: 44px }
+.unten { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; margin-top: 44px; padding-top: 14px; border-top: 1px solid rgb(236 231 219 / .4); font-size: 16px }
+.unten span { flex: 1 1 20em; text-align: right }
+.fuss :focus-visible { outline-color: var(--papier) }
+
+/* Fachseiten */
+.teil { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spalt); min-height: min(100svh, 980px) }
+.teil picture { grid-area: 1 / 8 / 2 / -1; display: flex; justify-content: center }
+.teil img { width: auto; height: min(100svh, 980px); max-width: none; object-fit: contain }
+.teiltext { grid-area: 1 / 1 / 2 / 8; align-self: end; padding: 110px 0 24px }
+.teiltext h1 { margin: 14px 0 28px; font-size: clamp(64px, 11vw, 208px); line-height: .86; letter-spacing: -.035em }
+.teiltext dl { max-width: 480px; margin-top: 34px }
+.fach-kran .teil picture { grid-column: 7 / -1; justify-content: flex-end; max-width: none; margin-right: calc(var(--rand) * -1) }
+.fach-kran .teil img { margin: 80px 0 0; width: 100%; height: auto; align-self: center }
+.ablauf { margin-top: var(--luft) }
+.ablauf h2, .rechnung h2 { font-size: clamp(34px, 4vw, 72px) }
+.ablauf ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(32px, 6vw, 110px); margin-top: 48px }
+.ablauf li { display: grid; grid-template-columns: 8.4em 1fr; gap: 0 20px; align-items: baseline; padding: 20px 0 30px; border-top: 1px solid var(--linie) }
+.ablauf h3 { font-size: 24px }
+main > .rechnung.rechnung { display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px clamp(32px, 7vw, 130px); margin-top: var(--luft); padding-block: clamp(56px, 7vw, 120px); background: var(--grund) }
+.rechnung h2 + p { margin: 20px 0 30px; font-size: 19px; max-width: 40ch }
+.tafel caption { padding-bottom: 14px; text-align: left; font-size: 20px; font-weight: 650 }
+.tafel + .tafel, .tafel + p { margin-top: 44px }
+.tafel tr { border-top: 1px solid var(--linie) }
+.tafel :is(th, td) { padding: 13px 16px 13px 0; font-weight: 600; font-size: 19px; line-height: 1.3; vertical-align: baseline }
+.tafel thead th { font-size: 16px; font-weight: 560; color: var(--text) }
+.tafel tbody th { white-space: nowrap }
+.mass { display: block; min-width: 6.5em; white-space: nowrap }
+.mass::after { content: ''; display: block; width: calc(var(--a) * 100%); min-width: 2px; height: 7px; margin-top: 5px; background: var(--rost) }
+.gut { display: inline-block; margin-left: -9px; padding: 1px 9px 2px; background: var(--rost); color: var(--papier); font-weight: 640 }
+.weiterweg { display: block; padding: clamp(56px, 7vw, 120px) var(--rand) 0 }
+.weiterweg a { display: block; text-decoration: none }
+.weiterweg small { display: block; font-size: 18px; font-weight: 600 }
+.weiterweg b { font-size: clamp(56px, 10vw, 190px); font-weight: 690; line-height: 1; letter-spacing: -.03em }
+.weiterweg a:hover b { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .1em }
+.rechtstext { max-width: calc(760px + 2 * var(--rand)); padding: 150px var(--rand) 0 }
+.rechtstext h2 { margin: 44px 0 10px; font-size: 26px }
+.rechtstext .vor { margin-top: 28px }
+.rechtstext p + p { margin-top: 14px }
+.rechtstext a { overflow-wrap: anywhere }
+
+/* Laptop schmal und Tablet quer */
+@media (max-width: 1200px) { .auftakt img { object-position: 38% 50% } .fussraster { grid-template-columns: 1fr 1fr } .stahl .kaptext { grid-column: 1 / 5 } .stahl .bildfeld { grid-column: 5 / -1; aspect-ratio: 4 / 3 } .stahl h2 { margin-top: 0; padding-bottom: 24px; grid-column: 1 / 5 } }
+
+/* Handy und Tablet hochkant: eine Spalte, Hochformatbilder randlos */
+@media (max-width: 900px) {
+  body { font-size: 17px }
+  .menue { display: none }
+  .kopf { justify-content: space-between; min-height: 60px }
+  .auf, .zu { display: block }
+  .kapitel, .bauen, .kontakt { display: block }
+  .kap { display: flex; flex-direction: column; margin-top: 88px }
+  .kap .bildfeld.bildfeld { order: -1; width: auto; height: auto; max-height: none; margin: 0 calc(var(--rand) * -1); aspect-ratio: 16 / 10 }
+  .kap h2.kap h2, .kap > h2 { margin: 22px 0 0; padding: 0 }
+  .kap .kaptext { margin-top: 14px }
+  .kap .kaptext > p:first-child { max-width: 40em }
+  .abschnitt { display: block }
+  .abschnitt .vor { margin-top: 18px }
+  .zeichnung { margin: 36px -8px 0 }
+  #schnitt { --s: .17 } #schnitt text { display: none }
+  .schritte, .tag { margin-top: 36px }
+  .reihe { --m: calc((100vw - 2 * var(--rand)) / 41.5); display: block; margin-top: 0 }
+  .reihe::before { display: none }
+  .haus { width: auto; padding-top: 56px }
+  .haus img { width: calc(var(--b) * var(--m)) }
+  .haus .standzeile { min-height: 0 }
+  .haus h3 { margin-top: 18px }
+  .schritte li { display: block; padding: 22px 0 26px } .schritte p { margin: 10px 0 12px }
+  .saeule { margin-top: 36px }
+  .raten, .raten tbody { display: block }
+  .raten thead :is(th, tr) { display: inline; width: auto; padding: 0 }
+  .raten tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; padding: 16px 0 }
+  .raten tbody :is(td, th) { width: auto !important; padding: 0 }
+  .raten .proz { font-size: 34px }
+  .raten .eur { grid-area: 1 / 2; align-self: end }
+  .raten :is(th, .wann) { grid-column: 1 / -1 }
+  .klein { display: block; margin-top: 44px } .klein p { margin-top: 14px }
+  .beruf { display: block } .wer { margin: 12px 0 14px }
+  .bewerbung form { grid-template-columns: 1fr; gap: 40px; margin-top: 32px } .absenden { grid-column: 1 }
+  .kontaktblatt { margin-top: 32px }
+  .zettel { display: block }
+  .fussraster { gap: 28px 32px }
+  .teil { display: block; min-height: 0 }
+  .teil picture, .fach-kran .teil picture { margin: 0; justify-content: center }
+  .teil img, .fach-kran .teil img { height: min(62svh, 720px); margin: 0 }
+  .fach-kran .teil picture { margin: 60px calc(var(--rand) * -1) 0 0 } .fach-kran .teil img { width: 100%; height: auto }
+  .teiltext { padding: 24px 0 0 } .teiltext h1 { margin: 8px 0 18px; font-size: clamp(64px, 19vw, 130px) }
+  .ablauf ol { grid-template-columns: 1fr; margin-top: 28px }
+  main > .rechnung.rechnung { grid-template-columns: 1fr; gap: 40px }
+  .rechtstext { padding-top: 110px }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .kap .bildfeld.bildfeld { aspect-ratio: 3 / 4 }
+  .stahl img { object-position: 50% 72% } .beton img { object-position: 50% 66% } .treppe img { object-position: 50% 45% } .richtfest img { object-position: 50% 62% } .fassade img { object-position: 50% 50% }
+  .kap.kran .bildfeld.bildfeld { aspect-ratio: 9 / 14 } .kran img { object-position: 50% 40% }
+}
+@media (max-width: 600px) {
+  .fussraster { grid-template-columns: 1fr }
+  .felder { grid-template-columns: 1fr }
+  .wege { flex-direction: column } .wege label + label { border: 0; border-top: 2px solid var(--rost) } .wege span { justify-content: flex-start; padding-left: 16px }
+  .ablauf li { display: block } .ablauf li p { margin-top: 8px }
+  .mass { min-width: 4.4em }
+  .tafel :is(th, td) { padding-right: 10px; font-size: 17px } .tafel thead th { font-size: 15px }
+  .unten span { text-align: left }
+}
+/* Startbild und Schlussbild im Hochformat: Text unten auf Papier, damit der Haken frei haengt */
+@media (max-aspect-ratio: 1/1) {
+  .auftakt img { object-position: 50% 60% }
+  .auftakt::after { content: ''; position: absolute; inset: 66% 0 0; background: linear-gradient(transparent, var(--papier) 40%) }
+  .auftakttext { z-index: 1; top: auto; bottom: calc(26px + env(safe-area-inset-bottom)); width: auto; right: var(--rand) }
+  .auftakttext h1, .naechster h2 { font-size: clamp(42px, 11.6vw, 104px) }
+  .auftakttext p { margin-top: 14px }
+  .naechster img { object-position: 50% 100% } .naechster h2 { top: 13svh }
+}
+@media (min-width: 601px) and (max-aspect-ratio: 1/1) { .naechster img { object-position: 50% 0 } }
+@media (max-height: 500px) and (orientation: landscape) { .auftakt, .naechster { min-height: 100svh } .auftakttext { top: 21svh } .auftakttext h1 { font-size: 12.5svh } .auftakttext p { max-width: 20em; margin-top: .7em; font-size: 17px } .fach-kran .teil picture { width: 62vw; margin-left: auto } .kap .bildfeld.bildfeld { aspect-ratio: 2 / 1 } .teil img { height: 120svh } .blatt nav { padding-top: 0 } .blatt nav a { min-height: 48px; font-size: 26px } }
+
+/* Leise Bewegung, nur wenn gewuenscht */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  @supports (animation-timeline: view()) {
+    .saeule i { transform-origin: left; animation: fuellen linear both; animation-timeline: view(); animation-range: entry 100% cover 45% }
+    @keyframes fuellen { from { transform: scaleX(.04) } }
+  }
+}

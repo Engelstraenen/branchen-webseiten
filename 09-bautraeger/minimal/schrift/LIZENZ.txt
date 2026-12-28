@@ -1,0 +1,8 @@
+Archivo (Teilmenge: lateinische Zeichen, Breite 80, Strichstaerke 400 bis 700)
+Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+
+Diese Schrift steht unter der SIL Open Font License, Version 1.1.
+Der vollstaendige Lizenztext steht unter https://openfontlicense.org
+
+Sie darf frei benutzt, veraendert und mit Software oder Webseiten ausgeliefert werden.
+Sie darf nicht fuer sich allein verkauft werden. Veraenderte Fassungen bleiben unter derselben Lizenz.
