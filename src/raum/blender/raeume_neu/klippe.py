@@ -4,6 +4,7 @@ import numpy as np, math, os, importlib.util as iu
 from bausatz import *
 Q=quader;ORT=(239.,0.,-534.)
 _s=iu.spec_from_file_location('raum_quelle',os.path.join(os.path.dirname(os.path.abspath(__file__)),'quelle.py'));quelle=iu.module_from_spec(_s);_s.loader.exec_module(quelle)
+_b=iu.spec_from_file_location('raum_becken_helfer',os.path.join(os.path.dirname(os.path.abspath(__file__)),'becken.py'));bk=iu.module_from_spec(_b);_b.loader.exec_module(bk)
 def vier(V,m,gew=1.):
     "Vierecke [(a,b,c,d)] gegen den Uhrzeigersinn von außen, Textur in Metern"
     P,N,U,F=[],[],[],[]
@@ -119,21 +120,21 @@ def bau():
         g=einzug(ecken,2.5)[1:-1];s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(g,axis=0),axis=1))];u=1.2+r.uniform(0,1);ende=s[-1]-(4.5 if nr<6 else .5)
         while u<ende:
             x,z=[np.interp(u,s,g[:,k]) for k in(0,1)];t=r.random();wi=r.uniform(-14,14)
-            if t<.50:
+            if t<.62:
                 L+=schirm(x,y,z,r.uniform(2.0,2.6),eckig=r.random()<.35,w=r.uniform(0,1));L+=liege(x-.75,y,z+.35,wi)+liege(x+.75,y,z+.35,wi+r.uniform(-4,4));u+=r.uniform(4.0,5.0)
-            elif t<.66:L+=segel(x-1.9,x+1.9,z-2.6,z+.9,y);L+=liege(x-.8,y,z-.2,wi)+liege(x+.8,y,z-.2,wi);u+=r.uniform(5.,6.2)
-            elif t<.80:L+=liege(x-.6,y,z,wi)+liege(x+.7,y,z,wi);u+=r.uniform(2.8,3.6)
+            elif t<.76:L+=segel(x-1.9,x+1.9,z-2.6,z+.9,y);L+=liege(x-.8,y,z-.2,wi)+liege(x+.8,y,z-.2,wi);u+=r.uniform(5.,6.2)
+            elif t<.84:L+=liege(x-.6,y,z,wi)+liege(x+.7,y,z,wi);u+=r.uniform(2.8,3.6)
             else:L+=baumchen(r,x,y,z+.2,r.uniform(2.4,3.6),1);u+=r.uniform(2.6,3.4)
-    L+=[vier(W,'putz',1.),vier(D,'schwarz',.35),vier(K,'kante',.8),vier(B,'terrasse',.7)]
+    L+=[vier(W,'naturstein',1.),vier(D,'schwarz',.35),vier(K,'kante',.8),vier(B,'terrasse',.7)]
     # Dachbau ganz oben
     L+=[kiste(-6.5,3.5,43,46.3,-38,-29.5,'putz'),kiste(-7.1,4.1,46.3,46.7,-38.5,-28.4,'kante')]+segel(-6,-1,-29.4,-26.6,43,2.9)
     # Becken: massiver Körper, Wasser steht bis zur Vorderkante, Wangen links und rechts
     for x0,x1,z0,z1,y,fu in BECKEN:
         L.append(kiste(x0,x1,fu,y-.07,z0-.2,z1,'naturstein',1.))
-        for a,b in((x0-.9,x0),(x1,x1+.9)):L+=[kiste(a,b,fu,y+.75,z0-.2,z1-.5,'putz',.9),kiste(a-.06,b+.06,y+.75,y+.9,z0-.2,z1-.42,'kante',.7)]
+        for a,b in((x0-.9,x0),(x1,x1+.9)):L+=[kiste(a,b,fu,y+.75,z0-.2,z1-.5,'naturstein',.9),kiste(a-.06,b+.06,y+.75,y+.9,z0-.2,z1-.42,'kante',.7)]
     # Fels: nackte Wand rechts, Fuß, Hang links und unten
     AUG=[(0,29,84),(7,24,50),(-2,30,86),(4,26,60)]
-    kl=quelle.fels([(7.4,30,-34,45.5,-50,-11.5),(9.2,16.6,-34,42.5,-14,-8.8),(9.0,18.4,-34,31,-14,-6.0),(11.0,20.5,-34,20,-12,-3.2),(12.0,22.5,-34,10,-10,-.6),(18.4,24,-34,28,-14,-8.6),(19,26,-34,13,-14,-5.0),(20,34,-38,39.5,-52,-12.5),(27,41,-42,27,-54,-13),(33,48,-46,13,-56,-13),(-.3,12.6,-40,10.6,-14,5.4),(4,28,-46,3.2,-14,4),(3.7,14.6,-46,4.4,0,12),(7.6,20.4,-46,-1.4,4,19),(8.8,22,-50,-7.4,12,27),(-19,9,-52,-5,8,24),(-24,10,-60,-14,20,40),(6.5,31,-50,-9,8,24),(6.4,32,-56,-19,20,40),(40,57,-60,-3,-56,-12),(26,46,-60,-14,-14,16)],aufl=.88,seed=61,glatt=1,rund=1.3,naht=1.2,gross=(8.,1.9),klein=(2.8,.62),rau=.20,kluft=.55,streck=2.6,lage=.22,gew=.42,kameras=AUG)
+    kl=bk.klippe([(7.4,30,-34,45.5,-50,-11.5),(9.2,16.6,-34,42.5,-14,-8.8),(9.0,18.4,-34,31,-14,-6.0),(11.0,20.5,-34,20,-12,-3.2),(12.0,22.5,-34,10,-10,-.6),(18.4,24,-34,28,-14,-8.6),(19,26,-34,13,-14,-5.0),(20,34,-38,39.5,-52,-12.5),(27,41,-42,27,-54,-13),(33,48,-46,13,-56,-13),(-.3,12.6,-40,10.6,-14,5.4),(4,28,-46,3.2,-14,4),(3.7,14.6,-46,4.4,0,12),(7.6,20.4,-46,-1.4,4,19),(8.8,22,-50,-7.4,12,27),(-19,9,-52,-5,8,24),(-24,10,-60,-14,20,40),(6.5,31,-50,-9,8,24),(6.4,32,-56,-19,20,40),(40,57,-60,-3,-56,-12),(26,46,-60,-14,-14,16)],aufl=.62,ziel=21000,rau=1.25,bank=.46,zelle=2.9,rund=1.1,weich=1.7,seed=61,gew=.42,kluft=.9,grad=72)
     # Bewachsener Hang links und Kuppe hinter dem Haus: Höhenfeld
     gx,gz=np.linspace(-138,14,52),np.linspace(-82,46,46);X,Z_=np.meshgrid(gx,gz,indexing='ij');X=X+r.uniform(-.9,.9,X.shape);Z_=Z_+r.uniform(-.8,.8,X.shape)
     Y=14-np.where(Z_>0,.95*Z_,.38*Z_)+np.minimum(X+43,0)*.24+2.2*np.sin(X/9+1.3)*np.cos(Z_/11)+1.1*np.sin(X/3.7+Z_/5.1)+r.normal(0,.35,X.shape);ku=41.5-np.maximum(0,-8-X)*.40+.8*np.sin(X/4);w=np.clip((-41-Z_)/6,0,1)*np.clip((X+75)/30,0,1);Y=Y*(1-w)+np.maximum(Y,ku)*w
@@ -151,11 +152,15 @@ def bau():
         e=by.ray_cast(Vector((x,90,z)),Vector((0,-1,0)))[0];return e.y if e else -99
     def vorn_(x,y):
         e=by.ray_cast(Vector((x,y,20)),Vector((0,0,-1)))[0];return e.z if e else -99
-    for n,x0,x1,h,seg in(('links',9.5,10.4,45,((33,.1),(24,.1),(11.4,0))),('mitte',11.5,13.0,44.5,((31.,.55),(20.,.75),(10.,.9),(2.4,0))),('mitte',12.5,13.6,44.5,((36.5,.45),(25.5,.65),(15.,.8),(6.,.6),(1.8,0))),('rechts',19.3,20.3,46,((28,.35),(13,.5),(2,0))),('rechts',19.8,20.6,46,((35,.3),(20,.5),(7,.4),(1.5,0)))):
-        o_=h;Z=[]
-        for u_,dx in seg:
-            X=np.linspace(x0,x1,5);z_=max(vorn_(x,y) for x in X for y in np.arange(u_+1.5,o_-.4,.8));kante=max(min(oben(x,z_-d) for x in X[1:4]) if 1 else 0 for d in(1.2,2.0,3.0));Z.append([round(float(v),2) for v in(x0,x1,min(o_,kante+.15) if not Z else o_,u_,z_)]);o_=max(min(oben(x,z_+.6),u_+2.5) for x in X)+.1 if 0 else u_+.25;x0+=dx;x1+=dx*1.25
-        print('File Fall',n,Z,flush=True)
+    FALL=[]
+    for x0,x1,xe,h,be in((9.4,10.3,10.6,46,1.25),(12.2,13.7,15.2,46,2.7),(19.4,20.4,21.0,46.5,1.5)):
+        hs=[oben(x_,z_) for x_ in np.linspace(x0,x1,4) for z_ in np.arange(-16,-8,.5)];yo=min(h,float(np.percentile(hs,80)));Y=np.arange(yo+.1,1.4,-.9);Z=[]
+        for y in Y:
+            t=(yo-y)/(yo-1.5);m_=(x0+x1)/2+((xe-(x0+x1)/2))*t+.35*math.sin(t*9+x0);b=(x1-x0)*(1-t)+be*t;v=[vorn_(q,y+d) for q in np.linspace(m_-b*.45,m_+b*.45,5) for d in(-.45,0,.45)];Z.append([y,max(v)+.3,m_,b])
+        Z=np.array(Z);Z[:,1]=np.maximum.accumulate(Z[:,1]);g=Z[:,1].copy();s=g.copy()
+        for _ in range(3):s=np.convolve(np.r_[s[0],s,s[-1]],[.25,.5,.25],'valid')
+        Z[:,1]=np.maximum(s,g-.1);Z[0,1]-=1.2;FALL.append([[round(float(v),2) for v in(a,b+ORT[2],c+ORT[0],d)] for a,b,c,d in Z])
+    import json;open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/raeume/klippe-fall.json'),'w').write(json.dumps(FALL));print('File Fall',[(len(f),f[0],f[-1]) for f in FALL],flush=True)
     blicke=[(0,29,84,0,42,30,40),(4,26,64,0,42,34,42),(7,24,50,0,42,40,44),(-2,30,86,0,24,30,44),(4,26,60,0,24,34,46)];R=quelle.sichtbar(R,blicke,ring=2,luft=1.6);L+=R
     # Grün: im Fels nur, wo er flach genug ist; der Hang ist dicht bewachsen
     G=[];n=R[0];P,F=n['P'],n['F'];g=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);ar=np.linalg.norm(g,axis=1)*.5;ny=g[:,1]/np.maximum(ar*2,1e-9);m=P[F].mean(1);w=ar*np.clip((ny-.42)*2.2,0,1)

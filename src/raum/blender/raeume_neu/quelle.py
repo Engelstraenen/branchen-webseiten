@@ -100,7 +100,7 @@ def sichtbar(R,blicke,ring=2,luft=.35):
     Z=[];q=np.cumsum([0]+[len(n['F']) for n in R])
     for i,n in enumerate(R):
         f=n['F'][an[q[i]:q[i+1]]]
-        if len(f):b,j=np.unique(f,return_inverse=True);Z.append(dict(n,P=n['P'][b],N=n['N'][b],U=n['U'][b],uv1=n['uv1'][b],F=j.reshape(-1,3),LP=j.reshape(-1,3),M=n['M'][an[q[i]:q[i+1]]]))
+        if len(f):b,j=np.unique(f,return_inverse=True);Z.append(dict(n,P=n['P'][b],N=n['N'][b],U=n['U'][b],uv1=None if n['uv1'] is None else n['uv1'][b],F=j.reshape(-1,3),LP=j.reshape(-1,3),M=n['M'][an[q[i]:q[i+1]]]))
     print('sichtbar',len(F),'->',an.sum(),flush=True);return Z
 KAM=[(-.4,1.9,2.4),(-.36,2.,-.3),(-.2,2.25,-3.5),(-1.,2.2,2.6),(.4,2.4,-3.)]
 def krone(z):return .46+.08*max(0.,-5.-z)
@@ -146,7 +146,12 @@ def bau():
     # Bogen aus Keilsteinen
     R0,R1,YB,n=.5,.80,2.12,9
     for i in range(n):
-        a,b=math.pi*i/n+.006,math.pi*(i+1)/n-.006;aus_=.05*(i%2);p=lambda w,q,z:(q*math.cos(w),YB+q*math.sin(w),z);L.append(sechs([[[p(w,R0,-16.62),p(w,R0,-16.02)],[p(w,R1+aus_,-16.62),p(w,R1+aus_,-16.02)]] for w in(a,b)],'naturstein',.014,2.6))
+        a,b=math.pi*i/n+.006,math.pi*(i+1)/n-.006;aus_=.05*(i%2);p=lambda w,q,z:(q*math.cos(w),YB+q*math.sin(w),z);e=[[[np.array(p(w,q,z)) for z in(-16.62,-16.02)] for q in(R0,R1+aus_)] for w in(a,b)];V=[(e[1][0][1],e[0][0][1],e[0][1][1],e[1][1][1]),(e[0][0][0],e[0][0][1],e[1][0][1],e[1][0][0]),(e[0][1][1],e[0][1][0],e[1][1][0],e[1][1][1]),(e[0][0][0],e[0][1][0],e[0][1][1],e[0][0][1]),(e[1][0][1],e[1][1][1],e[1][1][0],e[1][0][0])];mi=np.mean([x for v in V for x in v],0);P_,N_,U_,F_=[],[],[],[]
+        for v in V: # ohne Fase, damit die vereinfachte Handy-Fassung sie nicht zerlegt
+            v=np.array(v);g=np.cross(v[1]-v[0],v[2]-v[0]);g/=np.linalg.norm(g)
+            if g@(v.mean(0)-mi)<0:v=v[::-1];g=-g
+            k=len(P_);h=np.abs(g).argmax();P_+=list(v);N_+=[g]*4;U_+=[np.delete(x,h) for x in v];F_+=[[k,k+1,k+2],[k,k+2,k+3]]
+        L.append(netz(P_,N_,U_,F_,'naturstein',2.2))
     for s in(-1,1):
         for y0,y1,b in((.9,1.52,.86),(1.53,YB-.006,.80)):L.append(Q(s*.5,s*b,y0,y1,-16.62,-16.02,'naturstein',.014,1.3))
     L+=[Q(-.8,.8,.8,3.2,-19.6,-19.4,'erde',.01,.3),Q(-.8,-.505,.8,3.2,-19.4,-16.96,'erde',.01,.3),Q(.505,.8,.8,3.2,-19.4,-16.96,'erde',.01,.3),Q(-.8,.8,2.95,3.2,-19.4,-16.96,'erde',.01,.3)]
