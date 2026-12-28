@@ -352,3 +352,11 @@ p{margin:0 0 1em}
 /* Logo hell, solange die Kopfzeile auf dem dunklen Startbild liegt */
 .marke{transition:color .4s}
 body:has(.strecke):not(:has(.menue:not([hidden]))) .kopf:not(.ist-unten) .marke{color:var(--kreide)}
+
+/* Yin am Handy: Bild oben, damit das Gesicht frei ueber dem Titel liegt */
+@media (max-width:767px) and (orientation:portrait){
+  .stil--yin{background:#1d1c1c}
+  .stil--yin .stil__bild{bottom:30%}
+  .stil--yin .stil__bild::after{bottom:-1px;background:linear-gradient(0deg,#1d1c1c,rgba(29,28,28,.55) 22%,rgba(29,28,28,0) 50%)}
+  .stil--yin .stil__bild img,.stil--yin .stil__bild video{object-position:50% 100%}
+}
