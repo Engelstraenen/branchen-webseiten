@@ -1,4 +1,4 @@
-/* Felsküste, Meer und Himmelskuppel. Die Küste entsteht beim Laden aus Rauschen (keine Datei):
+/* Felsküste, Meer und Himmelskuppel. Die Küste entsteht aus Rauschen (rechneKueste, einmal vorab nach kueste.bin):
    ein Vorhang x(Höhe, z) über dem Meer, z von +75 m (hinter der Suite) bis -6 km (Kap und ferne Landzunge). */
 import * as THREE from 'three';
 import { GLSL, TIEFE, STUNDEN, sonnenstand } from './himmel.js';
@@ -21,7 +21,7 @@ const TERRASSEN = [[96, 0, -12.95, 7, 22], [31, 0, -12.95, 7, 22], [139, 0, -30,
 export const versatz = h => (96 - h) * HANG;   // so weit steht eine Terrasse vor der Grundlinie
 const spaltung = z => Math.max(.45, Math.abs(z) * .0165);
 
-export async function baueKueste(klein) {
+export async function rechneKueste(klein) {
   const NS = klein ? 290 : 430, NZ = klein ? 230 : 390, YM = 236, ZV = klein ? 44 : 64;
   const zs = new Float32Array(NS); for (let i = 0; i < NS; i++) zs[i] = i < ZV ? 75 - i / ZV * 87 : -12 * Math.pow(500, (i - ZV) / (NS - 1 - ZV));
   const spalte = z => z > -12 ? (75 - z) / 87 * ZV : ZV + Math.log(Math.max(1, z / -12)) / Math.log(500) * (NS - 1 - ZV);
@@ -78,6 +78,14 @@ export async function baueKueste(klein) {
     }
     if (i % 12 === 11) await pause();
   }
+  return { NS, NZ, ZV, X, Y, zs, N, S, Q };
+}
+/* Gitter → Netz. Die Zahlen kommen fertig gerechnet aus kueste.bin (kueste_backen.mjs), das spart Sekunden beim Laden. */
+export function kuesteAus({ NS, NZ, ZV, X, Y, zs, N, S, Q }) {
+  const spalte = z => z > -12 ? (75 - z) / 87 * ZV : ZV + Math.log(Math.max(1, z / -12)) / Math.log(500) * (NS - 1 - ZV);
+  const zeile = y => { if (y < Y[0] || y > Y[NZ - 1]) return -1; let a = 0, b = NZ - 1; while (b - a > 1) { const m = a + b >> 1; if (Y[m] <= y) a = m; else b = m; } return a + (y - Y[a]) / (Y[b] - Y[a]); };
+  const bei = (y, z) => { const c = spalte(z), r = zeile(y); if (c < 0 || c >= NS - 1 || r < 0 || r >= NZ - 1) return -1e9; const i = c | 0, j = r | 0, u = c - i, v = r - j, k = i * NZ + j; return (X[k] * (1 - v) + X[k + 1] * v) * (1 - u) + (X[k + NZ] * (1 - v) + X[k + NZ + 1] * v) * u; };
+  const P = new Float32Array(NS * NZ * 3); for (let i = 0, k = 0; i < NS; i++) for (let j = 0; j < NZ; j++, k++) { P[k * 3] = X[k]; P[k * 3 + 1] = Y[j]; P[k * 3 + 2] = zs[i]; }
   const I = new Uint32Array((NS - 1) * (NZ - 1) * 6); let q = 0; for (let i = 0; i < NS - 1; i++) for (let j = 0; j < NZ - 1; j++) { const a = i * NZ + j; I[q++] = a; I[q++] = a + 1; I[q++] = a + NZ; I[q++] = a + 1; I[q++] = a + NZ + 1; I[q++] = a + NZ; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('nor', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('s4', new THREE.BufferAttribute(S, 4, true)); g.setAttribute('q4', new THREE.BufferAttribute(Q, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1));
   // Wasserlinie als kleine Textur für das Meer
@@ -100,7 +108,7 @@ void main(){KLIPP(vW.y) vec3 V=normalize(cameraPosition-vW);float d=distance(cam
  vec3 t=normalize(cross(vec3(0.,1.,0.),N)+1e-4),bt=cross(N,t);vec2 nn=n1.xy*.55+n2.xy*.60;vec3 M=normalize(N+t*nn.x+bt*nn.y);
  float hohl=clamp(.10+hell*.95,0.,1.);
  float g=vQ.b;g=smoothstep(.46,.72,g*.8+(c2.r-.6)*.8+(gross-.5)*.9);
- vec4 gw=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*.21),gv=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*1.3);vec3 gr=mix(vec3(.040,.040,.022),vec3(.135,.115,.074),smoothstep(.3,.7,gw.b*.55+gv.b*.45))*(.55+.9*gv.b);c=mix(c*.88,gr,g*.92);M=normalize(mix(M,normalize(N+vec3(gw.x+gv.x-1.,.35,gw.y+gv.y-1.)*.8),g*.85));
+ vec4 gw=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*.21),gv=texture(uWelle,vec2(vO.z,vO.y*.8-vO.x*.6)*1.3);vec3 gr=mix(vec3(.026,.034,.014),vec3(.100,.098,.050),smoothstep(.3,.7,gw.b*.55+gv.b*.45))*(.55+.9*gv.b);c=mix(c*.88,gr,g*.92);M=normalize(mix(M,normalize(N+vec3(gw.x+gv.x-1.,.35,gw.y+gv.y-1.)*.8),g*.85));
  float sv=dot(vS,uGewicht)+vQ.g*uGewicht2.x,nl=max(dot(M,uSonne),0.);sv=smoothstep(.25,.75,sv);
  float ao=vQ.r*sqrt(vQ.r);vec3 E=uHimF*ao*hohl*(.60+.40*M.y)+uSonneF*(sv*nl+.05*vQ.r*vQ.r*smoothstep(-.05,.2,uSonne.y));
  float nass=smoothstep(3.2,.4,vO.y+c1.r*1.5);c*=1.-.6*nass;
@@ -152,13 +160,14 @@ void main(){vec3 d=normalize(vD);vec3 c=himmel(d,0.)*uKup;float s=dot(d,uSonne);
 }
 
 /* Macchia: Büsche als Karten zur Kamera, nur in der Nähe; Licht aus der Karte und der Sonnensicht des Hangs */
-export function macchia(gemein, k, tex, klein) {
+export function macchiaListe(k, klein) {
   const { X, Y, NZ, NS, zs, geometrie: g } = k, Q = g.attributes.q4.array, S = g.attributes.s4.array, N = g.attributes.nor.array, ort = [], art = [], li = [], li2 = []; let s = 5; const zuf = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 1; i < NS - 1; i++) { const z = zs[i], d = Math.abs(z), sp = Math.abs(zs[i + 1] - zs[i - 1]) / 2; if (d > (klein ? 420 : 900)) continue;
     for (let j = 6; j < NZ - 2; j++) { const q = i * NZ + j, gr = Q[q * 4 + 2] / 255, dy = (Y[j + 1] - Y[j - 1]) / 2; const gruppe = st(.12, .50, rausch(z / 8 + 3, Y[j] / 6, 2.2) + rausch(z / 25, Y[j] / 19, 8.8) * .7); let w = (gr * .035 + (N[q * 4 + 1] > 12 ? .15 : .05) * gruppe) * (d < 70 ? 8 : 6) * sp * dy / Math.max(.16, N[q * 4] / 127) * (d < 45 ? 1 : 45 / d) * (d > 60 ? .22 : 1); if (z < -13 && z > -36 && Y[j] > 82 && Y[j] < 95.4) w *= 1.6; if (Y[j] < 7) w *= .15; if (z < -10 && z > -14 && Y[j] > 117 && Y[j] < 150 && N[q * 4] < 60) w = Math.max(w, 5); w *= klein ? .8 : 1;
       while (w > 0 && zuf() < w) { w -= 1; const f = zuf() - .5, e = zuf() - .5, x = X[q], fern = Math.max(1, d / 130), kf = z > 14 && zuf() < .35, gro = (kf ? 5 + 5 * zuf() : .8 + 2.0 * zuf() * zuf() + .5 * zuf()) * Math.min(3.2, fern); const yy = Y[j] + e * dy, zz = z + f * sp, xx = k.bei(yy, zz); if (xx < -1e8 || Math.abs(xx - x) > (z < -9 && z > -14 && yy > 117 ? 40 : 6) || TERRASSEN.some(([h, tf, a, b, hh]) => zz > (tf ? a + .1 - Math.max(0, gro - 2) * .4 : a - .6 - gro * .5) && zz < b + gro * .3 && yy > h - 1.7 - gro * 1.45 && yy < h + (hh > 30 ? hh : 6))) continue; ort.push(xx - .12 * gro, yy - .10 * gro, zz, gro); art.push(kf ? 6 + (zuf() * 2 | 0) : zuf() * 6 | 0, zuf(), Q[q * 4] / 255, zuf() < .5 ? -1 : 1); li.push(S[q * 4], S[q * 4 + 1], S[q * 4 + 2], S[q * 4 + 3]); li2.push(Q[q * 4 + 1]); } } }
-  return strauchnetz(gemein, tex, ort, art, li, li2);
+  return { ort, art, li, li2 };
 }
+export const macchia = (gemein, tex, { ort, art, li, li2 }) => strauchnetz(gemein, tex, ort, art, li, li2);
 /* Büsche eines Kapitels: liste [[x, y, z, Größe], …], dieselben gescannten Sträucher wie am Hang */
 export function buesche(gemein, tex, liste) {
   const ort = [], art = [], li = [], li2 = []; liste.forEach(([x, y, z, g], i) => { const q = k => { const v = Math.sin(i * 91.7 + k * 37.3) * 43758.5; return v - Math.floor(v); }; ort.push(x, y, z, g); art.push(q(1) * 6 | 0, q(2), .85, q(3) < .5 ? -1 : 1); li.push(255, 255, 255, 255); li2.push(255); });

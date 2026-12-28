@@ -8,7 +8,7 @@
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;varying vec2 v;
 uniform sampler2D A,B,W;uniform float t,zeit,seite,sa,sb,ha,hb,fa,fb,warm,naeheA,naeheB;uniform vec2 aus,ein,zeiger;
-uniform vec4 qa1,qa2,qb1,qb2;uniform float ra,rb;                     // 1 = gerechneter Raum statt Foto
+uniform vec4 qa1,qa2,qb1,qb2;uniform float ra,rb;uniform vec2 px;                     // 1 = gerechneter Raum statt Foto
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
 float rausch(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -23,7 +23,9 @@ vec3 stunde(vec3 c){float ab=max(warm,0.),fr=max(-warm,0.);
  c=mix(c,c*vec3(1.08,.80,.62)+vec3(.05,.015,.02),ab*.85)*(1.-ab*.2);
  return mix(c,c*vec3(.86,.94,1.06)+vec3(.05,.055,.07),fr*.8);}
 vec3 szene(sampler2D T,vec2 u,float h,vec4 q,vec4 r,vec2 g,vec2 schub,float raum){
- if(raum>.5)return texture2D(T,vec2(u.x,1.-u.y)).rgb;            // Wasser und Licht stecken schon darin
+ if(raum>.5){vec2 k=vec2(u.x,1.-u.y);vec3 c=texture2D(T,k).rgb,o=texture2D(T,k+vec2(0.,px.y)).rgb,n=texture2D(T,k-vec2(0.,px.y)).rgb,l=texture2D(T,k-vec2(px.x,0.)).rgb,r=texture2D(T,k+vec2(px.x,0.)).rgb;
+  float a=min(c.g,min(min(o.g,n.g),min(l.g,r.g))),b=max(c.g,max(max(o.g,n.g),max(l.g,r.g))),w=-sqrt(clamp(min(a,1.-b)/max(b,.001),0.,1.))*.165; // nachschärfen, ohne Säume an harten Kanten
+  return clamp((c+(o+n+l+r)*w)/(1.+4.*w),0.,1.);}
  vec3 c=texture2D(T,u).rgb;
  float blau=smoothstep(.05,.17,max(c.g,c.b)-c.r)*smoothstep(h,h+.03,u.y);
  float w=max(blau,viereck(u,q,r));
@@ -118,7 +120,7 @@ void main(){
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, z.b.tex);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, z.a.tex);
       for (const [n, w] of Object.entries({ t: z.t, zeit: z.zeit, seite: this.seite, sa: z.a.s, sb: z.b.s, ha: z.a.k.h, hb: z.b.k.h, fa: z.a.k.fx, fb: z.b.k.fx, warm: z.warm, naeheA: z.na, naeheB: z.nb, ra: z.a.raum ? 1 : 0, rb: z.b.raum ? 1 : 0 })) gl.uniform1f(u[n], w);
-      gl.uniform2fv(u.aus, z.a.k.aus); gl.uniform2fv(u.ein, z.b.k.ein); gl.uniform2fv(u.zeiger, z.zeiger);
+      gl.uniform2fv(u.aus, z.a.k.aus); gl.uniform2fv(u.ein, z.b.k.ein); gl.uniform2fv(u.zeiger, z.zeiger); gl.uniform2f(u.px, 1 / this.cv.width, 1 / this.cv.height);
       gl.uniform4fv(u.qa1, z.a.k.quad.slice(0, 4)); gl.uniform4fv(u.qa2, z.a.k.quad.slice(4));
       gl.uniform4fv(u.qb1, z.b.k.quad.slice(0, 4)); gl.uniform4fv(u.qb2, z.b.k.quad.slice(4));
       gl.drawArrays(gl.TRIANGLES, 0, 3);

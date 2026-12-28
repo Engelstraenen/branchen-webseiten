@@ -44,24 +44,35 @@ void main(){
   fuge=1.-smoothstep(.0012,.0012+w,d);fuge*=clamp(.004/w,.12,1.);float z=hash(id.x*3.1+id.y*17.7);u=(hash(id.x+id.y*7.3)>.5?u:-u)+vec2(z*7.,z*3.3);hell*=.965+.07*hash(z*91.);
  }else u+=vec2(ton*5.3,ton*2.1);
  vec3 c=textureGrad(uTex,vec3(u*S.y,S.x),ux*S.y,uy*S.y).rgb;vec3 q=textureGrad(uNor,vec3(u*S.y,S.x),ux*S.y,uy*S.y).rgb;
- if(S.x==1.||S.x==5.){vec3 c2=textureGrad(uTex,vec3(u.yx*S.y*.23+.37,S.x),ux.yx*S.y*.23,uy.yx*S.y*.23).rgb;c*=mix(vec3(1.),c2/vec3(.79,.75,.70),.55);}
- if(S.x==2.||S.x==5.){float g1=textureLod(uWelle,u*.043+.13,0.).b,g2=textureLod(uWelle,u.yx*.017+.6,0.).b;c=mix(vec3(dot(c,vec3(.3,.59,.11)))*vec3(1.015,1.,.965),c,.52);c*=mix(vec3(1.),vec3(1.05,.95,.82),smoothstep(.54,.74,g1)*.45)*mix(vec3(1.),vec3(.74,.75,.77),smoothstep(.50,.30,g2)*.8);}
+ float senk=1.-abs(N.y),relief=1.;vec2 ng2=vec2(0.);
+ if(S.x==1.){vec3 c2=textureGrad(uTex,vec3(u.yx*S.y*.23+.37,S.x),ux.yx*S.y*.23,uy.yx*S.y*.23).rgb;c*=mix(vec3(1.),c2/vec3(.79,.75,.70),.55);}
+ if(S.x==2.||S.x==5.){ // Stein: dieselbe Aufnahme noch zweimal größer darübergelegt, sonst wird sie aus der Ferne zu gleichmäßigem Grau
+  const vec3 LU=vec3(.3,.59,.11);const mat2 D1=mat2(.80,.60,-.60,.80),D2=mat2(.28,.96,-.96,.28);float mw=S.x==2.?.683:.768;
+  vec2 u1=D1*u*S.y*.21+.37,u2=D2*u*S.y*.057+.71;vec2 x1=D1*ux*S.y*.21,y1=D1*uy*S.y*.21,x2=D2*ux*S.y*.057,y2=D2*uy*S.y*.057;
+  vec3 a1=textureGrad(uTex,vec3(u1,2.),x1,y1).rgb/.683,a2=textureGrad(uTex,vec3(u2,2.),x2,y2).rgb/.683;float f1=smoothstep(2.,16.,weit),f2=smoothstep(12.,60.,weit),mauer=S.x==5.?.28:1.;a1=mix(vec3(dot(a1,LU)),a1,.30);a2=mix(vec3(dot(a2,LU)),a2,.30);c=mix(vec3(dot(c,LU))*vec3(1.012,1.,.975),c,S.x==5.?.26:.36);
+  c*=mix(vec3(1.),pow(a1,vec3(1.25)),(.45+.45*f1)*mauer)*mix(vec3(1.),pow(a2,vec3(1.35)),(.35+.60*f2)*mauer);
+  vec2 n1=textureGrad(uNor,vec3(u1,2.),x1,y1).xy*2.-1.,n2=textureGrad(uNor,vec3(u2,2.),x2,y2).xy*2.-1.;ng2=((n1*D1)*(.55+.75*f1)+(n2*D2)*(.35+1.15*f2))*mauer;
+  relief=clamp(dot(a1,LU)*.55+dot(a2,LU)*.45,.2,1.25);
+  float g1=textureLod(uWelle,u*.043+.13,0.).b,g2=textureLod(uWelle,u.yx*.017+.6,0.).b;c*=mix(vec3(1.),vec3(1.07,.95,.80),smoothstep(.50,.72,g1)*(S.x==5.?.22:.42))*mix(vec3(1.),vec3(.66,.68,.72),smoothstep(.50,.30,g2)*.85);}
+ if((S.x==2.||S.x==5.)&&senk>.4){ // Regenspuren: laufen an Wänden senkrecht herunter
+  float q1=dot(vW.xz,vec2(.83,.56)),l1=textureLod(uWelle,vec2(q1*.21,vW.y*.011),0.).b,l2=textureLod(uWelle,vec2(q1*.73+.4,vW.y*.023+.2),0.).b;float sp=smoothstep(.54,.36,l1*.6+l2*.4)*smoothstep(.4,.8,senk);c*=mix(vec3(1.),vec3(.60,.57,.53),sp*(S.x==5.?.30:.55));}
  if(S.x==0.){vec3 c3=textureGrad(uTex,vec3(u.yx*S.y*.31+.61,0.),ux.yx*S.y*.31,uy.yx*S.y*.31).rgb;vec3 c4=textureGrad(uTex,vec3(mat2(.8,.6,-.6,.8)*u*S.y*.115+.2,0.),mat2(.8,.6,-.6,.8)*ux*S.y*.115,mat2(.8,.6,-.6,.8)*uy*S.y*.115).rgb;const vec3 LU=vec3(.3,.59,.11);float l0=dot(STEINM,LU),l1=dot(c,LU),l2=max(mix(l0,l1,mix(1.25,1.7,smoothstep(1.5,6.,weit))),.1);c=mix(vec3(l1),c,.82)*l2/max(l1,.05)*pow(c3/STEINM,vec3(1.0))*pow(c4/STEINM,vec3(.65));} // Adern kräftiger, dazu große Wolken im Stein
  c=c*c*(.7+.3*c); // Anzeige -> linear, genähert
  c*=uT[m]*hell*(1.-fuge*.45);float feucht=0.;
  if(uNass.y>0.&&(S.x==2.||S.x==5.)&&N.z>.05){float v=uNass.z-vW.y,z=textureLod(uWelle,vW.xy*vec2(.55,.16),1.).b-.5,z2=textureLod(uWelle,vW.xy*vec2(2.1,.5)+.3,0.).b-.5;feucht=smoothstep(uNass.y*(1.+.30*max(v,0.)),uNass.y*.45,abs(vW.x-uNass.x)+z*.9+z2*.25)*smoothstep(-.02,.30,v)*step(vW.z,uNass.w);c*=mix(vec3(1.),vec3(.23,.24,.22),feucht);} // nasser Fels hinter dem Fall
  // Normale aus Bild, Achsen aus den Ableitungen
  vec3 dx=dFdx(vW),dy=dFdy(vW);vec3 t=dx*uy.y-dy*ux.y,b=-dx*uy.x+dy*ux.x;float inv=inversesqrt(max(max(dot(t,t),dot(b,b)),1e-20));float vz=dot(cross(dx,dy),N)<0.?-1.:1.;
- vec2 nb=(q.xy*2.-1.)*X.x;if(S.x==3.&&m!=${NR('bast')}){vec2 kn=textureLod(uWelle,u*vec2(.62,.34)+ton*3.,2.2).xy-.5,k2=textureLod(uWelle,u.yx*vec2(1.7,.8)+ton*7.,2.).xy-.5;nb+=(kn*.80+k2*.30)*X.x;c*=1.+(kn.y+k2.x)*.16;}vec3 Ng=N;N=normalize(N+(t*inv*nb.x+b*inv*nb.y)*sign(ux.x*uy.y-ux.y*uy.x+1e-20));if(!gl_FrontFacing&&dot(Ng,V)<0.){}
+ vec2 nb=(q.xy*2.-1.)*X.x*(S.x==2.||S.x==5.?1.35:1.)+ng2;if(S.x==3.&&m!=${NR('bast')}){vec2 kn=textureLod(uWelle,u*vec2(.62,.34)+ton*3.,2.2).xy-.5,k2=textureLod(uWelle,u.yx*vec2(1.7,.8)+ton*7.,2.).xy-.5;nb+=(kn*.80+k2*.30)*X.x;c*=1.+(kn.y+k2.x)*.16;}vec3 Ng=N;N=normalize(N+(t*inv*nb.x+b*inv*nb.y)*sign(ux.x*uy.y-ux.y*uy.x+1e-20));if(!gl_FrontFacing&&dot(Ng,V)<0.){}
  if(m==${NR('figur')}){c*=mix(.16,1.55,smoothstep(.10,.85,ton))/hell;}float rau=clamp(S.z*mix(.7,1.3,q.b),.04,1.)+fuge*.4;rau=mix(rau,.30,feucht);
  // Licht: Himmel, Rückstrahlung der Sonne, Lampen aus dem Lichtbild
  float H=quad(texture(uLH,vL).r)*uMax[0];vec4 B4=vec4(texture(uLS,vec3(vL,0.)).r,texture(uLS,vec3(vL,1.)).r,texture(uLS,vec3(vL,2.)).r,texture(uLS,vec3(vL,3.)).r);vec2 B2=vec2(texture(uLS,vec3(vL,4.)).r,texture(uLS,vec3(vL,5.)).r);B4*=B4;B2*=B2;
- float R=dot(B4*vec4(uMax[1],uMax[2],uMax[3],uMax[4]),uGewicht)+B2.x*uMax[5]*uGewicht2.x;float Lp=B2.y*uMax[6];H=pow(H,.74)*uFuell;R=pow(R,.86)*uFuell;
+ float R=dot(B4*vec4(uMax[1],uMax[2],uMax[3],uMax[4]),uGewicht)+B2.x*uMax[5]*uGewicht2.x;float Lp=B2.y*uMax[6];H=pow(H,mix(.98,.80,float(S.x==3.||S.x==4.)))*uFuell*1.04;R=pow(R,.92)*uFuell;
  float form=clamp(.72+.28*dot(N,Ng)+.9*(N.y-Ng.y)*.5,.5,1.25);
  vec3 E=(uHimF*H*mix(vec3(1.05,.99,.93),vec3(1.),clamp(H*1.5,0.,1.))+uSonneF*R*vec3(1.02,.99,.93)+uLampe*Lp)*form;
  float ng=dot(Ng,uSonne),nl=mix(ng,dot(N,uSonne),Ng.y>.9?.12+.88*smoothstep(.04,.42,ng):1.);float sch=(ng>0.&&nl>0.)?sonnenschatten(vW,Ng):0.;
  float stoffig=S.x==3.?1.:0.;vec3 D=uSonneF*sch*mix(nl,pow(max(nl,0.),.8)*.92,stoffig);
  if(m==${NR('leuchte')})E+=uLampe*3.2;
+ if(relief!=1.){float ho=smoothstep(.30,.95,relief);float st=S.x==5.?.45:1.;E*=mix(1.-.58*st,1.08,ho);D*=mix(1.-.42*st,1.05,ho);} // Ritzen bleiben dunkel
  vec3 L=c*(E+D);
  // Glanz
  vec3 hv=normalize(uSonne+V);float nv=max(dot(N,V),1e-3),nh=max(dot(N,hv),0.),a2=pow(rau,4.)+1e-5,F0=.04*min(S.w,1.),ds=a2/(3.1416*pow(nh*nh*(a2-1.)+1.,2.));

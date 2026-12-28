@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { sonnenstand, tageslicht, stundengewicht } from './himmel.js';
 import { stoffmaterial, schattenmaterial, laub, glasmaterial, toene } from './formen.js';
 import { Wellen, wasserflaeche, wasserfall, gischt, WY } from './becken.js';
-import { baueKueste, kuestenmaterial, macchia, buesche, meer, kuppel, versatz } from './kueste.js';
+import { kuesteAus, kuestenmaterial, macchia, buesche, meer, kuppel, versatz } from './kueste.js';
 import { lauf, bahnen, stand, mische, weich, WECHSEL } from './fahrt.js';
-import { netz, lichtbild, lagenbild, bild } from './laden.js';
+import { netz, lichtbild, lagenbild, bild, kueste } from './laden.js';
 import LICHT from './licht.json';
 import klippe from './raeume/klippe.js';
 import quelle from './raeume/quelle.js';
@@ -32,7 +32,7 @@ class Raum3D {
   constructor(gl, canvas, opt) {
     // Grafik ohne Grafikkarte (Software) würde die Seite sekundenlang blockieren: dann bleibt das Bild
     const info = gl.getExtension('WEBGL_debug_renderer_info'), karte = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(karte)) throw new Error('keine Grafikkarte');
-    Object.assign(this, { gl, basis: opt.basis, version: opt.version || '', klein: opt.klein, ruhig: opt.ruhig, guete: 1, gut: 0, warten: 4, gehoben: false, raeume: {}, naechste: null, wechsel: null, suite: 't5', hoehe: 96, zeitB: 0, letzte: 0, mess: [] });
+    this.da = new Promise(j => { this.fertig = j; }); Object.assign(this, { takt: 1, zahl: [0, 0], letztes: [], laedt: 0, nach: opt.nach || (() => {}), gl, basis: opt.basis, version: opt.version || '', klein: opt.klein, ruhig: opt.ruhig, guete: 1, gut: 0, warten: 4, gehoben: false, raeume: {}, naechste: null, wechsel: null, suite: 't5', hoehe: 96, zeitB: 0, letzte: 0, mess: [] });
     const r = this.r = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: false }); r.autoClear = true; r.shadowMap.enabled = false; r.setClearColor(0, 1); r.info.autoReset = true; r.debug.checkShaderErrors = !!opt.pruefen;
     this.kam = new THREE.PerspectiveCamera(); this.kam.matrixAutoUpdate = false; this.kam.matrixWorldAutoUpdate = false; this.spk = new THREE.PerspectiveCamera(); this.spk.matrixAutoUpdate = false; this.spk.matrixWorldAutoUpdate = false;
     this.sok = new THREE.OrthographicCamera(); this.sok.matrixAutoUpdate = true;
@@ -45,18 +45,19 @@ class Raum3D {
   }
   async start() {
     const a = this.klein ? 512 : 1024, u = n => `${this.basis}${n}${this.version}`, an = Math.min(this.klein ? 4 : 8, this.r.capabilities.getMaxAnisotropy());
+    const kb = kueste(u(`kueste${this.klein ? '-m' : ''}.bin`)), bb = bild(u('busch.webp'), false, 4); kb.catch(() => {}); bb.catch(() => {});
     const [t, n, w, kau] = await Promise.all([lagenbild(u(`t${a}.webp`), 6, an), lagenbild(u(`n${a}.webp`), 6, an), bild(u('welle.webp'), true, 4), lagenbild(u('kaustik.webp'), 24, an)]); this.g.uKau.value = kau; Object.assign(this.g.uTex, { value: t }); this.g.uNor.value = n; this.g.uWelle.value = w;
-    const [k, bu] = await Promise.all([baueKueste(this.klein), bild(u('busch.webp'), false, 4)]);
+    const [kd, bu] = await Promise.all([kb, bb]), k = kuesteAus(kd.gitter);
     this.kuesteD = k; this.aussen = new THREE.Scene(); this.aussen.matrixWorldAutoUpdate = false;
     this.kInv = { value: new THREE.Matrix4() }; this.kueste = new THREE.Mesh(k.geometrie, kuestenmaterial(this.g, {})); this.kueste.frustumCulled = false; this.kueste.matrixAutoUpdate = false; this.kueste.renderOrder = 4; this.kueste.castet = true;
     this.see = meer(this.g, { uKInv: this.kInv, uUfer: { value: k.ufer }, uZV: f(k.ZV), uFlach: this.uFlach = { value: new THREE.Vector4() }, uSturz: this.uSturz = { value: new THREE.Vector4(0, 0, 0, 1) } }); this.see.renderOrder = 5; this.see.nurDirekt = true; this.kuppel = kuppel(this.g);
-    this.bu = bu; this.busch = macchia(this.g, k, bu, this.klein); this.busch.matrixAutoUpdate = false; this.busch.renderOrder = 4.5;
+    this.bu = bu; this.busch = macchia(this.g, bu, kd.macchia); this.busch.matrixAutoUpdate = false; this.busch.renderOrder = 4.5;
     this.schKueste = new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: 'void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' });
-    this.bereit = true;
+    this.bereit = true; this.fertig();
   }
-  hole(name) { const R = this.raeume; return R[name] ||= (async () => {
+  hole(name) { const R = this.raeume; return R[name] ||= (async () => { this.laedt++; try {
     const d = RAEUME[name], u = n => `${this.basis}${n}${this.version}`, li = LICHT[name]; const [n, l] = await Promise.all([netz(u(`${name}${this.klein && LICHT[name] ? '-m' : ''}.bin`)), li ? lichtbild(u(`${name}-licht${this.klein ? '-m' : ''}.webp`)) : leer]);
-    if (d.luft) { n.k.luft = true; } const sz = new THREE.Scene(), eig = { uSk: v3(...n.k.sk), uOf: v3(...n.k.lo), uUV: f(n.k.uv), uLH: { value: l.himmel }, uLS: { value: l.klein }, uMax: { value: li || [.8, .3, .3, .3, .3, .3, .3] }, uFliess: v2(...d.fliess), uFuell: f(d.fuell), uPol: f(d.pol ?? .02), uNass: { value: new THREE.Vector4(...(d.nass || [0, 0, 0, 0])) } }; if (d.ton) eig.uT = toene(d.ton);
+    await this.da; if (d.luft) { n.k.luft = true; } const sz = new THREE.Scene(), eig = { uSk: v3(...n.k.sk), uOf: v3(...n.k.lo), uUV: f(n.k.uv), uLH: { value: l.himmel }, uLS: { value: l.klein }, uMax: { value: li || [.8, .3, .3, .3, .3, .3, .3] }, uFliess: v2(...d.fliess), uFuell: f(d.fuell), uPol: f(d.pol ?? .02), uNass: { value: new THREE.Vector4(...(d.nass || [0, 0, 0, 0])) } }; if (d.ton) eig.uT = toene(d.ton);
     const fern = m => { if (d.frei && m?.vertexShader) m.vertexShader = m.vertexShader.replace('gl_Position=nah(', 'gl_Position=fern('); };
     const add = (o, dir) => { fern(o.material); o.frustumCulled = false; o.nurDirekt = !!dir; sz.add(o); return o; };
     const fest = add(new THREE.Mesh(n.geometrie, stoffmaterial(this.g, eig))); fest.schatten = schattenmaterial(eig);
@@ -70,14 +71,19 @@ class Raum3D {
     for (const x of d.fall || []) add(wasserfall(this.g, {}, ...x)).renderOrder = 6; for (const q of d.gischt ? (Array.isArray(d.gischt[0]) ? d.gischt : [d.gischt]) : []) add(gischt(this.g, ...q), true).renderOrder = 6.5;
     if (n.blatt) { const b = add(laub(this.g, n.blatt, d.laub, d.laubH)); const m = b.material; b.schatten = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, colorWrite: false, uniforms: m.uniforms, vertexShader: m.vertexShader.replace('gl_Position=nah(', 'gl_Position=('), fragmentShader: 'precision mediump float;out vec4 a;void main(){a=vec4(1.);}' }); }
     if (n.k.glasP) { const g = add(new THREE.Mesh(n.glas, glasmaterial(this.g, { uGlas: v3(...(d.glas || [.62, .34, .20])) })), true); g.renderOrder = 7; }
-    return R[name] = { name, d, sz, we, k: n.k, geo: n };
-  })(); }
+    const raum = { name, d, sz, we, k: n.k, geo: n }; await this.uebersetze(raum); return R[name] = raum;
+  } finally { this.laedt--; this.mess = []; } })(); }
+  /* Programme im Hintergrund übersetzen lassen, erst dann zeichnen: die Seite bleibt dabei bedienbar */
+  async uebersetze(raum) {
+    const r = this.r, sz = raum.sz, sch = new THREE.Scene(), g = this.kueste.geometry; for (const o of sz.children) if (o.schatten) sch.add(new THREE.Mesh(o.geometry, o.schatten)); sch.add(new THREE.Mesh(g, this.schKueste));
+    r.resetState(); r.setRenderTarget(this.bild); sz.add(this.kueste, this.busch, this.see, this.kuppel); const a = r.compileAsync(sz, this.kam); r.setRenderTarget(this.sch); const b = r.compileAsync(sch, this.sok); r.setRenderTarget(null); this.nach(); await Promise.all([a, b]);
+  }
   weg(name) { const r = this.raeume[name]; if (!r || !r.sz) return; r.sz.traverse(o => { o.geometry?.dispose(); if (o.material) { for (const k of ['uLH', 'uLS', 'uWellen']) o.material.uniforms[k]?.value?.dispose?.(); o.material.dispose(); } o.schatten?.dispose(); }); delete this.raeume[name]; }
   /* Räume, die weit weg sind, wieder freigeben */
   nur(namen) { for (const n in this.raeume) if (!namen.includes(n)) this.weg(n); }
   groesse(w, h, dpr) {
     const d = Math.min(dpr, this.klein ? 1.75 : 1.5) * this.guete, W = Math.round(w * d), H = Math.round(h * d); this.w = w; this.h = h; this.dpr = dpr; this.bahn = bahnen(w / h, h); this.format = w / h < .8 ? 'hoch' : h < 520 ? 'flach' : 'quer';
-    if (W === this.bild.width && H === this.bild.height) return; this.bild.setSize(W, H); const s = this.klein ? .42 : .5; this.spiegel.setSize(Math.max(2, W * s | 0), Math.max(2, H * s | 0)); this.g.uAufl.value.set(W, H);
+    if (W === this.bild.width && H === this.bild.height) return; this.letztes = []; this.bild.setSize(W, H); const s = this.klein ? .42 : .5; this.spiegel.setSize(Math.max(2, W * s | 0), Math.max(2, H * s | 0)); this.g.uAufl.value.set(W, H);
   }
   setzeSuite(id) { // sichtbar an der Küste entlang nach oben oder unten
     if (id === this.suite && !this.wechsel) return; if (!RAEUME[id]) return; this.hole(id).catch(() => { delete this.raeume[id]; if (this.wechsel?.nach === id) { this.suite = this.wechsel.von; this.wechsel = null; } }); const von = this.wechsel ? this.wechsel.jetzt : this.suite;
@@ -107,8 +113,9 @@ class Raum3D {
   /* p: Bildschirmhöhen ab Anfang der Halle · stunde: gewählt oder null */
   zeichne({ kapitel, t, p, stunde, dt, zeit, zeiger }, platz = 0) {
     this.platz = this.plaetze[platz] ||= (() => { const n = this.sch.width, z = new THREE.WebGLRenderTarget(n, n, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), d = z.depthTexture = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; return { sch: z, hash: '', M: new THREE.Matrix4(), y: .03 }; })();
+    const was = kapitel || 'haus', L = this.letztes[platz]; if (this.takt > 1 && L && L.was === was && ++this.zahl[platz] % this.takt) { this.regle(dt); return L.tex; } const fertig = tex => { if (tex) this.letztes[platz] = { was, tex }; return tex; };
     this.r.resetState(); const bild = platz ? (this.zweit ||= this.bild.clone()) : this.bild; if (platz && (bild.width !== this.bild.width || bild.height !== this.bild.height)) bild.setSize(this.bild.width, this.bild.height);
-    if (kapitel) return this.zeichneKapitel(kapitel, t, dt, zeit, zeiger, bild);
+    if (kapitel) return fertig(this.zeichneKapitel(kapitel, t, dt, zeit, zeiger, bild));
     const g = this.g; let S = stand(this.bahn, p), k = S.k, name = S.raum === 'halle' ? 'halle' : this.suite, h = S.raum === 'halle' ? 121 : RAEUME[this.suite].hoehe; const W = this.wechsel;
     if (W) { const da = this.raeume[W.nach]?.sz; W.t += dt / (this.ruhig ? .01 : 2.5); if (!da && W.t > .5) W.t = .5; if (this.ruhig && da) W.t = 1;
       const t = Math.min(1, W.t), hin = weich(Math.min(1, t / .40)), rueck = weich(Math.max(0, (t - .60) / .40)), hoch = weich(Math.min(1, Math.max(0, (t - .20) / .60))); this.hoehe = W.h0 + (RAEUME[W.nach].hoehe - W.h0) * hoch; W.jetzt = t < .5 ? W.von : W.nach; if (t >= .5) this.suite = W.nach;
@@ -121,7 +128,7 @@ class Raum3D {
     const z = zeiger && !this.ruhig ? zeiger : [.5, .5]; k = k.slice(); k[0] += (z[0] - .5) * .10; k[1] += (.5 - z[1]) * .05; k[3] -= (z[0] - .5) * 1.4; this.kamera(k);
     const alt = this.r.getRenderTarget(); this.see.updateMatrixWorld(true); this.licht(this.uhr, raum); raum.we?.schritt();
     g.uAus.value = 0; g.uSpiegelAn.value = 0; g.uSpiegel.value = null; this.durchgang(raum, 'spiegel', this.spk, this.spiegel); g.uSpiegel.value = this.spiegel.texture; g.uAus.value = 1; g.uSpiegelAn.value = 1; this.durchgang(raum, 'direkt', this.kam, bild); this.r.setRenderTarget(alt);
-    this.regle(dt); return this.r.properties.get(bild.texture).__webglTexture;
+    this.regle(dt); return fertig(this.r.properties.get(bild.texture).__webglTexture);
   }
   /* Ein Kapitel mit eigener Datei: t 0–1 ist sein Scrollweg */
   zeichneKapitel(name, t, dt, zeit, zeiger, bild) {
@@ -132,10 +139,11 @@ class Raum3D {
     if (d.ohneSpiegel) { g.uSpiegelAn.value = 0; g.uAus.value = 1; } else { g.uAus.value = 0; g.uSpiegelAn.value = 0; g.uSpiegel.value = null; this.durchgang(raum, 'spiegel', this.spk, this.spiegel); g.uSpiegel.value = this.spiegel.texture; g.uAus.value = 1; g.uSpiegelAn.value = 1; }
     this.durchgang(raum, 'direkt', this.kam, bild); this.r.setRenderTarget(alt); this.regle(dt); return this.r.properties.get(bild.texture).__webglTexture;
   }
-  regle(dt) { // zu langsam: feiner Schritt weniger Bildpunkte, sehr langsame Geräte schon nach 18 Bildern
-    if (dt <= 0) return; this.mess.push(dt); const n = this.mess.length; if (n < 50 && !(n > 17 && this.mess.reduce((a, b) => a + b) / n > .042)) return; const s = this.mess.sort((a, b) => a - b)[n * .6 | 0]; this.mess = []; if (this.festeGuete) return;
-    if (s > .0235) { this.gut = 0; if (Math.min(this.dpr, this.klein ? 1.75 : 1.5) * this.guete * .86 >= .8) { if (this.gehoben) this.warten = Math.min(64, this.warten * 2); this.gehoben = false; this.guete *= .86; this.groesse(this.w, this.h, this.dpr); } }
-    else if (s < .019 && this.guete < 1 && ++this.gut >= this.warten) { this.gut = 0; this.gehoben = true; this.guete = Math.min(1, this.guete / .86); this.groesse(this.w, this.h, this.dpr); } // Engpass vorbei: wieder schärfer, nach jedem Rückfall mit längerer Geduld
+  regle(dt) { // zu langsam: erst etwas weniger Bildpunkte, aber nie matschig; dann lieber jedes zweite Bild auslassen
+    if (dt <= 0 || this.festeGuete || this.laedt) return; this.mess.push(dt); const n = this.mess.length; if (n < 60) return; const m = this.mess.reduce((a, b) => a + b) / n; this.mess = [];
+    const voll = Math.min(this.dpr, this.klein ? 1.75 : 1.5), unten = Math.min(voll, this.klein ? 1.4 : 1.25) / voll, setze = g => { this.guete = g; this.groesse(this.w, this.h, this.dpr); };
+    if (m > .024) { this.gut = 0; if (this.gehoben) this.warten = Math.min(64, this.warten * 2); this.gehoben = false; if (this.guete > unten + .01) setze(Math.max(unten, this.guete * .9)); else if (this.takt < 3 && m > .028) this.takt++; }
+    else if (m < .0185 && (this.guete < 1 || this.takt > 1) && ++this.gut >= this.warten) { this.gut = 0; this.gehoben = true; if (this.takt > 1) this.takt--; else setze(Math.min(1, this.guete / .9)); }
   }
   /* Bildschirmpunkt 0–1 → Tropfen auf der Wasserfläche */
   tippen(x, y, kraft, r) {

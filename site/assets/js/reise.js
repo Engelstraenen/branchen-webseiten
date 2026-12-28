@@ -49,7 +49,8 @@
     if (raumLaedt || !wasser.gl || !wasser.gl.bindVertexArray) return; raumLaedt = true;
     try {
       await new Promise((ja, nein) => { const s = document.createElement('script'); s.src = 'assets/js/raum.js' + version; s.onload = ja; s.onerror = () => nein(new Error('raum.js fehlt')); document.head.append(s); });
-      const r = new Raum3D(wasser.gl, wasser.cv, { basis: 'assets/raum/', version, klein: Math.min(innerWidth, innerHeight) < 600, ruhig: ruhig.matches }); r.suite = wahl.suite.id;
+      const r = new Raum3D(wasser.gl, wasser.cv, { basis: 'assets/raum/', version, klein: Math.min(innerWidth, innerHeight) < 600, ruhig: ruhig.matches, nach: () => wasser.zurueck() }); r.suite = wahl.suite.id; r.hole(raumName(Math.max(0, aktiv))).catch(() => {}); // Kapitel und Grundstoffe gleichzeitig laden
+     
       r.groesse(innerWidth, wasser.cv.clientHeight, devicePixelRatio || 1); wasser.zurueck(); await r.start(); wasser.zurueck(); raum = r; if (r.suite !== wahl.suite.id) r.setzeSuite(wahl.suite.id);
     } catch (e) { console.warn('Raum bleibt Bild:', e.message); wasser.zurueck(); }
   };
@@ -59,7 +60,7 @@
   const raeumeOrdnen = async a => {
     if (!raum || raumStand === a) return; raumStand = a; const nah = [a, a + 1, a - 1, a + 2].filter(i => I.kapitel[i]);
     raum.nur([...nah.map(raumName), ...(nah.includes(SUITE) ? ['t2', 't5', 't8'] : [])]);
-    for (const i of nah) { if (raumStand !== a) return; try { await raum.hole(raumName(i)); } catch { /* Standbild bleibt */ } }
+    for (const i of nah) { if (raumStand !== a) return; try { await raum.hole(raumName(i)); await new Promise(j => setTimeout(j, 60)); } catch { /* Standbild bleibt */ } }
   };
   /* Scrollweg → Weg der Kamera: 0 Halle, 3 Suite, 6 Höhle */
   const raumWeg = () => { const l = tops[SUITE] - tops[HALLE], m = tops[SUITE + 1] - tops[SUITE], d = sy - tops[HALLE]; return d < 0 ? d / vh : d < l ? d / l * 3 : 3 + (d - l) / m * 3; };
@@ -97,7 +98,7 @@
     let a = 0; while (a < kaps.length - 1 && sy >= tops[a + 1]) a++;
     const t = a < kaps.length - 1 ? klemm((sy - (tops[a + 1] - vh)) / vh) : 0;
     kaps.forEach((k, j) => {
-      const an = j ? klemm((sy - tops[j] + vh * .12) / (vh * .3)) : 1, ab = klemm(((j + 1 < kaps.length ? tops[j + 1] : tops[j + 1]) - vh * 1.02 - sy) / (vh * .28));
+      const an = j ? klemm((sy - tops[j] + vh * .25) / (vh * .25)) : 1, ab = klemm(((j + 1 < kaps.length ? tops[j + 1] : tops[j + 1]) - vh * .88 - sy) / (vh * .24));
       const s = Math.min(an, ab); if (innen[j]._s !== s) { innen[j].style.setProperty('--sicht', s.toFixed(3)); innen[j].inert = s < .35; innen[j]._s = s; }
     });
     if (i !== aktiv) { aktiv = i; if (verloren || !wasser.gl) ohneGl(i); document.body.dataset.kap = I.kapitel[i].id; punkte.forEach((p, j) => j === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')); }
