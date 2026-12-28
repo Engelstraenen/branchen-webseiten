@@ -29,7 +29,7 @@ export function kuebel(M) {                                                     
   const rn = new Netz(), yr = ring(rn); for (const s of [-1, 1]) { u.farbe(1); u.box(s * (R - .01) - .02, y1 - .06, -.05, s * (R - .01) + .02, y1 + .075, .05, .008) } g.add(n.bau(M.kuebel), u.bau(M.stahl), los(rn, M), gu.bau(M.gummi)); gehaenge(g, M, [[[-R + .02, y1 + .05, 0], -.03], [[R - .02, y1 + .05, 0], .03]], yr, { d: .017, l: .118, br: .06 })
   const V1 = Math.PI * R * R * hz + Math.PI * hk / 3 * (R * R + R * r + r * r); g.userData = { t: V1 * .96 * BETON + .32, leer: .32, vol: V1 * .96, unten: yk - .34, name: 'Betonkübel' }; return g
 }
-export const STUFE = { n: 9, s: .285, h: .19, br: 1.4 }
+export const STUFE = { n: 9, s: .27, h: .18333, br: 1.4 }   // 2 Steigungen + 1 Auftritt = 63,7 cm
 export function treppe(M) {                                                          // Fertigteillauf, 9 Stufen, steigt nach +x
   const { n: k, s, h, br } = STUFE, L = k * s, H = k * h, wa = .2, g = new T.Group(), n = new Netz(), u = new Netz(), dy = -4.3, P = [[-L / 2, 0]]
   for (let i = 0; i < k; i++) P.push([-L / 2 + i * s, (i + 1) * h], [-L / 2 + (i + 1) * s, (i + 1) * h])

@@ -46,7 +46,7 @@ export function flasche(M) {
   g.add(st.bau(M.haken), pl.bau(M.blech), gu.bau(M.gelbdunkel), sch.bau(M.stahl))
   g.userData = { rolle: R - .008, oben: ry, seilZ: [-.043, .043] }; return g
 }
-export const hakenStoffe = () => ({
+export const hakenStoffe = stoff => ({
   haken: stoff({ map: 'rost', nr: 'rost_n', mass: .42, metall: .3, glatt: .3, rauh: .8, norm: .8, farbe: new T.Color(2.5, 2.5, 2.5), env: 1.1, innen: 'float gf=smoothstep(.5,.72,vn(vOrt*vec3(9.,9.,7.)+3.)*.6+vn(vOrt*31.)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.105,.055)*(.6+.8*vn(vOrt*70.)),gf*.42);diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.55,.15))),diffuseColor.rgb,.72);diffuseColor.rgb*=.75+.5*vn(vOrt*vec3(16.,16.,9.));float bl=clamp(vColor.g-1.,0.,1.);float bf=smoothstep(.25,.75,vn(vOrt*vec3(60.,60.,30.))*.6+bl*.75);bl*=bf;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.375,.35),bl*.85);roughnessFactor=mix(roughnessFactor,.34,bl);metalnessFactor=mix(metalnessFactor,.9,bl);' }),
   blech: stoff({ map: 'platte', nr: 'platte_n', metall: .06, rauh: .95, norm: 1.1, env: 1, makro: .08, farbe: new T.Color(.93, .86, .74) }),
   gelbdunkel: stoff({ map: 'rost', nr: 'rost_n', mass: .5, metall: .2, rauh: 1, farbe: '#e0a63a' }),

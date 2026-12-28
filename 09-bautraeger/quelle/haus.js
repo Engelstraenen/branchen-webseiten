@@ -82,11 +82,12 @@ export function frisch(Q, klein) {
   const o = new T.Mesh(g, m); o.receiveShadow = true; o.frustumCulled = false; o.userData = uniforms; return o
 }
 export function fassade(M) {
-  const g = new T.Group(), n = new Netz(), ra = new Netz(), gl = new Netz(), ge = new Netz(), r = wuerfel(23), H = l => Y[l + 1] - Y[l], xa = AX + .02, za = AZ + .02, wA = xa * 2 / 8, wB = (za + .3) * 2 / 6
-  const FA = [1.95, 1.55, 1.95, 1.3, 1.55, 1.95, 1.3, 1.95], FB = [1.95, 1.95, 1.3, 0, 1.3, 1.95], alle = [n, ra, gl, ge]
+  const g = new T.Group(), n0 = new Netz(), ra0 = new Netz(), gl0 = new Netz(), vorn = [1, 2, 3, 4].map(() => [new Netz(), new Netz(), new Netz()]), ge = new Netz(), r = wuerfel(23), H = l => Y[l + 1] - Y[l], xa = AX + .02, za = AZ + .02, wA = xa * 2 / 8, wB = (za + .3) * 2 / 6
+  const FA = [1.95, 1.55, 1.95, 1.3, 1.55, 1.95, 1.3, 1.95], FB = [1.95, 1.95, 1.3, 0, 1.3, 1.95]; let n = n0, ra = ra0, gl = gl0, alle
   for (let l = 0; l < 5; l++) for (let s = 0; s < 4; s++) {
     const A = s % 2 === 0, k = A ? 8 : 6, w = A ? wA : wB; for (let i = 0; i < k; i++) {
       if (s === 2 && l === 4 && i === LUECKE) continue
+      [n, ra, gl] = s === 0 && l > 0 && i > 1 && i < 6 ? vorn[l - 1] : [n0, ra0, gl0]; alle = [n, ra, gl, ge]      // mittlere Felder der Suedseite lassen sich oeffnen
       const c = -(k - 1) / 2 * w + i * w, x = [c, xa, -c, -xa][s], z = [za, -c, -za, c][s], y = Y[l], lauf = [i, 8 + i, 14 + i, 22 + i][s] / 28; let t = l < 4 ? 5.46 + l * .07 + lauf * .06 : 6.27 + ((lauf + .22) % 1) * .3; if (s === 2 && l === 3) t = 6.31; if (s === 0 && l > 2 && x > -.5 && x < 6.8) t = 6.66 + (l === 4 ? .05 : 0)
       for (const q of alle) { q.lage(x, y, z, s * Math.PI / 2).wuchs((X, Yy, Z) => [X, y, Z, t]) }
       const h = H(l), eg = l === 0, f = (eg ? .62 : 1) * (.975 + r() * .05); n.farbe(f, f, f * (eg ? 1.01 : 1)); n.uv = [r() * 9, r() * 9]
@@ -100,9 +101,9 @@ export function fassade(M) {
       if (eg || F.b < 1) continue
     }
   }
-  for (const q of alle) q.lage(); n.uv = [0, 0]; n.farbe(1); const X = xa + .3, Z = za + .3, y = Y[5]; n.wuchs((x, yy, z) => [x, y, z, 6.5]); ge.wuchs((x, yy, z) => [x, y, z, 6.52]); ge.farbe(1.6)
+  ;[n, ra, gl] = [n0, ra0, gl0]; for (const q of [n, ra, gl, ge]) q.lage(); n.uv = [0, 0]; n.farbe(1); const X = xa + .3, Z = za + .3, y = Y[5]; n.wuchs((x, yy, z) => [x, y, z, 6.5]); ge.wuchs((x, yy, z) => [x, y, z, 6.52]); ge.farbe(1.6)
   for (const [a, b, c, d] of [[-X, Z - .3, X, Z], [-X, -Z, X, -Z + .3], [-X, -Z + .3, -X + .3, Z - .3], [X - .3, -Z + .3, X, Z - .3]]) { n.box(a, y - .004, b, c, y + .45, d, .008); ge.box(a - .02, y + .45, b - .02, c + .02, y + .48, d + .02, .004) }
-  g.add(n.bau(M.fassadeW), ra.bau(M.rahmenW), gl.bau(M.glasW), ge.bau(M.gelaenderW)); return g
+  g.add(n.bau(M.fassadeW), ra.bau(M.rahmenW), gl.bau(M.glasW), ge.bau(M.gelaenderW)); g.userData.vorn = vorn.map(([a, b, c], i) => { const q = new T.Group(); q.add(a.bau(M.fassadeW), b.bau(M.rahmenW), c.bau(M.glasW)); q.userData.y = Y[i + 1]; g.add(q); return q }); return g
 }
 /** Sicherungsseil an der Decke des 4. OG */
 export function leine(M) {
