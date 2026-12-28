@@ -1,0 +1,50 @@
+/* Hakenhöhe, Hauptkapitel. Schrift: Archivo (SIL Open Font License 1.1), siehe schrift/LIZENZ.txt */
+@font-face { font-family: Archivo; src: url(../schrift/archivo-hh.woff2) format('woff2'); font-weight: 400 700; font-display: swap }
+:root { --papier: #ece7db; --rost: #7a1410; --himmel: #cfdde7; --rand: 3.76vw }
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--papier); -webkit-text-size-adjust: 100% }
+body { font: 500 17px/1.4 Archivo, 'Helvetica Neue', Arial, sans-serif; color: var(--rost) }
+.weg { position: relative; height: 1480svh }
+.stand { position: sticky; top: 0; height: 100svh; overflow: hidden; background: linear-gradient(#a9c6de, var(--himmel) 55%, #b9b2a4) ; isolation: isolate }
+.standbild img { position: absolute; background: #cfdde7; inset: 0; width: 100%; height: 100%; object-fit: cover }
+#welt { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s }
+.da #welt { opacity: 1 }
+a { color: inherit; text-decoration: none }
+:focus-visible { outline: 3px solid var(--rost); outline-offset: 3px }
+.menue { position: absolute; z-index: 5; left: calc(var(--rand) - 12px); top: calc(7.35svh - 24px); display: flex; gap: clamp(8px, 1.25vw, 26px); font-size: clamp(16px, 1.5vw, 26px) }
+.menue a { padding: 0 12px; min-height: 48px; display: grid; place-items: center; text-underline-offset: .35em }
+.menue { transition: background .3s } .dunkel .menue { background: var(--papier) }
+.menue a:hover { text-decoration: underline; text-decoration-thickness: 2px }
+.titel { --g: min(17.2svh, 9.4vw); position: absolute; z-index: 3; left: var(--rand); top: calc(27.4svh - var(--g) * .16); font-size: var(--g); font-weight: 690; line-height: .885; letter-spacing: .002em; pointer-events: none; will-change: transform, opacity }
+.t1 { --g: min(13.4svh, 7.33vw); line-height: .95; opacity: 1 }
+.titel:not(.t1) { opacity: 0; visibility: hidden }
+.t5::before { content: ''; position: absolute; z-index: -1; inset: -30% -28% -35% -22%; background: radial-gradient(closest-side, rgb(232 236 238 / .74), rgb(232 236 238 / 0)) }
+.anzeige { position: absolute; z-index: 5; left: var(--rand); bottom: calc(3.6svh + env(safe-area-inset-bottom)); display: flex; background: var(--papier); padding: 8px 0 9px; font-size: 15px; line-height: 1.25; font-variant-numeric: tabular-nums }
+.anzeige div { padding: 0 16px; min-width: 7.2em } .anzeige div + div { border-left: 1px solid rgb(122 20 16 / .35) }
+.anzeige dd { font-size: 15px } .anzeige b { font-size: 25px; font-weight: 690; letter-spacing: -.01em }
+@media (min-aspect-ratio: 1/1) { .titel.t8 { --g: min(14.4svh, 7.9vw) } .titel.t6, .titel.t7 { --g: min(16svh, 8.75vw) } }
+/* Messlatte: acht Marken, der Zeiger faehrt mit */
+.skala { position: absolute; z-index: 5; right: 0; top: 50%; height: min(56svh, 460px); translate: 0 -50%; width: 48px; container-type: size; display: block }
+.skala a { position: absolute; right: 0; width: 48px; height: 44px; margin-top: -22px; display: flex; align-items: center; justify-content: flex-end }
+.skala a::after { content: ''; width: 16px; height: 2px; background: var(--rost); transition: width .25s }
+.skala a:hover::after, .skala a[aria-current]::after { width: 28px }
+.skala a:nth-of-type(1) { top: 0 } .skala a:nth-of-type(2) { top: 14.2857% } .skala a:nth-of-type(3) { top: 28.5714% } .skala a:nth-of-type(4) { top: 42.857% } .skala a:nth-of-type(5) { top: 57.143% } .skala a:nth-of-type(6) { top: 71.428% } .skala a:nth-of-type(7) { top: 85.714% } .skala a:nth-of-type(8) { top: 100% }
+.skala span { position: absolute; right: 44px; padding: 5px 10px; background: var(--papier); font-size: 15px; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .2s }
+@media (hover: hover) { .skala a:hover span { opacity: 1; visibility: visible } } .skala a:focus-visible span { opacity: 1; visibility: visible }
+.zeiger { position: absolute; right: 0; top: -5px; width: 10px; height: 10px; background: var(--rost); clip-path: polygon(0 50%, 100% 0, 100% 100%) }
+.kabine { position: absolute; inset: 0; z-index: 2; cursor: grab; touch-action: pan-y } .kabine:active { cursor: grabbing } .kabine[hidden] { display: none }
+.hebel { position: absolute; bottom: 21%; width: 132px; height: 22.6svh; margin: 0 0 -20px -66px; border-radius: 50%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none }
+.links { left: 20.1% } .rechts { left: 73.7% }
+.hebel i { display: none }
+.hebel span { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; background: var(--papier); padding: 4px 10px; font-size: 15px; white-space: nowrap }
+@media (max-aspect-ratio: 99999/100000) {
+  :root { --rand: 7vw }
+  .menue { top: calc(8.6svh - 24px); gap: 0; font-size: max(16px, 4vw); left: calc(var(--rand) - 10px) } .menue a { padding: 0 clamp(8px, 2.6vw, 18px) 0 10px }
+  .titel { --g: min(18vw, 9.4svh); top: calc(17.5svh - var(--g) * .16) } .t1 { --g: min(11.3vw, 6.3svh); line-height: 1.08 } .titel:nth-of-type(3) { --g: min(15vw, 9svh) } .titel.t8 { --g: min(15vw, 7.5svh); line-height: 1.0 }
+  .anzeige { bottom: calc(2.4svh + env(safe-area-inset-bottom)) } .anzeige div { padding: 0 13px; min-width: 6.6em }
+  .skala { height: 40svh; top: 58% } .weg { height: 1180svh }
+  .hebel { bottom: 17svh; width: 104px; height: 104px; margin: 0 0 0 -52px; background: rgb(236 231 219 / .82); display: grid; place-items: center } .hebel i { display: block; width: 46px; height: 46px; border-radius: 50%; background: var(--rost) } .links { left: 24% } .rechts { left: 72% }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .menue { top: 2px } .anzeige b { font-size: 20px } .anzeige { padding: 5px 0; bottom: 10px } .skala { height: 62svh } .hebel { bottom: 16%; width: 88px; height: 88px; margin: 0 0 0 -44px } .hebel span { display: none } }
+.ohne3d #welt, .ohne3d .kabine { display: none }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
