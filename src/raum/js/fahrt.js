@@ -2,7 +2,7 @@
    Stand: x y z  Drehung Neigung (Grad)  Blickwinkel waagerecht  Fluchtpunkt x y (Anteil des Bildes) */
 export const WECHSEL = 2.62;
 const weich = t => t * t * (3 - 2 * t);
-function lauf(K, p) { // monotone kubische Führung, damit Geschwindigkeit nicht springt
+export function lauf(K, p) { // monotone kubische Führung, damit Geschwindigkeit nicht springt
   let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const a = K[Math.max(0, i - 1)], b = K[i], c = K[i + 1], d = K[Math.min(K.length - 1, i + 2)], h = c[0] - b[0], t = Math.min(1, Math.max(0, (p - b[0]) / h)), t2 = t * t, t3 = t2 * t;
   return b.slice(1).map((y1, k) => { k++; const y2 = c[k], s = (y2 - y1) / h, s0 = b === a ? s : (y1 - a[k]) / (b[0] - a[0]), s1 = d === c ? s : (d[k] - y2) / (d[0] - c[0]); const m = (u, v) => u * v <= 0 ? 0 : 2 * u * v / (u + v); const m1 = b === a ? s : m(s0, s), m2 = d === c ? s : m(s, s1); return (2 * t3 - 3 * t2 + 1) * y1 + (t3 - 2 * t2 + t) * h * m1 + (-2 * t3 + 3 * t2) * y2 + (t3 - t2) * h * m2; });
 }

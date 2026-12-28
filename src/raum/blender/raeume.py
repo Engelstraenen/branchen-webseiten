@@ -292,4 +292,8 @@ def suite8():
     a,b=Z-3.1,Z-6.2;L.append(felsblock([(-3.2,.95,-.6,7.6,b,a),(2.05,5.2,-3.,6.9,b,a),(.7,2.3,-.6,4.45,b,a+.05),(.6,2.4,5.75,8.2,b,a),(.9,1.17,5.05,5.9,b,a),(1.83,2.1,5.15,5.9,b,a),(1.1,1.42,5.42,5.9,b,a),(1.62,1.9,5.50,5.9,b,a),(-6.,-2.8,-.6,6.2,b-.6,a+.2),(.7,2.3,4.,6.,b-.4,b+.7)],ziel=10000,seed=21,m='fels',rau=.030,rund=.10,aufl=.085,gew=.5,grob=2.3,bank=.075,zelle=1.45))
     L+=[felsblock([(-2.35,.30,-.4,2.3,Z-3.,Z-.6)],ziel=2400,seed=25,m='fels',rau=.04,rund=.5,aufl=.08,grob=2.4,bank=.08,zelle=1.),felsblock([(2.3,4.6,-2.4,2.35,Z-3.3,Z-1.9),(2.3,4.4,-2.4,1.5,Z-3.2,Z-1.3),(2.4,3.6,-2.,.75,Z-1.6,Z-.2)],ziel=2400,seed=27,m='fels',rau=.04,rund=.3,aufl=.08,grob=2.4,bank=.08,zelle=1.)]
     return dict(L=L,glas=glas,blatt=np.zeros((0,10)),wasser=[],flaechen=[(1.0,2.0,Z,4.5)],lampen=[(-6.0,H-.04,-10.35,5.,.06,4.),(-6.0,H-.04,-18.5,5.,.06,4.)]+[(-6.76,.72,z+d,.14,.14,24.) for z in(-6.8,-15.1) for d in(-1.43,1.43)])
-RAEUME=dict(halle=halle,t5=suite5,t2=suite2,t8=suite8)
+def _neu(n):
+    def f():
+        import importlib.util as u;s=u.spec_from_file_location('raum_'+n,os.path.join(os.path.dirname(os.path.abspath(__file__)),'raeume_neu',n+'.py'));m=u.module_from_spec(s);s.loader.exec_module(m);return m.bau()
+    return f
+RAEUME=dict(halle=halle,t5=suite5,t2=suite2,t8=suite8,**{n:_neu(n) for n in('klippe','quelle','hoehle','tafel','becken','bucht')})

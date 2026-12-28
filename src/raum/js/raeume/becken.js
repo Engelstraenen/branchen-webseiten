@@ -1,0 +1,1 @@
+export default { hoehe: 17, meer: 0, wasser: [], art: 3, fliess: [0, 0], kasten: [-10, 10, -2, 8, -14, 6], fuell: .48, bel: .96, bahn: { quer: [[0, 0, 1.6, 6, 0, 0, 70, .5, .42], [1, 0, 1.6, 3, 0, 0, 70, .5, .42]] } };
