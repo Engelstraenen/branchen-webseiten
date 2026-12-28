@@ -1,7 +1,7 @@
 """Erzeugt web/index.html: sieben Szenen mit Haken, danach Betrieb, Team, Projekte, Kontakt, Bewertungen, Fuss."""
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from bereiche import SEITEN, IMP, DAT
-W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=8'
+W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=9'
 MENUE = [('#projektentwicklung', 'Bereiche'), ('#betrieb', 'Betrieb'), ('#team', 'Team'), ('#projekte', 'Projekte'), ('#kontakt', 'Kontakt')]
 BEREICHE = [ # id, Titel mit Trennstelle, Klartext, Satz, Linktext
  ('projektentwicklung', 'Projekt&shy;entwicklung', 'Projektentwicklung', 'Wir kaufen das Grundstück, bohren in den Boden und rechnen, bevor jemand zeichnet. Das Modell hier passt noch an vier Schnüre.', 'Vom Grundstück zum Bauantrag'),
@@ -145,8 +145,8 @@ def stimmen():
     return f'''<section id="stimmen" class="stimmen" data-kopf="dunkel" aria-labelledby="stimmen-t"><h2 id="stimmen-t">Bewertungen</h2><ul>{s}</ul></section>
 '''
 def index():
-    return kopf('Hakenhöhe, Bauunternehmen in Ratingen', 'Hakenhöhe baut in Ratingen: Wohnhäuser, Hallen, Straßen und alles darunter.') + '<main id="inhalt">\n<div class="buehne"><canvas id="kran" aria-hidden="true"></canvas>\n' + szenen() + '</div>\n' + betrieb() + team() + projekte() + kontakt() + stimmen() + '</main>\n' + fuss() + f'''<script type="module" src="js/seite.js?{V}"></script>
-<script type="module" src="js/rest.js?{V}"></script>
+    return kopf('Hakenhöhe, Bauunternehmen in Ratingen', 'Hakenhöhe baut in Ratingen: Wohnhäuser, Hallen, Straßen und alles darunter.') + '<main id="inhalt">\n<div class="buehne"><canvas id="kran" aria-hidden="true"></canvas>\n' + szenen() + '</div>\n' + betrieb() + team() + projekte() + kontakt() + stimmen() + '</main>\n' + fuss() + f'''<script type="module" src="js/rest.js?{V}"></script>
+<script type="module" src="js/seite.js?{V}"></script>
 </body>
 </html>
 '''
