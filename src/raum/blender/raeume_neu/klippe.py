@@ -40,12 +40,13 @@ def kugel():
     if IK is None:
         g=(1+5**.5)/2;P=np.array([(-1,g,0),(1,g,0),(-1,-g,0),(1,-g,0),(0,-1,g),(0,1,g),(0,-1,-g),(0,1,-g),(g,0,-1),(g,0,1),(-g,0,-1),(-g,0,1)],float)/math.hypot(1,g);F=np.array([(0,11,5),(0,5,1),(0,1,7),(0,7,10),(0,10,11),(1,5,9),(5,11,4),(11,10,2),(10,7,6),(7,1,8),(3,9,4),(3,4,2),(3,2,6),(3,6,8),(3,8,9),(4,9,5),(2,4,11),(6,2,10),(8,6,7),(9,8,1)]);IK=(P,F)
     return IK
+NURLAUB=False
 BUSCH=[]
 def laubballen(r,o,R,m,flach=.72,fein=None):
     "Laubballen: runder Kern, unruhiger Rand, eigene Abwicklung als eine einzige Insel (Blick von oben)"
     P,F=kugel()
     for k in range(3 if R>.8 else 2):q=R*r.uniform(2.3,3.0);BUSCH.append([round(float(v),2) for v in(o[0]+ORT[0]+(r.normal(0,.45)*R if k else 0),o[1]-q*.46,o[2]+ORT[2]+(r.normal(0,.45)*R if k else 0),q)])
-    if R<.55:return dict(leer=1)
+    if R<.55 or NURLAUB:return dict(leer=1)
     R=R*.40;fein=False
     if fein if fein is not None else R>1.75:
         e=np.sort(np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]),1);u,j=np.unique(e,axis=0,return_inverse=True);j=j.ravel()+len(P);n=len(F);a,b,c=j[:n],j[n:2*n],j[2*n:];M=P[u].mean(1);P=np.concatenate([P,M/np.linalg.norm(M,axis=1,keepdims=True)]);F=np.concatenate([np.stack(q,1) for q in((F[:,0],a,c),(a,F[:,1],b),(c,b,F[:,2]),(a,b,c))])
@@ -58,7 +59,7 @@ def baumchen(r,x,y,z,h,art=0):
     if art==2:
         for k in range(4):L.append(laubballen(r,(x+r.normal(0,.06),y+h*(.16+.24*k),z+r.normal(0,.06)),h*(.17-.034*k),m,1.55))
         return L
-    L.append(rohr(np.array([(x,y-.4,z),(x+r.normal(0,.12),y+h*.55,z+r.normal(0,.12))]),h*.028,'rinde',4,.1,False));R=h*(.42 if art==0 else .34);n=7 if h>3.8 else 4
+    L+=[] if NURLAUB else [rohr(np.array([(x,y-.4,z),(x+r.normal(0,.12),y+h*.55,z+r.normal(0,.12))]),h*.028,'rinde',4,.1,False)];R=h*(.42 if art==0 else .34);n=7 if h>3.8 else 4
     for k in range(n):
         w=k*2.4+r.uniform(0,.8);q=R*(.0 if k==0 else r.uniform(.45,.85));L.append(laubballen(r,(x+math.cos(w)*q,y+h*(.90 if k==0 else r.uniform(.52,.84)),z+math.sin(w)*q),R*r.uniform(.36,.56),['erde','topf'][int(r.random()<.35)],.74 if art==0 else .92))
     return L
@@ -134,7 +135,7 @@ def bau():
         for a,b in((x0-.9,x0),(x1,x1+.9)):L+=[kiste(a,b,fu,y+.75,z0-.2,z1-.5,'naturstein',.9),kiste(a-.06,b+.06,y+.75,y+.9,z0-.2,z1-.42,'kante',.7)]
     # Fels: nackte Wand rechts, Fuß, Hang links und unten
     AUG=[(0,29,84),(7,24,50),(-2,30,86),(4,26,60)]
-    kl=bk.klippe([(7.4,30,-34,45.5,-50,-11.5),(9.2,16.6,-34,42.5,-14,-8.8),(9.0,18.4,-34,31,-14,-6.0),(11.0,20.5,-34,20,-12,-3.2),(12.0,22.5,-34,10,-10,-.6),(18.4,24,-34,28,-14,-8.6),(19,26,-34,13,-14,-5.0),(20,34,-38,39.5,-52,-12.5),(27,41,-42,27,-54,-13),(33,48,-46,13,-56,-13),(-.3,12.6,-40,10.6,-14,5.4),(4,28,-46,3.2,-14,4),(3.7,14.6,-46,4.4,0,12),(7.6,20.4,-46,-1.4,4,19),(8.8,22,-50,-7.4,12,27),(-19,9,-52,-5,8,24),(-24,10,-60,-14,20,40),(6.5,31,-50,-9,8,24),(6.4,32,-56,-19,20,40),(40,57,-60,-3,-56,-12),(26,46,-60,-14,-14,16)],aufl=.62,ziel=21000,rau=1.25,bank=.46,zelle=2.9,rund=1.1,weich=1.7,seed=61,gew=.42,kluft=.9,grad=72)
+    kl=bk.klippe([(7.4,30,-34,45.5,-50,-11.5),(9.2,16.6,-34,42.5,-14,-8.8),(9.0,18.4,-34,31,-14,-6.0),(11.0,20.5,-34,20,-12,-3.2),(12.0,22.5,-34,10,-10,-.6),(18.4,24,-34,28,-14,-8.6),(19,26,-34,13,-14,-5.0),(20,34,-38,39.5,-52,-12.5),(27,48,-46,28,-56,-13),(33,54,-46,14,-58,-13),(-.3,12.6,-40,10.6,-14,5.4),(4,28,-46,3.2,-14,4),(3.7,14.6,-46,4.4,0,12),(7.6,20.4,-46,-1.4,4,19),(8.8,22,-50,-7.4,12,27),(-19,9,-52,-5,8,24),(-24,10,-60,-14,20,40),(6.5,31,-50,-9,8,24),(6.4,32,-56,-19,20,40),(40,57,-60,-3,-56,-12),(26,46,-60,-14,-14,16)],aufl=.62,ziel=27000,rau=1.2,bank=.34,zelle=3.4,rund=1.1,weich=1.7,seed=61,gew=.42,kluft=.55,grad=80)
     # Bewachsener Hang links und Kuppe hinter dem Haus: Höhenfeld
     gx,gz=np.linspace(-138,14,52),np.linspace(-82,46,46);X,Z_=np.meshgrid(gx,gz,indexing='ij');X=X+r.uniform(-.9,.9,X.shape);Z_=Z_+r.uniform(-.8,.8,X.shape)
     Y=14-np.where(Z_>0,.95*Z_,.38*Z_)+np.minimum(X+43,0)*.24+2.2*np.sin(X/9+1.3)*np.cos(Z_/11)+1.1*np.sin(X/3.7+Z_/5.1)+r.normal(0,.35,X.shape);ku=41.5-np.maximum(0,-8-X)*.40+.8*np.sin(X/4);w=np.clip((-41-Z_)/6,0,1)*np.clip((X+75)/30,0,1);Y=Y*(1-w)+np.maximum(Y,ku)*w
@@ -171,16 +172,17 @@ def bau():
     for j in r.choice(len(F),120,replace=False,p=w):
         R_=r.uniform(.6,1.2)
         for k in range(3):G.append(laubballen(r,m[j]+[r.normal(0,R_*.8),.15,r.normal(0,R_*.8)],R_*r.uniform(.6,1.),['erde','topf'][int(r.random()<.4)],.7))
-    ort_=[]
-    for _ in range(9000):
-        if len(ort_)>=440:break
+    global NURLAUB;NURLAUB=True;ort_=[]
+    for _ in range(16000):
+        if len(ort_)>=900:break
         x,z=r.uniform(-132,-37),r.uniform(-78,44) if r.random()<.5 else r.uniform(-30,44)
-        if abs(x)>(84-z)*1.02+4 or (x>-44 and z>-46 and z<27) or min([math.hypot(x-a,z-b) for a,b in ort_]+[9])<1.9+.012*(84-z):continue
+        if abs(x)>(84-z)*1.02+4 or (x>-44 and z>-46 and z<27) or min([math.hypot(x-a,z-b) for a,b in ort_]+[9])<1.5+.008*(84-z):continue
         ort_.append((x,z));e=by.ray_cast(Vector((x,90,z)),Vector((0,-1,0)))[0]
         if e is None:continue
         d=84-z;m_=['erde','topf'][int(r.random()<.5)]
         if d<130 and r.random()<.2:G+=baumchen(r,x,e.y,z,r.uniform(4.5,7),0 if r.random()<.7 else 2)
         else:G.append(laubballen(r,(x,e.y+.5,z),r.uniform(1.5,2.9),m_,r.uniform(.7,1.),fein=d<118))
+    NURLAUB=False
     # Bäume oben auf der Kuppe
     for x,z,h in((-13,-40,5),(-16,-37,4.4),(-10,-41,5.4),(5,-34,4.6),(9,-28,4.),(12,-30,4.8),(16,-27,4.2),(20,-30,4.4),(-21,-34,4.6),(-28,-33,4.8),(-32,-30,4.2),(-40,-24,4.8),(-44,-19,5.)):
         e=by.ray_cast(Vector((x,90,z)),Vector((0,-1,0)))[0]

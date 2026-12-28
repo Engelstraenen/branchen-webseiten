@@ -62,6 +62,9 @@ class Raum3D {
     const fest = add(new THREE.Mesh(n.geometrie, stoffmaterial(this.g, eig))); fest.schatten = schattenmaterial(eig);
     const we = d.wasser.length ? new Wellen(Math.min(...d.wasser.map(w => w[0])), Math.max(...d.wasser.map(w => w[1])), Math.min(...d.wasser.map(w => w[2])), Math.max(...d.wasser.map(w => w[3])), this.klein ? .10 : .075) : null; let wfl = null;
     if (we) { wfl = { uWellen: { value: we.tex }, uWL: { value: we.lage }, uFliess: v2(...d.fliess), uStreu: v3(...d.streu), uHell: f(d.hell), uFall: f(d.ring ? 1 : 0), uUnruhe: f(d.unruhe), ...(d.wand ? { uWand: v2(...d.wand) } : {}) }; add(wasserflaeche(this.g, { ...wfl, ...frei3(d) }, d.wasser, d.art), true).renderOrder = 1; }
+    if (d.hangwald) { // dichter Wald auf dem fernen Hang: z von, z bis, y von, y bis, Anzahl
+      const [z0, z1, y0, y1, n] = d.hangwald, L = [], K = this.kuesteD; let s = 11; const q = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const z = z1 + (z0 - z1) * q() ** 1.5, y = y0 + (y1 - y0) * q(), x = K.bei(y, z); if (x > -1e8) L.push([x - versatz(d.hoehe) - 1.5, y - d.hoehe - 2, z, (6 + 6 * q()) * (1 + (z1 - z) / 700)]); } add(buesche(this.g, this.bu, L), true).renderOrder = 4.55;
+    }
     if (d.buesche) add(buesche(this.g, this.bu, d.buesche), true).renderOrder = 4.6;
     for (const w of d.mehrWasser || []) add(wasserflaeche(this.g, { uWellen: { value: glattesWasser }, uWL: { value: new THREE.Vector4(0, 0, 1, 1) }, uFliess: v2(...(w.fliess || d.fliess)), uStreu: v3(...(w.streu || d.streu)), uHell: f(w.hell ?? d.hell), uFall: f(0), uUnruhe: f(w.unruhe ?? d.unruhe), uSpiegelAn: f(0), ...frei3({ ...d, ring3: null, ...w }) }, w.felder, 3, w.y), true).renderOrder = 1;
     for (const x of d.fall || []) add(wasserfall(this.g, {}, ...x)).renderOrder = 6; for (const q of d.gischt ? (Array.isArray(d.gischt[0]) ? d.gischt : [d.gischt]) : []) add(gischt(this.g, ...q), true).renderOrder = 6.5;
