@@ -170,3 +170,9 @@ table{width:100%;border-collapse:collapse}caption{text-align:left;padding-bottom
 @media(max-width:900px) and (orientation:portrait){.raum #suite .kap-innen::before{background:linear-gradient(180deg,transparent,rgba(14,22,40,.16) 18%,rgba(14,22,40,.34) 36%,rgba(14,22,40,.20) 56%,transparent 80%)}}
 @media(max-height:500px){.raum #suite .kap-innen::before{background:linear-gradient(78deg,rgba(14,22,40,.5),rgba(14,22,40,.16) 34%,transparent 56%)}}
 @media(min-width:901px){body[data-kap=suite] .lauf [aria-current] span{opacity:0}}
+/* Helle Kapitel (Tafel, Becken, Bucht, Klippe): kräftigerer Verlauf nur hinter dem Text */
+@media(min-width:901px){.raum :is(#tafel,#bucht) .kap-innen::before{background:linear-gradient(78deg,rgba(14,22,40,.78),rgba(14,22,40,.52) 30%,rgba(14,22,40,.12) 50%,transparent 60%)}
+ .raum #becken .kap-innen::before{background:radial-gradient(ellipse 62% 78% at 0 12%,rgba(14,22,40,.84),rgba(14,22,40,.55) 45%,transparent 78%)}.raum #klippe .kap-innen::before{background:radial-gradient(ellipse 60% 84% at 0 10%,rgba(14,22,40,.6),rgba(14,22,40,.34) 50%,transparent 80%)}}
+@media(max-width:900px) and (orientation:portrait){.raum :is(#tafel,#bucht,#hoehle) .kap-innen::before{background:linear-gradient(0deg,rgba(14,22,40,.8),rgba(14,22,40,.6) 46%,transparent 66%)}
+ .raum :is(#becken,#klippe) .kap-innen::before{background:linear-gradient(180deg,rgba(14,22,40,.74),rgba(14,22,40,.55) 34%,transparent 52%)}}
+@media(max-height:500px){.raum :is(#tafel,#bucht,#becken) .kap-innen::before{background:linear-gradient(78deg,rgba(14,22,40,.8),rgba(14,22,40,.5) 40%,transparent 68%)}}
