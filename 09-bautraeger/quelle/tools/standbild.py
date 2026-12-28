@@ -3,7 +3,7 @@ import os,io,sys,json,base64,http.server,threading,functools,subprocess
 from PIL import Image
 from playwright.sync_api import sync_playwright
 N=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); Image.MAX_IMAGE_PIXELS=None
-HAUS=dict(gier=-.46,nick=.13,fov=9,haus=1,schatten=.50)
+HAUS=dict(gier=-.46,nick=.13,fov=9,haus=1,schatten=.50,saum=.55)
 B={'hof':dict(ziel='bauhof',b=2800,h=1800,gier=.46,nick=.50,fov=13,hoehe=4.6,mitte=[.05,.36,.1],kraft=.70,wandkraft=.30,w=2400,m=1100,tafel='HAKENHÖHE',json=1,schatten=.42),
    'helme':dict(ziel='helme',b=2700,h=560,gier=0,nick=.035,fov=11,tafel='H',tafelh=1024,schatten=.0,wandkraft=.35,hoehe=6.66*560/2700,mitte=[0,0,.2],w=2400,m=None),
    'helmeHandy':dict(ziel='helme-m',b=1300,h=900,gier=0,nick=.035,fov=11,tafel='H',tafelh=1024,schatten=.0,wandkraft=.35,hoehe=3.82*900/1300,mitte=[0,-.6,.2],w=1200,m=None)}

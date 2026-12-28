@@ -17,6 +17,7 @@ html[data-schema] :is(.betrieb, .team, .projekte, .kontakt, .stimmen, .fuss) h2 
 .hof { position: relative; margin: 24px calc(var(--rand) * -.4) 0 } .hof img { display: block; width: 100%; height: auto }
 .punkt { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); translate: -50% -50%; font: inherit; font-size: 16px; min-height: 44px; padding: 0 16px; border: 0; background: var(--papier); color: var(--tinte); box-shadow: 0 0 0 2px var(--tinte); cursor: pointer; transition: background .2s, color .2s }
 .punkt:hover { background: var(--tinte); color: var(--papier) } .punkt[aria-pressed=true] { background: var(--akz); color: var(--akz-s); box-shadow: none }
+@media (min-aspect-ratio: 1/1) { .punkt:is([data-hof=bagger], [data-hof=mischer], [data-hof=schalung]) { translate: -50% calc(-100% - 26px) } .punkt:is([data-hof=bagger], [data-hof=mischer], [data-hof=schalung])::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 28px; margin-left: -1px; background: var(--tinte) } }
 .hoftext { margin-top: 24px; min-height: 5.8em; max-width: 34em; font-size: 1.16em } .hoftext b { font-family: var(--gross); font-weight: 400; margin-right: .4em }
 
 .hofliste { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(36px, 7vh, 80px) !important } .hofliste h3 { font-size: clamp(24px, 2.4vw, 42px); margin-bottom: 10px }
@@ -65,7 +66,8 @@ p.fussmarke { font-family: var(--gross); font-size: 14.1vw; line-height: 1; lett
 
 @media (max-width: 1080px) { .berufe { grid-template-columns: repeat(3, 1fr) } .fussraster { grid-template-columns: 1fr 1fr } .hausdaten { grid-template-columns: 1fr } .hausdaten .ang { grid-column: 1 } .unten span { margin-left: 0 } }
 @media (max-aspect-ratio: 1/1) {
-  .betrieb h2, .team h2 { font-size: 13.2vw } .hof { margin: 20px calc(var(--rand) * -1) 0 } .punkt { padding: 0 12px }
+  .betrieb h2, .team h2 { font-size: 13.2vw } .hof { margin: 20px calc(var(--rand) * -1) 0 } .hof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; padding: 0 var(--rand) } .hof picture { grid-column: 1 / -1; margin: 0 calc(var(--rand) * -1) 6px } .punkt { position: static; translate: none; padding: 0 4px }
+  .punkt::before { content: ''; position: absolute; left: calc(var(--hx) * 100%); top: calc(var(--hy) * 87.67vw); width: 16px; height: 16px; translate: -50% -50%; border-radius: 50%; background: var(--papier); box-shadow: 0 0 0 3px var(--tinte); transition: scale .25s } .punkt[aria-pressed=true]::before { background: var(--akz); scale: 1.6 }
   .berufe { grid-template-columns: 1fr; gap: 18px } .berufe li { display: grid; grid-template-columns: 8px 1fr; gap: 4px 16px } .berufe li::before { content: ""; grid-row: 1 / 3; background: var(--f) } .berufe h3 { border: 0; padding: 0; margin: 0; font-size: 21px }
   .haus { flex-basis: 86vw; height: 66svh; min-height: 440px } .projekte h2 { font-size: 16vw } .blaettern button { width: 52px; height: 52px }
   .kontakt h2 { font-size: 13.6vw } .felder { grid-template-columns: 1fr } .stimmen ul { grid-template-columns: 1fr; gap: 30px } .kontakt .wahl span { padding: 0 14px; font-size: 16px }

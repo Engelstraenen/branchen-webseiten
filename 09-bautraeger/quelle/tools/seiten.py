@@ -1,7 +1,7 @@
 """Erzeugt web/index.html: sieben Szenen mit Haken, danach Betrieb, Team, Projekte, Kontakt, Bewertungen, Fuss."""
 import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from bereiche import SEITEN, IMP, DAT
-W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=6'
+W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=7'
 MENUE = [('#projektentwicklung', 'Bereiche'), ('#betrieb', 'Betrieb'), ('#team', 'Team'), ('#projekte', 'Projekte'), ('#kontakt', 'Kontakt')]
 BEREICHE = [ # id, Titel mit Trennstelle, Klartext, Satz, Linktext
  ('projektentwicklung', 'Projekt&shy;entwicklung', 'Projektentwicklung', 'Wir kaufen das Grundstück, bohren in den Boden und rechnen, bevor jemand zeichnet. Das Modell hier passt noch an vier Schnüre.', 'Vom Grundstück zum Bauantrag'),
@@ -84,12 +84,12 @@ def szenen():
     return s
 def betrieb():
     import json
-    d = W / 'bild/bauhof.json'; lage = json.loads(d.read_text()) if d.exists() else {}
+    d = W / 'bild/bauhof.json'; lage = json.loads(d.read_text()) if d.exists() else {}; h = W / 'bild/bauhof-hoch.json'; hoch = json.loads(h.read_text()) if h.exists() else lage
     def xy(i, x, y):
         v = lage.get(i, [x, y]); return (v['x'], v['y']) if isinstance(v, dict) else v
-    p = ''.join('<button type="button" class="punkt" data-hof="{0}" style="--x:{1:.4f};--y:{2:.4f}" aria-pressed="{3}"><span>{4}</span></button>'.format(i, *xy(i, x, y), 'true' if n == 0 else 'false', t) for n, (i, t, _, x, y) in enumerate(HOF))
+    p = ''.join('<button type="button" class="punkt" data-hof="{0}" style="--x:{1:.4f};--y:{2:.4f};--hx:{5:.4f};--hy:{6:.4f}" aria-pressed="{3}"><span>{4}</span></button>'.format(i, *xy(i, x, y), 'true' if n == 0 else 'false', t, hoch[i]['x'] if i in hoch else x, hoch[i]['y'] if i in hoch else y) for n, (i, t, _, x, y) in enumerate(HOF))
     t = ''.join(f'<li id="hof-{i}"{"" if n == 0 else " hidden"}><b>{a}</b> {s}</li>' for n, (i, a, s, _, _) in enumerate(HOF))
-    hof = f'''<div class="hof"><picture><source media="(max-aspect-ratio: 1/1)" srcset="bild/bauhof-m.webp?{V}"><img src="bild/bauhof.webp?{V}" alt="Betriebshof von oben: Halle, Bürohaus, Bagger, Mischer, Kran und Schalungsstapel" loading="lazy" decoding="async"></picture>{p}</div>
+    hof = f'''<div class="hof"><picture><source media="(max-aspect-ratio: 1/1)" srcset="bild/bauhof-hoch.webp?{V}"><img src="bild/bauhof.webp?{V}" alt="Betriebshof von oben: Halle, Bürohaus, Bagger, Mischer, Kran und Schalungsstapel" loading="lazy" decoding="async"></picture>{p}</div>
   <ul class="hoftext" aria-live="polite">{t}</ul>''' if da('bauhof') else '<ul class="hofliste">' + ''.join(f'<li><h3>{a}</h3><p>{s}</p></li>' for _, a, s, _, _ in HOF) + '</ul>'
     return f'''<section id="betrieb" class="betrieb" data-kopf="dunkel" aria-labelledby="betrieb-t">
   <h2 id="betrieb-t">Alles auf einem Hof.</h2>
@@ -100,7 +100,7 @@ def betrieb():
 def team():
     s = ''.join(f'<li style="--f:var(--f-{f});--fs:var(--f-{f}-s)"><h3>{b}</h3><p>{t}</p></li>' for f, b, t in TEAM)
     rad = lambda n, L: ''.join(f'<label><input type="radio" name="{n}" value="{x}"><span>{x}</span></label>' for x in L)
-    helme = f'''<div class="helme"><picture><source media="(max-aspect-ratio: 1/1)" srcset="bild/helme-m.webp?{V}"><img src="bild/helme.webp?{V}" alt="Sechs Schutzhelme in sechs Farben an einer Hakenleiste, der siebte Haken ist leer" loading="lazy" decoding="async"></picture></div>''' if da('helme') else ''
+    helme = f'''<div class="helme"><picture><source media="(max-aspect-ratio: 1/1)" srcset="bild/helme-m.webp?{V}"><img src="bild/helme.webp?{V}" alt="Sechs Schutzhelme in sechs Farben hängen nebeneinander, der siebte Haken ist leer" loading="lazy" decoding="async"></picture></div>''' if da('helme') else ''
     return f'''<section id="team" class="team" data-kopf="hell" aria-labelledby="team-t">
   <h2 id="team-t">Ein Haken ist noch frei.</h2>
   {helme}
