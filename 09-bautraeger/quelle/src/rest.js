@@ -29,8 +29,10 @@ if (an) { const e = $('.kontakt .ende'); an.addEventListener('submit', x => { x.
 // ---------------------------------------------------------------- Bereichsseiten: Kopfzeile, Menue, Rechner
 if (document.body.classList.contains('unterseite')) {
   const auf = $('.auf'), menue = $('#menue'), kopf = $('.kopf'), felder = $$('[data-kopf]'), F = { dunkel: 'var(--tinte)', hell: 'var(--papier)', akzent: 'var(--akz-s)', bereich: 'var(--fs)', naechste: 'var(--nfs)' }
-  const farbe = () => { let f = felder[0]; for (const e of felder) if (e.getBoundingClientRect().top < 44) f = e; kopf.style.setProperty('--kopf', F[f.dataset.kopf]) }
-  const klapp = z => { menue.hidden = !z; auf.setAttribute('aria-expanded', z); auf.textContent = z ? 'Schließen' : 'Menü'; document.documentElement.style.overflow = z ? 'hidden' : ''; z ? kopf.style.setProperty('--kopf', 'var(--a)') : farbe() }
+  let altY = scrollY, hoch = false; const grund = e => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (!/, 0\)$|transparent/.test(c)) return c } return '#fff' }
+  // beim Runterscrollen weg, beim Zurueckscrollen auf der Farbe des Abschnitts
+  const farbe = () => { let f = felder[0]; for (const e of felder) if (e.getBoundingClientRect().top < 44) f = e; const y = scrollY, oben = f.getBoundingClientRect().top > -24; if (Math.abs(y - altY) > 4) { hoch = y < altY; altY = y }; kopf.style.setProperty('--kopf', F[f.dataset.kopf]); kopf.style.setProperty('--grund', grund(f)); kopf.classList.toggle('weg', !oben && !hoch && !kopf.contains(document.activeElement)); kopf.classList.toggle('auf-grund', !oben) }
+  const klapp = z => { menue.hidden = !z; auf.setAttribute('aria-expanded', z); auf.textContent = z ? 'Schließen' : 'Menü'; document.documentElement.style.overflow = z ? 'hidden' : ''; if (z) { kopf.classList.remove('weg', 'auf-grund'); kopf.style.setProperty('--kopf', 'var(--a)') } else farbe() }
   auf.addEventListener('click', () => klapp(menue.hidden)); menue.addEventListener('click', e => e.target.closest('a') && klapp(false)); addEventListener('keydown', e => { if (e.key === 'Escape' && !menue.hidden) { klapp(false); auf.focus() } }); addEventListener('scroll', () => menue.hidden && farbe(), { passive: true }); farbe()
 }
 const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), zahl = (n, k = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: k, maximumFractionDigits: k }), pfad = P => 'M' + P.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L')

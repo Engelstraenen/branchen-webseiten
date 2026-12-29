@@ -28,3 +28,4 @@ html[data-schema] .mfelder h2 { position: relative; margin-left: -.04em; font-si
   .reihe, .reihe .haus { display: block } .reihe .haus + .haus { margin-top: 44px }
 }
 @media (max-height: 540px) and (min-aspect-ratio: 1/1) { #start.mstart p { top: auto; left: 46vw; bottom: 26px; max-width: 14em } html[data-schema] .mstart h1 { font-size: 15svh } .mfelder article { height: 118svh; min-height: 400px } }
+@media (min-aspect-ratio: 1/1) and (min-height: 541px) { #start.mstart p { bottom: auto } }

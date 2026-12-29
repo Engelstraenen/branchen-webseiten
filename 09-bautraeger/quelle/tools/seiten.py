@@ -1,7 +1,7 @@
 """Erzeugt web/index.html: sieben Szenen mit Haken, danach Betrieb, Team, Projekte, Kontakt, Bewertungen, Fuss."""
 import pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from bereiche import SEITEN, IMP, DAT
-W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=14'
+W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=15'
 MENUE = [('#projektentwicklung', 'Bereiche'), ('#betrieb', 'Betrieb'), ('#team', 'Team'), ('#projekte', 'Projekte'), ('#kontakt', 'Kontakt')]
 BEREICHE = [ # id, Titel mit Trennstelle, Klartext, Satz, Linktext
  ('projektentwicklung', 'Projekt&shy;entwicklung', 'Projektentwicklung', 'Wir kaufen das Grundstück, bohren in den Boden und rechnen, bevor jemand zeichnet. Das Modell hier passt noch an vier Schnüre.', 'Vom Grundstück zum Bauantrag'),
