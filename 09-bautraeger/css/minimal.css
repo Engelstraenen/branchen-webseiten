@@ -27,3 +27,4 @@ html[data-schema] .mfelder h2 { position: relative; margin-left: -.04em; font-si
   html[data-schema] .mfelder h2 { font-size: 10.6vw !important }
   .reihe, .reihe .haus { display: block } .reihe .haus + .haus { margin-top: 44px }
 }
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) { #start.mstart p { top: auto; left: 46vw; bottom: 26px; max-width: 14em } html[data-schema] .mstart h1 { font-size: 15svh } .mfelder article { height: 118svh; min-height: 400px } }
