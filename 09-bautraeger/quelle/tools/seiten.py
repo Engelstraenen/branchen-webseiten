@@ -1,7 +1,7 @@
 """Erzeugt web/index.html: sieben Szenen mit Haken, danach Betrieb, Team, Projekte, Kontakt, Bewertungen, Fuss."""
-import pathlib, sys
+import pathlib, sys, re
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from bereiche import SEITEN, IMP, DAT
-W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=9'
+W = pathlib.Path(__file__).resolve().parent.parent / 'web'; V = 'v=12'
 MENUE = [('#projektentwicklung', 'Bereiche'), ('#betrieb', 'Betrieb'), ('#team', 'Team'), ('#projekte', 'Projekte'), ('#kontakt', 'Kontakt')]
 BEREICHE = [ # id, Titel mit Trennstelle, Klartext, Satz, Linktext
  ('projektentwicklung', 'Projekt&shy;entwicklung', 'Projektentwicklung', 'Wir kaufen das Grundstück, bohren in den Boden und rechnen, bevor jemand zeichnet. Das Modell hier passt noch an vier Schnüre.', 'Vom Grundstück zum Bauantrag'),
@@ -66,7 +66,7 @@ def fuss(basis=''):
     <section><h2>Bewertungen</h2><p>Google und Trustpilot: noch keine, weil dieser Betrieb erfunden ist.</p></section>
     <section><h2>Kanäle</h2><p>Instagram, LinkedIn und YouTube: @hakenhoehe.bau. In der Demo nicht verlinkt.</p></section>
   </div>
-  <p class="unten"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span>Demo für ein erfundenes Bauunternehmen. Firma, Personen, Häuser und Straßen gibt es nicht.</span></p>
+  <p class="unten"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="minimal/index.html">Ruhige Fassung</a><span>Demo für ein erfundenes Bauunternehmen. Firma, Personen, Häuser und Straßen gibt es nicht.</span></p>
 </footer>
 '''
 def szenen():
@@ -161,6 +161,21 @@ def bereichsseite(n):
 </main>
 ''' + fuss('index.html') + f'<script type="module" src="js/rest.js?{V}"></script>\n</body>\n</html>\n'
 def recht(titel, inhalt): return kopf(f'{titel} · Hakenhöhe', f'{titel} der Demo Hakenhöhe.', 'index.html', ' class="unterseite"') + f'<main id="inhalt"><article class="recht" data-kopf="dunkel"><h1>{titel}</h1>{inhalt}<p><a class="heim" href="index.html">Zur Startseite</a></p></article></main>\n' + fuss('index.html') + f'<script type="module" src="js/rest.js?{V}"></script>\n</body>\n</html>\n'
+def mini_index(): # ruhige Fassung: gleicher Inhalt, stehende Bilder, kein 3D
+    dunkel = ('gewerbebau', 'schluesselfertig')
+    felder = ''.join(f'''<article id="{i}" class="feld-{n}" data-kopf="{'dunkel' if i in dunkel else 'hell'}" style="--f:var(--f-{i});--fs:var(--f-{i}-s)"><picture><source media="(max-aspect-ratio: 1/1)" srcset="bild/last-{i}-m.webp?{V}"><img src="bild/last-{i}.webp?{V}" alt="" loading="lazy" decoding="async"></picture><h2>{h}</h2><p>{t}</p><a class="mehr" href="{i}.html">{l}</a></article>''' for n, (i, h, _, t, l) in enumerate(BEREICHE))
+    haeuser = re.sub(r'<p class="blaettern">.*?</p>', '', projekte()).replace('class="strasse" tabindex="0" aria-label="Fünf Häuser, seitlich verschiebbar"', 'class="reihe"')
+    return kopf('Hakenhöhe, Bauunternehmen in Ratingen', 'Hakenhöhe baut in Ratingen: Wohnhäuser, Hallen, Straßen und alles darunter.', '', ' class="unterseite ruhig"') + f'''<main id="inhalt">
+<section id="start" class="mstart" data-kopf="dunkel"><picture><source media="(max-aspect-ratio: 1/1)" srcset="bild/haken-frei-m.webp?{V}"><img src="bild/haken-frei.webp?{V}" alt="Rote Hakenflasche mit schwarzem Kranhaken" fetchpriority="high"></picture><h1>Alles hängt an einem Haken.</h1><p>Hakenhöhe baut in Ratingen: Wohnhäuser, Hallen, Straßen und alles darunter.</p></section>
+<div class="mfelder">{felder}</div>
+''' + betrieb() + team() + haeuser + kontakt() + stimmen() + '</main>\n' + fuss() + f'''<script type="module" src="js/rest.js?{V}"></script>
+</body>
+</html>
+'''
 S = {'index': index(), 'impressum': recht('Impressum', IMP), 'datenschutz': recht('Datenschutz', DAT)} | {b[0]: bereichsseite(n) for n, b in enumerate(BEREICHE)}
 for k, v in S.items(): (W / f'{k}.html').write_text(v)
-print(len(S), 'Seiten')
+(W / 'minimal').mkdir(exist_ok=True)
+for k, v in (S | {'index': mini_index()}).items():
+    v = re.sub(r'((?:src|srcset|href)=")(css|js|bild|schrift)/', r'\1../\2/', v).replace('href="minimal/index.html">Ruhige Fassung', 'href="../index.html">Fassung mit 3D').replace(f'rest.css?{V}">', f'rest.css?{V}">\n<link rel="stylesheet" href="../css/minimal.css?{V}">')
+    (W / f'minimal/{k}.html').write_text(v)
+print(len(S), 'Seiten je Fassung')

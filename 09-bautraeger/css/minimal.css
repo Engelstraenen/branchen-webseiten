@@ -1,0 +1,29 @@
+/* Ruhige Fassung: stehende Bilder, gleiche Farben und Texte */
+html[data-schema] .mstart, html[data-schema] .mfelder { position: relative; z-index: 4 }
+.mstart { min-height: 100svh; background: #fff; color: #0a0a0a; overflow: clip }
+.mstart img { position: absolute; top: -26svh; right: 7vw; height: 122svh; width: auto }
+.ruhig .punkte { margin: 0 auto 0 clamp(32px, 4.4vw, 80px) !important }
+html[data-schema] .mstart h1 { position: absolute; inset: auto auto clamp(28px, 6.2vh, 64px) calc(var(--rand) - .04em); translate: none; max-width: 6.4em; font-size: min(8.6vw, 15.8svh); line-height: 1.02; letter-spacing: -.05em; text-wrap: balance }
+html[data-schema] .mstart h1 span { display: inline }
+.mstart p { position: absolute; left: var(--rand); top: clamp(110px, 16vh, 170px); max-width: 19em; text-wrap: pretty }
+
+.mfelder { display: grid; grid-template-columns: repeat(12, 1fr) }
+.mfelder article { position: relative; grid-column: span 7; height: clamp(600px, 88svh, 920px); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 0 var(--rand) clamp(20px, 3.4vh, 36px); background: var(--f); color: var(--fs); overflow: clip }
+.mfelder article:is(.feld-1, .feld-2, .feld-5) { grid-column: span 5 }
+.mfelder img { position: absolute; top: 0; left: 50%; translate: -50% 0; height: 61%; width: auto; max-width: 100%; object-fit: contain; object-position: 50% 0; transition: translate .5s cubic-bezier(.2, .7, .2, 1) }
+@media (hover: hover) { .mfelder article:hover img { translate: -50% 10px } .mfelder img { margin-top: -10px } }
+html[data-schema] .mfelder h2 { position: relative; margin-left: -.04em; font-size: clamp(32px, 3.75vw, 72px) !important; line-height: 1; letter-spacing: -.05em }
+.mfelder p { margin-top: 14px; max-width: 27em; text-wrap: pretty }
+
+.reihe { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(40px, 7vh, 90px) clamp(20px, 3vw, 56px); margin-top: clamp(28px, 6vh, 70px) }
+.reihe .haus { grid-column: span 2; display: flex; flex-direction: column; justify-content: flex-end; width: auto; height: auto; min-height: 0; padding: 0; background: none; color: var(--tinte) }
+.reihe .haus:nth-child(-n+2) { grid-column: span 3 }
+.reihe .hausbild { position: static; height: auto; flex: none; display: block; padding: 0 } .reihe .hausbild img { position: static; display: block; width: 100%; height: auto; max-height: 56svh; object-fit: contain; object-position: 0 100%; translate: none }
+.reihe .hausdaten { display: block; padding: 16px 0 0; border-top: 6px solid var(--f) } .reihe .hausdaten p { margin-top: 8px }
+@media (max-aspect-ratio: 1/1) {
+  .mstart img { top: 0; right: 0; height: 66svh }
+  html[data-schema] .mstart h1 { font-size: 14.2vw; bottom: 128px; max-width: none } .mstart p { top: auto; bottom: 34px; right: var(--rand); max-width: none }
+  .mfelder { display: block } .mfelder article { height: 84svh; min-height: 560px } .mfelder img { height: 56% }
+  html[data-schema] .mfelder h2 { font-size: 10.6vw !important }
+  .reihe, .reihe .haus { display: block } .reihe .haus + .haus { margin-top: 44px }
+}

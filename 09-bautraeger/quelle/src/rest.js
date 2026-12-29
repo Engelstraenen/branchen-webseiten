@@ -28,7 +28,7 @@ const an = $('#anfrage')
 if (an) { const e = $('.kontakt .ende'); an.addEventListener('submit', x => { x.preventDefault(); if (pruefe(an, $('.meldung', an))) { an.hidden = true; e.hidden = false; e.focus() } }); $('.neu', e).addEventListener('click', () => { an.reset(); e.hidden = true; an.hidden = false }) }
 // ---------------------------------------------------------------- Bereichsseiten: Kopfzeile, Menue, Rechner
 if (document.body.classList.contains('unterseite')) {
-  const auf = $('.auf'), menue = $('#menue'), kopf = $('.kopf'), felder = $$('[data-kopf]'), F = { dunkel: 'var(--tinte)', hell: 'var(--papier)', bereich: 'var(--fs)', naechste: 'var(--nfs)' }
+  const auf = $('.auf'), menue = $('#menue'), kopf = $('.kopf'), felder = $$('[data-kopf]'), F = { dunkel: 'var(--tinte)', hell: 'var(--papier)', akzent: 'var(--akz-s)', bereich: 'var(--fs)', naechste: 'var(--nfs)' }
   const farbe = () => { let f = felder[0]; for (const e of felder) if (e.getBoundingClientRect().top < 44) f = e; kopf.style.setProperty('--kopf', F[f.dataset.kopf]) }
   const klapp = z => { menue.hidden = !z; auf.setAttribute('aria-expanded', z); auf.textContent = z ? 'Schließen' : 'Menü'; document.documentElement.style.overflow = z ? 'hidden' : ''; z ? kopf.style.setProperty('--kopf', 'var(--a)') : farbe() }
   auf.addEventListener('click', () => klapp(menue.hidden)); menue.addEventListener('click', e => e.target.closest('a') && klapp(false)); addEventListener('keydown', e => { if (e.key === 'Escape' && !menue.hidden) { klapp(false); auf.focus() } }); addEventListener('scroll', () => menue.hidden && farbe(), { passive: true }); farbe()
