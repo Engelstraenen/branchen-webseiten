@@ -4,7 +4,7 @@ import html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from inhalte import L, TEL, TEL_L
 O = pathlib.Path(__file__).resolve().parent.parent
-V = "17"
+V = "19"
 IMG = O / "assets/img"
 FERTIG = lambda n: (IMG / f"{n}.webp").exists()
 
@@ -47,20 +47,20 @@ def standbild(k, alt):
 
 # Titelbilder der Unterseiten (quelle/modell/seiten.py): u-<seite>.webp breit, u-<seite>-m.webp fürs Handy. Fehlt eines, bleibt die Zeichnung.
 UBILD = {
-    "zahnersatz": ("Keramikkrone schwebt über einem beschliffenen Backenzahn mit umlaufender Stufe", "Krone über dem beschliffenen Zahn"),
-    "aligner": ("Zwei Backenzähne, über den Kronen sitzt eine dünne, durchsichtige Schiene", "Schiene"),
-    "bleaching": ("Obere Schneidezähne von vorn, ganz nah, darüber der Zahnfleischrand", "Zahnschmelz"),
-    "fuellungen": ("Aufgeschnittene Zahnkrone mit einer Füllung aus mehreren Schichten Kunststoff", "Füllung in Schichten"),
-    "kinder": ("Backenzahn in der Zahnreihe von oben, die Furchen der Kaufläche sind weiß versiegelt", "Versiegelte Furchen"),
+    "zahnersatz": ("Eine Pinzette hält eine Keramikkrone über einen beschliffenen Backenzahn mit umlaufender Stufe", "Krone über dem beschliffenen Zahn"),
+    "aligner": ("Gipsmodell eines Unterkiefers, darauf sitzt eine dünne, durchsichtige Schiene", "Schiene auf dem Gipsmodell"),
+    "bleaching": ("Farbring mit Musterzähnen in einer Reihe, von hellem bis zu gelblichem Zahnweiß", "Farbmuster zum Vergleichen"),
+    "fuellungen": ("Modell eines aufgeschnittenen Backenzahns mit einer Füllung in der Krone", "Füllung im Zahnmodell"),
+    "kinder": ("Ein Stoffhase mit türkiser Serviette sitzt auf dem Behandlungsstuhl", "Der Hase ist zuerst dran"),
     "notfall": ("Ausgeschlagener Schneidezahn liegt in der rosaroten Nährlösung einer offenen Zahnrettungsbox, links die weiße Krone, rechts die gelbliche Wurzel", "In der Zahnrettungsbox"),
-    "prophylaxe": ("Seitenzähne im Zahnfleisch, ein Polierkelch aus Gummi sitzt am Zahnfleischrand eines Backenzahns", "Politur am Zahnfleischrand"),
+    "prophylaxe": ("Mundspiegel, zwei Zwischenraumbürstchen und ein Glasschälchen mit Polierpaste auf Naturstein", "Spiegel, Bürstchen, Polierpaste"),
     "wurzelbehandlung": ("Aufgeschnittener Backenzahn: Der linke Wurzelkanal ist mit Guttapercha gefüllt, im rechten steckt eine Feile", "Links gefüllt, rechts mit der Feile"),
-    "implantate": ("Aufgeschnittener Kieferknochen mit Titanimplantat, Aufbau im Zahnfleisch und Krone", "Implantat im Knochen"),
+    "implantate": ("Modell eines Kieferstücks mit Titanimplantat im Knochen und Keramikkrone darauf", "Implantat im Modell"),
 }
 def titelbild(k, art):
     if k not in UBILD or not (O / f"assets/3d/u-{k}.webp").exists(): return "", zahn(art)
     alt, label = UBILD[k]; d, m = f"assets/3d/u-{k}.webp?v={V}", f"assets/3d/u-{k}-m.webp?v={V}"; f = f"assets/3d/u-{k}-f.webp?v={V}"
-    return " mitbild", f'<figure><picture><source media="{HOCH} and (max-height:780px), {HOCH} and (min-width:600px)" srcset="{f}" width="1000" height="640"><source media="{HOCH}" srcset="{m}" width="1000" height="1120"><img src="{d}" alt="{alt}" width="1920" height="1200" decoding="async" fetchpriority="high"></picture><figcaption>{label}</figcaption></figure>'
+    return " mitbild", f'<figure><picture><source media="{HOCH} and (max-height:780px), {HOCH} and (min-width:600px)" srcset="{f}" width="1300" height="832"><source media="{HOCH}" srcset="{m}" width="1300" height="1456"><img src="{d}" alt="{alt}" width="2560" height="1600" decoding="async" fetchpriority="high"></picture><figcaption>{label}</figcaption></figure>'
 
 def knopf(href, t, extra=""): return f'<a class="glas knopf" href="{href}"{extra}>{t}<i aria-hidden="true"></i></a>'
 MARKE = '<a class="marke" href="index.html" aria-label="Prisma Zahnärzte, Startseite"><b>PRISMA</b><span>Zahnärzte</span></a>'
@@ -162,7 +162,7 @@ NOT = titelbild("notfall", "greifen")
 seite("notfall.html", "Notfall | Prisma Zahnärzte Köln", "Zahn ausgeschlagen, starke Schmerzen oder Schwellung: Was Sie jetzt tun und wo Sie anrufen.", f'''<section class="titel{NOT[0]}"><div><h1 class="schmal">Zahn ausgeschlagen? Nur an der Krone anfassen.</h1><p>Nicht abreiben, nicht desinfizieren. In eine Zahnrettungsbox legen oder in kalte H-Milch, dann sofort anrufen. Je schneller der Zahn versorgt wird, desto besser sind die Aussichten.</p><a class="glas knopf" href="{TEL_L}">{KREUZ}{TEL}</a></div>{NOT[1]}</section>
 <section class="ablauf"><h2>Wie eilig ist es?</h2><ol><li><b>Sofort 112</b><div><h3>Atemnot, Schluckbeschwerden oder eine Schwellung bis zum Auge oder Hals</h3><p>Das kann lebensgefährlich werden. Nicht auf einen Zahnarzttermin warten.</p></div></li><li><b>Heute anrufen</b><div><h3>Starke Schmerzen, dicke Wange, abgebrochener Zahn</h3><p>Rufen Sie ab 8 Uhr an. Bruchstücke in Wasser oder Milch mitbringen, die Wange von außen kühlen.</p></div></li><li><b>Diese Woche</b><div><h3>Krone oder Füllung verloren, keine Schmerzen</h3><p>Krone aufheben und mitbringen, nicht selbst ankleben. Bis dahin auf der anderen Seite kauen.</p></div></li></ol></section>
 <section class="kosten"><h2>Außerhalb der Sprechzeiten</h2><div><h3>Zahnärztlicher Notdienst</h3><p>Den Notdienst in Köln vermittelt die Kassenzahnärztliche Vereinigung Nordrhein.</p><a class="zeile" href="https://www.kzvnr.de" rel="noopener">Zur KZV Nordrhein</a></div><div><h3>In der Praxis</h3><p>Montag bis Freitag ab 8 Uhr. Für Schmerzfälle halten wir jeden Tag Zeiten frei.</p><a class="zeile" href="termin.html?anliegen=notfall">Termin für heute anfragen</a></div></section>''')
-RAEUME = [("r1", "Empfang", "Ihre Karte lesen wir hier ein. Über Beschwerden sprechen wir erst im Zimmer, wo niemand mithört."), ("r2", "Wartezimmer", "Sechs Plätze. Wer lieber draußen wartet, bekommt eine SMS, wenn er dran ist."), ("r3", "Röntgen", "Digital, einzelne Zähne oder der ganze Kiefer. Das Bild ist nach Sekunden auf dem Monitor."), ("r4", "Aufbereitung", "Instrumente werden gereinigt, verpackt und im Dampfsterilisator bei 134 Grad behandelt.")]
+RAEUME = [("r1", "Empfang", "Hier melden Sie sich an. Über Beschwerden sprechen wir erst im Zimmer, wo niemand mithört."), ("r2", "Wartezimmer", "Sechs Plätze. Wer lieber draußen wartet, bekommt eine SMS, wenn er dran ist."), ("r3", "Röntgen", "Digital, einzelne Zähne oder der ganze Kiefer. Das Bild ist nach Sekunden auf dem Monitor."), ("r4", "Aufbereitung", "Instrumente werden gereinigt, verpackt und im Dampfsterilisator bei 134 Grad behandelt.")]
 gang = "".join(f'<figure><img src="assets/img/{r}.webp?v={V}" alt="{t} der Praxis" width="1920" height="1200" loading="lazy"><figcaption><h3>{t}</h3><p>{x}</p></figcaption></figure>' for r, t, x in RAEUME if FERTIG(r))
 gang = f'<section class="gang" tabindex="0" aria-label="Rundgang durch die Praxis">{gang}</section>' if gang else ""
 seite("praxis.html", "Praxis und Team | Prisma Zahnärzte Köln", "Rundgang vom Empfang bis zur Aufbereitung, Ablauf des ersten Besuchs.", f'''<section class="titel schlicht"><h1>Drei Zimmer, kurze Wege.</h1><p>Vom Empfang bis zum Röntgen sind es zwölf Schritte. Alles liegt im Erdgeschoss, ohne Stufe am Eingang.</p></section>{gang}
